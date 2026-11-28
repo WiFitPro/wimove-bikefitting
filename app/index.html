@@ -171,6 +171,8 @@ input.pmname{font:inherit;font-size:13px;padding:3px 5px;border:1px solid var(--
 .fitmGrid>label small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 .fitmGrid .suh{grid-column:1/-1}
 .fitmIn{display:flex;align-items:center;gap:6px}
+.fitmIn>span.note{display:inline-block;width:24px;flex:none}   /* Einheit und Hinweis mit fester Breite: Felder stehen bündig untereinander */
+.fitmIn>small.src{display:inline-block;width:78px;flex:none;white-space:nowrap}
 /* Eingabefelder rechtsbündig am Zeilenende */
 .bfg .bfi[inputmode=decimal],.bfg .bfi[inputmode=numeric],.bfg select,.bfg input.bfi,.bfg textarea.bfi{justify-self:end}
 .bfg select,.bfg .bfi{width:100%;min-width:0;box-sizing:border-box}
