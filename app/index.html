@@ -1693,7 +1693,7 @@ const spacerIdeal=()=>{ const v=SPACER_BY_STYLE[S.person&&S.person.style]; retur
 function suggest(){
   const B=body(), c0={...S.comp}, T=sugT();
   const back=isFinite(T.back)?T.back:styleBack();
-  const SI=stemIdeal(), bt=btype(), aero=S.bar==="aero", key=JSON.stringify([vals,c0,B,T,S.bar,bt,back,S.compSel&&S.compSel.bar,SI,personReady()]);
+  const SI=stemIdeal(), bt=btype(), aero=S.bar==="aero", key=JSON.stringify([vals,c0,B,T,S.bar,bt,back,S.compSel&&S.compSel.bar,SI,personReady(),crankByInseam(),cleatStd()]);
   if(sugCache.key===key) return sugCache.val;
   const Bx={...B,backAngle:back,_back:back};
   const setup=(sb,sh,extra)=>{ const c={...c0,setback:sb,saddleH:sh,...(extra||{})}; return {c,g:compute(vals,c)}; };
@@ -1715,14 +1715,26 @@ function suggest(){
   const angles=[...new Set([saRef,...((integ||S.compSel.stem||!personReady())?[]:STEM_ANGLES_T[bt])])],   // gewählter Vorbau/integriertes Cockpit: nur dessen Winkel; ohne Messwerte (Standardperson beim Öffnen): nur der Standardwinkel
     SR=STEM_RANGE_T[bt], pads=aero?PAD_STACKS:[null];
   /* Idealposition (radunabhängig): Griffpunkt, an dem bei Ziel-Rückenwinkel auch Schulter- und Ellbogenwinkel genau den Zielwerten entsprechen */
-  let ideal=null; { const seat={x:-sb,y:Math.sqrt(sh*sh-sb*sb)}, Bi={...B,backAngle:back,_back:back};
-    const err=(x,y)=>{ try{ const R=riderPose({seat,grip:{x,y}},c0,Bi,90), J=jointAngles(R); return ((J.shoulder-T.shoulder))**2+((J.elbow-T.elbow)/(aero?50:1))**2+((J.back-back)*2)**2; }catch(e){ return 1e9; } };
+  const idealGrid=(cc,sb,sh)=>{ let ideal=null; const seat={x:-sb,y:Math.sqrt(sh*sh-sb*sb)}, Bi={...B,backAngle:back,_back:back};
+    const err=(x,y)=>{ try{ const R=riderPose({seat,grip:{x,y}},cc,Bi,90), J=jointAngles(R); return ((J.shoulder-T.shoulder))**2+((J.elbow-T.elbow)/(aero?50:1))**2+((J.back-back)*2)**2; }catch(e){ return 1e9; } };
     let bx=600, by=650, be=err(bx,by);   // fester Startpunkt: Ergebnis hängt nicht vom Rad ab
     for(const st of [20,8,3,1,0.5]){ const R0=st===20?200:st*4; let cx=bx, cy=by;
       for(let x=cx-R0;x<=cx+R0;x+=st) for(let y=cy-R0;y<=cy+R0;y+=st){ const e=err(x,y); if(e<be){ be=e; bx=x; by=y; } } }
     /* bester Griffpunkt immer zeigen – auch wenn die Zielwinkel bei diesen Körpermaßen nicht alle gleichzeitig erreichbar sind; dann die tatsächlich erreichten Winkel merken */
-    if(be<1e8){ let J=null; try{ J=jointAngles(riderPose({seat,grip:{x:bx,y:by}},c0,Bi,90)); }catch(e){}
-      ideal={gx:bx,gy:by,J:J?{back:J.back,shoulder:J.shoulder,elbow:J.elbow}:null,exact:be<4}; } }
+    if(be<1e8){ let J=null; try{ J=jointAngles(riderPose({seat,grip:{x:bx,y:by}},cc,Bi,90)); }catch(e){}
+      ideal={gx:bx,gy:by,J:J?{back:J.back,shoulder:J.shoulder,elbow:J.elbow}:null,exact:be<4}; }
+    return ideal; };
+  const ideal=idealGrid(c0,sb,sh);   // Bezugspunkt für den Vorschlag (mit den gewählten Bauteilen)
+  /* angezeigte Idealposition: nur Messwerte und Fahrstil – mit Standard-Antrieb (Kurbel nach Schrittlänge, Standard-Pedal, -Sohle, -Cleat), unabhängig von Rad und gewählten Teilen */
+  let idealStd=null; { const ck=crankByInseam(), cS={...c0,crank:isFinite(ck)?ck:172.5,pedalStack:16,sole:11,cleat:cleatStd()};
+    let sbS=sb, shS=sh;
+    if(["crank","pedalStack","sole","cleat"].some(k=>cS[k]!==c0[k])){
+      const kneeS=(b,h)=>{ const c={...cS,setback:b,saddleH:h}, g=compute(vals,c); return cycle(g,c,Bx).kneeMax; };
+      const solveS=b=>{ let lo=Math.max(b+150,500),hi=1000; for(let i=0;i<26;i++){ const m=(lo+hi)/2; if(kneeS(b,m)<T.knee) lo=m; else hi=m; } return (lo+hi)/2; };
+      const kopsS=(b,h)=>{ const c={...cS,setback:b,saddleH:h}, g=compute(vals,c), k=legAt(g,c,Bx,hipOf(g,c,Bx),90); return k.knee.x-k.pedal.x; };
+      let lo2=40,hi2=380; for(let i=0;i<22;i++){ const m=(lo2+hi2)/2; if(kopsS(m,solveS(m))>T.kops) lo2=m; else hi2=m; }
+      sbS=(lo2+hi2)/2; shS=solveS(sbS); }
+    const gI=idealGrid(cS,sbS,shS); if(gI) idealStd={...gI,sb:sbS,sh:shS,sy:Math.sqrt(shS*shS-sbS*sbS),crank:cS.crank}; }
   let best=null;
   for(const sa of angles) for(let L=SR[0];L<=SR[1];L+=10) for(let sp=0;sp<=40;sp+=5) for(const ps of pads){
     const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps})}), G=g.grip;
@@ -1748,7 +1760,7 @@ function suggest(){
   const parts={setback:Math.round(sb),saddleH:Math.round(sh),stemLen:best.L,spacer:best.sp,stemAngle:best.sa};
   if(aero&&best.ps!=null) parts.padStack=best.ps;
   const sy=Math.sqrt(sh*sh-sb*sb);
-  const val={sb,sh,sy,saRef,gt:best.grip,grip:best.grip,parts,back:best.back,backTarget:back,cost:best.cost,ideal,frameHint,
+  const val={sb,sh,sy,saRef,gt:best.grip,grip:best.grip,parts,back:best.back,backTarget:back,cost:best.cost,ideal,idealStd,frameHint,
     ev:evalPos({x:-sb,y:sy},best.grip,best.back)};
   sugCache={key,val}; return val;
 }
@@ -1802,11 +1814,11 @@ function renderSug(){
     ["Sattelüberhöhung",drop,"mm"],["Abstand Sattel–"+gripLbl(),dist,"mm"],["Lenkerbreite"+(btype()==="mtb"?" (nach Körpergröße)":" (nach Schulterbreite)"),p=>p.bw,"mm"],["Kurbellänge (nach Schrittlänge)",p=>p.crank,"mm1"],
     ["Knie gestreckt",p=>p.kneeMax,"°"],["Knielot (3 Uhr)",p=>p.kops,"mm"],["Hüfte geschlossen",p=>p.hipMin,"°"],["Rücken",p=>p.back,"°"],["Schulter",p=>p.shoulder,"°"],["Ellbogen",p=>p.elbow,"°"]];
   /* Ideal: nur aus Messwerten und Fahrstil (gleich für jedes Rad); Vorschlag: mit diesem Rahmen und den verfügbaren Teilen erreichbar */
-  const Tg=sugT(), I=r.ideal?{sx:r.sb,sy:r.sy,gx:r.ideal.gx,gy:r.ideal.gy,kneeMax:Tg.knee,kops:Tg.kops,hipMin:NaN,back:r.ideal.J&&!r.ideal.exact?r.ideal.J.back:r.backTarget,shoulder:r.ideal.J&&!r.ideal.exact?r.ideal.J.shoulder:Tg.shoulder,elbow:r.ideal.J&&!r.ideal.exact?r.ideal.J.elbow:Tg.elbow,bw:BW,crank:CA?CA.L:NaN}:null;
+  const Tg=sugT(), RI=r.idealStd, I=RI?{sx:RI.sb,sy:RI.sy,gx:RI.gx,gy:RI.gy,kneeMax:Tg.knee,kops:Tg.kops,hipMin:NaN,back:RI.J&&!RI.exact?RI.J.back:r.backTarget,shoulder:RI.J&&!RI.exact?RI.J.shoulder:Tg.shoulder,elbow:RI.J&&!RI.exact?RI.J.elbow:Tg.elbow,bw:BW,crank:RI.crank}:null;
   /* Hinweis, wenn die Zielwinkel nicht alle zugleich erreichbar sind */
-  let idealMiss=""; if(I&&!r.ideal.exact&&r.ideal.J){ const J=r.ideal.J, d=[["Rücken",J.back,r.backTarget],["Schulter",J.shoulder,Tg.shoulder],["Ellbogen",J.elbow,Tg.elbow]].filter(([,a,b])=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)>=1.5);
+  let idealMiss=""; if(I&&!RI.exact&&RI.J){ const J=RI.J, d=[["Rücken",J.back,r.backTarget],["Schulter",J.shoulder,Tg.shoulder],["Ellbogen",J.elbow,Tg.elbow]].filter(([,a,b])=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)>=1.5);
     if(d.length) idealMiss=`<p class="note" id="idealMiss">Die Zielwinkel passen bei diesen Körpermaßen nicht alle zusammen. Die Idealposition kommt ihnen am nächsten: ${d.map(([n,a,b])=>`${n} ${Math.round(a)}° statt ${Math.round(b)}°`).join(", ")}.</p>`; }
-  let h=`<table class="t"><tr><th></th>${I?`<th style="white-space:nowrap">Ideal${infoH("Zielposition nur aus Messwerten und Fahrstil: Sattel und Griffpunkt so, dass Kniestreckung, Knielot, Rücken-, Schulter- und Ellbogenwinkel genau die Zielwerte treffen. Für jedes Rad gleich.")}</th>`:""}<th style="white-space:nowrap">Vorschlag${infoH(SUG_INFO_BASE).replace('class="infoBtn"','class="infoBtn" id="sugInfo"')}</th>${Bv?`<th>${lbl}</th><th style="white-space:nowrap">Δ${infoH(I?"Unterschied zwischen Idealposition und "+lbl+" (Ideal minus "+lbl+"): so viel müsste sich ändern, um die Idealposition zu erreichen. Ohne Idealwert (z. B. Hüfte) wird der Vorschlag verglichen.":"Unterschied Vorschlag minus "+lbl+".")}</th>`:""}</tr>`;
+  let h=`<table class="t"><tr><th></th>${I?`<th style="white-space:nowrap">Ideal${infoH("Zielposition nur aus Messwerten und Fahrstil: Sattel und Griffpunkt so, dass Kniestreckung, Knielot, Rücken-, Schulter- und Ellbogenwinkel genau die Zielwerte treffen. Für jedes Rad gleich und unabhängig von den gewählten Teilen: gerechnet mit Kurbel nach Schrittlänge, Standard-Pedal (16 mm), -Sohle (11 mm) und -Cleatposition.")}</th>`:""}<th style="white-space:nowrap">Vorschlag${infoH(SUG_INFO_BASE).replace('class="infoBtn"','class="infoBtn" id="sugInfo"')}</th>${Bv?`<th>${lbl}</th><th style="white-space:nowrap">Δ${infoH(I?"Unterschied zwischen Idealposition und "+lbl+" (Ideal minus "+lbl+"): so viel müsste sich ändern, um die Idealposition zu erreichen. Ohne Idealwert (z. B. Hüfte) wird der Vorschlag verglichen.":"Unterschied Vorschlag minus "+lbl+".")}</th>`:""}</tr>`;
   const fmt=(v,u)=>!isFinite(v)?"–":u==="mm1"?String(Math.round(v*10)/10).replace(".",","):Math.round(v)+(u==="°"?"°":"");
   for(const [n,f,u] of rows){ const av=f(A), b=Bv?f(Bv):NaN, iv=I?f(I):NaN, a=isFinite(iv)?iv:av;   // Vergleich mit der Idealposition (falls vorhanden)
     h+=`<tr><td>${n}</td>${I?`<td class="r">${fmt(iv,u)}</td>`:""}<td>${fmt(av,u)}</td>${Bv?`<td>${fmt(b,u)}</td><td>${isFinite(a)&&isFinite(b)?(u==="mm1"?(a-b>0?"+":a-b<0?"−":"±")+String(Math.abs(Math.round((a-b)*10)/10)).replace(".",","):sgn(a-b)):"–"}</td>`:""}</tr>`; }
@@ -1825,7 +1837,7 @@ function renderSug(){
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen – Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
       Math.abs(rs)>35?`<span class="bad">Mit dem Sitzwinkel dieses Rahmens liegt der Sattel ${Math.round(Math.abs(rs))} mm ${rs<0?"hinter":"vor"} der Stützenachse – nur mit ${rs<0?"Versatzstütze (Setback)":"nach vorn versetzter Stütze oder einem Rahmen mit steilerem Sitzwinkel"} möglich.</span>`:""].filter(Boolean).join("<br>"); }
 }
-const SUG_INFO_BASE="Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten in 10-mm-Stufen, Spacer in 5-mm-Schritten, handelsübliche Vorbauwinkel. Der Sattel liegt immer auf der Idealposition; der Griff weicht je nach Stack und Reach des Rads davon ab.";
+const SUG_INFO_BASE="Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten in 10-mm-Stufen, Spacer in 5-mm-Schritten, handelsübliche Vorbauwinkel. Sattel: mit den gewählten Teilen (Kurbel, Pedale, Schuhe) so, dass Kniestreckung und Knielot die Zielwerte treffen; der Griff weicht je nach Stack und Reach des Rads von der Idealposition ab.";
 /* Fadenkreuz folgt „Vorschlag vergleichen mit“: Ist/Optimiert zeigt diese Position, „Aktuelle Einstellung“ zeigt den Vorschlag */
 const targetKey=()=>({none:"vor",now:"vor",ist:"ist",opt:"opt"})[S.sugCmp||"now"]||"vor";   // ohne Vergleich: Fadenkreuz zeigt den Vorschlag
 function target(){
@@ -4774,7 +4786,7 @@ function guideBuiltin(){   // Vorlage: Docs-Dokument „Anleitung WiFitPro und W
        ["Person",["Name, Datum, Sitzposition/Fahrstil (comfort bis professional), Disziplin (bei Triathlon und Mountainbike) und Geschlecht wählen.","Alle Messwerte eintragen: Körpergröße, Brustbeinhöhe, Schrittlänge, Fußlänge, Schulterhöhe und Handhöhe je links und rechts, Schulterbreite. Schneller geht es mit „Messwerte aus Bild übernehmen“: Screenshot oder Foto einfügen (deutsch oder englisch beschriftet), Werte prüfen, übernehmen.","Neben jedem Maß zeigt die Ampel, wie stark es von der Norm abweicht; bei Gelb oder Rot lohnt sich ein Nachmessen. Aus den Eingaben berechnet die App die Oberkörperlänge (Brustbein – Schrittlänge) und die Armlänge (Schulterdach – Handhöhe), ebenfalls mit Normvergleich.","Sind alle Werte da, zeichnet die App die Person und wählt die Kurbellänge passend zur Schrittlänge.","Unter „Haltung“ stehen Rücken-, Schulter- und Ellbogenwinkel des Fahrstils; du kannst sie für den Kunden anpassen."]],
        ["Rad",["Marke, Modell und Größe wählen; der Haken „alle Radkategorien“ neben „Fahrrad“ zeigt auch Räder anderer Radarten. Die Größen sind eingefärbt: grün passt, orange bedingt, rot passt nicht; die Empfehlung steht darunter.","Mit „+ Rahmen hinzufügen“ andere Räder oder Größen zum Vergleich einblenden.","Fehlt ein Rad, legst du es unter „Räder verwalten“ mit „+ Rad anlegen“ an – von Hand oder per „Geometrie aus Bild“ aus einem Screenshot der Herstellertabelle."]],
        ["Bauteile",["„Ist-Zustand laden“ oder „Optimierte Position laden“ übernimmt die Werte aus dem Bike Set Up.","Lenker, Vorbau, Schalt-/Bremsgriffe, Pedale und Schuhe aus den Listen wählen. Angezeigt werden die Teile zur Radmarke; mit „alle Lenker“ bzw. „alle Vorbauten“ siehst du alle.","Fehlende Maße direkt eintragen; neue Teile unter „Teile verwalten“ anlegen und Radmarken zuordnen."]],
-       ["Sitzposition",["Die App rechnet einen Vorschlag für Sattelhöhe, Setback, Vorbau und Spacer aus Körpermaßen, Fahrstil und Rad. Die Spalte „Ideal“ zeigt die Zielposition nur aus Messwerten und Fahrstil (für jedes Rad gleich), „Vorschlag“ das mit diesem Rad und den verfügbaren Teilen Erreichbare; darunter steht, wie weit der Griff von der Idealposition abweicht. Vorbaulänge, -winkel und Spacer wählt die App passend zu den gewählten Bauteilen (Lenker, Griffe) so, dass der Griff dem Idealpunkt möglichst nahe kommt; reicht das nicht, erscheint ein Hinweis zur Rahmengröße.","Unter „Idealposition vergleichen mit“ die aktuelle Einstellung, die Ist- oder die optimierte Position daneben stellen; Δ zeigt, wie viel bis zur Idealposition fehlt.","„Vorschlag übernehmen“ setzt die Werte; Sattel- und Griffposition kannst du danach fein anpassen. Die Gelenkwinkel zeigen Bereich und Richtwerte über eine Kurbelumdrehung."]],
+       ["Sitzposition",["Die App rechnet einen Vorschlag für Sattelhöhe, Setback, Vorbau und Spacer aus Körpermaßen, Fahrstil und Rad. Die Spalte „Ideal“ zeigt die Zielposition nur aus Messwerten und Fahrstil (für jedes Rad gleich und unabhängig von den gewählten Teilen), „Vorschlag“ das mit diesem Rad und den verfügbaren Teilen Erreichbare; darunter steht, wie weit der Griff von der Idealposition abweicht. Vorbaulänge, -winkel und Spacer wählt die App passend zu den gewählten Bauteilen (Lenker, Griffe) so, dass der Griff dem Idealpunkt möglichst nahe kommt; reicht das nicht, erscheint ein Hinweis zur Rahmengröße.","Unter „Idealposition vergleichen mit“ die aktuelle Einstellung, die Ist- oder die optimierte Position daneben stellen; Δ zeigt, wie viel bis zur Idealposition fehlt.","„Vorschlag übernehmen“ setzt die Werte; Sattel- und Griffposition kannst du danach fein anpassen. Die Gelenkwinkel zeigen Bereich und Richtwerte über eine Kurbelumdrehung."]],
        ["PDF",["Ein Paket antippen ({PAKETE}) oder Inhalte einzeln anhaken. Eigene Pakete können unter „Eigene Pakete und Voreinstellung“ angelegt und bearbeitet werden.","Bei Bedarf das PDF der Videoanalyse (Contemplas) und der Satteldruckmessung (Everve) hinzufügen; die App übernimmt nur deren Bilder. „PDF entfernen“ nimmt ein hinzugefügtes PDF wieder heraus.","Unter „Bericht: Logo und Kontaktdaten“ kann das eigene Logo hochgeladen und die Kontaktdaten eingefügt werden.","„PDF erstellen“ erzeugt den Bericht mit Deckblatt, den ausgewählten Inhalten, deinem Logo und deinen Kontaktdaten."]],
        ["Daten",["Unter „Konto“ das Passwort ändern oder abmelden.","„Bedienungsanleitung herunterladen“ erzeugt diese Anleitung als PDF.","Mit „Daten sichern (.json)“ alles archivieren oder auf ein anderes Gerät mitnehmen; „Sicherung laden“ spielt es wieder ein."]]])]},
     {h:"Bedienung",blocks:[P("Diese Elemente gelten in beiden Ansichten."),
