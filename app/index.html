@@ -2590,7 +2590,7 @@ function readFile(file){
 
 /* ================= Speichern ================= */
 let saveT;
-function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ libSync(); localStorage.setItem("bike-geo-v3",JSON.stringify(S)); }catch(e){ const n=document.getElementById("loadNoteT"); if(n) n.innerHTML='<span style="color:#c0392b">Speichern im Browser fehlgeschlagen – Speicher voll. Bitte Bilder unter „PDF“ entfernen oder Daten sichern.</span>'; } },300); }
+function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ if(window.WF_IMPORTING) return; try{ libSync(); localStorage.setItem("bike-geo-v3",JSON.stringify(S)); }catch(e){ const n=document.getElementById("loadNoteT"); if(n) n.innerHTML='<span style="color:#c0392b">Speichern im Browser fehlgeschlagen – Speicher voll. Bitte Bilder unter „PDF“ entfernen oder Daten sichern.</span>'; } },300); }
 function restore(){ try{ const o=JSON.parse(localStorage.getItem("bike-geo-v3")||"null"); if(o&&o.sel&&o.comp&&o.person){ Object.assign(S,o); return true; } }catch(e){} return false; }
 
 /* ================= Animation ================= */
@@ -2876,6 +2876,10 @@ window.addEventListener("beforeunload",e=>{
   const askType=()=>{ scr.querySelector(".startBtns:not(.types)").hidden=true; const t=$("startTypes"); t.hidden=false; $("startQ").textContent="Welches Rad wird gefittet?";
     t.querySelectorAll("[data-bt]").forEach(b=>{ b.classList.remove("pro"); b.classList.add("basic"); b.onclick=()=>{ setBtype(b.dataset.bt); done(); if(b.dataset.disc){ S.person["disc_"+b.dataset.bt]=b.dataset.disc; applyStyleStd(); sugCache.key=""; sizeFitCache.key=""; try{ renderDisc(); applyBtypeUI(); syncPerson(); render(); }catch(e){} save(); } }; });   // Gravel = Rennrad-Rahmenart mit Disziplin Gravel
     };
+  /* nach „Datei laden“: Startseite überspringen und die geladenen Daten NICHT durch ein neues Fitting ersetzen */
+  { let imp=null; try{ imp=sessionStorage.getItem("wimove-import"); sessionStorage.removeItem("wimove-import"); }catch(e){}
+    if(imp){ fresh=true; const show=()=>{ scr.hidden=true; showTab(S.basic?"person":"befund"); const n=$("dataNote"); if(n) n.textContent=`Datensicherung geladen: ${imp}.`; try{ libToast(`Datensicherung geladen: ${imp}`,true); }catch(e){} };
+      setTimeout(()=>{ let locked=false; try{ locked=!S.basic&&proLocked(); }catch(e){} if(!locked) show(); },0); } }   // WiFitPro mit Passwort: Startseite bleibt, Daten bleiben erhalten
   $("startBasic").onclick=()=>{ S.basic=true; try{ sessionStorage.removeItem("wimove-pro"); }catch(e){} applyBasic(); save(); askType(); };
   $("startPro").onclick=()=>{ if(!proAllowed()) return; if(proLocked()){ askPassword(()=>{ S.basic=false; applyBasic(); save(); askType(); }); return; } S.basic=false; applyBasic(); save(); askType(); };
 }
@@ -3723,7 +3727,7 @@ async function exportData(){
 function importData(file){
   const r=new FileReader();
   r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||o.app!=="geometrie-werkbank"||!o.state) throw 0;
-      localStorage.setItem("bike-geo-v3",JSON.stringify(o.state)); if(o.cp) localStorage.setItem("bike-geo-cp",JSON.stringify(o.cp)); else localStorage.removeItem("bike-geo-cp"); if(o.ev) localStorage.setItem("bike-geo-ev",JSON.stringify(o.ev)); else localStorage.removeItem("bike-geo-ev"); window.WF_SKIP_UNLOAD=true; location.reload(); }
+      localStorage.setItem("bike-geo-v3",JSON.stringify(o.state)); if(o.cp) localStorage.setItem("bike-geo-cp",JSON.stringify(o.cp)); else localStorage.removeItem("bike-geo-cp"); if(o.ev) localStorage.setItem("bike-geo-ev",JSON.stringify(o.ev)); else localStorage.removeItem("bike-geo-ev"); try{ sessionStorage.setItem("wimove-import",(o.state.befund&&o.state.befund.name)||file.name||"1"); }catch(e){} window.WF_IMPORTING=true; try{ clearTimeout(saveT); }catch(e){} window.WF_SKIP_UNLOAD=true; location.reload(); }
     catch(e){ $("dataNote").textContent="Die Datei ist keine Datensicherung der Werkbank."; } };
   r.readAsText(file);
 }
@@ -5810,7 +5814,8 @@ for(const id of ["pmDetails","bmDetails"]){ const d=$(id);
 setInterval(()=>{ if(!document.querySelector(".savebar .btn:disabled")&&document.activeElement&&!document.activeElement.closest?.("#pmDetails,#bmDetails")) libSaveNote(); },1500);
 libSaveNote();
 /* beim Schließen oder Wegwechseln noch offene Änderungen sofort schreiben */
-addEventListener("pagehide",()=>{ try{ const a=document.activeElement; if(a&&a.blur) a.blur(); clearTimeout(saveT); localStorage.setItem("bike-geo-v3",JSON.stringify(S)); }catch(e){} if(libT) libWrite(); });
+addEventListener("pagehide",()=>{ if(window.WF_IMPORTING) return;   // geladene Datensicherung nicht mit dem alten Stand überschreiben
+  try{ const a=document.activeElement; if(a&&a.blur) a.blur(); clearTimeout(saveT); localStorage.setItem("bike-geo-v3",JSON.stringify(S)); }catch(e){} if(libT) libWrite(); });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&libT) libWrite(); });
 async function loadUserBikes(){ if(!(window.WF&&WF.userBikes)) return; try{ placeGeo(); }catch(e){} try{ S.userBikes=await WF.userBikes.list(); reloadData(); renderOwnBikes(); try{ renderBikeManager(); }catch(e){} }catch(e){} }
 async function libLoad(){
