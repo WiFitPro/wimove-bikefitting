@@ -1720,7 +1720,9 @@ function suggest(){
     let bx=600, by=650, be=err(bx,by);   // fester Startpunkt: Ergebnis hängt nicht vom Rad ab
     for(const st of [20,8,3,1,0.5]){ const R0=st===20?200:st*4; let cx=bx, cy=by;
       for(let x=cx-R0;x<=cx+R0;x+=st) for(let y=cy-R0;y<=cy+R0;y+=st){ const e=err(x,y); if(e<be){ be=e; bx=x; by=y; } } }
-    if(be<4) ideal={gx:bx,gy:by}; }
+    /* bester Griffpunkt immer zeigen – auch wenn die Zielwinkel bei diesen Körpermaßen nicht alle gleichzeitig erreichbar sind; dann die tatsächlich erreichten Winkel merken */
+    if(be<1e8){ let J=null; try{ J=jointAngles(riderPose({seat,grip:{x:bx,y:by}},c0,Bi,90)); }catch(e){}
+      ideal={gx:bx,gy:by,J:J?{back:J.back,shoulder:J.shoulder,elbow:J.elbow}:null,exact:be<4}; } }
   let best=null;
   for(const sa of angles) for(let L=SR[0];L<=SR[1];L+=10) for(let sp=0;sp<=40;sp+=5) for(const ps of pads){
     const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps})}), G=g.grip;
@@ -1800,14 +1802,17 @@ function renderSug(){
     ["Sattelüberhöhung",drop,"mm"],["Abstand Sattel–"+gripLbl(),dist,"mm"],["Lenkerbreite"+(btype()==="mtb"?" (nach Körpergröße)":" (nach Schulterbreite)"),p=>p.bw,"mm"],["Kurbellänge (nach Schrittlänge)",p=>p.crank,"mm1"],
     ["Knie gestreckt",p=>p.kneeMax,"°"],["Knielot (3 Uhr)",p=>p.kops,"mm"],["Hüfte geschlossen",p=>p.hipMin,"°"],["Rücken",p=>p.back,"°"],["Schulter",p=>p.shoulder,"°"],["Ellbogen",p=>p.elbow,"°"]];
   /* Ideal: nur aus Messwerten und Fahrstil (gleich für jedes Rad); Vorschlag: mit diesem Rahmen und den verfügbaren Teilen erreichbar */
-  const Tg=sugT(), I=r.ideal?{sx:r.sb,sy:r.sy,gx:r.ideal.gx,gy:r.ideal.gy,kneeMax:Tg.knee,kops:Tg.kops,hipMin:NaN,back:r.backTarget,shoulder:Tg.shoulder,elbow:Tg.elbow,bw:BW,crank:CA?CA.L:NaN}:null;
+  const Tg=sugT(), I=r.ideal?{sx:r.sb,sy:r.sy,gx:r.ideal.gx,gy:r.ideal.gy,kneeMax:Tg.knee,kops:Tg.kops,hipMin:NaN,back:r.ideal.J&&!r.ideal.exact?r.ideal.J.back:r.backTarget,shoulder:r.ideal.J&&!r.ideal.exact?r.ideal.J.shoulder:Tg.shoulder,elbow:r.ideal.J&&!r.ideal.exact?r.ideal.J.elbow:Tg.elbow,bw:BW,crank:CA?CA.L:NaN}:null;
+  /* Hinweis, wenn die Zielwinkel nicht alle zugleich erreichbar sind */
+  let idealMiss=""; if(I&&!r.ideal.exact&&r.ideal.J){ const J=r.ideal.J, d=[["Rücken",J.back,r.backTarget],["Schulter",J.shoulder,Tg.shoulder],["Ellbogen",J.elbow,Tg.elbow]].filter(([,a,b])=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)>=1.5);
+    if(d.length) idealMiss=`<p class="note" id="idealMiss">Die Zielwinkel passen bei diesen Körpermaßen nicht alle zusammen. Die Idealposition kommt ihnen am nächsten: ${d.map(([n,a,b])=>`${n} ${Math.round(a)}° statt ${Math.round(b)}°`).join(", ")}.</p>`; }
   let h=`<table class="t"><tr><th></th>${I?`<th style="white-space:nowrap">Ideal${infoH("Zielposition nur aus Messwerten und Fahrstil: Sattel und Griffpunkt so, dass Kniestreckung, Knielot, Rücken-, Schulter- und Ellbogenwinkel genau die Zielwerte treffen. Für jedes Rad gleich.")}</th>`:""}<th style="white-space:nowrap">Vorschlag${infoH(SUG_INFO_BASE).replace('class="infoBtn"','class="infoBtn" id="sugInfo"')}</th>${Bv?`<th>${lbl}</th><th style="white-space:nowrap">Δ${infoH(I?"Unterschied zwischen Idealposition und "+lbl+" (Ideal minus "+lbl+"): so viel müsste sich ändern, um die Idealposition zu erreichen. Ohne Idealwert (z. B. Hüfte) wird der Vorschlag verglichen.":"Unterschied Vorschlag minus "+lbl+".")}</th>`:""}</tr>`;
   const fmt=(v,u)=>!isFinite(v)?"–":u==="mm1"?String(Math.round(v*10)/10).replace(".",","):Math.round(v)+(u==="°"?"°":"");
   for(const [n,f,u] of rows){ const av=f(A), b=Bv?f(Bv):NaN, iv=I?f(I):NaN, a=isFinite(iv)?iv:av;   // Vergleich mit der Idealposition (falls vorhanden)
     h+=`<tr><td>${n}</td>${I?`<td class="r">${fmt(iv,u)}</td>`:""}<td>${fmt(av,u)}</td>${Bv?`<td>${fmt(b,u)}</td><td>${isFinite(a)&&isFinite(b)?(u==="mm1"?(a-b>0?"+":a-b<0?"−":"±")+String(Math.abs(Math.round((a-b)*10)/10)).replace(".",","):sgn(a-b)):"–"}</td>`:""}</tr>`; }
   let idealNote=""; if(I){ const dx=r.grip.x-I.gx, dy=r.grip.y-I.gy, d=Math.hypot(dx,dy);
     idealNote=`<p class="note" id="idealNote">${gripLbl()} im Vorschlag weicht ${d<3?"praktisch nicht":`um ${Math.round(d)} mm`} von der Idealposition ab${d<3?"":` (${Math.abs(dx)<1?"":`${Math.round(Math.abs(dx))} mm ${dx>0?"weiter vorn":"weiter hinten"}`}${Math.abs(dx)>=1&&Math.abs(dy)>=1?", ":""}${Math.abs(dy)<1?"":`${Math.round(Math.abs(dy))} mm ${dy>0?"höher":"tiefer"}`})`}.</p>`+(r.frameHint?`<p class="warn" id="frameHint">⚠ ${r.frameHint}.</p>`:""); }
-  $("sugTable").innerHTML=h+"</table>"+idealNote+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
+  $("sugTable").innerHTML=h+"</table>"+idealNote+idealMiss+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
   const P2=r.parts;
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
@@ -5344,7 +5349,7 @@ $("suClear").onclick=()=>{
   /* Bauteile auf Grundwerte (Kurbel, Pedal, Sohle … aus den App-Standards), Teileauswahl leer */
   for(const p of COMP) if(!p.virt&&isFinite(p.def)) S.comp[p.key]=p.def;
   typeCompDef(S.comp); S.comp.cap=CAP; S.comp.cleat=cleatStd();
-  S.compSel={}; S.compBase={...S.comp}; S.compBaseName="Ist"; S.sugCmp="cur"; sugCache.key="";
+  S.compSel={}; S.compBase={...S.comp}; S.compBaseName="Ist"; S.sugCmp="now"; sugCache.key="";
   fillCompSelects(); syncComp(); renderSetup();
   /* Werkseinstellung: Standardrad in passender Größe und eine passende Position (Vorschlag) */
   { const hgt=body().height, size=hgt<1650?"XS":hgt<1720?"S":hgt<1790?"M":hgt<1860?"L":"XL";
@@ -5878,7 +5883,7 @@ initControls();
 const restored=restore();
 if(!S.noTarget){ S.target=""; S.noTarget=true; }
 syncSw(); showTab(S.tab||"fit");
-$("sugCmp").value=S.sugCmp||"now";
+if(!["none","now","ist","opt"].includes(S.sugCmp)) S.sugCmp="now"; $("sugCmp").value=S.sugCmp;   // ungültige Werte (früher „cur“) → Aktuelle Einstellung
 $("tRider").checked=S.show.rider; $("tAngles").checked=S.show.angles; $("tDims").checked=S.show.dims; $("tPlumb").checked=S.show.plumb!==false; $("tTargets").checked=S.show.targets!==false;
 /* Immer die neueste Excel-Datei verwenden: in der App hochgeladen (gespeichert) oder hier eingebaut */
 const uploadNewer=restored&&S.src==="upload"&&S.rows&&(S.uploadAt||0)>EMBED_AT;
