@@ -1692,6 +1692,7 @@ const STEM_BY_STYLE={comfort:90,endurance:100,sportlich:105,ambitioniert:115,pro
 const stemIdeal=()=>STEM_BY_STYLE[S.person&&S.person.style]||105;
 const SPACER_BY_STYLE={comfort:25,endurance:20,sportlich:15,ambitioniert:10,professional:5};   // übliche Spacerhöhe je Sitzposition (mm)
 const spacerIdeal=()=>{ const v=SPACER_BY_STYLE[S.person&&S.person.style]; return isFinite(v)?v:15; };
+const SP_MAX=50;   // höchste Spacer-Höhe für Vorschlag und Anpassung ans Fadenkreuz (mm)
 function suggest(){
   const B=body(), c0={...S.comp}, T=sugT();
   const back=isFinite(T.back)?T.back:styleBack();
@@ -1738,7 +1739,7 @@ function suggest(){
       sbS=(lo2+hi2)/2; shS=solveS(sbS); }
     const gI=idealGrid(cS,sbS,shS); if(gI) idealStd={...gI,sb:sbS,sh:shS,sy:Math.sqrt(shS*shS-sbS*sbS),crank:cS.crank}; }
   let best=null;
-  for(const sa of angles) for(let L=SR[0];L<=SR[1];L+=10) for(let sp=0;sp<=40;sp+=5) for(const ps of pads){
+  for(const sa of angles) for(let L=SR[0];L<=SR[1];L+=10) for(let sp=0;sp<=SP_MAX;sp+=5) for(const ps of pads){
     const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps})}), G=g.grip;
     const D=len(sub(G,hip)); if(!(D<T0+dt&&D>Math.abs(T0-dt))) continue;
     const a=(T0*T0-dt*dt+D*D)/(2*D), hh=Math.sqrt(Math.max(T0*T0-a*a,0)), u=unit(sub(G,hip));
@@ -1755,7 +1756,7 @@ function suggest(){
   /* Rahmenhinweis: Idealpunkt mit Vorbau/Spacer nicht erreichbar */
   let frameHint=""; if(ideal&&best.grip){ const dx=best.grip.x-ideal.gx, dy=best.grip.y-ideal.gy, tol=15, msg=[];
     if(dy>tol&&best.sp<=0) msg.push(`Lenker ${Math.round(dy)} mm zu hoch, obwohl keine Spacer mehr verbaut sind: Rahmen vorn zu hoch (Stack) – kleinere Größe oder Rahmen mit weniger Stack prüfen`);
-    if(dy<-tol&&best.sp>=40) msg.push(`Lenker ${Math.round(-dy)} mm zu tief, obwohl 40 mm Spacer verbaut sind: Rahmen vorn zu niedrig (Stack) – größere Größe oder Rahmen mit mehr Stack prüfen`);
+    if(dy<-tol&&best.sp>=SP_MAX) msg.push(`Lenker ${Math.round(-dy)} mm zu tief, obwohl ${SP_MAX} mm Spacer verbaut sind: Rahmen vorn zu niedrig (Stack) – größere Größe oder Rahmen mit mehr Stack prüfen`);
     if(dx>tol&&best.L<=SR[0]) msg.push(`Griff ${Math.round(dx)} mm zu weit vorn, obwohl schon der kürzeste Vorbau gewählt ist: Rahmen zu lang (Reach) – kleinere Größe prüfen`);
     if(dx<-tol&&best.L>=SR[1]) msg.push(`Griff ${Math.round(-dx)} mm zu weit hinten, obwohl schon der längste Vorbau gewählt ist: Rahmen zu kurz (Reach) – größere Größe prüfen`);
     frameHint=msg.join(" · "); }
@@ -1839,7 +1840,7 @@ function renderSug(){
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen – Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
       Math.abs(rs)>35?`<span class="bad">Mit dem Sitzwinkel dieses Rahmens liegt der Sattel ${Math.round(Math.abs(rs))} mm ${rs<0?"hinter":"vor"} der Stützenachse – nur mit ${rs<0?"Versatzstütze (Setback)":"nach vorn versetzter Stütze oder einem Rahmen mit steilerem Sitzwinkel"} möglich.</span>`:""].filter(Boolean).join("<br>"); }
 }
-const SUG_INFO_BASE="Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten in 10-mm-Stufen, Spacer in 5-mm-Schritten, handelsübliche Vorbauwinkel. Sattel: mit den gewählten Teilen (Kurbel, Pedale, Schuhe) so, dass Kniestreckung und Knielot die Zielwerte treffen; der Griff weicht je nach Stack und Reach des Rads von der Idealposition ab.";
+const SUG_INFO_BASE="Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten in 10-mm-Stufen, Spacer in 5-mm-Schritten bis 50 mm, handelsübliche Vorbauwinkel. Sattel: mit den gewählten Teilen (Kurbel, Pedale, Schuhe) so, dass Kniestreckung und Knielot die Zielwerte treffen; der Griff weicht je nach Stack und Reach des Rads von der Idealposition ab.";
 /* Fadenkreuz folgt „Vorschlag vergleichen mit“: Ist/Optimiert zeigt diese Position, „Aktuelle Einstellung“ zeigt den Vorschlag */
 const targetKey=()=>({none:"vor",now:"vor",ist:"ist",opt:"opt"})[S.sugCmp||"now"]||"vor";   // ohne Vergleich: Fadenkreuz zeigt den Vorschlag
 function target(){
@@ -1972,7 +1973,7 @@ function fitToTarget(){
   const c=S.comp;
   c.setback=Math.round(t.sx); c.saddleH=Math.round(Math.hypot(t.sx,t.sy));
   let best=null;
-  for(let L=60;L<=140;L+=10) for(let sp=0;sp<=40;sp+=5){
+  for(let L=60;L<=140;L+=10) for(let sp=0;sp<=SP_MAX;sp+=5){
     const g=compute(vals,{...c,stemLen:L,spacer:sp}); const e=Math.hypot(g.grip.x-t.gx,g.grip.y-t.gy);
     if(!best||e<best.e-0.01) best={L,sp,e,dx:g.grip.x-t.gx,dy:g.grip.y-t.gy};
   }
@@ -3877,7 +3878,7 @@ function renderCompCleat(){
 /* gängige Maße als Auswahlliste (freie Eingabe bleibt möglich) */
 const SU_COMMON={crank:[150,155,160,162.5,165,167.5,170,172.5,175,177.5,180],pedalStack:[10.5,11,11.5,12,13,13.7,14.6,15.4,17.3],
   barWidth:[340,360,380,400,420,440,460],barReach:[65,70,75,80,85,90,95,100],stemLen:[60,70,80,90,100,110,120,130,140,150],
-  stemAngle:[-25,-17,-12,-10,-8,-7,-6,-5,0,6],stemHeight:[30,35,37,38,40,42,45],spacer:[0,5,10,15,20,25,30,35,40],cap:[0,3,5,8,10,15,20],
+  stemAngle:[-25,-17,-12,-10,-8,-7,-6,-5,0,6],stemHeight:[30,35,37,38,40,42,45],spacer:[0,5,10,15,20,25,30,35,40,45,50],cap:[0,3,5,8,10,15,20],
   sole:[5,6,7,8,9,10,11,12,13,14,15],pad:[0,5,7,10,12,14,16,20],leverReach:[50,55,60,65,70,75],leverAngle:[-10,-5,0,5,10,15,20]};
 /* Werte, die an ein Teil gekoppelt sind: aus der Teileliste übernommen, nur ohne hinterlegten Wert frei einstellbar */
 const SU_LINK={pedalStack:[["pedalName","pedals","stack"]],barReach:[["barName","bars","reach"]],
