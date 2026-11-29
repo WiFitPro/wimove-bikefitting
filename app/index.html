@@ -872,14 +872,14 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
   try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
 /* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
 let CFG_DEF=null;
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,ext0:10,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,ext0:10,extLen0:340,extDx:-30,extDy:-28,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 function cfgV(k){ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
 function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?o:t; }
 function applyCfg(){ const D=cfgDefaults(), C=cfgOf();
   for(const k of ["barReach","leverReach","pedalStack","sole"]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(k); }
-  { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); }
+  { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); const r2=COMP.find(x=>x.key==="extLen"); if(r2) r2.def=cfgV("extLen0"); }
   for(const bt of Object.keys(D.shoe)) SHOE_DEF[bt]=(C.shoe&&C.shoe[bt])||D.shoe[bt];
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
@@ -895,6 +895,9 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("pad0","Spacer unter den Armpads beim Start","mm",5,"Armpad-Höhe über Lenkermitte, bis die Messwerte eingetragen sind; danach wählt der Vorschlag die Höhe")}
       ${num("ext0","Extensions-Winkel beim Start","°",1,"bis die Messwerte eingetragen sind; danach wählt der Vorschlag den Winkel nach dem Ellbogen-Richtwert")}
       ${num("extMin","Vorschlag: Extensions-Winkel von","°",1)}${num("extMax","Vorschlag: Extensions-Winkel bis","°",1)}
+      ${num("extLen0","Extensions-Länge beim Start","mm",5,"ab Armpad; im Tab Bauteile je Fitting änderbar")}
+      ${num("extDx","Versatz der Extensions vor (+) / hinter (−) dem Armpad","mm",1,"Ansatzpunkt der Extensions, bezogen auf die Mitte des Armpads")}
+      ${num("extDy","Versatz der Extensions über (+) / unter (−) dem Armpad","mm",1)}
       <div class="suh">Normwerte-Ampel (Tab Person)</div>
       ${num("sd1","Grün bis","SD",0.1,"Abweichung von der Norm in Streuungen (SD) bei gleicher Größe und gleichem Geschlecht")}${num("sd2","Gelb bis","SD",0.1,"darüber rot")}
     </div>
@@ -1297,7 +1300,7 @@ function compute(v,c){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
     pad=add(barC,{x:isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):-20,y:isFinite(c.padStack)?c.padStack:70});   // Armpad ±60 mm auf der Schiene
     grip=add(pad,{x:-35,y:40});
-    ext0=add(pad,{x:-30,y:-28}); extD=dir(isFinite(c.extAngle)?c.extAngle:10); }
+    ext0=add(pad,{x:cfgV("extDx"),y:cfgV("extDy")}); /* Ansatz der Extensions relativ zum Armpad (Grundeinstellungen) */ extD=dir(isFinite(c.extAngle)?c.extAngle:10); }
   else grip=add(barC,{x:-30,y:4+(isFinite(c.barRise)?c.barRise:0)});
   const seat={x:-c.setback,y:Math.sqrt(Math.max(c.saddleH**2-c.setback**2,1))};
   const postTop=mul(stDir,(seat.y-45)/stDir.y);
@@ -1462,7 +1465,11 @@ function bikeSVG(v,g,c){
   if(tri){ /* Aero-Sitzrohr: vorn gerade, hinten konkav um das Hinterrad, unten breit in das Tretlager übergehend */
     const su=unit(g.stTop), sn={x:-su.y,y:su.x}, fr=sn.x>0?sn:mul(sn,-1), L=len(g.stTop), bk=mul(fr,-1);
     const pt=(t,o)=>add(mul(su,t*L),mul(fr,o));
-    s+=`<path d="M${P(pt(0,40))} L${P(pt(1,24))} L${P(pt(1,-26))} Q${P(pt(0.5,-24))} ${P(pt(0.16,-68))} L${P(pt(0,-58))} Z" fill="${F}"/>`; }
+    s+=`<path d="M${P(pt(0,40))} L${P(pt(1,24))} L${P(pt(1,-26))} Q${P(pt(0.5,-24))} ${P(pt(0.16,-68))} L${P(pt(0,-58))} Z" fill="${F}"/>`;
+    { /* markanter Übergang Sitzrohr–Oberrohr: das Oberrohr läuft hinten über das Sitzrohr hinaus und bildet mit ihm eine kantige Spitze */
+      const tu=unit(sub(g.ttFront,g.ttRear)), tn0={x:-tu.y,y:tu.x}, tup=tn0.y>0?tn0:mul(tn0,-1), J=g.ttRear;
+      const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), p2=add(add(J,mul(bk,46)),mul(tup,W.tt/2+22)), p3=add(J,mul(bk,58)), p4=pt(0.66,-30), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));
+      s+=`<path d="M${P(p1)} L${P(p2)} L${P(p3)} Q${P(add(p3,mul(su,-40)))} ${P(p4)} L${P(p5)} Z" fill="${F}"/>`; } }
   if(bt==="tri") s+=line({x:0,y:0},g.dtFront,W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
@@ -1512,7 +1519,8 @@ function bikeSVG(v,g,c){
     }
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
-    s+=`<path d="M${P(add(b,{x:-10,y:9}))} L${P(add(b,{x:96,y:7}))} Q${P(add(b,{x:122,y:6}))} ${P(add(b,{x:134,y:-12}))} L${P(add(b,{x:158,y:-62}))} L${P(add(b,{x:146,y:-66}))} L${P(add(b,{x:122,y:-20}))} Q${P(add(b,{x:112,y:-7}))} ${P(add(b,{x:92,y:-7}))} L${P(add(b,{x:-10,y:-7}))} Z" fill="${Pt}"/>`+circ(b,15,Pt,0,Pt);   /* Flügel-Basislenker mit schräg abfallenden Enden */
+    s+=`<path d="M${P(add(b,{x:-10,y:9}))} L${P(add(b,{x:150,y:4}))} Q${P(add(b,{x:164,y:2}))} ${P(add(b,{x:164,y:-6}))} Q${P(add(b,{x:162,y:-12}))} ${P(add(b,{x:148,y:-10}))} L${P(add(b,{x:-10,y:-7}))} Z" fill="${Pt}"/>`+circ(b,15,Pt,0,Pt)   /* Flügel-Basislenker waagerecht nach vorn */
+      +`<path d="M${P(add(b,{x:150,y:-6}))} Q${P(add(b,{x:176,y:-30}))} ${P(add(b,{x:174,y:-74}))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(add(b,{x:152,y:-4}),7,Pt,0,Pt);   /* Bremshebel am Lenkerende */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const top={x:b.x,y:g.pad.y-14}; s+=line(add(b,{x:0,y:6}),top,18,Pt);
       if(Math.abs(g.pad.x-b.x)>2) s+=line({x:Math.min(top.x,g.pad.x)-10,y:top.y},{x:Math.max(top.x,g.pad.x)+10,y:top.y},10,Pt); }
@@ -1520,8 +1528,8 @@ function bikeSVG(v,g,c){
     s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
     { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
       const up=pn.y<0?mul(pn,-1):pn, L=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y));
-      s+=`<path d="M${P(L(-64,30))} Q${P(L(-70,-2))} ${P(L(-46,-6))} L${P(L(34,-6))} Q${P(L(50,-6))} ${P(L(50,10))} L${P(L(40,10))} Q${P(L(38,4))} ${P(L(30,4))} L${P(L(-40,4))} Q${P(L(-54,6))} ${P(L(-52,30))} Z" fill="#2B2F33"/>`
-        +line(L(-42,7),L(30,7),5,"#4A5157"); }   /* Armschale: hohe Rückwand, flache Auflage, kleine Lippe vorn */
+      s+=`<path d="M${P(L(-62,6))} Q${P(L(-64,-6))} ${P(L(-50,-7))} L${P(L(36,-7))} Q${P(L(52,-7))} ${P(L(52,8))} L${P(L(50,26))} L${P(L(40,26))} L${P(L(40,6))} L${P(L(-50,6))} Z" fill="#2B2F33"/>`
+        +line(L(-52,8),L(38,8),6,"#4A5157"); }   /* Armschale: zur Person hin offen, flache Auflage, Wand vorn */
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
@@ -3007,7 +3015,7 @@ window.addEventListener("beforeunload",e=>{
     /* manuell eingegebene Bauteilmaße beim Start auf die Standardwerte (Lenker-Reach 60, Schalt-/Bremsgriff-Reach 50, Pedal 16 …) */
     try{ for(const [k,[,keys]] of Object.entries(MANUAL)) if(!S.compSel[k]) for(const key of keys){ const d=COMP.find(x=>x.key===key); if(d) S.comp[key]=d.def; } syncComp(); render(); }catch(e){}   /* PDF: Voreinstellung des Kontos (Standard: nichts ausgewählt) */
     S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
-    const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.crankManual=false; try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
+    const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.extLen=cfgV("extLen0"); S.crankManual=false; try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
   const scr=$("startScr"), done=()=>{ startFresh(); scr.hidden=true; $("startTypes").hidden=true; scr.querySelector(".startBtns:not(.types)").hidden=false; $("startQ").textContent="Welches Fitting möchtest du machen?"; showTab(S.basic?"person":"befund"); try{ $("basicBtn").focus(); }catch(e){} };   /* WiFitPro startet bei Befund, Basic bei Person (je 30/70) */
   /* zweiter Schritt: Radart wählen (Rennrad/Gravel, Triathlonrad, Mountainbike) */
   const askType=()=>{ scr.querySelector(".startBtns:not(.types)").hidden=true; const t=$("startTypes"); t.hidden=false; $("startQ").textContent="Welches Rad wird gefittet?";
