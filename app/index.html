@@ -872,7 +872,7 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
   try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
 /* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
 let CFG_DEF=null;
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,padX0:-20,ext0:10,extLen0:340,extDx:-30,extDy:-15,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,padX0:-20,padThick:15,ext0:10,extLen0:340,extDx:-30,extDy:-15,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 function cfgV(k){ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
@@ -893,6 +893,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
       <div class="suh">Triathlon: Armpads und Extensions</div>
       ${num("pad0","Spacer unter den Armpads beim Start","mm",5,"Armpad-Höhe über Lenkermitte, bis die Messwerte eingetragen sind; danach wählt der Vorschlag die Höhe")}
+      ${num("padThick","Polsterdicke der Armpads","mm",1,"Bezugspunkt der Sitzposition ist die Hinterkante der Armschale auf dem Polster – dort liegt das Olecranon")}
       ${num("padX0","Versatz der Armpads vor (+) / hinter (−) Lenkermitte","mm",5,"Standard für neue Fittings, verstellbar ±60 mm; im Tab Bauteile je Fitting änderbar")}
       ${num("ext0","Extensions-Winkel beim Start","°",1,"bis die Messwerte eingetragen sind; danach wählt der Vorschlag den Winkel nach dem Ellbogen-Richtwert")}
       ${num("extMin","Vorschlag: Extensions-Winkel von","°",1)}${num("extMax","Vorschlag: Extensions-Winkel bis","°",1)}
@@ -912,12 +913,12 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Feld leeren = ursprünglicher Text.</p>
     <div class="row"><input class="bfi" id="cfgTipQ" placeholder="Suchen …" style="max-width:260px"><button class="btn ghost small" type="button" id="cfgTipLoad">Info-Texte anzeigen</button></div><div id="cfgTips"></div>
     <p class="note" id="cfgNote"></p>`;
-  const store=Cn=>{ const KS=["crank0","barReach","leverReach","pedalStack","pad0","padX0","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
+  const store=Cn=>{ const KS=["crank0","barReach","leverReach","pedalStack","pad0","padX0","padThick","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
     S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); applyCfg();
     /* geänderte Grundwerte sofort im aktuellen Fitting zeigen (nur wo kein Teil ausgewählt bzw. noch nichts eingetragen ist) */
     const ch=k=>cfgV(k)!==old[k], c=S.comp, sel=S.compSel||{};
     if(ch("barReach")&&!sel.bar) c.barReach=cfgV("barReach"); if(ch("leverReach")&&!sel.lever) c.leverReach=cfgV("leverReach"); if(ch("pedalStack")&&!sel.pedal) c.pedalStack=cfgV("pedalStack");
-    if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
+    if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("padThick")) sugCache.key=""; if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
     { const bt=btype(), nA=stemAngleStd(bt), integ=(()=>{ try{ const b=FIT.lists.bars.find(x=>x.name===sel.bar); return !!(b&&isFinite(b.angle)); }catch(e){ return false; } })(); if((oldA[bt]??STEM_ANGLE_T[bt])!==nA&&!sel.stem&&!integ) c.stemAngle=nA; }
     sugCache.key=""; sizeFitCache.key=""; save(); try{ applyShoeDef(); fillCompSelects(); syncComp(); syncPerson(); render(); renderBikeResults(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
     factorySave().then(ok=>{ const n2=$("cfgNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich. Bitte die App angemeldet öffnen und den Wert dort ändern."; }); };
@@ -964,7 +965,7 @@ const STEM_RANGE_T={road:[60,140],gravel:[50,130],tri:[60,130],mtb:[30,100]};   
 const STEM_ANGLES_T={road:[-6,-17,-10,-12,-8,-4,0,6,10],gravel:[-6,0,6,-10,10,-17,-12,-8,-4,4,8,12,17],tri:[-6,-17,-10,-12,-8,-4,0,6,10],mtb:[0,-6,6,-10,10,15,25,35,-17]};   // handelsübliche Vorbauwinkel je Radart
 const STEM_ANGLE_T={road:-6,gravel:-6,tri:-6,mtb:0};   // Standard-Vorbauwinkel je Radart
 const KOPS_T={road:0,gravel:0,tri:50,mtb:0};          // Knielot-Ziel: Triathlon sitzt weiter vorn
-const PAD_STACKS=[30,50,70,90,110,130];      // Armpad-Höhen im Vorschlag (Triathlon)
+const PAD_STACKS=[30,50,70,90,110,130], PAD_REAR=52;   // PAD_REAR: Hinterkante der Armschale hinter ihrer Mitte (mm)      // Armpad-Höhen im Vorschlag (Triathlon)
 const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],extAngle:["aero"],extLen:["aero"]};
 const barRowOn=k=>!BAR_ROWS[k]||BAR_ROWS[k].includes(S.bar);
 const gripLbl=()=>S.bar==="aero"?"Armauflage":"Griff";
@@ -1308,8 +1309,8 @@ function compute(v,c){
   else if(S.bar==="aero"){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
     pad=add(barC,{x:isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):-20,y:isFinite(c.padStack)?c.padStack:70});   // Armpad ±60 mm auf der Schiene
-    grip=add(pad,{x:-35,y:40});
-    ext0=add(pad,{x:cfgV("extDx"),y:cfgV("extDy")}); /* Ansatz der Extensions relativ zum Armpad (Grundeinstellungen) */ extD=dir(isFinite(c.extAngle)?c.extAngle:10); }
+    ext0=add(pad,{x:cfgV("extDx"),y:cfgV("extDy")}); /* Ansatz der Extensions relativ zum Armpad (Grundeinstellungen) */ extD=dir(isFinite(c.extAngle)?c.extAngle:10);
+    { /* Bezugspunkt = Hinterkante der Armschale auf dem Polster (dort liegt das Olecranon) */ const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0; grip=add(add(pad,mul(extD,-PAD_REAR)),mul(pu,cfgV("padThick"))); } }
   else grip=add(barC,{x:-30,y:4+(isFinite(c.barRise)?c.barRise:0)});
   const seat={x:-c.setback,y:Math.sqrt(Math.max(c.saddleH**2-c.setback**2,1))};
   const postTop=mul(stDir,(seat.y-45)/stDir.y);
@@ -1543,7 +1544,7 @@ function bikeSVG(v,g,c){
     { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
       const up=pn.y<0?mul(pn,-1):pn, L=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y));
       s+=`<path d="M${P(L(-60,18))} Q${P(L(-64,-7))} ${P(L(-48,-7))} L${P(L(36,-7))} Q${P(L(52,-7))} ${P(L(48,18))} Q${P(L(-6,10))} ${P(L(-60,18))} Z" fill="#2B2F33"/>`
-        +`<path d="M${P(L(-56,14))} Q${P(L(-6,6))} ${P(L(44,14))}" stroke="#4A5157" stroke-width="3" fill="none"/>`; }   /* Armschale: seitlich hochgezogene Wand über die ganze Länge, liegt direkt auf den Extensions */
+        +line(L(-50,Math.max(2,cfgV("padThick"))/2-6),L(40,Math.max(2,cfgV("padThick"))/2-6),Math.max(2,cfgV("padThick")),"#4A5157")+`<path d="M${P(L(-56,14))} Q${P(L(-6,6))} ${P(L(44,14))}" stroke="#4A5157" stroke-width="3" fill="none"/>`; }   /* Polster in eingestellter Dicke */   /* Armschale: seitlich hochgezogene Wand über die ganze Länge, liegt direkt auf den Extensions */
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
