@@ -1096,7 +1096,7 @@ function compsFrom(which){
   }
   const L=FIT.lists, f=(arr,n)=>arr.find(x=>x.name===n);
   const sel={bar:"",stem:"",lever:"",pedal:"",shoe:""};
-  const bar=f(L.bars,names.barName); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
+  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
   const stem=f(L.stems,names.stemName); if(stem&&!(bar&&isFinite(bar.angle))){ sel.stem=stem.name; if(isFinite(stem.angle)) c.stemAngle=stem.angle; if(isFinite(stem.height)) c.stemHeight=stem.height; }
   const lev=f(L.levers,names.leverName); if(lev){ sel.lever=lev.name; c.leverReach=lev.reach; }
   const ped=f(L.pedals,names.pedalName); if(ped){ sel.pedal=ped.name; c.pedalStack=ped.stack; }
@@ -1204,7 +1204,9 @@ function compute(v,c){
   const G=add(f.htTop,mul(f.d,(f.htTop.y-ground)/Math.sin(f.h)));
   const stemC=add(f.htTop,mul(f.u,capOf(c)+c.spacer+c.stemHeight/2));
   const steererTop=add(f.htTop,mul(f.u,capOf(c)+c.spacer+c.stemHeight));
-  const sd=rot(f.n,rad(c.stemAngle)), barC=add(stemC,mul(sd,c.stemLen));
+  /* Doppeldecker/Hover Bar: Lenker sitzt oben am Cockpit – der Vorbau-Arm beginnt oben an der Klemmung statt in deren Mitte */
+  const armC=c.barTop?add(f.htTop,mul(f.u,capOf(c)+c.spacer+Math.max(c.stemHeight-20,c.stemHeight/2))):stemC;
+  const sd=rot(f.n,rad(c.stemAngle)), barC=add(armC,mul(sd,c.stemLen));
   let sti=null, grip, lev=null, pad=null, ext0=null, extD=null;
   if(S.bar==="drop"){
     /* Griffpunkt = Mulde auf der Hood-Oberseite. Standardneigung des Hoods 20°, der Bremsgriffwinkel kommt dazu.
@@ -2122,6 +2124,7 @@ function partsForBrand(t,all,showAll,cur){
 }
 const barsForBrand=all=>partsForBrand("bars",all,S.barAll,S.compSel.bar);
 function fillCompSelects(){
+  try{ S.comp.barTop=barIsTop(S.compSel&&S.compSel.bar?FIT.lists.bars.find(x=>x.name===S.compSel.bar):null); }catch(e){}   // Doppeldecker-Lenker auch für schon ausgewählte Teile
   const L=FIT.lists, nv=x=>isFinite(x)?x:"–", o=(arr,cur,fmt)=>`<option value="">Werte manuell eingeben</option>`+arr.map(x=>`<option value="${esc(x.name)}"${x.name===cur?" selected":""}>${esc(x.name)} · ${fmt(x)}</option>`).join("")+`<option value="__add">+ Bauteil hinzufügen …</option>`;
   const bars=barsForBrand(L.bars), bn=document.getElementById("barBrandNote"), ba=document.getElementById("barAll");
   if(ba) ba.checked=!!S.barAll;
@@ -2177,9 +2180,11 @@ function renderMissing(){
   });
 }
 function syncComp(){ fillCompSelects(); syncCompFields(); if(syncCompExtra) syncCompExtra(); if(syncCleat) syncCleat(); if(syncCompCleat) syncCompCleat(); renderCompCleat(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); if(syncBikeCap) syncBikeCap(); document.getElementById("barSel").value=S.bar; }
+/* Lenker oben am Cockpit: ausdrücklich so angelegt oder integriertes Cockpit mit Bauhöhe über 60 mm (normale Klemmungen sind 30–60 mm) */
+function barIsTop(b){ return !!(b&&(b.top||isFinite(b.angle)&&isFinite(b.height)&&b.height>60)); }
 function onPick(kind,name){
   const L=FIT.lists, c=S.comp; S.compSel[kind]=name;
-  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
+  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
   if(kind==="stem"){ const b=L.stems.find(x=>x.name===name); if(b){ if(isFinite(b.angle)) c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; } }
   if(kind==="lever"){ const b=L.levers.find(x=>x.name===name); if(b) c.leverReach=b.reach; }
   if(kind==="pedal"){ const b=L.pedals.find(x=>x.name===name); if(b) c.pedalStack=b.stack; }
@@ -3769,7 +3774,7 @@ function openAddPart(pk,boxId="suAddBox",onDone=null,tOverride=null){
     <label class="f" for="pa_name">Bezeichnung</label><input class="bfi" id="pa_name" placeholder="z. B. Hersteller und Modell">
     ${F.fields.map(([k,l])=>`<label class="f" for="pa_${k}">${l}</label><input class="bfi" id="pa_${k}" inputmode="decimal">`).join("")}
     ${F.integ?`<label class="toggle" style="margin-top:10px"><input type="checkbox" id="pa_integ"> Integriertes Cockpit (Lenker mit Vorbau)</label>
-      <div id="pa_integbox" hidden><label class="f" for="pa_angle">Vorbauwinkel (°)</label><input class="bfi" id="pa_angle" inputmode="decimal"><label class="f" for="pa_height">Vorbauhöhe / Klemmung (mm)</label><input class="bfi" id="pa_height" inputmode="decimal"></div>`:""}
+      <div id="pa_integbox" hidden><label class="f" for="pa_angle">Vorbauwinkel (°)</label><input class="bfi" id="pa_angle" inputmode="decimal"><label class="f" for="pa_height">Vorbauhöhe / Klemmung (mm)</label><input class="bfi" id="pa_height" inputmode="decimal"><label class="toggle" style="margin-top:8px;white-space:normal"><input type="checkbox" id="pa_top"> Lenker sitzt oben am Cockpit (z. B. Doppeldecker / Hover Bar)</label></div>`:""}
     <div class="row" style="margin-top:10px"><button class="btn small" id="pa_save">Speichern und auswählen</button><button class="btn ghost small" id="pa_cancel">Abbrechen</button></div>
     <p class="note warn" id="pa_err"></p></div>`;
   if(F.integ) $("pa_integ").onchange=e=>{ $("pa_integbox").hidden=!e.target.checked; };
@@ -3789,7 +3794,7 @@ function savePart(){
       for(const [k,l] of F.fields){ const x=num($("pa_"+k).value); if(!isFinite(x)){ err.textContent=`Bitte „${l}“ als Zahl eingeben.`; return; } part[k]=x; }
       if(F.integ&&$("pa_integ").checked){ const a=num($("pa_angle").value), hh=num($("pa_height").value);
         if(!isFinite(a)||!isFinite(hh)){ err.textContent="Bitte Vorbauwinkel und -höhe des integrierten Cockpits eingeben."; return; }
-        part.angle=a; part.height=hh; }
+        part.angle=a; part.height=hh; if($("pa_top")&&$("pa_top").checked) part.top=true; }
     }
     S.customParts=S.customParts||{}; (S.customParts[t]=S.customParts[t]||[]).push(part);
     mergeCustomParts();
