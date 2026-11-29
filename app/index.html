@@ -872,7 +872,7 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
   try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
 /* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
 let CFG_DEF=null;
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 function cfgV(k){ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
@@ -894,8 +894,9 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("sd1","Grün bis","SD",0.1,"Abweichung von der Norm in Streuungen (SD) bei gleicher Größe und gleichem Geschlecht")}${num("sd2","Gelb bis","SD",0.1,"darüber rot")}
     </div>
     <div class="suh" style="margin-top:14px">Je Radart</div>
-    <div class="bmwrap"><table class="bmtab"><thead><tr><th></th><th>Standardschuh</th><th>Vorbauwinkel für den Vorschlag (°)${ib("Diese Winkel darf der Vorschlag ausprobieren, wenn kein Vorbau gewählt ist (zusätzlich zum Standard-Vorbauwinkel). Mit Komma trennen, z. B. −17, −6, 0, 6.")}</th></tr></thead><tbody>
+    <div class="bmwrap"><table class="bmtab"><thead><tr><th></th><th>Standardschuh</th><th>Standard-Vorbauwinkel (°)${ib("Winkel, wenn kein Vorbau gewählt ist – Grundlage für Vorschlag, Größenempfehlung und neue Fittings")}</th><th>Weitere Vorbauwinkel für den Vorschlag (°)${ib("Diese Winkel darf der Vorschlag zusätzlich zum Standard-Vorbauwinkel ausprobieren, wenn kein Vorbau gewählt ist – nur wenn sie den Griff deutlich näher an die Idealposition bringen. Mit Komma trennen, z. B. −17, −6, 0, 6.")}</th></tr></thead><tbody>
       ${Object.keys(BTYPES).map(bt=>`<tr><th>${esc(BTYPES[bt])}</th><td><select class="bfi" data-cfgshoe="${bt}" style="min-width:150px">${shoes.map(x=>`<option value="${esc(x.name)}"${x.name===SHOE_DEF[bt]?" selected":""}>${esc(x.name)} · ${x.sole} mm</option>`).join("")}</select></td>
+        <td><input class="bfi" type="number" step="1" data-cfgstema="${bt}" value="${stemAngleStd(bt)}" style="max-width:80px"></td>
         <td><input class="bfi" data-cfgang="${bt}" value="${esc(STEM_ANGLES_T[bt].join(", "))}" style="min-width:240px"></td></tr>`).join("")}
     </tbody></table></div>
     <div class="suh" style="margin-top:14px">Info-Texte (i-Buttons)</div>
@@ -908,6 +909,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     box.querySelectorAll("[data-cfg]").forEach(i=>{ const k=i.dataset.cfg, x=num2(i.value); if(isFinite(x)&&x!==D[k]) Cn[k]=x; });
     if((Cn.sd2??D.sd2)<=(Cn.sd1??D.sd1)) err.push("„Gelb bis“ muss größer als „Grün bis“ sein.");
     box.querySelectorAll("[data-cfgshoe]").forEach(s=>{ if(s.value&&s.value!==D.shoe[s.dataset.cfgshoe]) (Cn.shoe=Cn.shoe||{})[s.dataset.cfgshoe]=s.value; });
+    box.querySelectorAll("[data-cfgstema]").forEach(i=>{ const bt=i.dataset.cfgstema, x=num2(i.value); if(!isFinite(x)||Math.abs(x)>45){ err.push(`Standard-Vorbauwinkel ${BTYPES[bt]}: Zahl zwischen −45 und 45.`); return; } if(x!==D.stemA[bt]) (Cn.stemA=Cn.stemA||{})[bt]=x; });
     box.querySelectorAll("[data-cfgang]").forEach(i=>{ const a=i.value.replace(/[−–]/g,"-").split(/[;,\s]+/).filter(Boolean).map(Number); if(a.some(x=>!isFinite(x)||Math.abs(x)>45)){ err.push(`Vorbauwinkel ${BTYPES[i.dataset.cfgang]}: nur Zahlen zwischen −45 und 45.`); return; }
       if(a.length&&a.join(",")!==D.angles[i.dataset.cfgang].join(",")) (Cn.angles=Cn.angles||{})[i.dataset.cfgang]=a; });
     const T={...(C.tips||{})}; box.querySelectorAll("[data-tipk]").forEach(t=>{ const k=t.dataset.tipk, v=t.value.trim(); if(v&&v!==t.dataset.def) T[k]=v; else delete T[k]; }); if(Object.keys(T).length) Cn.tips=T;
@@ -915,7 +917,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
   const num2=v=>Number(String(v).replace(",","."));
   /* jede Änderung sofort als Grundwert übernehmen und zentral speichern */
   const autoSave=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); };
-  box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgang],[data-tipk]")) autoSave(); });
+  box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgstema],[data-cfgang],[data-tipk]")) autoSave(); });
   const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
     document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
       const txt=el=>{ if(!el) return ""; const c=el.cloneNode(true); c.querySelectorAll(".infoBtn,input,select,textarea,button").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim(); };   // ohne das „i“ des Buttons
@@ -1773,7 +1775,7 @@ const stemIdeal=()=>STEM_BY_STYLE[S.person&&S.person.style]||105;
 const SPACER_BY_STYLE={comfort:25,endurance:20,sportlich:15,ambitioniert:10,professional:5};   // übliche Spacerhöhe je Sitzposition (mm)
 const spacerIdeal=()=>{ const v=SPACER_BY_STYLE[S.person&&S.person.style]; return isFinite(v)?v:15; };
 /* Cockpit-Grundwerte für Vorschlag und Größenempfehlung – im Admin je Radart einstellbar */
-const stemAngleStd=bt=>{ try{ const v=fitmOf(bt,"sugStemA"); if(isFinite(v)) return v; }catch(e){} return STEM_ANGLE_T[bt]; };
+const stemAngleStd=bt=>{ try{ const v=((S.modelStd&&S.modelStd.cfg&&S.modelStd.cfg.stemA)||{})[bt]; if(v!==undefined&&v!==null&&v!==""&&isFinite(+v)) return +v; }catch(e){} return STEM_ANGLE_T[bt]; };   // Grundeinstellungen → Standard-Vorbauwinkel
 const stemRange=bt=>{ try{ const a=fitmOf(bt,"sugStemMin"), b=fitmOf(bt,"sugStemMax"); if(isFinite(a)&&isFinite(b)&&b>=a) return [a,b]; }catch(e){} return STEM_RANGE_T[bt]; };
 const stemStep=bt=>{ try{ const v=fitmOf(bt,"sugStemStep"); if(isFinite(v)&&v>=1) return v; }catch(e){} return 10; };
 const spStep=bt=>{ try{ const v=fitmOf(bt,"sugSpStep"); if(isFinite(v)&&v>=1) return v; }catch(e){} return 5; };
@@ -2370,7 +2372,6 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ...DISC_T.tri.map(([k,l,o])=>["disc_tri_"+k,"Disziplin Triathlon",l+": Rückenwinkel","°",o,0.5,k==="kurz"?"wird zum Rückenwinkel-Ziel der Sitzposition addiert (+ = aufrechter)":""]),
   ...DISC_T.mtb.map(([k,l,o])=>["disc_mtb_"+k,"Disziplin MTB",l+": Rückenwinkel","°",o,0.5,k==="xc"?"wird zum Rückenwinkel-Ziel der Sitzposition addiert (+ = aufrechter)":""]),
   ["expoShiftMtb","Radart","MTB: Stützenauszug verschieben","mm",80,5,"kurze Sitzrohre (Dropper): Grenzen und Ziel des Auszugs liegen um diesen Wert höher"],
-  ["sugStemA","Vorschlag Cockpit","Standard-Vorbauwinkel","°",-6,1,"Winkel, wenn kein Vorbau gewählt ist; andere Winkel schlägt die App nur vor, wenn sie den Griff deutlich näher an die Idealposition bringen"],
   ["sugStemMin","Vorschlag Cockpit","Kürzester Vorbau","mm",60,5,"Suchbereich der Vorbaulänge für Vorschlag und Größenempfehlung"],
   ["sugStemMax","Vorschlag Cockpit","Längster Vorbau","mm",140,5,""],
   ["sugStemStep","Vorschlag Cockpit","Vorbaulänge in Schritten von","mm",10,1,"z. B. 10 (übliche Vorbaulängen) oder 5"],
