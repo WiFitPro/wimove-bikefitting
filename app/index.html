@@ -883,9 +883,9 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf();
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
 function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
-  const num=(k,l,u,st,expl)=>`<label for="cfg_${k}">${esc(l)}${expl?ib(expl):""}</label><div class="fitmIn"><input class="bfi" type="number" step="${st}" id="cfg_${k}" data-cfg="${k}" value="${cfgV(k)}" style="max-width:90px"><span class="note" style="margin:0">${u}</span><small class="src">${isFinite(+C[k])&&C[k]!==""?'<span class="edit">geändert</span>':"Standard"}</small></div>`;
+  const num=(k,l,u,st,expl)=>`<label for="cfg_${k}">${esc(l)}${expl?ib(expl):""}</label><div class="fitmIn"><input class="bfi" type="number" step="${st}" id="cfg_${k}" data-cfg="${k}" value="${cfgV(k)}" style="max-width:90px"><span class="note" style="margin:0">${u}</span></div>`;
   const shoes=((FIT.lists||{}).shoes||[]);
-  box.innerHTML=`<p class="note info" style="margin-top:0">Werte, die bisher fest im Programm standen. „Speichern“ legt sie zentral ab – sie gelten dann für alle, die die App öffnen.</p>
+  box.innerHTML=`<p class="note info" style="margin-top:0">Werte, die bisher fest im Programm standen. Jede Änderung gilt sofort als Grundwert der App – zentral gespeichert für alle, die die App öffnen.</p>
     <div class="fitmGrid"><div class="suh">Startwerte der Bauteile</div>
       ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
       ${num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)}${num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
@@ -899,11 +899,11 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
         <td><input class="bfi" data-cfgang="${bt}" value="${esc(STEM_ANGLES_T[bt].join(", "))}" style="min-width:240px"></td></tr>`).join("")}
     </tbody></table></div>
     <div class="suh" style="margin-top:14px">Info-Texte (i-Buttons)</div>
-    <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Leer lassen = Standardtext.</p>
+    <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Feld leeren = ursprünglicher Text.</p>
     <div class="row"><input class="bfi" id="cfgTipQ" placeholder="Suchen …" style="max-width:260px"><button class="btn ghost small" type="button" id="cfgTipLoad">Info-Texte anzeigen</button></div><div id="cfgTips"></div>
-    <div class="row" style="margin-top:12px"><button class="btn small" type="button" id="cfgSave">Speichern</button><button class="btn ghost small" type="button" id="cfgReset">Auf App-Grundwerte zurücksetzen</button></div><p class="note" id="cfgNote"></p>`;
-  const store=Cn=>{ S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); save(); applyCfg(); renderCfg(); try{ applyShoeDef(); fillCompSelects(); syncComp(); render(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
-    factorySave().then(ok=>{ const n2=$("cfgNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"In diesem Browser gespeichert; zentral nicht möglich (App angemeldet öffnen und erneut speichern)."; }); };
+    <p class="note" id="cfgNote"></p>`;
+  const store=Cn=>{ S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); save(); applyCfg(); try{ applyShoeDef(); fillCompSelects(); syncComp(); render(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
+    factorySave().then(ok=>{ const n2=$("cfgNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich. Bitte die App angemeldet öffnen und den Wert dort ändern."; }); };
   const collect=()=>{ const Cn={}, err=[];
     box.querySelectorAll("[data-cfg]").forEach(i=>{ const k=i.dataset.cfg, x=num2(i.value); if(isFinite(x)&&x!==D[k]) Cn[k]=x; });
     if((Cn.sd2??D.sd2)<=(Cn.sd1??D.sd1)) err.push("„Gelb bis“ muss größer als „Grün bis“ sein.");
@@ -913,8 +913,9 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     const T={...(C.tips||{})}; box.querySelectorAll("[data-tipk]").forEach(t=>{ const k=t.dataset.tipk, v=t.value.trim(); if(v&&v!==t.dataset.def) T[k]=v; else delete T[k]; }); if(Object.keys(T).length) Cn.tips=T;
     return {Cn,err}; };
   const num2=v=>Number(String(v).replace(",","."));
-  $("cfgSave").onclick=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); };
-  $("cfgReset").onclick=()=>store({});
+  /* jede Änderung sofort als Grundwert übernehmen und zentral speichern */
+  const autoSave=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); };
+  box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgang],[data-tipk]")) autoSave(); });
   const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
     document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
       const ctx=(b.closest("label,h2,h3,summary,.lbl,.param,.suh,th")||b.parentElement||{}).textContent||""; seen.set(k,{t,ctx:ctx.replace(/\bi\b/g,"").replace(/\s+/g," ").trim().slice(0,70)}); });
@@ -922,13 +923,12 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     $("cfgTips").innerHTML=list.length?list.map(([k,o])=>`<div style="margin:10px 0"><label class="f" style="margin:0 0 4px">${esc(o.ctx||"(ohne Beschriftung)")}</label><textarea class="bfi" rows="3" data-tipk="${k}" data-def="${esc(o.t)}" placeholder="${esc(o.t)}" style="width:100%;max-width:none">${esc((C.tips||{})[k]||o.t)}</textarea></div>`).join(""):`<p class="note">Keine Info-Texte gefunden.</p>`; };
   $("cfgTipLoad").onclick=showTips; $("cfgTipQ").oninput=()=>{ if($("cfgTips").innerHTML) showTips(); }; }
 function renderBtNames(){ const box=document.getElementById("admBtNamesBox"); if(!box) return;
-  box.innerHTML=`<p class="note info" style="margin-top:0">Namen der Radkategorien auf der Startseite, im Menü, im Admin-Tab und im Report. Leeres Feld = Standardname.</p><div class="fitmGrid">`+
+  box.innerHTML=`<p class="note info" style="margin-top:0">Namen der Radkategorien auf der Startseite, im Menü, im Admin-Tab und im Report. Änderungen gelten sofort. Feld leeren = ursprünglicher Name.</p><div class="fitmGrid">`+
     Object.keys(BTYPES_DEF).map(k=>`<label for="btn_${k}">${esc(BTYPES_DEF[k])}</label><div class="fitmIn"><input class="bfi" id="btn_${k}" data-btn="${k}" value="${esc(BTYPES[k])}" style="max-width:220px"></div>`).join("")+
-    `</div><div class="row" style="margin-top:10px"><button class="btn small" type="button" id="btnSave">Speichern</button><button class="btn ghost small" type="button" id="btnReset">Standardnamen</button></div><p class="note" id="btnNote"></p>`;
+    `</div><p class="note" id="btnNote"></p>`;
   const store=L=>{ S.modelStd=S.modelStd||{}; if(Object.keys(L).length) S.modelStd.btLabels=L; else delete S.modelStd.btLabels; S.modelStdAt=Date.now(); save(); applyBtLabels(); const n=$("btnNote"); if(n) n.textContent="Speichere …";
-    factorySave().then(ok=>{ const n2=$("btnNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"In diesem Browser gespeichert; zentral nicht möglich (App angemeldet öffnen und erneut speichern)."; }); };
-  $("btnSave").onclick=()=>{ const L={}; box.querySelectorAll("[data-btn]").forEach(i=>{ const v=i.value.trim(); if(v&&v!==BTYPES_DEF[i.dataset.btn]) L[i.dataset.btn]=v.slice(0,40); }); store(L); };
-  $("btnReset").onclick=()=>store({}); }   // Gravel ist eine eigene Radart mit eigenen Einstellungen
+    factorySave().then(ok=>{ const n2=$("btnNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich. Bitte die App angemeldet öffnen und den Wert dort ändern."; }); };
+  box.querySelectorAll("[data-btn]").forEach(i=>i.onchange=()=>{ const L={}; box.querySelectorAll("[data-btn]").forEach(j=>{ const v=j.value.trim(); if(v&&v!==BTYPES_DEF[j.dataset.btn]) L[j.dataset.btn]=v.slice(0,40); }); store(L); }); }   // Änderung gilt sofort   // Gravel ist eine eigene Radart mit eigenen Einstellungen
 const btype=()=>BTYPES[S.btype]?S.btype:"road";
 const barForType=bt=>bt==="tri"?"aero":bt==="mtb"?"flat":"drop";
 /* Richtwerte je Fahrstil für Triathlon (Aeroposition auf den Armpads) und Mountainbike (aufrechter, Ellbogen stärker gebeugt) */
