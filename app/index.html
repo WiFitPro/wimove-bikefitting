@@ -1472,8 +1472,8 @@ function bikeSVG(v,g,c){
     s+=`<path d="M${P(pt(0,26))} L${P(pt(1,24))} L${P(pt(1,-26))} L${P(pt(0,-26))} Z" fill="${F}"/>`;
     { /* markanter Übergang Sitzrohr–Oberrohr: das Oberrohr läuft hinten über das Sitzrohr hinaus und bildet mit ihm eine kantige Spitze */
       const tu=unit(sub(g.ttFront,g.ttRear)), tn0={x:-tu.y,y:tu.x}, tup=tn0.y>0?tn0:mul(tn0,-1), J=g.ttRear;
-      const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), p2=add(add(J,mul(bk,46)),mul(tup,W.tt/2+22)), p3=add(J,mul(bk,58)), p4=pt(0.66,-30), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));
-      s+=`<path d="M${P(p1)} L${P(p2)} L${P(p3)} Q${P(add(p3,mul(su,-40)))} ${P(p4)} L${P(p5)} Z" fill="${F}"/>`; } }
+      const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), p2=add(add(J,mul(bk,26)),mul(tup,W.tt/2)), p3=pt(0.64,26), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));
+      s+=`<path d="M${P(p1)} L${P(p2)} L${P(pt(0.64,-26))} L${P(p3)} Q${P(add(J,add(mul(tu,40),mul(tup,-W.tt))))} ${P(p5)} Z" fill="${F}"/>`; } }   /* nur nach vorn ausgeformt, keine Beule nach hinten */
   if(bt==="tri") s+=line({x:0,y:0},g.dtFront,W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
@@ -1523,8 +1523,9 @@ function bikeSVG(v,g,c){
     }
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
-    s+=`<path d="M${P(add(b,{x:-10,y:9}))} L${P(add(b,{x:150,y:4}))} Q${P(add(b,{x:164,y:2}))} ${P(add(b,{x:164,y:-6}))} Q${P(add(b,{x:162,y:-12}))} ${P(add(b,{x:148,y:-10}))} L${P(add(b,{x:-10,y:-7}))} Z" fill="${Pt}"/>`+circ(b,15,Pt,0,Pt)   /* Flügel-Basislenker waagerecht nach vorn */
-      +`<path d="M${P(add(b,{x:150,y:-6}))} Q${P(add(b,{x:176,y:-30}))} ${P(add(b,{x:174,y:-74}))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(add(b,{x:152,y:-4}),7,Pt,0,Pt);   /* Bremshebel am Lenkerende */
+    { const fw=g.sd&&g.sd.x>0?g.sd:{x:1,y:0}, up0={x:-fw.y,y:fw.x}, up=up0.y>0?up0:mul(up0,-1), B=(x,y)=>add(add(b,mul(fw,x)),mul(up,y));   /* Basislenker im Winkel des Vorbaus */
+      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-11))} ${P(B(148,-9))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+circ(b,15,Pt,0,Pt)
+        +`<path d="M${P(B(152,-6))} Q${P(B(152,-34))} ${P(B(108,-66))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const top={x:b.x,y:g.pad.y-14}; s+=line(add(b,{x:0,y:6}),top,18,Pt);
       if(Math.abs(g.pad.x-b.x)>2) s+=line({x:Math.min(top.x,g.pad.x)-10,y:top.y},{x:Math.max(top.x,g.pad.x)+10,y:top.y},10,Pt); }
@@ -1542,7 +1543,7 @@ function bikeSVG(v,g,c){
     s+=limbShape(a0,a1,18,22,"band",0,0,F)+circ(a0,18,F,0,F); }   // Oberrohr-Box hinter dem Vorbau
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
   s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
-  if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`+`<line x1="${r1(sp.x+84)}" y1="${r1(-(sp.y-4))}" x2="${r1(sp.x+111)}" y2="${r1(-(sp.y-4))}" stroke="var(--paper)" stroke-width="3"/>`;   /* Triathlon-Sattel: kurz, breite geteilte Nase */
+  if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
   else s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
   return s;
 }
