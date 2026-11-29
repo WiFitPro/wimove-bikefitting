@@ -1850,14 +1850,15 @@ function suggest(){
     frameHint=msg.join(" · "); }
   const parts={setback:Math.round(sb),saddleH:Math.round(sh),stemLen:best.L,spacer:best.sp,stemAngle:best.sa};
   if(aero&&best.ps!=null) parts.padStack=best.ps;
-  /* Triathlon: Extensions-Winkel so, dass der Unterarm (Ellbogen auf dem Pad → Hand auf der Extension) den Zielwinkel hat */
-  let forearm=NaN; if(aero){ const tgt=foreTarget(bt), cB={...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,...(best.ps==null?{}:{padStack:best.ps})}; let bE=null;
-    for(let e=-5;e<=45;e+=1){ try{ const cc={...cB,extAngle:e}, gg=compute(vals,cc), R=riderPose(gg,cc,Bx,90), fa=degs(Math.atan2(R.hand.y-R.elbow.y,R.hand.x-R.elbow.x)), d=Math.abs(fa-tgt);
+  /* Triathlon: Extensions-Winkel so, dass der Ellbogenwinkel (Ellbogen auf dem Pad, Hand auf der Extension) den Richtwert trifft */
+  let forearm=NaN; if(aero){ const tgt=T.elbow, cB={...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,...(best.ps==null?{}:{padStack:best.ps})}; let bE=null;
+    for(let e=-5;e<=45;e+=1){ try{ const cc={...cB,extAngle:e}, gg=compute(vals,cc), R=riderPose(gg,cc,Bx,90), fa=jointAngles(R).elbow, d=Math.abs(fa-tgt);
       if(isFinite(fa)&&(!bE||d<bE.d-1e-9)) bE={e,fa,d}; }catch(err){} }
     if(bE){ parts.extAngle=bE.e; forearm=bE.fa; } }
   const sy=Math.sqrt(sh*sh-sb*sb);
   const val={sb,sh,sy,saRef,gt:best.grip,grip:best.grip,parts,back:best.back,backTarget:back,cost:best.cost,ideal,idealStd,frameHint,forearm,
     ev:evalPos({x:-sb,y:sy},best.grip,best.back)};
+  if(aero&&isFinite(forearm)&&val.ev) val.ev={...val.ev,elbow:forearm};   // Ellbogen mit dem vorgeschlagenen Extensions-Winkel
   sugCache={key,val}; return val;
 }
 /* Winkel für eine beliebige Sattel-/Griffposition (Koordinaten ab Tretlager) mit den aktuellen Bauteilen */
@@ -1908,7 +1909,7 @@ function renderSug(){
   const sh=p=>Math.hypot(p.sx,p.sy), drop=p=>p.sy-p.gy, dist=p=>Math.hypot(p.sy-p.gy,p.sx+p.gx);
   const rows=[["Sattel X (hinter Tretlager)",p=>p.sx,"mm"],["Sattel Y (über Tretlager)",p=>p.sy,"mm"],["Sattelhöhe",sh,"mm"],[gripLbl()+" X (vor Tretlager)",p=>p.gx,"mm"],[gripLbl()+" Y (über Tretlager)",p=>p.gy,"mm"],
     ["Sattelüberhöhung",drop,"mm"],["Abstand Sattel–"+gripLbl(),dist,"mm"],["Lenkerbreite"+(btype()==="mtb"?" (nach Körpergröße)":" (nach Schulterbreite)"),p=>p.bw,"mm"],["Kurbellänge (nach Schrittlänge)",p=>p.crank,"mm1"],
-    ["Knie gestreckt",p=>p.kneeMax,"°"],["Knielot (3 Uhr)",p=>p.kops,"mm"],["Hüfte geschlossen",p=>p.hipMin,"°"],["Rücken",p=>p.back,"°"],["Schulter",p=>p.shoulder,"°"],["Ellbogen",p=>p.elbow,"°"],...(S.bar==="aero"?[["Extensions-Winkel",p=>p.ext,"°"],["Unterarm-Winkel",p=>p.fore,"°"]]:[])];
+    ["Knie gestreckt",p=>p.kneeMax,"°"],["Knielot (3 Uhr)",p=>p.kops,"mm"],["Hüfte geschlossen",p=>p.hipMin,"°"],["Rücken",p=>p.back,"°"],["Schulter",p=>p.shoulder,"°"],["Ellbogen",p=>p.elbow,"°"],...(S.bar==="aero"?[["Extensions-Winkel",p=>p.ext,"°"]]:[])];
   /* Ideal: nur aus Messwerten und Fahrstil (gleich für jedes Rad); Vorschlag: mit diesem Rahmen und den verfügbaren Teilen erreichbar */
   const Tg=sugT(), RI=r.idealStd, I=RI?{sx:RI.sb,sy:RI.sy,gx:RI.gx,gy:RI.gy,kneeMax:Tg.knee,kops:Tg.kops,hipMin:NaN,back:RI.J&&!RI.exact?RI.J.back:r.backTarget,shoulder:RI.J&&!RI.exact?RI.J.shoulder:Tg.shoulder,elbow:RI.J&&!RI.exact?RI.J.elbow:Tg.elbow,bw:BW,crank:RI.crank}:null;
   /* Hinweis, wenn die Zielwinkel nicht alle zugleich erreichbar sind */
@@ -1924,7 +1925,7 @@ function renderSug(){
   const P2=r.parts;
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
-    const ca=crankAdvice(), tip=`Bauteile für den Vorschlag: Sattelhöhe ${shWithCrank(P2.saddleH)} mm, Versatz ${P2.setback} mm, Vorbau ${P2.stemLen} mm mit ${P2.stemAngle}°, Spacer ${P2.spacer} mm${isFinite(P2.padStack)?`, Armpad-Höhe ${P2.padStack} mm`:""}${isFinite(P2.extAngle)?`, Extensions-Winkel ${P2.extAngle}° (Unterarm ${Math.round(r.forearm)}°, Ziel ${foreTarget(btype())}°)`:""}. `+
+    const ca=crankAdvice(), tip=`Bauteile für den Vorschlag: Sattelhöhe ${shWithCrank(P2.saddleH)} mm, Versatz ${P2.setback} mm, Vorbau ${P2.stemLen} mm mit ${P2.stemAngle}°, Spacer ${P2.spacer} mm${isFinite(P2.padStack)?`, Armpad-Höhe ${P2.padStack} mm`:""}${isFinite(P2.extAngle)?`, Extensions-Winkel ${P2.extAngle}° (Ellbogen ${Math.round(r.forearm)}°, Richtwert ${T.elbow}°)`:""}. `+
       `${S.bar==="aero"?"Mit dem Ellbogen auf dem Armpad":`Bei Ellbogen ${T.elbow}°`} ergibt das einen Rückenwinkel von ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und einen Schulterwinkel von ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°).\n`+
       `Vorschlag für ${cb?`${cb.b} ${cb.m} ${cb.s}`:"–"} (Stack ${Math.round(vals.stack)} / Reach ${Math.round(vals.reach)} mm, Sitzwinkel ${(Math.round(vals.sta*10)/10).toLocaleString("de-DE")}°). Sattelhöhe und -versatz hängen nur von Körper, Kurbel, Pedal und Schuh ab; der Rahmen bestimmt Vorbau und Spacer.`;
     { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } }
@@ -2377,7 +2378,6 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["sugStemStep","Vorschlag Cockpit","Vorbaulänge in Schritten von","mm",10,1,"z. B. 10 (übliche Vorbaulängen) oder 5"],
   ["sugSpMax","Vorschlag Cockpit","Spacer höchstens","mm",50,5,""],
   ["sugSpStep","Vorschlag Cockpit","Spacer in Schritten von","mm",5,1,"z. B. 5 oder 2,5 (mit dünnen Spacern)"],
-  ["sugForearm","Vorschlag Triathlon","Unterarm-Winkel (Ziel)","°",10,1,"Anstieg des Unterarms vom Ellbogen auf dem Armpad zur Hand auf der Extension; danach wählt der Vorschlag den Extensions-Winkel (0° = waagerecht)"],
   ["green","Farben","Grün bis Score","",1.3,0.1,"darunter: passt"],
   ["orange","Farben","Orange bis Score","",3,0.1,"darunter: bedingt, ab hier rot; die beste Größe unter diesem Wert ist immer grün"]];
 const FITM={}; for(const d of FITM_DEF) FITM[d[0]]=d[4];
