@@ -577,7 +577,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section><div id="compParams"></div></section>
       <div id="compCleatWrap"><h3>Cleats</h3><div id="compCleatPct"></div><div id="compCleat"></div></div>
       <details class="acc adminOnly" id="pmDetails"><summary>Teile verwalten</summary><p class="note info" style="margin-top:0">Maße ändern, eigene Teile anlegen oder Teile entfernen. Änderungen gelten überall und bleiben dauerhaft gespeichert.</p><p class="note dbstat"></p><div id="pmBox"></div><div class="savebar" data-save="pm"><button class="btn" type="button">Speichern</button><p class="note"></p></div></details>
-      <details class="acc adminOnly" id="compModelDetails"><summary>Berechnung Lenkerbreite und Kurbellänge</summary><div id="compModelBox"></div></details>
+      <details class="acc adminOnly" id="compModelDetails"><summary>Vorschlag: Cockpit, Lenkerbreite und Kurbellänge</summary><div id="compModelBox"></div></details>
       <div id="compExtra" hidden></div>
     </div>
 
@@ -757,6 +757,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section><h2>Admin</h2><p class="note info" style="margin-top:0">Alle festgelegten Richtwerte und Modelle an einer Stelle. Änderungen gelten sofort für alle Fittings; mit „Modellwerte als Standard speichern“ (unten) als Werkseinstellung sichern. Jede Radart hat ihre eigene, unabhängige Einstellungsseite: Richtwerte, Disziplinen, Bewertungsmodell, Lenkerbreite und Kurbellänge. Gemeinsam für alle Radarten bleiben nur die Farben der Größenempfehlung.</p>
         <div class="btGroup" id="admBt" role="group" aria-label="Einstellungsseite der Radart" style="display:flex;margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
+      <details class="acc" id="admBtNames"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
       <details class="acc" id="admStyle"><summary>Richtwerte je Fahrstil</summary><div id="admStyleBox"></div></details>
       <details class="acc" id="admSeg"><summary>Personenmodell: Segmente und Haltung</summary><p class="note info" style="margin-top:0">Grundwerte des Körpermodells für diese Radart, getrennt für Männer und Frauen (z. B. Einsinken im Sattel, Sitzpunkt). Gelten für jede Person, solange bei ihr nichts anderes eingestellt ist (Feinwerte einer einzelnen Person: Tab Person → Segmente).</p><div id="admSegBox"></div><div id="admHaltBox"></div><div id="admCleatBox"></div></details>
       <div id="admMore"></div>
@@ -863,7 +864,19 @@ const PERS = [
 /* Standardwerte je Fahrstil: Rückenwinkel und Schulterwinkel (Zielwerte), Richtwertbereiche jeweils darum herum */
 const STYLE_STD={comfort:{back:48,shoulder:77,elbow:165},endurance:{back:46.5,shoulder:78.5,elbow:162},sportlich:{back:45,shoulder:80,elbow:160},ambitioniert:{back:43.5,shoulder:81.5,elbow:157},professional:{back:42,shoulder:83,elbow:155}};
 /* ================= Radart: Rennrad/Gravel, Triathlonrad, Mountainbike ================= */
-const BTYPES={road:"Rennrad",gravel:"Gravel",tri:"Triathlonrad",mtb:"Mountainbike"};   // Gravel ist eine eigene Radart mit eigenen Einstellungen
+const BTYPES={road:"Rennrad",gravel:"Gravel",tri:"Triathlonrad",mtb:"Mountainbike"}, BTYPES_DEF={...BTYPES};
+/* Namen der Radkategorien: im Admin-Tab änderbar, zentral gespeichert (settings/factory → btLabels) */
+function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(const k of Object.keys(BTYPES_DEF)) BTYPES[k]=String(L[k]||"").trim()||BTYPES_DEF[k];
+  document.querySelectorAll("#startTypes [data-bt],#btGroup [data-bt]").forEach(b=>{ if(BTYPES[b.dataset.bt]) b.textContent=BTYPES[b.dataset.bt]; });
+  try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
+function renderBtNames(){ const box=document.getElementById("admBtNamesBox"); if(!box) return;
+  box.innerHTML=`<p class="note info" style="margin-top:0">Namen der Radkategorien auf der Startseite, im Menü, im Admin-Tab und im Report. Leeres Feld = Standardname.</p><div class="fitmGrid">`+
+    Object.keys(BTYPES_DEF).map(k=>`<label for="btn_${k}">${esc(BTYPES_DEF[k])}</label><div class="fitmIn"><input class="bfi" id="btn_${k}" data-btn="${k}" value="${esc(BTYPES[k])}" style="max-width:220px"></div>`).join("")+
+    `</div><div class="row" style="margin-top:10px"><button class="btn small" type="button" id="btnSave">Speichern</button><button class="btn ghost small" type="button" id="btnReset">Standardnamen</button></div><p class="note" id="btnNote"></p>`;
+  const store=L=>{ S.modelStd=S.modelStd||{}; if(Object.keys(L).length) S.modelStd.btLabels=L; else delete S.modelStd.btLabels; S.modelStdAt=Date.now(); save(); applyBtLabels(); const n=$("btnNote"); if(n) n.textContent="Speichere …";
+    factorySave().then(ok=>{ const n2=$("btnNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"In diesem Browser gespeichert; zentral nicht möglich (App angemeldet öffnen und erneut speichern)."; }); };
+  $("btnSave").onclick=()=>{ const L={}; box.querySelectorAll("[data-btn]").forEach(i=>{ const v=i.value.trim(); if(v&&v!==BTYPES_DEF[i.dataset.btn]) L[i.dataset.btn]=v.slice(0,40); }); store(L); };
+  $("btnReset").onclick=()=>store({}); }   // Gravel ist eine eigene Radart mit eigenen Einstellungen
 const btype=()=>BTYPES[S.btype]?S.btype:"road";
 const barForType=bt=>bt==="tri"?"aero":bt==="mtb"?"flat":"drop";
 /* Richtwerte je Fahrstil für Triathlon (Aeroposition auf den Armpads) und Mountainbike (aufrechter, Ellbogen stärker gebeugt) */
@@ -901,7 +914,7 @@ function barWidthIdeal(){ const bt=btype(), P=S.person||{}, r20=x=>Math.round(x/
   if(bt==="mtb") return isFinite(P.height)&&P.height>0?cl(r20(P.height*fD*fS),640,840):760;
   if(bt==="tri") return isFinite(P.shoulderW)&&P.shoulderW>0?cl(r20(P.shoulderW*fD*fS),340,480):400;
   return isFinite(P.shoulderW)&&P.shoulderW>0?cl(r20(P.shoulderW*fD*fS),320,520):420; }
-const typeCompDef=c=>{ const bt=btype(); c.barWidth=barWidthIdeal(); c.stemAngle=STEM_ANGLE_T[bt]; c.barRise=bt==="mtb"?20:0; { const cs=centeredSetback(c.saddleH); c.setback=isFinite(cs)?cs:SETBACK_T[bt]; } if(bt!=="road"){ c.stemLen=stemIdeal(); c.spacer=spacerIdeal(); } return c; };   // Cockpit-Grundwerte je Radart
+const typeCompDef=c=>{ const bt=btype(); c.barWidth=barWidthIdeal(); c.stemAngle=stemAngleStd(bt); c.barRise=bt==="mtb"?20:0; { const cs=centeredSetback(c.saddleH); c.setback=isFinite(cs)?cs:SETBACK_T[bt]; } if(bt!=="road"){ c.stemLen=stemIdeal(); c.spacer=spacerIdeal(); } return c; };   // Cockpit-Grundwerte je Radart
 const STYLE_BACK=Object.fromEntries(Object.entries(STYLE_STD).map(([k,v])=>[k,[v.back-5,v.back+5]]));
 const styleShoulder=()=>(STYLE_STD[S.person&&S.person.style]||STYLE_STD.sportlich).shoulder;
 const styleElbow=()=>{ const v=(STYLE_STD[S.person&&S.person.style]||STYLE_STD.sportlich).elbow; return isFinite(v)?v:160; };   // Ellbogen-Ziel je Fahrstil (sportlicher = stärker angewinkelt)
@@ -1702,7 +1715,10 @@ const STEM_BY_STYLE={comfort:90,endurance:100,sportlich:105,ambitioniert:115,pro
 const stemIdeal=()=>STEM_BY_STYLE[S.person&&S.person.style]||105;
 const SPACER_BY_STYLE={comfort:25,endurance:20,sportlich:15,ambitioniert:10,professional:5};   // übliche Spacerhöhe je Sitzposition (mm)
 const spacerIdeal=()=>{ const v=SPACER_BY_STYLE[S.person&&S.person.style]; return isFinite(v)?v:15; };
-const SP_MAX=50;   // höchste Spacer-Höhe für Vorschlag und Anpassung ans Fadenkreuz (mm)
+/* Cockpit-Grundwerte für Vorschlag und Größenempfehlung – im Admin je Radart einstellbar */
+const stemAngleStd=bt=>{ try{ const v=fitmOf(bt,"sugStemA"); if(isFinite(v)) return v; }catch(e){} return STEM_ANGLE_T[bt]; };
+const stemRange=bt=>{ try{ const a=fitmOf(bt,"sugStemMin"), b=fitmOf(bt,"sugStemMax"); if(isFinite(a)&&isFinite(b)&&b>=a) return [a,b]; }catch(e){} return STEM_RANGE_T[bt]; };
+const spMax=()=>{ try{ const v=fitmOf(btype(),"sugSpMax"); if(isFinite(v)&&v>=0) return v; }catch(e){} return 50; };
 function suggest(){
   const B=body(), c0={...S.comp}, T=sugT();
   const back=isFinite(T.back)?T.back:styleBack();
@@ -1724,9 +1740,9 @@ function suggest(){
   const dt=aero?L1:Math.sqrt(L1*L1+L2*L2-2*L1*L2*Math.cos(rad(T.elbow)));   // Aero: Ellbogen liegt auf dem Pad
   const integ=(()=>{ const b=FIT.lists.bars.find(x=>x.name===S.compSel.bar); return !!(b&&isFinite(b.angle)); })();
   /* Vorbauwinkel: mit gewähltem Vorbau/Cockpit dessen Winkel, sonst Standard −6°; steilere Winkel nur wenn die Position es deutlich verlangt */
-  const saRef=(integ||S.compSel.stem)?c0.stemAngle:STEM_ANGLE_T[bt];
+  const saRef=(integ||S.compSel.stem)?c0.stemAngle:stemAngleStd(bt), SP_MAX=spMax();
   const angles=[...new Set([saRef,...((integ||S.compSel.stem||!personReady())?[]:STEM_ANGLES_T[bt])])],   // gewählter Vorbau/integriertes Cockpit: nur dessen Winkel; ohne Messwerte (Standardperson beim Öffnen): nur der Standardwinkel
-    SR=STEM_RANGE_T[bt], pads=aero?PAD_STACKS:[null];
+    SR=stemRange(bt), pads=aero?PAD_STACKS:[null];
   /* Idealposition (radunabhängig): Griffpunkt, an dem bei Ziel-Rückenwinkel auch Schulter- und Ellbogenwinkel genau den Zielwerten entsprechen */
   const idealGrid=(cc,sb,sh)=>{ let ideal=null; const seat={x:-sb,y:Math.sqrt(sh*sh-sb*sb)}, Bi={...B,backAngle:back,_back:back};
     const err=(x,y)=>{ try{ const R=riderPose({seat,grip:{x,y}},cc,Bi,90), J=jointAngles(R); return ((J.shoulder-T.shoulder))**2+((J.elbow-T.elbow)/(aero?50:1))**2+((J.back-back)*2)**2; }catch(e){ return 1e9; } };
@@ -1983,7 +1999,7 @@ function fitToTarget(){
   const c=S.comp;
   c.setback=Math.round(t.sx); c.saddleH=Math.round(Math.hypot(t.sx,t.sy));
   let best=null;
-  for(let L=60;L<=140;L+=10) for(let sp=0;sp<=SP_MAX;sp+=5){
+  const SPM=spMax(), SRF=stemRange(btype()); for(let L=SRF[0];L<=SRF[1];L+=10) for(let sp=0;sp<=SPM;sp+=5){
     const g=compute(vals,{...c,stemLen:L,spacer:sp}); const e=Math.hypot(g.grip.x-t.gx,g.grip.y-t.gy);
     if(!best||e<best.e-0.01) best={L,sp,e,dx:g.grip.x-t.gx,dy:g.grip.y-t.gy};
   }
@@ -2288,6 +2304,10 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ...DISC_T.tri.map(([k,l,o])=>["disc_tri_"+k,"Disziplin Triathlon",l+": Rückenwinkel","°",o,0.5,k==="kurz"?"wird zum Rückenwinkel-Ziel der Sitzposition addiert (+ = aufrechter)":""]),
   ...DISC_T.mtb.map(([k,l,o])=>["disc_mtb_"+k,"Disziplin MTB",l+": Rückenwinkel","°",o,0.5,k==="xc"?"wird zum Rückenwinkel-Ziel der Sitzposition addiert (+ = aufrechter)":""]),
   ["expoShiftMtb","Radart","MTB: Stützenauszug verschieben","mm",80,5,"kurze Sitzrohre (Dropper): Grenzen und Ziel des Auszugs liegen um diesen Wert höher"],
+  ["sugStemA","Vorschlag Cockpit","Standard-Vorbauwinkel","°",-6,1,"Winkel, wenn kein Vorbau gewählt ist; andere Winkel schlägt die App nur vor, wenn sie den Griff deutlich näher an die Idealposition bringen"],
+  ["sugStemMin","Vorschlag Cockpit","Kürzester Vorbau","mm",60,10,"Suchbereich der Vorbaulänge (10-mm-Stufen) für Vorschlag und Größenempfehlung"],
+  ["sugStemMax","Vorschlag Cockpit","Längster Vorbau","mm",140,10,""],
+  ["sugSpMax","Vorschlag Cockpit","Spacer höchstens","mm",50,5,"in 5-mm-Schritten"],
   ["green","Farben","Grün bis Score","",1.3,0.1,"darunter: passt"],
   ["orange","Farben","Orange bis Score","",3,0.1,"darunter: bedingt, ab hier rot; die beste Größe unter diesem Wert ist immer grün"]];
 const FITM={}; for(const d of FITM_DEF) FITM[d[0]]=d[4];
@@ -2328,7 +2348,9 @@ const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: st
 /* Jede Radart hat ihre eigenen Modellwerte (Schlüssel „radart__wert“); solange nicht eigens gesetzt, gilt der frühere gemeinsame Wert */
 const FITM_TYPED=new Set(FITM_DEF.filter(x=>x[1][0]!=="_"&&x[1]!=="Farben"&&!/^Disziplin/.test(x[1])).map(x=>x[0]));
 const fitmKeyT=(bt,k)=>FITM_TYPED.has(k)?bt+"__"+k:k;
-function fitmOf(bt,k){ const o=S.fitOv||{}, d=(S.modelStd&&S.modelStd.fitModel)||{}, x=FITM_DEF.find(e=>e[0]===k), def=x?x[4]:NaN, t=fitmKeyT(bt,k);
+const FITM_DEF_T={sugStemA:STEM_ANGLE_T,sugStemMin:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[0]])),sugStemMax:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[1]])),sugSpMax:{road:50,gravel:50,tri:50,mtb:50}};   // App-Grundwerte je Radart
+const fitmDefT=(bt,k)=>{ const t=FITM_DEF_T[k]; if(t&&isFinite(t[bt])) return t[bt]; const x=FITM_DEF.find(e=>e[0]===k); return x?x[4]:NaN; };
+function fitmOf(bt,k){ const o=S.fitOv||{}, d=(S.modelStd&&S.modelStd.fitModel)||{}, def=fitmDefT(bt,k), t=fitmKeyT(bt,k);
   return isFinite(o[t])?o[t]:isFinite(d[t])?d[t]:isFinite(o[k])?o[k]:isFinite(d[k])?d[k]:def; }
 function applyFitModel(){   // Reihenfolge: aktuelle Änderung > gespeicherte Werkseinstellung > App-Grundwerte
   const o=S.fitOv||{}, d=(S.modelStd&&S.modelStd.fitModel)||{}, pick=(k,def)=>isFinite(o[k])?o[k]:isFinite(d[k])?d[k]:def;
@@ -2349,7 +2371,7 @@ function applyFitModel(){   // Reihenfolge: aktuelle Änderung > gespeicherte We
 const fitModelKey=()=>JSON.stringify([FITM,STEM_BY_STYLE,SPACER_BY_STYLE,btype()]);
 function fitModelVals(){ const v={...FITM}; for(const k of FITM_TYPED){ delete v[k]; for(const bt of Object.keys(BTYPES)) v[bt+"__"+k]=fitmOf(bt,k); }   /* je Radart getrennt speichern */ for(const bt of Object.keys(BTYPES)) for(const st of Object.keys(STEM_FACTORY)){ v[kpT(bt)+"stem_"+st]=STEM_T[bt][st]; v[kpT(bt)+"spacer_"+st]=SPACER_T[bt][st]; } return v; }
 function fitModelChanged(){ sugCache.key=""; cmpFit={}; sizeFitCache.key=""; try{ updateSizeFit(); if(cmpSlots().some(x=>x.b)) fillCmp(); }catch(e){} try{ render(); }catch(e){} save(); }
-const COMP_FITM=["Lenkerbreite","Kurbellänge"];   // diese Gruppen stehen im Tab Bauteile, der Rest unter Rad
+const COMP_FITM=["Vorschlag Cockpit","Lenkerbreite","Kurbellänge"];   // diese Gruppen stehen im Tab Bauteile, der Rest unter Rad
 /* Tabelle im Tab Bauteile: Lenkerfaktor sowie Hüft- und Kniewinkel-Minimum (Kurbellänge) je Disziplin */
 function discCompTable(tag){   // Lenker-Faktor je Disziplin – Zeilen in der Gruppe „Lenkerbreite“
   const bt=admBt(), ref=bt==="mtb"?"Körpergröße":"Schulterbreite";
@@ -2362,7 +2384,7 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
   const bt=admBt(), kp=kpT(bt);
   const tag=k0=>{ const k=fitmKeyT(bt,k0); return S.fitOv&&isFinite(S.fitOv[k])?'<small class="src edit">geändert</small>':S.modelStd&&S.modelStd.fitModel&&isFinite(S.modelStd.fitModel[k])?'<small class="src">Standard</small>':''; };
   const inp=(k,v,st)=>`<input class="bfi" type="number" step="${st}" data-fitm="${fitmKeyT(bt,k)}" value="${v}" style="max-width:90px">`;
-  let h=note!==undefined?note:!full?`<p class="note info" style="margin-top:0">Grundlage für den Vorschlag von Lenkerbreite und Kurbellänge (Tab Sitzposition) und den Report.</p>`:`<p class="note info" style="margin-top:0">Für jede Größe wird zuerst die beste Position berechnet (${BTYPES[bt]}: Vorbau ${STEM_RANGE_T[bt][0]}–${STEM_RANGE_T[bt][1]} mm, Spacer 0–40 mm, Vorbauwinkel ${STEM_ANGLES_T[bt].map(a=>(a>0?"+":a<0?"−":"")+Math.abs(a)).join("/")}°${bt==="tri"?", Armpad-Höhe 30–130 mm":""}). Score = Strafpunkte + Feinabstimmung; die Größe mit dem niedrigsten Score ist die Empfehlung.</p>`;
+  let h=note!==undefined?note:!full?`<p class="note info" style="margin-top:0">Grundlage für den Vorschlag von Lenkerbreite und Kurbellänge (Tab Sitzposition) und den Report.</p>`:`<p class="note info" style="margin-top:0">Für jede Größe wird zuerst die beste Position berechnet (${BTYPES[bt]}: Vorbau ${stemRange(bt)[0]}–${stemRange(bt)[1]} mm, Spacer 0–40 mm, Vorbauwinkel ${STEM_ANGLES_T[bt].map(a=>(a>0?"+":a<0?"−":"")+Math.abs(a)).join("/")}°${bt==="tri"?", Armpad-Höhe 30–130 mm":""}). Score = Strafpunkte + Feinabstimmung; die Größe mit dem niedrigsten Score ist die Empfehlung.</p>`;
   let grp="";
   h+=`<div class="fitmGrid">`;
   for(const [k,g,lab,unit,def,step,expl] of FITM_DEF){ if(!filt(g)||g[0]==="_"||(g==="Radart"&&bt!=="mtb")) continue;
@@ -2375,13 +2397,13 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
     Object.keys(STEM_FACTORY).map(st=>`<span>${st}</span><div>${inp(kp+"stem_"+st,STEM_T[bt][st],5)}${tag(kp+"stem_"+st)||'<small class="src">&nbsp;</small>'}</div><div>${inp(kp+"spacer_"+st,SPACER_T[bt][st],5)}${tag(kp+"spacer_"+st)||'<small class="src">&nbsp;</small>'}</div>`).join("")+`</div>`;
   h+=`<div class="row" style="margin-top:10px"><button class="btn small" type="button" id="${pf}Save">Als Standard speichern</button><button class="btn ghost small" type="button" id="${pf}Reset">Auf App-Grundwerte zurücksetzen</button>${ib(`Änderungen wirken sofort${full?" auf die Größenempfehlung":" auf den Vorschlag"}. „Als Standard speichern“ macht sie zur Werkseinstellung für alle Geräte.`)}</div><p class="note" id="${pf}Note"></p>`;
   box.innerHTML=h;
-  box.querySelectorAll("[data-fitm]").forEach(el=>el.onchange=()=>{ const k=el.dataset.fitm, kb=k.replace(/^[a-z]+__/,""), x=num(el.value); if(!isFinite(x)||(x<0&&!/^disc_/.test(kb))||(/Per$|^soft/.test(kb)&&x<=0)){ renderFitModel(); return; }
+  box.querySelectorAll("[data-fitm]").forEach(el=>el.onchange=()=>{ const k=el.dataset.fitm, kb=k.replace(/^[a-z]+__/,""), x=num(el.value); if(!isFinite(x)||(x<0&&!/^disc_|^sugStemA$/.test(kb))||(/Per$|^soft/.test(kb)&&x<=0)){ renderFitModel(); return; }
     (S.fitOv=S.fitOv||{})[k]=x; applyFitModel(); fitModelChanged(); markEdited(el); });
   $(pf+"Save").onclick=()=>{ applyFitModel(); S.modelStd=S.modelStd||{}; S.modelStd.fitModel=fitModelVals(); delete S.fitOv; S.modelStdAt=Date.now(); save(); renderFitModel(); $(pf+"Note").textContent="Speichere …";
     factorySave().then(ok=>{ $(pf+"Note").textContent=ok?"Als Werkseinstellung gespeichert. Gilt ab jetzt überall, wo die App geöffnet wird.":"In diesem Browser gespeichert. Für alle Geräte die App über ihren Link öffnen und erneut speichern."; }); };
   $(pf+"Reset").onclick=()=>{ const ks=FITM_DEF.filter(d=>filt(d[1]));   // nur die Werte dieses Bereichs und dieser Radart zurücksetzen
     S.modelStd=S.modelStd||{}; S.modelStd.fitModel=S.modelStd.fitModel||{};
-    for(const [k,,,,def] of ks){ const t=fitmKeyT(bt,k); if(S.fitOv) delete S.fitOv[t]; if(t!==k) S.modelStd.fitModel[t]=def; else delete S.modelStd.fitModel[k]; }
+    for(const [k] of ks){ const t=fitmKeyT(bt,k); if(S.fitOv) delete S.fitOv[t]; if(t!==k) S.modelStd.fitModel[t]=fitmDefT(bt,k); else delete S.modelStd.fitModel[k]; }
     if(full){ const re=new RegExp("^"+kp+"(stem|spacer)_"); for(const k of Object.keys(S.modelStd.fitModel)) if(re.test(k)) delete S.modelStd.fitModel[k]; for(const k of Object.keys(S.fitOv||{})) if(re.test(k)) delete S.fitOv[k]; }
     S.modelStdAt=Date.now(); applyFitModel(); fitModelChanged(); renderFitModel();
     factorySave().then(ok=>{ $(pf+"Note").textContent=ok?"App-Grundwerte wiederhergestellt (auch als Werkseinstellung).":"App-Grundwerte wiederhergestellt (in diesem Browser)."; }); };
@@ -2749,7 +2771,7 @@ $("saveStd").onclick=()=>{
 };
 $("resetStd").onclick=()=>{
   /* gespeicherte Segmentlängen verwerfen: Längen wieder aus den Messwerten, Modellwerte auf Werksstandard; Cleat bleibt */
-  const keep=S.modelStd&&isFinite(S.modelStd.cleat)?{cleat:S.modelStd.cleat}:{};
+  const keep=S.modelStd&&isFinite(S.modelStd.cleat)?{cleat:S.modelStd.cleat}:{}; if(S.modelStd&&S.modelStd.btLabels) keep.btLabels=S.modelStd.btLabels;   // Namen der Radkategorien bleiben
   S.modelStd=keep; S.modelStdAt=Date.now(); delete S.styleOv; delete S.styleOvT; delete S.segOvT; try{ renderSegStd(); }catch(e){} applyStyleStd(); renderStyleStd(); delete S.fitOv; applyFitModel(); renderFitModel(); for(const d of PERS) if(d.g==="Segmente") delete S.person.ov[d.key];
   sugCache.key=""; syncPerson(); render(); save(); factorySave();
   $("stdNote").textContent="Ursprüngliche App-Werte wiederhergestellt; sie sind jetzt die Werkseinstellung.";
@@ -5708,7 +5730,7 @@ async function factoryLoad(){
     if(isFinite(S.modelStdAt)&&S.modelStdAt>=d.at) return;   // lokal ist schon aktuell
     S.modelStd={...d.vals}; S.modelStdAt=d.at;
     if(isFinite(d.vals.cleat)){ S.comp.cleat=d.vals.cleat; if(S.compBase) S.compBase.cleat=d.vals.cleat; }
-    applyStyleStd(); renderStyleStd();
+    applyStyleStd(); renderStyleStd(); try{ applyBtLabels(); }catch(e){}
     sugCache.key=""; syncPerson(); syncComp(); render(); save();
   }catch(e){}
   finally{
@@ -5940,7 +5962,7 @@ initControls();
 const restored=restore();
 if(!S.noTarget){ S.target=""; S.noTarget=true; }
 syncSw(); showTab(S.tab||"fit");
-if(!["none","now","ist","opt"].includes(S.sugCmp)) S.sugCmp="now"; $("sugCmp").value=S.sugCmp;   // ungültige Werte (früher „cur“) → Aktuelle Einstellung
+try{ applyBtLabels(); }catch(e){} if(!["none","now","ist","opt"].includes(S.sugCmp)) S.sugCmp="now"; $("sugCmp").value=S.sugCmp;   // ungültige Werte (früher „cur“) → Aktuelle Einstellung
 $("tRider").checked=S.show.rider; $("tAngles").checked=S.show.angles; $("tDims").checked=S.show.dims; $("tPlumb").checked=S.show.plumb!==false; $("tTargets").checked=S.show.targets!==false;
 /* Immer die neueste Excel-Datei verwenden: in der App hochgeladen (gespeichert) oder hier eingebaut */
 const uploadNewer=restored&&S.src==="upload"&&S.rows&&(S.uploadAt||0)>EMBED_AT;
