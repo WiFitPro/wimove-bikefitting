@@ -872,13 +872,14 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
   try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
 /* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
 let CFG_DEF=null;
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 function cfgV(k){ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
 function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?o:t; }
 function applyCfg(){ const D=cfgDefaults(), C=cfgOf();
   for(const k of ["barReach","leverReach","pedalStack","sole"]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(k); }
+  for(const [k,ck] of [["spacer","spacer0"],["cap","cap0"],["stemLen","stemLen0"],["stemHeight","stemH0"],["pad","hose0"]]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(ck); }
   { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); const q2=COMP.find(x=>x.key==="padReach"); if(q2) q2.def=Math.max(-60,Math.min(60,cfgV("padX0"))); const r2=COMP.find(x=>x.key==="extLen"); if(r2) r2.def=cfgV("extLen0"); }
   for(const bt of Object.keys(D.shoe)) SHOE_DEF[bt]=(C.shoe&&C.shoe[bt])||D.shoe[bt];
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
@@ -889,6 +890,8 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
   box.innerHTML=`<p class="note info" style="margin-top:0">Werte, die bisher fest im Programm standen. Jede Änderung gilt sofort als Grundwert der App – zentral gespeichert für alle, die die App öffnen.</p>
     <div class="fitmGrid"><div class="suh">Startwerte der Bauteile</div>
       ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
+      ${num("spacer0","Spacer unter dem Vorbau beim Start","mm",5,"Rennrad; Gravel/MTB nach Sitzposition (Bewertungsmodell → Vorlieben je Sitzposition), Triathlon 0")}${num("cap0","Steuersatzkappe","mm",1)}
+      ${num("stemLen0","Vorbaulänge beim Start","mm",5,"Rennrad; andere Radarten nach Sitzposition")}${num("stemH0","Vorbauhöhe (Klemmung) ohne gewählten Vorbau","mm",1)}${num("hose0","Polsterdicke Hose","mm",1)}
       ${num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)}${num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
       <div class="suh">Triathlon: Armpads und Extensions</div>
@@ -914,12 +917,13 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Feld leeren = ursprünglicher Text.</p>
     <div class="row"><input class="bfi" id="cfgTipQ" placeholder="Suchen …" style="max-width:260px"><button class="btn ghost small" type="button" id="cfgTipLoad">Info-Texte anzeigen</button></div><div id="cfgTips"></div>
     <p class="note" id="cfgNote"></p>`;
-  const store=Cn=>{ const KS=["crank0","barReach","leverReach","pedalStack","pad0","padX0","padThick","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
+  const store=Cn=>{ const KS=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","pad0","padX0","padThick","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
     S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); applyCfg();
     /* geänderte Grundwerte sofort im aktuellen Fitting zeigen (nur wo kein Teil ausgewählt bzw. noch nichts eingetragen ist) */
     const ch=k=>cfgV(k)!==old[k], c=S.comp, sel=S.compSel||{};
     if(ch("barReach")&&!sel.bar) c.barReach=cfgV("barReach"); if(ch("leverReach")&&!sel.lever) c.leverReach=cfgV("leverReach"); if(ch("pedalStack")&&!sel.pedal) c.pedalStack=cfgV("pedalStack");
-    if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("padThick")) sugCache.key=""; if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
+    if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("cap0")) c.cap=cfgV("cap0"); if(ch("hose0")) c.pad=cfgV("hose0"); if(ch("stemH0")&&!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
+    if(!personReady()&&btype()==="road"){ if(ch("spacer0")) c.spacer=cfgV("spacer0"); if(ch("stemLen0")) c.stemLen=cfgV("stemLen0"); } if(ch("padThick")) sugCache.key=""; if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
     { const bt=btype(), nA=stemAngleStd(bt), integ=(()=>{ try{ const b=FIT.lists.bars.find(x=>x.name===sel.bar); return !!(b&&isFinite(b.angle)); }catch(e){ return false; } })(); if((oldA[bt]??STEM_ANGLE_T[bt])!==nA&&!sel.stem&&!integ) c.stemAngle=nA; }
     sugCache.key=""; sizeFitCache.key=""; save(); try{ applyShoeDef(); fillCompSelects(); syncComp(); syncPerson(); render(); renderBikeResults(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
     factorySave().then(ok=>{ const n2=$("cfgNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich. Bitte die App angemeldet öffnen und den Wert dort ändern."; }); };
@@ -1300,7 +1304,7 @@ function compute(v,c){
   /* Doppeldecker/Hover Bar: Lenker sitzt oben am Cockpit – der Vorbau-Arm beginnt oben an der Klemmung statt in deren Mitte */
   const armC=c.barTop?add(f.htTop,mul(f.u,capOf(c)+c.spacer+Math.max(c.stemHeight-20,c.stemHeight/2))):stemC;
   const sd=rot(f.n,rad(c.stemAngle)), barC=add(armC,mul(sd,c.stemLen));
-  let sti=null, grip, lev=null, pad=null, padRear=null, ext0=null, extD=null;
+  let sti=null, grip, lev=null, pad=null, padRear=null, padBase=null, ext0=null, extD=null;
   if(S.bar==="drop"){
     /* Griffpunkt = Mulde auf der Hood-Oberseite. Standardneigung des Hoods 20°, der Bremsgriffwinkel kommt dazu.
        Lenker-Reach: Mitte Oberlenker bis Klemmung, Griff-Reach: Klemmung bis Mulde. */
@@ -1313,7 +1317,8 @@ function compute(v,c){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
     /* Armpad: Nullposition = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; Höhe = Lenkermitte bis Unterseite der Schale */
     extD=dir(isFinite(c.extAngle)?c.extAngle:10); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
-    padRear=add(barC,{x:-PAD_SPW/2+(isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0),y:isFinite(c.padStack)?c.padStack:70});
+    padBase=add(barC,{x:-PAD_SPW/2,y:isFinite(c.padStack)?c.padStack:70});   // Oberkante der Spacer, hintere Kante
+    padRear=add(padBase,mul(extD,isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0));   /* Versatz entlang des Extensions-Winkels */
     pad=add(add(padRear,mul(extD,PAD_REAR)),mul(pu,7));   // Mitte der Schale (Zeichnung)
     ext0=add(add(padRear,mul(extD,cfgV("extDx"))),mul(pu,cfgV("extDy")));   /* Extensions beginnen an der Hinterkante, direkt unter der Schale */
     grip=add(add(padRear,mul(extD,4)),mul(pu,1+cfgV("padThick")));   /* Bezugspunkt = Hinterkante auf dem Polster (Olecranon) */ }
@@ -1322,7 +1327,7 @@ function compute(v,c){
   const postTop=mul(stDir,(seat.y-45)/stDir.y);
   return {...f,R,rimR:v.wheel/2,t,fAxle,rAxle,stDir,ground,G,
     stTop:mul(stDir,v.stl),ttRear:mul(stDir,v.stl-22),ttFront:add(f.htTop,mul(f.d,20)),dtFront:add(f.htBot,mul(f.u,28)),ssTop:mul(stDir,v.stl-38),
-    steererTop,stemC,armC,sd,barC,sti,grip,lev,pad,padRear,ext0,extD,seat,postTop,railShift:seat.x-postTop.x,
+    steererTop,stemC,armC,sd,barC,sti,grip,lev,pad,padRear,padBase,ext0,extD,seat,postTop,railShift:seat.x-postTop.x,
     trail:(R*Math.cos(f.h)-v.offset)/Math.sin(f.h),wheelbase:fAxle.x-rAxle.x,frontCenter:Math.hypot(fAxle.x,fAxle.y),
     a2c:Math.hypot(t,v.offset),ett:v.reach+v.stack/Math.tan(s),bbHeight:R-drop,sr:v.stack/v.reach};
 }
@@ -1522,11 +1527,11 @@ function bikeSVG(v,g,c){
     const triS=btype()==="tri"&&!(c.barTop&&g.armC);
     if(triS){ /* Triathlon: Vorbauklemmung im Rahmen versenkt (Steuerrohr läuft bis zur Vorbau-Oberkante), Vorbau gleich breit bis zur Oberkante, ohne Rundungen */
       const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(spTop,mul(g.u,c.stemHeight));
-      const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=c.stemHeight/2, sE=g.barC;
+      const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=Math.min(c.stemHeight/2,13), sE=g.barC;
       /* Steuerrohr und Vorbau als eine Fläche: Oberkante von der hinteren Turmkante gerade bis zur Lenkermitte, Unterkante des Vorbaus trifft die Steuerrohr-Vorderkante – keine Kanten */
-      const F0=add(g.htTop,mul(hf,W.ht/2)), Rt=add(top,mul(hb,W.ht/2+44)), Rb=add(g.htTop,mul(hb,W.ht/2+44)), bT=add(sE,mul(nU,hw)), bB=add(sE,mul(nU,-hw));
+      const F0=add(add(g.htTop,mul(g.d,30)),mul(hf,W.ht/2)), Rt=add(top,mul(hb,W.ht/2+44)), Rb=add(g.htTop,mul(hb,W.ht/2+44)), bT=add(sE,mul(nU,hw)), bB=add(sE,mul(nU,-8));   /* unten bündig mit dem Basislenker: keine Kante */
       const cross=(p,r,q,t)=>{ const d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return p; const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); };
-      const Fs=cross(F0,g.u,bB,g.sd);   // Vorbau-Unterkante trifft die Vorderkante des Steuerrohrs
+      let Fs=cross(F0,g.u,bB,g.sd); if((Fs.x-F0.x)*g.u.x+(Fs.y-F0.y)*g.u.y<0) Fs=F0;   // Vorbau-Unterkante trifft die Vorderkante des Steuerrohrs
       s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="var(--frame)"/>`; }
     const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
     if(triS){}
@@ -1567,9 +1572,9 @@ function bikeSVG(v,g,c){
       s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-11))} ${P(B(148,-9))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
-      const yT=g.padRear?g.padRear.y:g.pad.y-14, x0=b.x-PAD_SPW/2, x1=b.x+PAD_SPW/2;
+      const yT=g.padBase?g.padBase.y:g.pad.y-14, x0=b.x-PAD_SPW/2, x1=b.x+PAD_SPW/2;
       s+=`<polygon points="${P({x:x0,y:b.y+4})} ${P({x:x0,y:yT})} ${P({x:x1,y:yT})} ${P({x:x1,y:b.y+4})}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
-      if(g.padRear&&Math.abs(g.padRear.x-x0)>2){ const r0=Math.min(x0,g.padRear.x), r1x=Math.max(x1,g.padRear.x+60); s+=line({x:r0+5,y:yT-4},{x:r1x-5,y:yT-4},8,Pt); } }   /* Schiene, wenn das Armpad versetzt ist */
+      if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
     s+=aeroTopSVG(g,c);
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
@@ -5572,7 +5577,7 @@ $("suClear").onclick=()=>{
   applySetupOv();
   /* Bauteile auf Grundwerte (Kurbel, Pedal, Sohle … aus den App-Standards), Teileauswahl leer */
   for(const p of COMP) if(!p.virt&&isFinite(p.def)) S.comp[p.key]=p.def;
-  typeCompDef(S.comp); S.comp.cap=CAP; S.comp.cleat=cleatStd();
+  typeCompDef(S.comp); S.comp.cap=cfgV("cap0"); S.comp.cleat=cleatStd();
   S.compSel={}; applyShoeDef(); S.compBase={...S.comp}; S.compBaseName="Ist"; S.sugCmp="now"; sugCache.key="";
   fillCompSelects(); syncComp(); renderSetup();
   /* Werkseinstellung: Standardrad in passender Größe und eine passende Position (Vorschlag) */
@@ -5623,7 +5628,7 @@ $("bikeClear").onclick=e=>{   // Standardrad in passender Größe, kein Vergleic
   sugCache.key=""; $("sugApply").click(); fillCmp(); render(); save(); clearDone(e.target); };
 $("compClear").onclick=e=>{   // Bauteile auf Grundwerte, keine Teile ausgewählt
   for(const p of COMP) if(!p.virt&&isFinite(p.def)) S.comp[p.key]=p.def;
-  typeCompDef(S.comp); S.comp.cap=CAP; S.comp.cleat=cleatStd();
+  typeCompDef(S.comp); S.comp.cap=cfgV("cap0"); S.comp.cleat=cleatStd();
   S.compSel={}; applyShoeDef(); sugCache.key=""; fillCompSelects(); syncComp(); render(); save(); clearDone(e.target); };
 $("fitClear").onclick=e=>{   // Zielwerte auf Standard, kein Vergleich, Position nach Vorschlag
   S.sugT={}; S.sugTT={}; S.sugCmp="none"; const sc=$("sugCmp"); if(sc) sc.value="none"; sugCache.key="";
