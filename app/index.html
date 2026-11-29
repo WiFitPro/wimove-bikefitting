@@ -757,6 +757,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section><h2>Admin</h2><p class="note info" style="margin-top:0">Alle festgelegten Richtwerte und Modelle an einer Stelle. Änderungen gelten sofort für alle Fittings; mit „Modellwerte als Standard speichern“ (unten) als Werkseinstellung sichern. Jede Radart hat ihre eigene, unabhängige Einstellungsseite: Richtwerte, Disziplinen, Bewertungsmodell, Lenkerbreite und Kurbellänge. Gemeinsam für alle Radarten bleiben nur die Farben der Größenempfehlung.</p>
         <div class="btGroup" id="admBt" role="group" aria-label="Einstellungsseite der Radart" style="display:flex;margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
+      <details class="acc" id="admCfg"><summary>Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" id="admBtNames"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
       <details class="acc" id="admStyle"><summary>Richtwerte je Fahrstil</summary><div id="admStyleBox"></div></details>
       <details class="acc" id="admSeg"><summary>Personenmodell: Segmente und Haltung</summary><p class="note info" style="margin-top:0">Grundwerte des Körpermodells für diese Radart, getrennt für Männer und Frauen (z. B. Einsinken im Sattel, Sitzpunkt). Gelten für jede Person, solange bei ihr nichts anderes eingestellt ist (Feinwerte einer einzelnen Person: Tab Person → Segmente).</p><div id="admSegBox"></div><div id="admHaltBox"></div><div id="admCleatBox"></div></details>
@@ -869,6 +870,57 @@ const BTYPES={road:"Rennrad",gravel:"Gravel",tri:"Triathlonrad",mtb:"Mountainbik
 function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(const k of Object.keys(BTYPES_DEF)) BTYPES[k]=String(L[k]||"").trim()||BTYPES_DEF[k];
   document.querySelectorAll("#startTypes [data-bt],#btGroup [data-bt]").forEach(b=>{ if(BTYPES[b.dataset.bt]) b.textContent=BTYPES[b.dataset.bt]; });
   try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
+/* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
+let CFG_DEF=null;
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
+function cfgV(k){ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
+const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
+function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?o:t; }
+function applyCfg(){ const D=cfgDefaults(), C=cfgOf();
+  for(const k of ["barReach","leverReach","pedalStack","sole"]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(k); }
+  for(const bt of Object.keys(D.shoe)) SHOE_DEF[bt]=(C.shoe&&C.shoe[bt])||D.shoe[bt];
+  for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
+  sugCache.key=""; try{ decorateNorms(); }catch(e){} }
+function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
+  const num=(k,l,u,st,expl)=>`<label for="cfg_${k}">${esc(l)}${expl?ib(expl):""}</label><div class="fitmIn"><input class="bfi" type="number" step="${st}" id="cfg_${k}" data-cfg="${k}" value="${cfgV(k)}" style="max-width:90px"><span class="note" style="margin:0">${u}</span><small class="src">${isFinite(+C[k])&&C[k]!==""?'<span class="edit">geändert</span>':"Standard"}</small></div>`;
+  const shoes=((FIT.lists||{}).shoes||[]);
+  box.innerHTML=`<p class="note info" style="margin-top:0">Werte, die bisher fest im Programm standen. „Speichern“ legt sie zentral ab – sie gelten dann für alle, die die App öffnen.</p>
+    <div class="fitmGrid"><div class="suh">Startwerte der Bauteile</div>
+      ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
+      ${num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)}${num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
+      ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}${num("sole","Sohlendicke (ohne gewählten Schuh)","mm",1)}
+      <div class="suh">Normwerte-Ampel (Tab Person)</div>
+      ${num("sd1","Grün bis","SD",0.1,"Abweichung von der Norm in Streuungen (SD) bei gleicher Größe und gleichem Geschlecht")}${num("sd2","Gelb bis","SD",0.1,"darüber rot")}
+    </div>
+    <div class="suh" style="margin-top:14px">Je Radart</div>
+    <div class="bmwrap"><table class="bmtab"><thead><tr><th></th><th>Standardschuh</th><th>Vorbauwinkel für den Vorschlag (°)${ib("Diese Winkel darf der Vorschlag ausprobieren, wenn kein Vorbau gewählt ist (zusätzlich zum Standard-Vorbauwinkel). Mit Komma trennen, z. B. −17, −6, 0, 6.")}</th></tr></thead><tbody>
+      ${Object.keys(BTYPES).map(bt=>`<tr><th>${esc(BTYPES[bt])}</th><td><select class="bfi" data-cfgshoe="${bt}" style="min-width:150px">${shoes.map(x=>`<option value="${esc(x.name)}"${x.name===SHOE_DEF[bt]?" selected":""}>${esc(x.name)} · ${x.sole} mm</option>`).join("")}</select></td>
+        <td><input class="bfi" data-cfgang="${bt}" value="${esc(STEM_ANGLES_T[bt].join(", "))}" style="min-width:240px"></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="suh" style="margin-top:14px">Info-Texte (i-Buttons)</div>
+    <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Leer lassen = Standardtext.</p>
+    <div class="row"><input class="bfi" id="cfgTipQ" placeholder="Suchen …" style="max-width:260px"><button class="btn ghost small" type="button" id="cfgTipLoad">Info-Texte anzeigen</button></div><div id="cfgTips"></div>
+    <div class="row" style="margin-top:12px"><button class="btn small" type="button" id="cfgSave">Speichern</button><button class="btn ghost small" type="button" id="cfgReset">Auf App-Grundwerte zurücksetzen</button></div><p class="note" id="cfgNote"></p>`;
+  const store=Cn=>{ S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); save(); applyCfg(); renderCfg(); try{ applyShoeDef(); fillCompSelects(); syncComp(); render(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
+    factorySave().then(ok=>{ const n2=$("cfgNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"In diesem Browser gespeichert; zentral nicht möglich (App angemeldet öffnen und erneut speichern)."; }); };
+  const collect=()=>{ const Cn={}, err=[];
+    box.querySelectorAll("[data-cfg]").forEach(i=>{ const k=i.dataset.cfg, x=num2(i.value); if(isFinite(x)&&x!==D[k]) Cn[k]=x; });
+    if((Cn.sd2??D.sd2)<=(Cn.sd1??D.sd1)) err.push("„Gelb bis“ muss größer als „Grün bis“ sein.");
+    box.querySelectorAll("[data-cfgshoe]").forEach(s=>{ if(s.value&&s.value!==D.shoe[s.dataset.cfgshoe]) (Cn.shoe=Cn.shoe||{})[s.dataset.cfgshoe]=s.value; });
+    box.querySelectorAll("[data-cfgang]").forEach(i=>{ const a=i.value.replace(/[−–]/g,"-").split(/[;,\s]+/).filter(Boolean).map(Number); if(a.some(x=>!isFinite(x)||Math.abs(x)>45)){ err.push(`Vorbauwinkel ${BTYPES[i.dataset.cfgang]}: nur Zahlen zwischen −45 und 45.`); return; }
+      if(a.length&&a.join(",")!==D.angles[i.dataset.cfgang].join(",")) (Cn.angles=Cn.angles||{})[i.dataset.cfgang]=a; });
+    const T={...(C.tips||{})}; box.querySelectorAll("[data-tipk]").forEach(t=>{ const k=t.dataset.tipk, v=t.value.trim(); if(v&&v!==t.dataset.def) T[k]=v; else delete T[k]; }); if(Object.keys(T).length) Cn.tips=T;
+    return {Cn,err}; };
+  const num2=v=>Number(String(v).replace(",","."));
+  $("cfgSave").onclick=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); };
+  $("cfgReset").onclick=()=>store({});
+  const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
+    document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
+      const ctx=(b.closest("label,h2,h3,summary,.lbl,.param,.suh,th")||b.parentElement||{}).textContent||""; seen.set(k,{t,ctx:ctx.replace(/\bi\b/g,"").replace(/\s+/g," ").trim().slice(0,70)}); });
+    const list=[...seen.entries()].filter(([,o])=>!q||(o.t+" "+o.ctx).toLowerCase().includes(q));
+    $("cfgTips").innerHTML=list.length?list.map(([k,o])=>`<div style="margin:10px 0"><label class="f" style="margin:0 0 4px">${esc(o.ctx||"(ohne Beschriftung)")}</label><textarea class="bfi" rows="3" data-tipk="${k}" data-def="${esc(o.t)}" placeholder="${esc(o.t)}" style="width:100%;max-width:none">${esc((C.tips||{})[k]||o.t)}</textarea></div>`).join(""):`<p class="note">Keine Info-Texte gefunden.</p>`; };
+  $("cfgTipLoad").onclick=showTips; $("cfgTipQ").oninput=()=>{ if($("cfgTips").innerHTML) showTips(); }; }
 function renderBtNames(){ const box=document.getElementById("admBtNamesBox"); if(!box) return;
   box.innerHTML=`<p class="note info" style="margin-top:0">Namen der Radkategorien auf der Startseite, im Menü, im Admin-Tab und im Report. Leeres Feld = Standardname.</p><div class="fitmGrid">`+
     Object.keys(BTYPES_DEF).map(k=>`<label for="btn_${k}">${esc(BTYPES_DEF[k])}</label><div class="fitmIn"><input class="bfi" id="btn_${k}" data-btn="${k}" value="${esc(BTYPES[k])}" style="max-width:220px"></div>`).join("")+
@@ -2771,7 +2823,7 @@ $("saveStd").onclick=()=>{
 };
 $("resetStd").onclick=()=>{
   /* gespeicherte Segmentlängen verwerfen: Längen wieder aus den Messwerten, Modellwerte auf Werksstandard; Cleat bleibt */
-  const keep=S.modelStd&&isFinite(S.modelStd.cleat)?{cleat:S.modelStd.cleat}:{}; if(S.modelStd&&S.modelStd.btLabels) keep.btLabels=S.modelStd.btLabels;   // Namen der Radkategorien bleiben
+  const keep=S.modelStd&&isFinite(S.modelStd.cleat)?{cleat:S.modelStd.cleat}:{}; if(S.modelStd&&S.modelStd.btLabels) keep.btLabels=S.modelStd.btLabels; if(S.modelStd&&S.modelStd.cfg) keep.cfg=S.modelStd.cfg;   // Namen der Radkategorien bleiben
   S.modelStd=keep; S.modelStdAt=Date.now(); delete S.styleOv; delete S.styleOvT; delete S.segOvT; try{ renderSegStd(); }catch(e){} applyStyleStd(); renderStyleStd(); delete S.fitOv; applyFitModel(); renderFitModel(); for(const d of PERS) if(d.g==="Segmente") delete S.person.ov[d.key];
   sugCache.key=""; syncPerson(); render(); save(); factorySave();
   $("stdNote").textContent="Ursprüngliche App-Werte wiederhergestellt; sie sind jetzt die Werkseinstellung.";
@@ -2856,7 +2908,7 @@ function infoize(root=document){
 { const tip=document.createElement("div"); tip.id="infoTip"; tip.hidden=true; tip.setAttribute("role","tooltip"); document.body.appendChild(tip); let cur=null, shownAt=0, touchAt=0; const touchy=()=>Date.now()-touchAt<1000;   // bei Touch nur Antippen (click) auswerten
   document.addEventListener("pointerdown",e=>{ if(e.pointerType&&e.pointerType!=="mouse") touchAt=Date.now(); },true);
   document.addEventListener("touchstart",()=>{ touchAt=Date.now(); },{capture:true,passive:true});
-  const show=b=>{ if(cur!==b||tip.hidden) shownAt=Date.now(); cur=b; tip.textContent=b.dataset.tip; tip.hidden=false; const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+  const show=b=>{ if(cur!==b||tip.hidden) shownAt=Date.now(); cur=b; tip.textContent=tipText(b.dataset.tip); tip.hidden=false; const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
     tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+8+h>innerHeight-8?Math.max(8,r.top-8-h):r.bottom+8)+"px"; };
   const hide=()=>{ cur=null; tip.hidden=true; };
   document.addEventListener("mouseover",e=>{ if(touchy()) return; const b=e.target.closest&&e.target.closest(".infoBtn"); if(b) show(b); });
@@ -2914,7 +2966,7 @@ window.addEventListener("beforeunload",e=>{
     /* manuell eingegebene Bauteilmaße beim Start auf die Standardwerte (Lenker-Reach 60, Schalt-/Bremsgriff-Reach 50, Pedal 16 …) */
     try{ for(const [k,[,keys]] of Object.entries(MANUAL)) if(!S.compSel[k]) for(const key of keys){ const d=COMP.find(x=>x.key===key); if(d) S.comp[key]=d.def; } syncComp(); render(); }catch(e){}   /* PDF: Voreinstellung des Kontos (Standard: nichts ausgewählt) */
     S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
-    S.comp.crank=170; S.crankManual=false; try{ if(!updateSelPart("crank",170)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
+    const ck0=cfgV("crank0"); S.comp.crank=ck0; S.crankManual=false; try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
   const scr=$("startScr"), done=()=>{ startFresh(); scr.hidden=true; $("startTypes").hidden=true; scr.querySelector(".startBtns:not(.types)").hidden=false; $("startQ").textContent="Welches Fitting möchtest du machen?"; showTab(S.basic?"person":"befund"); try{ $("basicBtn").focus(); }catch(e){} };   /* WiFitPro startet bei Befund, Basic bei Person (je 30/70) */
   /* zweiter Schritt: Radart wählen (Rennrad/Gravel, Triathlonrad, Mountainbike) */
   const askType=()=>{ scr.querySelector(".startBtns:not(.types)").hidden=true; const t=$("startTypes"); t.hidden=false; $("startQ").textContent="Welches Rad wird gefittet?";
@@ -5690,7 +5742,7 @@ function normsFor(B){
 }
 function normTag(v,n){
   if(!isFinite(v)||!n||!isFinite(n[0])) return "";
-  const z=(v-n[0])/n[1], cls=Math.abs(z)<=1?"nok":Math.abs(z)<=2?"nmid":"nbad", d=Math.round(v-n[0]);
+  const z=(v-n[0])/n[1], s1=cfgV("sd1"), s2=cfgV("sd2"), cls=Math.abs(z)<=s1?"nok":Math.abs(z)<=s2?"nmid":"nbad", d=Math.round(v-n[0]);
   return `<span class="normtag ${cls}" title="Norm ${Math.round(n[0])} mm, Streuung ±${Math.round(n[1])} mm (1 SD) bei gleicher Größe und Geschlecht">● Norm ${Math.round(n[0])} (${d>=0?"+":"−"}${Math.abs(d)} mm · ${(z>=0?"+":"−")+Math.abs(z).toFixed(1).replace(".",",")} SD)</span>`;
 }
 function decorateNorms(){
@@ -5730,7 +5782,7 @@ async function factoryLoad(){
     if(isFinite(S.modelStdAt)&&S.modelStdAt>=d.at) return;   // lokal ist schon aktuell
     S.modelStd={...d.vals}; S.modelStdAt=d.at;
     if(isFinite(d.vals.cleat)){ S.comp.cleat=d.vals.cleat; if(S.compBase) S.compBase.cleat=d.vals.cleat; }
-    applyStyleStd(); renderStyleStd(); try{ applyBtLabels(); }catch(e){}
+    applyStyleStd(); renderStyleStd(); try{ applyBtLabels(); applyCfg(); renderCfg(); }catch(e){}
     sugCache.key=""; syncPerson(); syncComp(); render(); save();
   }catch(e){}
   finally{
@@ -5962,7 +6014,7 @@ initControls();
 const restored=restore();
 if(!S.noTarget){ S.target=""; S.noTarget=true; }
 syncSw(); showTab(S.tab||"fit");
-try{ applyBtLabels(); }catch(e){} if(!["none","now","ist","opt"].includes(S.sugCmp)) S.sugCmp="now"; $("sugCmp").value=S.sugCmp;   // ungültige Werte (früher „cur“) → Aktuelle Einstellung
+try{ applyBtLabels(); applyCfg(); renderCfg(); }catch(e){} if(!["none","now","ist","opt"].includes(S.sugCmp)) S.sugCmp="now"; $("sugCmp").value=S.sugCmp;   // ungültige Werte (früher „cur“) → Aktuelle Einstellung
 $("tRider").checked=S.show.rider; $("tAngles").checked=S.show.angles; $("tDims").checked=S.show.dims; $("tPlumb").checked=S.show.plumb!==false; $("tTargets").checked=S.show.targets!==false;
 /* Immer die neueste Excel-Datei verwenden: in der App hochgeladen (gespeichert) oder hier eingebaut */
 const uploadNewer=restored&&S.src==="upload"&&S.rows&&(S.uploadAt||0)>EMBED_AT;
