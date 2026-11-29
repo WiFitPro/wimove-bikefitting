@@ -885,7 +885,7 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf();
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
 function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
-  const num=(k,l,u,st,expl)=>`<label for="cfg_${k}">${esc(l)}${expl?ib(expl):""}</label><div class="fitmIn"><input class="bfi" type="number" step="${st}" id="cfg_${k}" data-cfg="${k}" value="${cfgV(k)}" style="max-width:90px"><span class="note" style="margin:0">${u}</span></div>`;
+  const num=(k,l,u,st,expl)=>`<label for="cfg_${k}">${esc(l)}${expl?ib(expl):""}</label><div class="fitmIn"><input class="bfi" type="number" step="${st}" id="cfg_${k}" data-cfg="${k}" value="${cfgV(k)}" style="max-width:90px"><span class="note" style="margin:0">${u}</span><small class="src edit" data-cfgtag="${k}"></small></div>`;
   const shoes=(((typeof FIT!=="undefined"&&FIT&&FIT.lists)||{}).shoes||[]);
   box.innerHTML=`<p class="note info" style="margin-top:0">Werte, die bisher fest im Programm standen. Jede Änderung gilt sofort als Grundwert der App – zentral gespeichert für alle, die die App öffnen.</p>
     <div class="fitmGrid"><div class="suh">Startwerte der Bauteile</div>
@@ -909,9 +909,9 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     </div>
     <div class="suh" style="margin-top:14px">Je Radart</div>
     <div class="bmwrap"><table class="bmtab"><thead><tr><th></th><th>Standardschuh</th><th>Standard-Vorbauwinkel (°)${ib("Winkel, wenn kein Vorbau gewählt ist – Grundlage für Vorschlag, Größenempfehlung und neue Fittings")}</th><th>Weitere Vorbauwinkel für den Vorschlag (°)${ib("Diese Winkel darf der Vorschlag zusätzlich zum Standard-Vorbauwinkel ausprobieren, wenn kein Vorbau gewählt ist – nur wenn sie den Griff deutlich näher an die Idealposition bringen. Mit Komma trennen, z. B. −17, −6, 0, 6.")}</th></tr></thead><tbody>
-      ${Object.keys(BTYPES).map(bt=>`<tr><th>${esc(BTYPES[bt])}</th><td><select class="bfi" data-cfgshoe="${bt}" style="min-width:150px">${shoes.map(x=>`<option value="${esc(x.name)}"${x.name===SHOE_DEF[bt]?" selected":""}>${esc(x.name)} · ${x.sole} mm</option>`).join("")}</select></td>
-        <td><input class="bfi" type="number" step="1" data-cfgstema="${bt}" value="${stemAngleStd(bt)}" style="max-width:80px"></td>
-        <td><input class="bfi" data-cfgang="${bt}" value="${esc(STEM_ANGLES_T[bt].join(", "))}" style="min-width:240px"></td></tr>`).join("")}
+      ${Object.keys(BTYPES).map(bt=>`<tr><th>${esc(BTYPES[bt])}</th><td style="white-space:nowrap"><small class="src edit" data-cfgtag="shoe:${bt}" style="display:block"></small><select class="bfi" data-cfgshoe="${bt}" style="min-width:150px">${shoes.map(x=>`<option value="${esc(x.name)}"${x.name===SHOE_DEF[bt]?" selected":""}>${esc(x.name)} · ${x.sole} mm</option>`).join("")}</select></td>
+        <td><small class="src edit" data-cfgtag="stemA:${bt}" style="display:block"></small><input class="bfi" type="number" step="1" data-cfgstema="${bt}" value="${stemAngleStd(bt)}" style="max-width:80px"></td>
+        <td><small class="src edit" data-cfgtag="ang:${bt}" style="display:block"></small><input class="bfi" data-cfgang="${bt}" value="${esc(STEM_ANGLES_T[bt].join(", "))}" style="min-width:240px"></td></tr>`).join("")}
     </tbody></table></div>
     <div class="suh" style="margin-top:14px">Info-Texte (i-Buttons)</div>
     <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Feld leeren = ursprünglicher Text.</p>
@@ -941,8 +941,13 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     const T={...(C.tips||{})}; box.querySelectorAll("[data-tipk]").forEach(t=>{ const k=t.dataset.tipk, v=t.value.trim(); if(v&&v!==t.dataset.def) T[k]=v; else delete T[k]; }); if(Object.keys(T).length) Cn.tips=T;
     return {Cn,err}; };
   const num2=v=>Number(String(v).replace(",","."));
+  const tags=()=>{ const C2=cfgOf(); box.querySelectorAll("[data-cfgtag]").forEach(t=>{ const k=t.dataset.cfgtag, [a,bt]=k.split(":"); let ch=false;
+      if(bt) ch=a==="shoe"?!!(C2.shoe&&C2.shoe[bt]):a==="stemA"?!!(C2.stemA&&isFinite(C2.stemA[bt])):!!(C2.angles&&C2.angles[bt]);
+      else ch=C2[k]!==undefined&&C2[k]!==""&&+C2[k]!==D[k];
+      t.textContent=ch?"geändert":""; t.title=ch?`App-Grundwert: ${bt?(a==="shoe"?D.shoe[bt]:a==="stemA"?D.stemA[bt]+"°":D.angles[bt].join(", ")):D[k]}`:""; }); };   /* „geändert“ = weicht vom ursprünglichen App-Grundwert ab */
+  tags();
   /* jede Änderung sofort als Grundwert übernehmen und zentral speichern */
-  const autoSave=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); };
+  const autoSave=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); tags(); };
   box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgstema],[data-cfgang],[data-tipk]")) autoSave(); });
   const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
     document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
