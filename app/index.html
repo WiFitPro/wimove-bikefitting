@@ -1469,11 +1469,11 @@ function bikeSVG(v,g,c){
   if(tri){ /* Aero-Sitzrohr: vorn gerade, hinten konkav um das Hinterrad, unten breit in das Tretlager übergehend */
     const su=unit(g.stTop), sn={x:-su.y,y:su.x}, fr=sn.x>0?sn:mul(sn,-1), L=len(g.stTop), bk=mul(fr,-1);
     const pt=(t,o)=>add(mul(su,t*L),mul(fr,o));
-    s+=`<path d="M${P(pt(0,26))} L${P(pt(1,24))} L${P(pt(1,-26))} L${P(pt(0,-26))} Z" fill="${F}"/>`;
+    s+=`<path d="M${P(pt(0,26))} L${P(pt(1,20))} L${P(pt(1,-20))} L${P(pt(0,-26))} Z" fill="${F}"/>`;   /* oben so breit wie die Aero-Stütze (40 mm): kein Absatz */
     { /* markanter Übergang Sitzrohr–Oberrohr: das Oberrohr läuft hinten über das Sitzrohr hinaus und bildet mit ihm eine kantige Spitze */
       const tu=unit(sub(g.ttFront,g.ttRear)), tn0={x:-tu.y,y:tu.x}, tup=tn0.y>0?tn0:mul(tn0,-1), J=g.ttRear;
-      const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), p2=add(add(J,mul(bk,26)),mul(tup,W.tt/2)), p3=pt(0.64,26), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));
-      s+=`<path d="M${P(p1)} L${P(p2)} L${P(pt(0.64,-26))} L${P(p3)} Q${P(add(J,add(mul(tu,40),mul(tup,-W.tt))))} ${P(p5)} Z" fill="${F}"/>`; } }   /* nur nach vorn ausgeformt, keine Beule nach hinten */
+      const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), rw=t=>-(26-6*t), tJ=Math.min(1,(len(J)+W.tt/2)/L), p2=pt(tJ,rw(tJ)), p3=pt(0.64,26), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));   /* hinten genau auf der Sitzrohrkante: kein Absatz */
+      s+=`<path d="M${P(p1)} L${P(p2)} L${P(pt(0.64,rw(0.64)))} L${P(p3)} Q${P(add(J,add(mul(tu,40),mul(tup,-W.tt))))} ${P(p5)} Z" fill="${F}"/>`; } }   /* nur nach vorn ausgeformt, keine Beule nach hinten */
   if(bt==="tri") s+=line({x:0,y:0},g.dtFront,W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
