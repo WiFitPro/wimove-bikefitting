@@ -1401,7 +1401,10 @@ function bikeSVG(v,g,c){
       const hit=B=>{ const den=g.u.x*td.y-g.u.y*td.x; if(Math.abs(den)<1e-6) return add(B,mul(g.u,c.stemHeight)); const t=((T0.x-B.x)*td.y-(T0.y-B.y)*td.x)/den; return add(B,mul(g.u,Math.max(4,Math.min(c.stemHeight+12,t)))); };
       const b1=add(spTop,mul(w,16)), b2=add(spTop,mul(w,-16));
       s+=`<polygon points="${P(b1)} ${P(hit(b1))} ${P(hit(b2))} ${P(b2)}" fill="${Pt}"/>`; }
-    if(!tall) s+=limbShape(g.stemC,S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC,c.stemHeight/2,11,"band",0,0,Pt);   // hinten so hoch wie die Klemmung – kein Absatz darüber   // Vorbau ohne runde Kappe an der Klemmung
+    if(!tall){ /* Vorbau: Oberkante bündig mit der Klemmung, Unterkante fast parallel – nur ein kleiner Keil unter dem Vorbau */
+      const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, sE=S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC;
+      const T0=add(g.stemC,mul(nU,c.stemHeight/2)), B0=add(g.stemC,mul(nU,-Math.min(c.stemHeight/2,9))), T1=add(sE,mul(nU,11)), B1=add(sE,mul(nU,-11));
+      s+=`<polygon points="${P(T0)} ${P(T1)} ${P(B1)} ${P(B0)}" fill="${Pt}"/><circle cx="${r1(sE.x)}" cy="${r1(-sE.y)}" r="11" fill="${Pt}"/>`; }   // hinten so hoch wie die Klemmung – kein Absatz darüber   // Vorbau ohne runde Kappe an der Klemmung
   }
   const b=g.barC;
   if(S.bar==="drop"){
