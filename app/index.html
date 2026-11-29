@@ -1513,7 +1513,7 @@ function bikeSVG(v,g,c){
     const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0;
     const colTop=add(add(g.htTop,mul(g.u,capOf(c)+c.spacer+c.stemHeight)),mul(hb,W.ht/2+44)), ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
     const lenB=230, rearTop=add(ttTop(-lenB),mul(nU,Math.max(16,Math.min(60,(colTop.y-ttTop(-lenB).y)*0.85))));
-    s+=`<path d="M${P(ttTop(-10))} L${P(colTop)} L${P(rearTop)} L${P(ttTop(-lenB-55))} Z" fill="${F}"/>`; }   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
+    s+=`<path d="M${P(ttTop(-10))} L${P(colTop)} L${P(rearTop)} L${P(ttTop(-lenB-55))} Z" fill="${Pt}"/>`; }   /* Staufach in Teilefarbe */   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
   if(tri){ /* flache Aero-Flasche im Rahmendreieck auf dem Unterrohr */
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.2*Ld),mul(n,W.dt/2-4)), b2=add(mul(d,0.52*Ld),mul(n,W.dt/2-4));
     s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
@@ -1529,10 +1529,11 @@ function bikeSVG(v,g,c){
       const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(spTop,mul(g.u,c.stemHeight));
       const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=Math.min(c.stemHeight/2,13), sE=g.barC;
       /* Steuerrohr und Vorbau als eine Fläche: Oberkante von der hinteren Turmkante gerade bis zur Lenkermitte, Unterkante des Vorbaus trifft die Steuerrohr-Vorderkante – keine Kanten */
-      const F0=add(add(g.htTop,mul(g.d,30)),mul(hf,W.ht/2)), Rt=add(top,mul(hb,W.ht/2+44)), Rb=add(g.htTop,mul(hb,W.ht/2+44)), bT=add(sE,mul(nU,hw)), bB=add(sE,mul(nU,-8));   /* unten bündig mit dem Basislenker: keine Kante */
+      const F0=add(add(g.htTop,mul(g.d,-6)),mul(hf,W.ht/2)), Rt=add(top,mul(hb,W.ht/2+44)), Rb=add(add(g.htTop,mul(g.d,-6)),mul(hb,W.ht/2+44)), bT=add(sE,mul(nU,hw)), bB=add(sE,mul(nU,-8));   /* unten bündig mit dem Basislenker: keine Kante */
       const cross=(p,r,q,t)=>{ const d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return p; const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); };
       let Fs=cross(F0,g.u,bB,g.sd); if((Fs.x-F0.x)*g.u.x+(Fs.y-F0.y)*g.u.y<0) Fs=F0;   // Vorbau-Unterkante trifft die Vorderkante des Steuerrohrs
-      s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="var(--frame)"/>`; }
+      s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="${Pt}"/>`;   /* Vorbau und Klemmung in Teilefarbe */
+ }
     const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
     if(triS){}
     else if(tall){ /* hohe Klemmung als Säule am Gabelschaft; Arm aus der Mitte (Hover Bar: oben) mit normaler Vorbaustärke */
@@ -1579,7 +1580,7 @@ function bikeSVG(v,g,c){
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
-  s+=line(g.stTop,g.postTop,tri?40:26,tri?"var(--frame)":Pt);   // Triathlon: Aero-Sattelstütze in Rahmenfarbe
+  { const pu=unit(sub(g.postTop,g.stTop)), pn={x:-pu.y,y:pu.x}, hw=(tri?40:26)/2; s+=`<polygon points="${P(add(g.stTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(add(g.stTop,mul(pn,-hw)))}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt); }   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
   s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
   if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
@@ -2056,8 +2057,8 @@ function render(full=true){
   s+=crankArm(c,S.crank+180,"var(--parts)");
   for(const x of cgs) s+=ghostSVG(x.g,.9,x.col);
   s+=bikeSVG(vals,g,c);
-  if(showRider()) s+=crankArm(c,S.crank,"var(--parts)")+circ({x:0,y:0},24,"var(--frame)",0,"var(--frame)")+riderFront(R,B,g)+(S.bar==="aero"?aeroTopSVG(g,c):"");
-  else s+=crankArm(c,S.crank,"var(--parts)")+circ({x:0,y:0},24,"var(--frame)",0,"var(--frame)");
+  if(showRider()) s+=crankArm(c,S.crank,"var(--parts)")+circ({x:0,y:0},24,"var(--parts)",0,"var(--parts)")+riderFront(R,B,g)+(S.bar==="aero"?aeroTopSVG(g,c):"");
+  else s+=crankArm(c,S.crank,"var(--parts)")+circ({x:0,y:0},24,"var(--parts)",0,"var(--parts)");
   for(const x of cgs) s+=ghostSVG(x.g,.45,x.col);
   if(S.show.targets!==false) s+=targetSVG(t);
   if(S.show.dims){ s+=`<g style="--dim:${getComputedStyle(document.documentElement).getPropertyValue("--frame").trim()||"#03A3DA"}">${dims(vals,g)}</g>`; const rMax=Math.max(vals.reach,...cgs.map(x=>x.v.reach)); cgs.forEach((x,i)=>{ s+=dims(x.v,x.g,i+1,x.col,rMax); }); }   // Rahmenmaße auch für die Vergleichsräder
