@@ -918,9 +918,13 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
   box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgang],[data-tipk]")) autoSave(); });
   const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
     document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
-      const ctx=(b.closest("label,h2,h3,summary,.lbl,.param,.suh,th")||b.parentElement||{}).textContent||""; seen.set(k,{t,ctx:ctx.replace(/\bi\b/g,"").replace(/\s+/g," ").trim().slice(0,70)}); });
+      const txt=el=>{ if(!el) return ""; const c=el.cloneNode(true); c.querySelectorAll(".infoBtn,input,select,textarea,button").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim(); };   // ohne das „i“ des Buttons
+      let ctx=txt(b.closest("label,h2,h3,summary,.lbl,.suh,th"))||txt(b.parentElement);
+      if(!ctx){ const sec=b.closest("details,section,.panel"); ctx=txt(sec&&sec.querySelector("summary,h2"))||t.slice(0,50)+"…"; }
+      seen.set(k,{t,ctx:ctx.slice(0,70)}); });
+    { const cnt={}; for(const o of seen.values()) cnt[o.ctx]=(cnt[o.ctx]||0)+1; for(const o of seen.values()) if(cnt[o.ctx]>1) o.ctx+=" – „"+o.t.replace(/\s+/g," ").slice(0,40).trim()+"…“"; }   // gleiche Beschriftung: Textanfang dazu
     const list=[...seen.entries()].filter(([,o])=>!q||(o.t+" "+o.ctx).toLowerCase().includes(q));
-    $("cfgTips").innerHTML=list.length?list.map(([k,o])=>`<div style="margin:10px 0"><label class="f" style="margin:0 0 4px">${esc(o.ctx||"(ohne Beschriftung)")}</label><textarea class="bfi" rows="3" data-tipk="${k}" data-def="${esc(o.t)}" placeholder="${esc(o.t)}" style="width:100%;max-width:none">${esc((C.tips||{})[k]||o.t)}</textarea></div>`).join(""):`<p class="note">Keine Info-Texte gefunden.</p>`; };
+    $("cfgTips").innerHTML=list.length?list.map(([k,o])=>`<div style="margin:12px 0;display:block"><div style="font-size:14px;font-weight:600;color:var(--ink);margin:0 0 4px">${esc(o.ctx)}</div><textarea class="bfi" rows="3" data-tipk="${k}" data-def="${esc(o.t)}" placeholder="${esc(o.t)}" style="display:block;width:100%;max-width:none;box-sizing:border-box">${esc((C.tips||{})[k]||o.t)}</textarea></div>`).join(""):`<p class="note">Keine Info-Texte gefunden.</p>`; };
   $("cfgTipLoad").onclick=showTips; $("cfgTipQ").oninput=()=>{ if($("cfgTips").innerHTML) showTips(); }; }
 function renderBtNames(){ const box=document.getElementById("admBtNamesBox"); if(!box) return;
   box.innerHTML=`<p class="note info" style="margin-top:0">Namen der Radkategorien auf der Startseite, im Menü, im Admin-Tab und im Report. Änderungen gelten sofort. Feld leeren = ursprünglicher Name.</p><div class="fitmGrid">`+
