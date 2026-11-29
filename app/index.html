@@ -826,7 +826,7 @@ const COMP = [
   {key:"leverAngle", label:"Bremsgriffwinkel", g:"Cockpit", unit:"°", min:-10,max:20,step:1,def:0, bars:["drop"]},
   {key:"barRise", label:"Lenker-Rise (Griff über Lenkerklemmung)", g:"Cockpit", min:-20,max:80,step:5,def:0, bars:["flat"]},
   {key:"padStack", label:"Armpad-Höhe über Lenkermitte", g:"Cockpit", min:0,max:200,step:5,def:70, bars:["aero"]},
-  {key:"padReach", label:"Armpad vor (+) / hinter (−) Lenkermitte", g:"Cockpit", min:-120,max:100,step:5,def:-20, bars:["aero"]},
+  {key:"padReach", label:"Armpad vor (+) / hinter (−) Lenkermitte", g:"Cockpit", min:-60,max:60,step:5,def:-20, bars:["aero"]},
   {key:"extAngle", label:"Extensions-Winkel (Anstieg nach vorn)", g:"Cockpit", unit:"°", min:-5,max:45,step:1,def:10, bars:["aero"]},
   {key:"extLen", label:"Extensions-Länge ab Armpad", g:"Cockpit", min:200,max:450,step:5,def:340, bars:["aero"]},
   {key:"crank", label:"Kurbellänge", g:"Antrieb", min:150,max:180,step:2.5,def:172.5},
@@ -1287,7 +1287,7 @@ function compute(v,c){
     lev={p0, c1:add(p0,{x:16,y:-58}), p2:add(p0,{x:-4,y:-116})}; }
   else if(S.bar==="aero"){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
-    pad=add(barC,{x:isFinite(c.padReach)?c.padReach:-20,y:isFinite(c.padStack)?c.padStack:70});
+    pad=add(barC,{x:isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):-20,y:isFinite(c.padStack)?c.padStack:70});   // Armpad ±60 mm auf der Schiene
     grip=add(pad,{x:-35,y:40});
     ext0=add(pad,{x:-30,y:-28}); extD=dir(isFinite(c.extAngle)?c.extAngle:10); }
   else grip=add(barC,{x:-30,y:4+(isFinite(c.barRise)?c.barRise:0)});
@@ -1494,7 +1494,9 @@ function bikeSVG(v,g,c){
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
     s+=`<path d="M${P(b)} L${P(add(b,{x:60,y:0}))} Q${P(add(b,{x:118,y:0}))} ${P(add(b,{x:132,y:-34}))}" stroke="${Pt}" stroke-width="22" fill="none" stroke-linecap="round"/>`+circ(b,16,Pt,0,Pt);
-    s+=line(add(b,{x:-6,y:6}),add(g.pad,{x:0,y:-14}),18,Pt);
+    { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
+      const top={x:b.x,y:g.pad.y-14}; s+=line(add(b,{x:0,y:6}),top,18,Pt);
+      if(Math.abs(g.pad.x-b.x)>2) s+=line({x:Math.min(top.x,g.pad.x)-10,y:top.y},{x:Math.max(top.x,g.pad.x)+10,y:top.y},10,Pt); }
     const e1=add(g.ext0,mul(g.extD,isFinite(c.extLen)?c.extLen:340));
     s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
     s+=line(add(g.pad,{x:-58,y:0}),add(g.pad,{x:42,y:0}),20,"#2B2F33")+line(add(g.pad,{x:-58,y:6}),add(g.pad,{x:42,y:6}),5,"#4A5157");
