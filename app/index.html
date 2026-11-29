@@ -872,7 +872,7 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
   try{ renderAdmBt(); }catch(e){} try{ renderBikeResults(); }catch(e){} try{ renderBtNames(); }catch(e){} }
 /* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
 let CFG_DEF=null;
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,padX0:0,padThick:15,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 function cfgV(k){ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
@@ -893,6 +893,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
       <div class="suh">Triathlon: Armpads und Extensions</div>
       ${num("pad0","Spacer unter den Armpads beim Start","mm",5,"Höhe von der Lenkermitte bis zur Unterseite der Armschale, bis die Messwerte eingetragen sind; danach wählt der Vorschlag die Höhe")}
+      ${num("padMin","Vorschlag: Spacer unter den Armpads von","mm",5)}${num("padMax","Vorschlag: Spacer unter den Armpads bis","mm",5)}${num("padStep","Vorschlag: Spacer unter den Armpads in Schritten von","mm",1,"z. B. 10 oder 5")}
       ${num("padThick","Polsterdicke der Armpads","mm",1,"Bezugspunkt der Sitzposition ist die Hinterkante der Armschale auf dem Polster – dort liegt das Olecranon")}
       ${num("padX0","Versatz der Armpad-Hinterkante vor (+) / hinter (−) der Spacer-Hinterkante","mm",5,"0 = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; verstellbar ±60 mm, im Tab Bauteile je Fitting änderbar")}
       ${num("ext0","Extensions-Winkel beim Start","°",1,"bis die Messwerte eingetragen sind; danach wählt der Vorschlag den Winkel nach dem Ellbogen-Richtwert")}
@@ -925,6 +926,8 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
   const collect=()=>{ const Cn={}, err=[];
     box.querySelectorAll("[data-cfg]").forEach(i=>{ const k=i.dataset.cfg, x=num2(i.value); if(isFinite(x)&&x!==D[k]) Cn[k]=x; });
     if((Cn.sd2??D.sd2)<=(Cn.sd1??D.sd1)) err.push("„Gelb bis“ muss größer als „Grün bis“ sein.");
+    if((Cn.padMax??D.padMax)<(Cn.padMin??D.padMin)) err.push("Spacer unter den Armpads: „bis“ muss mindestens so groß sein wie „von“.");
+    if((Cn.padStep??D.padStep)<=0) err.push("Schrittweite der Armpad-Spacer muss größer als 0 sein.");
     if(Math.abs(Cn.padX0??D.padX0)>60) err.push("Versatz der Armpads: höchstens ±60 mm.");
     if((Cn.extMax??D.extMax)<(Cn.extMin??D.extMin)) err.push("Extensions-Winkel „bis“ muss mindestens so groß sein wie „von“.");
     box.querySelectorAll("[data-cfgshoe]").forEach(s=>{ if(s.value&&s.value!==D.shoe[s.dataset.cfgshoe]) (Cn.shoe=Cn.shoe||{})[s.dataset.cfgshoe]=s.value; });
@@ -1501,8 +1504,8 @@ function bikeSVG(v,g,c){
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   // vorn direkt hinten an der Gabel, hinten klein auf der Kettenstrebe
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
-  if(tri&&g.ttFront&&g.ttRear){ const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, a0=add(add(g.ttFront,mul(tu,-250)),mul(nU,W.tt/2+16)), a1=add(add(g.ttFront,mul(tu,-60)),mul(nU,W.tt/2+20));
-    s+=limbShape(a0,a1,18,22,"band",0,0,F)+circ(a0,18,F,0,F); }   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
+  if(tri&&g.ttFront&&g.ttRear){ const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, a0=add(add(g.ttFront,mul(tu,-230)),mul(nU,W.tt/2+16)), a1=add(add(g.ttFront,mul(tu,-20)),mul(nU,W.tt/2+20));
+    s+=limbShape(a0,a1,18,22,"band",0,0,F); }   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
   if(tri){ /* flache Aero-Flasche im Rahmendreieck auf dem Unterrohr */
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.2*Ld),mul(n,W.dt/2-4)), b2=add(mul(d,0.52*Ld),mul(n,W.dt/2-4));
     s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
@@ -1513,8 +1516,15 @@ function bikeSVG(v,g,c){
     const bl=(a,b,w)=>`<line x1="${r1(a.x)}" y1="${r1(-a.y)}" x2="${r1(b.x)}" y2="${r1(-b.y)}" stroke="${Pt}" stroke-width="${w}" stroke-linecap="butt"/>`;
     const spTop=add(g.htTop,mul(g.u,capOf(c)+c.spacer));
     s+=bl(g.htTop,spTop,30);
-    const tall=c.barTop&&g.armC||c.stemHeight>42;   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
-    if(tall){ /* hohe Klemmung als Säule am Gabelschaft; Arm aus der Mitte (Hover Bar: oben) mit normaler Vorbaustärke */
+    const triS=btype()==="tri"&&!(c.barTop&&g.armC);
+    if(triS){ /* Triathlon: Vorbauklemmung im Rahmen versenkt (Steuerrohr läuft bis zur Vorbau-Oberkante), Vorbau gleich breit bis zur Oberkante, ohne Rundungen */
+      const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(spTop,mul(g.u,c.stemHeight));
+      s+=`<polygon points="${P(add(g.htTop,mul(hf,W.ht/2)))} ${P(add(top,mul(hf,W.ht/2)))} ${P(add(top,mul(hb,W.ht/2+44)))} ${P(add(g.htTop,mul(hb,W.ht/2+44)))}" fill="var(--frame)"/>`;
+      const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=c.stemHeight/2, sE=g.barC;
+      s+=`<polygon points="${P(add(g.stemC,mul(nU,hw)))} ${P(add(sE,mul(nU,hw)))} ${P(add(sE,mul(nU,-hw)))} ${P(add(g.stemC,mul(nU,-hw)))}" fill="var(--frame)"/>`; }
+    const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
+    if(triS){}
+    else if(tall){ /* hohe Klemmung als Säule am Gabelschaft; Arm aus der Mitte (Hover Bar: oben) mit normaler Vorbaustärke */
       const w={x:g.u.y,y:-g.u.x}, top=add(spTop,mul(g.u,c.stemHeight)), b1=add(spTop,mul(w,16)), b2=add(spTop,mul(w,-16));
       s+=`<polygon points="${P(b1)} ${P(add(top,mul(w,16)))} ${P(add(top,mul(w,-16)))} ${P(b2)}" fill="${Pt}"/>`;
       s+=limbShape(c.barTop&&g.armC?g.armC:g.stemC,S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC,c.barTop?17:20,11,"band",0,0,Pt); }
@@ -1523,7 +1533,7 @@ function bikeSVG(v,g,c){
       const hit=B=>{ const den=g.u.x*td.y-g.u.y*td.x; if(Math.abs(den)<1e-6) return add(B,mul(g.u,c.stemHeight)); const t=((T0.x-B.x)*td.y-(T0.y-B.y)*td.x)/den; return add(B,mul(g.u,Math.max(4,Math.min(c.stemHeight+12,t)))); };
       const b1=add(spTop,mul(w,16)), b2=add(spTop,mul(w,-16));
       s+=`<polygon points="${P(b1)} ${P(hit(b1))} ${P(hit(b2))} ${P(b2)}" fill="${Pt}"/>`; }
-    if(!tall){ /* Vorbau: Oberkante bündig mit der Klemmung, Unterkante fast parallel – nur ein kleiner Keil unter dem Vorbau */
+    if(!tall&&!triS){ /* Vorbau: Oberkante bündig mit der Klemmung, Unterkante fast parallel – nur ein kleiner Keil unter dem Vorbau */
       const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, sE=S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC;
       const T0=add(g.stemC,mul(nU,c.stemHeight/2)), B0=add(g.stemC,mul(nU,-Math.min(c.stemHeight/2,9))), T1=add(sE,mul(nU,11)), B1=add(sE,mul(nU,-11));
       s+=`<polygon points="${P(T0)} ${P(T1)} ${P(B1)} ${P(B0)}" fill="${Pt}"/><circle cx="${r1(sE.x)}" cy="${r1(-sE.y)}" r="11" fill="${Pt}"/>`; }   // hinten so hoch wie die Klemmung – kein Absatz darüber   // Vorbau ohne runde Kappe an der Klemmung
@@ -1548,7 +1558,7 @@ function bikeSVG(v,g,c){
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
     { const fw=g.sd&&g.sd.x>0?g.sd:{x:1,y:0}, up0={x:-fw.y,y:fw.x}, up=up0.y>0?up0:mul(up0,-1), B=(x,y)=>add(add(b,mul(fw,x)),mul(up,y));   /* Basislenker im Winkel des Vorbaus */
-      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-11))} ${P(B(148,-9))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+circ(b,15,Pt,0,Pt)
+      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-11))} ${P(B(148,-9))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const yT=g.padRear?g.padRear.y:g.pad.y-14, x0=b.x-PAD_SPW/2, x1=b.x+PAD_SPW/2;
@@ -1834,6 +1844,7 @@ const stemRange=bt=>{ try{ const a=fitmOf(bt,"sugStemMin"), b=fitmOf(bt,"sugStem
 const stemStep=bt=>{ try{ const v=fitmOf(bt,"sugStemStep"); if(isFinite(v)&&v>=1) return v; }catch(e){} return 10; };
 const spStep=bt=>{ try{ const v=fitmOf(bt,"sugSpStep"); if(isFinite(v)&&v>=1) return v; }catch(e){} return 5; };
 const foreTarget=bt=>{ try{ const v=fitmOf(bt,"sugForearm"); if(isFinite(v)) return v; }catch(e){} return 10; };
+const padStacks=()=>{ const a=cfgV("padMin"), b=cfgV("padMax"), st=Math.max(1,cfgV("padStep")), out=[]; for(let x=a;x<=b+1e-6&&out.length<200;x+=st) out.push(Math.round(x*10)/10); return out.length?out:PAD_STACKS; };   // Spacer unter den Armpads im Vorschlag
 const spMax=()=>{ try{ const v=fitmOf(btype(),"sugSpMax"); if(isFinite(v)&&v>=0) return v; }catch(e){} return 50; };
 function suggest(){
   const B=body(), c0={...S.comp}, T=sugT();
@@ -1858,7 +1869,7 @@ function suggest(){
   /* Vorbauwinkel: mit gewähltem Vorbau/Cockpit dessen Winkel, sonst Standard −6°; steilere Winkel nur wenn die Position es deutlich verlangt */
   const saRef=(integ||S.compSel.stem)?c0.stemAngle:stemAngleStd(bt), SP_MAX=spMax(), STEP_L=stemStep(bt), STEP_S=spStep(bt);
   const angles=[...new Set([saRef,...((integ||S.compSel.stem||!personReady())?[]:STEM_ANGLES_T[bt])])],   // gewählter Vorbau/integriertes Cockpit: nur dessen Winkel; ohne Messwerte (Standardperson beim Öffnen): nur der Standardwinkel
-    SR=stemRange(bt), pads=aero?(personReady()?PAD_STACKS:[cfgV("pad0")]):[null];   // ohne Messwerte: Armpad-Höhe vom Start
+    SR=stemRange(bt), pads=aero?(personReady()?padStacks():[cfgV("pad0")]):[null];   // ohne Messwerte: Armpad-Höhe vom Start
   /* Idealposition (radunabhängig): Griffpunkt, an dem bei Ziel-Rückenwinkel auch Schulter- und Ellbogenwinkel genau den Zielwerten entsprechen */
   const idealGrid=(cc,sb,sh)=>{ let ideal=null; const seat={x:-sb,y:Math.sqrt(sh*sh-sb*sb)}, Bi={...B,backAngle:back,_back:back};
     const err=(x,y)=>{ try{ const R=riderPose({seat,grip:{x,y}},cc,Bi,90), J=jointAngles(R); return ((J.shoulder-T.shoulder))**2+((J.elbow-T.elbow)/(aero?50:1))**2+((J.back-back)*2)**2; }catch(e){ return 1e9; } };
