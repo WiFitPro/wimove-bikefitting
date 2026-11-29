@@ -3639,9 +3639,11 @@ function geoTable(r){
       for(const [k] of GEO_F){ const v=geoNum(get(k,i)); if(isFinite(v)) o[k]=v; }
       if(!o.grosse) return;
       if(["reach","stack","steuerwinkel","sitzwinkel"].some(k=>!isFinite(o[k]))){ miss.push(o.grosse); return; }
-      if(DB.bikes.some(x=>norm(x.b)===norm(marke)&&norm(x.m)===norm(modell)&&norm(x.s)===norm(o.grosse))){ skip.push(o.grosse); return; }
+      const ex=t=>String(t??"").toLowerCase().replace(/\s+/g," ").trim();   // genauer Vergleich: „Grail (2026)“ ist ein anderes Modell als „Grail“
+      if(DB.bikes.some(x=>ex(x.b)===ex(marke)&&ex(x.m)===ex(modell)&&ex(x.s)===ex(o.grosse))){ skip.push(o.grosse); return; }
       add.push(o); });
-    if(!add.length){ $("geoErr").textContent=miss.length?`Es fehlen Reach, Stack, Steuer- oder Sitzwinkel (${miss.join(", ")}).`:"Diese Größen gibt es schon."; return; }
+    if(miss.length){ $("geoErr").textContent=`Es fehlen Reach, Stack, Steuer- oder Sitzwinkel (${miss.join(", ")}) – rot markierte Felder ausfüllen oder die Größe mit × entfernen, dann erneut speichern.`; return; }   // nichts halb anlegen
+    if(!add.length){ $("geoErr").textContent=[skip.length?`${marke} ${modell} gibt es schon in den Größen ${skip.join(", ")} – anderen Modellnamen wählen (z. B. mit Jahr) oder das vorhandene Rad unter „Räder verwalten“ ändern.`:"",miss.length?`Es fehlen Reach, Stack, Steuer- oder Sitzwinkel (${miss.join(", ")}) – rot markierte Felder ausfüllen.`:""].filter(Boolean).join(" "); return; }
     const via=addBikes(add);
     if(art!==btype()) setBtype(art);
     reloadData(); selectMain(marke,modell,String(add[0].grosse)); try{ renderOwnBikes(); bmSel={b:marke,m:modell}; renderBikeManager(); }catch(e){} save();
