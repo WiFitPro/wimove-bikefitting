@@ -1548,7 +1548,7 @@ function bikeSVG(v,g,c){
       const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(spTop,mul(g.u,c.stemHeight));
       const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=Math.min(c.stemHeight/2,13), sE=g.barC;
       /* Steuerrohr und Vorbau als eine Fläche: Oberkante von der hinteren Turmkante gerade bis zur Lenkermitte, Unterkante des Vorbaus trifft die Steuerrohr-Vorderkante – keine Kanten */
-      let F0=add(add(g.htTop,mul(g.d,-6)),mul(hf,W.ht/2)), Rb; const Rt=add(top,mul(hb,W.ht/2+44)); Rb=add(add(g.htTop,mul(g.d,-6)),mul(hb,W.ht/2+44)); const bT=add(sE,mul(nU,hw)), bB=add(sE,mul(nU,-8));   /* unten bündig mit dem Basislenker: keine Kante */
+      let F0=add(add(g.htTop,mul(g.d,-6)),mul(hf,W.ht/2)), Rb; const Rt=add(top,mul(hb,W.ht/2+44)); Rb=add(add(g.htTop,mul(g.d,-6)),mul(hb,W.ht/2+44)); const bT=add(sE,mul(nU,hw)), bB=add(add(sE,mul(g.sd.x>0?g.sd:mul(g.sd,-1),-10)),mul(nU,-7));   /* genau auf der Unterkante des Basislenkers (dessen Anfang): keine Stufe unter den Spacern */   /* unten bündig mit dem Basislenker: keine Kante */
       const cross=(p,r,q,t)=>{ const d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return p; const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); };
       { const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, tU=tn.y<0?mul(tn,-1):tn, Q=add(g.ttFront,mul(tU,W.tt/2-2));   /* Unterkante = Oberkante Oberrohr, durchgehend bis zur Steuerrohr-Vorderkante */
         const f2=cross(F0,g.u,Q,tu), r2=cross(Rb,g.u,Q,tu); if((f2.y<F0.y+40)&&(r2.y<Rt.y)){ F0=f2; Rb=r2; } g.colRb=Rb; }
@@ -1591,7 +1591,7 @@ function bikeSVG(v,g,c){
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
     { const fw=g.sd&&g.sd.x>0?g.sd:{x:1,y:0}, up0={x:-fw.y,y:fw.x}, up=up0.y>0?up0:mul(up0,-1), B=(x,y)=>add(add(b,mul(fw,x)),mul(up,y));   /* Basislenker im Winkel des Vorbaus */
-      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-11))} ${P(B(148,-9))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
+      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-9))} ${P(B(148,-7))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const yT=g.padBase?g.padBase.y:g.pad.y-14, x0=b.x-PAD_SPW/2, x1=b.x+PAD_SPW/2;
@@ -1806,7 +1806,7 @@ function headSVG(R,B){
 }
 /* Aerolenker: Ellbogenpunkt ist die Auflage (Olecranon) – der Unterarm wird darüber gezeichnet, damit er auf Armpad und Extension liegt */
 function aeroLift(R,g){ if(S.bar!=="aero"||!g||!g.extD) return R; const n0={x:-g.extD.y,y:g.extD.x}, up=n0.y<0?mul(n0,-1):n0;
-  const L=(p,k)=>p?add(p,mul(up,k)):p; return {...R,elbow:L(R.elbow,20),hand:L(R.hand,14),elbowL:L(R.elbowL,20),handL:L(R.handL,14)}; }
+  const L=(p,k)=>p?add(p,mul(up,k)):p; return {...R,elbow:L(R.elbow,27),hand:L(R.hand,28),elbowL:L(R.elbowL,27),handL:L(R.handL,28)}; }
 function riderBack(R,B,c,g){ // Körperseite hinter dem Rad, abgedunkelt
   R=aeroLift(R,g);
   /* hinterer Arm deckend und etwas dunkler statt halbtransparent, damit er nicht durch den vorderen Arm schimmert */
