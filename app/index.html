@@ -1388,10 +1388,11 @@ function cycle(g,c,B){
 const r1=n=>Math.round(n*10)/10, P=p=>`${r1(p.x)},${r1(-p.y)}`;
 const line=(a,b,w,st,ex="")=>`<line x1="${r1(a.x)}" y1="${r1(-a.y)}" x2="${r1(b.x)}" y2="${r1(-b.y)}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
 const circ=(c,r,st,w,fill="none",ex="")=>`<circle cx="${r1(c.x)}" cy="${r1(-c.y)}" r="${r1(r)}" stroke="${st}" stroke-width="${w}" fill="${fill}" ${ex}/>`;
-function wheel(c,g,spin){
-  let s=""; for(let i=0;i<24;i++){const a=spin+i*Math.PI/12, b=a+(i%2?0.22:-0.22);   // gekreuzte Speichen von der Nabe zur Felge
-    s+=line(add(c,{x:Math.cos(a)*26,y:Math.sin(a)*26}),add(c,{x:Math.cos(b)*(g.rimR-30),y:Math.sin(b)*(g.rimR-30)}),1.5,"var(--spoke)");}
-  return s+circ(c,g.rimR-17,"#2B2F33",32)+circ(c,g.rimR-3,ALU,2)+circ(c,g.R-(g.R-g.rimR)/2,"var(--rubber)",g.R-g.rimR)
+function wheel(c,g,spin,deep=0){   // deep: Felgenhöhe in mm (Triathlon: Hochprofil)
+  const rd=deep||30; let s=""; for(let i=0;i<24;i++){const a=spin+i*Math.PI/12, b=a+(i%2?0.22:-0.22);   // gekreuzte Speichen von der Nabe zur Felge
+    s+=line(add(c,{x:Math.cos(a)*26,y:Math.sin(a)*26}),add(c,{x:Math.cos(b)*(g.rimR-rd),y:Math.sin(b)*(g.rimR-rd)}),1.5,"var(--spoke)");}
+  return s+(deep?circ(c,g.rimR-deep/2,"#2B2F33",deep)+circ(c,g.rimR-deep+2,"#3E4449",3):circ(c,g.rimR-17,"#2B2F33",32))+circ(c,g.rimR-3,ALU,2)+circ(c,g.R-(g.R-g.rimR)/2,"var(--rubber)",g.R-g.rimR)
+    +(deep?circ(c,g.rimR+4,"#C9A97A",6,"none",`opacity=".9"`):"")   // helle Reifenflanke am Hochprofilrad
     +circ(c,g.R-6,"#3E4449",2,"none",`opacity=".7"`)+circ(c,26,"var(--parts)",10,"var(--paper)")+circ(c,9,ALU,0,ALU);
 }
 function crankArm(c,cd,col){
@@ -1448,13 +1449,14 @@ function bottleSVG(g){
 }
 
 function bikeSVG(v,g,c){
-  const F="var(--frame)",Pt="var(--parts)"; let s="";
-  s+=wheel(g.rAxle,g,0.2)+wheel(g.fAxle,g,0.05);
+  const F="var(--frame)",Pt="var(--parts)"; let s=""; const tri=btype()==="tri";
+  s+=wheel(g.rAxle,g,0.2,tri?85:0)+wheel(g.fAxle,g,0.05,tri?75:0);
   s+=rotor(g.rAxle,{x:0,y:0})+rotor(g.fAxle,g.crown)+bikeRear(g);
   const rd=derailleur(g);
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
   const bt=btype(), W=bt==="tri"?{dt:54,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,g.ssTop,W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+line({x:0,y:0},g.stTop,W.st,F)+line(g.ttRear,g.ttFront,W.tt,F)+line(g.htBot,g.htTop,W.ht,F);
+  const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+line({x:0,y:0},g.stTop,W.st,F)+line(g.ttRear,g.ttFront,W.tt,F)+line(g.htBot,g.htTop,W.ht,F);
   if(bt==="tri") s+=line({x:0,y:0},g.dtFront,W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`)+line({x:0,y:0},g.stTop,W.st*0.36,"#000",`opacity=".10" transform="translate(${r1(-W.st*0.27)},0)"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
@@ -1511,7 +1513,9 @@ function bikeSVG(v,g,c){
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
-  s+=line(g.stTop,g.postTop,26,Pt);
+  s+=line(g.stTop,g.postTop,tri?40:26,tri?"var(--frame)":Pt);   // Triathlon: Aero-Sattelstütze in Rahmenfarbe
+  if(tri&&g.ttFront&&g.ttRear){ const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, a0=add(add(g.ttFront,mul(tu,-150)),mul(nU,W.tt/2+10)), a1=add(add(g.ttFront,mul(tu,-30)),mul(nU,W.tt/2+10));
+    s+=limbShape(a0,a1,12,14,"band",0,0,F); }   // Oberrohr-Box hinter dem Vorbau
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
   s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
   s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
