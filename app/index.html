@@ -3200,7 +3200,7 @@ const GEO_ALIAS=[
 function geoNum(t){ t=String(t).replace(/[°˚º]|mm|cm/gi,"").trim(); if(/\d/.test(t)&&/^[0-9sSoOlIBZ.,]+$/.test(t)) t=t.replace(/[sS]/g,"5").replace(/[oO]/g,"0").replace(/[lI]/g,"1").replace(/B/g,"8").replace(/Z/g,"2"); /* typische Lesefehler der Texterkennung */ if(/^\d{1,2}[.,]\d{3}$/.test(t)) t=t.replace(/[.,]/,""); t=t.replace(",","."); const x=parseFloat(t); return /^-?\d+(\.\d+)?$/.test(t)&&isFinite(x)?x:NaN; }
 /* Texterkennung (OCR) zeilenweise auswerten: Beschriftung links, Zahlen je Größe rechts.
    Beschriftungen über mehrere Zeilen („Head / Angle“) und eine Größenzeile ohne Beschriftung („42cm 44cm …“) werden zusammengeführt. */
-const GEO_SIZE_ONE=/^(\d{2,3}([.,]\d)?(cm)?|x{0,3}[sml]|xx?s|xx?l|x{1,3}l|m)$/i, GEO_SIZE_TOK={test:t=>t.split("/").every(x=>GEO_SIZE_ONE.test(x))};   // auch „XXS/47“
+const GEO_SIZE_ONE=/^(\d{2,3}([.,]\d)?(cm)?|x{0,3}[sml]|xx?s|xx?l|x{1,3}l|[2-5] ?x[sl]|m)$/i, GEO_SIZE_TOK={test:t=>t.split("/").every(x=>GEO_SIZE_ONE.test(x))};   // auch „XXS/47“
 function geoParseText(txt){
   { const tr=geoTransposed(String(txt).split(/\n/).map(raw=>raw.replace(/[|\[\]{}]/g," ").replace(/\s+/g," ").trim()).filter(Boolean)); if(tr) return tr; }
   const res={marke:"",modell:"",sizes:[],werte:{}}, best={};
@@ -3213,8 +3213,8 @@ function geoParseText(txt){
     /* Größenzeile ohne Beschriftung, z. B. „42cm 44cm 46.5cm …“ oder „XS S M L XL“ */
     if(!res.sizes.length&&!seenRow&&toks.length>=3&&toks.every(t=>GEO_SIZE_TOK.test(t))&&(toks.some(t=>/cm$|[a-z]/i.test(t))||i0===0&&!pend.length)){ res.sizes=toks.map(t=>t.replace(/cm$/i,"")); pend=[]; continue; }
     /* Kopfzeile mit Beschriftung davor, z. B. „length: mm // angle: degree XXS XS S M L XL“ */
-    if(!res.sizes.length&&!seenRow){ const tk=toks.map(t=>/^(S[s$5]|\$)$/.test(t)?"S":t); let j=tk.length; while(j>0&&GEO_SIZE_TOK.test(tk[j-1])) j--; const suf=tk.slice(j);
-      if(suf.length>=3&&(suf.some(t=>/^(x{0,3}[sml]|x{1,3}l)$/i.test(t))||/size|gr[öo]ss?e|rahmen|frame|taille|maat|mm|cm/i.test(toks.slice(0,j).join(" ")))&&!GEO_ALIAS.some(([k,re])=>k!=="grosse"&&re.test(toks.slice(0,j).join(" ")))){ res.sizes=suf.map(t=>t.replace(/cm$/i,"")); pend=[]; continue; } }
+    if(!res.sizes.length&&!seenRow){ const tk=toks.map(t=>/^(S[s$5]|\$)$/.test(t)?"S":t.replace(/^([2-5]?x+)[85$]$/i,"$1S")); /* „2X8“ → „2XS“ (S als 8 gelesen) */ let j=tk.length; while(j>0&&GEO_SIZE_TOK.test(tk[j-1])) j--; const suf=tk.slice(j);
+      if(suf.length>=3&&(suf.some(t=>/^(x{0,3}[sml]|x{1,3}l|[2-5]x[sl])$/i.test(t))||/size|gr[öo]ss?e|rahmen|frame|taille|maat|mm|cm/i.test(toks.slice(0,j).join(" ")))&&!GEO_ALIAS.some(([k,re])=>k!=="grosse"&&re.test(toks.slice(0,j).join(" ")))){ res.sizes=suf.map(t=>t.replace(/cm$/i,"")); pend=[]; continue; } }
     if(i0<0){ const hitG=GEO_ALIAS.find(([k,re])=>k==="grosse"&&re.test(line)); if(!hitG){ pend.push(line); if(pend.length>3) pend.shift(); continue; } }
     let label=labelRaw.replace(/\(.*?\)/g,"").trim(), lr=labelRaw;
     const next=L[li+1], nextLab=next&&isLabelOnly(next)&&!(L[li+2]&&split(L[li+2]).i0===0&&!split(L[li+2]).labelRaw)?next:"";
@@ -3328,9 +3328,9 @@ Regeln: eine Zahl je Größe in derselben Reihenfolge wie "sizes"; Längen in mm
   return geoFix(r);
 }
 /* Bild für die Texterkennung aufbereiten. v=0: klassisch (ganze Linien weg), v=1: für Tabellen mit grauen Zeilen und Zeichnung darüber */
-function geoPrep(img,v){
+function geoPrep(img,v,tw=2400){
   /* Bild vergrößern und in Graustufen mit hartem Kontrast umwandeln – Tabellen werden so deutlich besser gelesen */
-  const sc=Math.min(4,Math.max(1,2400/Math.max(img.width,1))), cv=document.createElement("canvas");
+  const sc=Math.min(4,Math.max(1,tw/Math.max(img.width,1))), cv=document.createElement("canvas");
   cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); const cx=cv.getContext("2d"); cx.imageSmoothingQuality="high"; cx.drawImage(img,0,0,cv.width,cv.height);
   const id=cx.getImageData(0,0,cv.width,cv.height), d=id.data; for(let i=0;i<d.length;i+=4) d[i]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
   /* kachelweise: dunkle Bereiche (weiße Schrift auf dunklem Grund) umkehren, dann je Kachel schwarz/weiß trennen */
@@ -3364,8 +3364,24 @@ async function geoByOcr(blob,note){
   note("Texterkennung läuft … (beim ersten Mal werden Sprachdaten geladen)");
   const img=await createImageBitmap(blob);
   const w=await Tesseract.createWorker(["deu","eng"]); try{ await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
-    let best=null, bs=-1;
-    for(const v of [0,1]){ const {data}=await w.recognize(await geoPrep(img,v)); const r=geoParseText(data.text||""), s=geoScore(r); if(s>bs){ best=r; bs=s; } }
+    let best=null, bs=-1; const all=[];
+    const gaps=r=>r?Object.values(r.werte||{}).reduce((n,vs)=>n+vs.filter(x=>!isFinite(x)).length,0):99;
+    for(const [v,tw] of [[0,2400],[1,2400],[0,3400],[1,1700]]){ if(all.length>=2&&best&&!gaps(best)) break;   // weitere Durchgänge (andere Vergrößerung) nur, wenn noch Zellen fehlen
+      const {data}=await w.recognize(await geoPrep(img,v,tw)); const r=geoParseText(data.text||""), s=geoScore(r); all.push(r); if(r) Object.defineProperty(r,"_ocr",{value:{data,tw},enumerable:false}); if(s>bs){ best=r; bs=s; } }
+    /* unlesbare Zellen aus einem anderen Durchgang mit gleicher Spaltenzahl ergänzen */
+    if(best) for(const [k,vs] of Object.entries(best.werte||{})) vs.forEach((x,i)=>{ if(isFinite(x)) return; const [a,b]=GEO_RANGE[k]||[-1e9,1e9];
+      for(const o of all){ const ov=o&&o.werte&&o.werte[k]; if(ov&&ov.length===vs.length&&isFinite(ov[i])&&ov[i]>=a&&ov[i]<=b){ vs[i]=ov[i]; break; } } });
+    /* immer noch leere Zellen: genau diese Zelle aus dem Originalbild ausschneiden, vergrößern und nur mit Ziffern lesen (z. B. „71°“ in schmaler Schrift) */
+    if(best&&gaps(best)&&best._ocr) try{ const {data,tw}=best._ocr, sc=Math.min(4,Math.max(1,tw/Math.max(img.width,1)));
+      await w.setParameters({tessedit_pageseg_mode:"8",tessedit_char_whitelist:"0123456789,.°"});
+      for(const [k,vs] of Object.entries(best.werte||{})){ if(!vs.some(x=>!isFinite(x))) continue; const re=(GEO_ALIAS.find(x=>x[0]===k)||[])[1]; if(!re) continue;
+        const ln=(data.lines||[]).find(l=>re.test(l.text||"")&&(l.words||[]).length>vs.length); if(!ln) continue;
+        const ws=ln.words.filter(x=>/[0-9A-Za-z]/.test(x.text)&&!/^(mm|cm)$/i.test(x.text)), cells=ws.slice(ws.length-vs.length);
+        for(let i=0;i<vs.length;i++){ if(isFinite(vs[i])||!cells[i]) continue; const bb=cells[i].bbox, pad=6;
+          const x0=Math.max(0,bb.x0/sc-pad), y0=Math.max(0,bb.y0/sc-pad), cw=Math.min(img.width-x0,(bb.x1-bb.x0)/sc+2*pad), ch=Math.min(img.height-y0,(bb.y1-bb.y0)/sc+2*pad), Z=Math.max(3,60/Math.max(ch,1));
+          const cv=document.createElement("canvas"); cv.width=Math.round(cw*Z)+40; cv.height=Math.round(ch*Z)+40; const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height); cx.imageSmoothingQuality="high"; cx.drawImage(img,x0,y0,cw,ch,20,20,cw*Z,ch*Z);
+          const {data:d2}=await w.recognize(await new Promise(ok=>cv.toBlob(ok,"image/png"))); let t=(d2.text||"").trim().split(/\s+/)[0]||"", x=geoNum(t), [a,b]=GEO_RANGE[k]||[-1e9,1e9];
+          if(isFinite(x)&&x>b&&/°/.test(t)===false&&x>100) x/=10; if(isFinite(x)&&x>=a&&x<=b) vs[i]=x; } } }catch(e){}
     return best; } finally{ try{ await w.terminate(); }catch(e){} }
 }
 function renderGeoImg(){
@@ -3586,7 +3602,7 @@ async function geoRun(blob){
   try{ r=await geoByClaude(blob); if(r) how="von Claude gelesen"; }catch(e){ note("Claude konnte das Bild nicht lesen – versuche Texterkennung …"); }
   if(!r||!r.sizes.length){ try{ r=await geoByOcr(blob,note); how="per Texterkennung gelesen – bitte besonders sorgfältig prüfen"; }catch(e){ note("Auswertung fehlgeschlagen: "+(e&&e.message||e)); return; } }
   if(!r||!r.sizes.length||!Object.values(r.werte).some(a=>a.some(x=>isFinite(x)))){ note("In diesem Bild wurde keine Geometrietabelle erkannt. Tipp: nur die Tabelle ausschneiden, möglichst groß und scharf."); return; }
-  note(`${r.sizes.length} Größen erkannt (${how}). Werte prüfen, rot markierte Felder liegen außerhalb üblicher Bereiche.${r.derived?" Kettenstrebe aus Front-Center, Radstand und Tretlagerabsenkung berechnet.":""}`);
+  note(`${r.sizes.length} Größen erkannt (${how}). Werte prüfen: rot markierte Felder sind leer (nicht lesbar) oder liegen außerhalb üblicher Bereiche.${r.derived?" Kettenstrebe aus Front-Center, Radstand und Tretlagerabsenkung berechnet.":""}`);
   geoTable(r);
 }
 /* Eingaben der Tabelle zurück in r übernehmen (vor Neuaufbau, z. B. beim Hinzufügen/Entfernen einer Größe) */
@@ -3597,7 +3613,7 @@ function geoCollect(r){
   for(const [k] of GEO_F){ r.werte[k]=r.werte[k]||[]; r.sizes.forEach((_,i)=>{ const e=q(k,i); if(e) r.werte[k][i]=e.value.trim()===""?NaN:geoNum(e.value); }); }
 }
 function geoTable(r){
-  const cell=(k,i,v)=>{ const [a,b]=GEO_RANGE[k]||[-1e9,1e9], bad=isFinite(v)&&(v<a||v>b); return `<input class="bfi geoIn${bad?" geoBad":""}" data-k="${k}" data-i="${i}" inputmode="decimal" value="${isFinite(v)?String(v).replace(".",","):""}">`; };
+  const cell=(k,i,v)=>{ const [a,b]=GEO_RANGE[k]||[-1e9,1e9], bad=k!=="grosse"&&(!isFinite(v)||v<a||v>b); return `<input class="bfi geoIn${bad?" geoBad":""}" data-k="${k}" data-i="${i}" inputmode="decimal" value="${isFinite(v)?String(v).replace(".",","):""}">`; };
   const FOPT=[["","– nicht verwenden –"],...GEO_F.map(f=>[f[0],f[1]]),["frontcenter","Front-Center (für Kettenstrebe)"]];
   const colBox=r.cols?`<div class="geoCols"><p class="note" style="margin:8px 0 4px"><b>Spalten zuordnen:</b> Die Tabelle hat die Größen als Zeilen und die Maße als Spalten. Die Zuordnung ist geschätzt – bitte prüfen (Buchstaben siehe Zeichnung).</p>
     <div class="geoWrap"><table class="geoT geoColT"><thead><tr><th>Spalte</th><th>Werte (${r.sizes.map(esc).join(" · ")})</th><th>Maß</th></tr></thead><tbody>
@@ -3613,7 +3629,7 @@ function geoTable(r){
     r.cols[+el.dataset.j].f=el.value; geoApplyCols(r); geoTable(r); });
   $("geoAdd").onclick=()=>{ geoCollect(r); r.sizes.push(""); for(const [k] of GEO_F) (r.werte[k]=r.werte[k]||[]).push(NaN); (r.cols||[]).forEach(c=>c.vals.push(NaN)); geoTable(r); const e=$("geoRes").querySelector(`.geoIn[data-k="grosse"][data-i="${r.sizes.length-1}"]`); if(e) e.focus(); };
   $("geoRes").querySelectorAll(".geoDel").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; geoCollect(r); r.sizes.splice(i,1); for(const k in r.werte) r.werte[k].splice(i,1); (r.cols||[]).forEach(c=>c.vals.splice(i,1)); geoTable(r); });
-  $("geoRes").querySelectorAll(".geoIn").forEach(el=>el.oninput=()=>{ const k=el.dataset.k, v=geoNum(el.value), [a,b]=GEO_RANGE[k]||[-1e9,1e9]; el.classList.toggle("geoBad",k!=="grosse"&&el.value.trim()!==""&&(!isFinite(v)||v<a||v>b)); });
+  $("geoRes").querySelectorAll(".geoIn").forEach(el=>el.oninput=()=>{ const k=el.dataset.k, v=geoNum(el.value), [a,b]=GEO_RANGE[k]||[-1e9,1e9]; el.classList.toggle("geoBad",k!=="grosse"&&(!isFinite(v)||v<a||v>b)); });
   $("geoSave").onclick=()=>{
     const marke=($("geoMarke")||$("nbM")).value.trim(), modell=($("geoModell")||$("nbMo")).value.trim(), art=($("geoArt")||$("nbA")).value;
     if(!marke||!modell){ $("geoErr").textContent="Bitte Marke und Modell eintragen."; return; }
