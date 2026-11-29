@@ -1506,7 +1506,7 @@ function bikeSVG(v,g,c){
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
   const bt=btype(), W=bt==="tri"?{dt:54,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+line(g.htBot,g.htTop,W.ht,F);
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F));   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
     const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), T0=add(g.htTop,mul(g.d,-6)), B0=add(g.htBot,mul(g.d,10));
     s+=`<path d="M${P(add(T0,mul(hf,W.ht/2)))} L${P(add(B0,mul(hf,W.ht/2)))} L${P(add(B0,mul(hb,W.ht/2+22)))} L${P(add(T0,mul(hb,W.ht/2+44)))} Z" fill="${F}"/>`; }
@@ -1532,7 +1532,10 @@ function bikeSVG(v,g,c){
     const colTop=add(add(g.htTop,mul(g.u,capOf(c)+c.spacer+c.stemHeight)),mul(hb,W.ht/2+44)), ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
     const lenB=230, rearTop=add(ttTop(-lenB),mul(nU,Math.max(16,Math.min(60,(colTop.y-ttTop(-lenB).y)*0.85))));
     const fb=(()=>{ const r=g.u, t=tu, q=ttTop(0), p=colTop, d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return ttTop(-10); const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); })();   /* vorne unten genau an der Hinterkante des Vorbaus: keine Kante */
-    s+=`<path d="M${P(fb)} L${P(colTop)} L${P(rearTop)} L${P(ttTop(-lenB-55))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`; }   /* Staufach in Teilefarbe */   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
+    const BH=34, du=g.u.x*nU.x+g.u.y*nU.y, fTop=add(fb,mul(g.u,BH/Math.max(0.3,du))), rTop=add(ttTop(-lenB),mul(nU,BH-4));   /* Staufach immer gleich hoch – unabhängig von Spacern und Vorbau */
+    const hC=(colTop.x-fb.x)*nU.x+(colTop.y-fb.y)*nU.y, low=hC<BH-1;   /* Vorbau niedriger als das Staufach: vorne kurz auf die Vorbau-Oberkante abschrägen statt einer Stufe */
+    const fPts=low?`L${P(colTop)} L${P(add(add(fb,mul(tu,-45)),mul(nU,BH)))}`:`L${P(fTop)}`;
+    s+=`<path d="M${P(fb)} ${fPts} L${P(rTop)} L${P(ttTop(-lenB-55))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`; }   /* Staufach in Teilefarbe */   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
   if(tri){ /* flache Aero-Flasche im Rahmendreieck auf dem Unterrohr */
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.2*Ld),mul(n,W.dt/2-4)), b2=add(mul(d,0.52*Ld),mul(n,W.dt/2-4));
     s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
