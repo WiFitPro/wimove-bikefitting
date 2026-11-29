@@ -1458,12 +1458,20 @@ function bikeSVG(v,g,c){
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
   const bt=btype(), W=bt==="tri"?{dt:54,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+line({x:0,y:0},g.stTop,W.st,F)+line(g.ttRear,g.ttFront,W.tt,F)+line(g.htBot,g.htTop,W.ht,F);
-  if(bt==="tri") s+=line({x:0,y:0},g.dtFront,W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`)+line({x:0,y:0},g.stTop,W.st*0.36,"#000",`opacity=".10" transform="translate(${r1(-W.st*0.27)},0)"`);   // Kamm-Hinterkante der Aero-Profile
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+line(g.htBot,g.htTop,W.ht,F);
+  if(tri){ /* Aero-Sitzrohr: vorn gerade, hinten konkav um das Hinterrad, unten breit in das Tretlager übergehend */
+    const su=unit(g.stTop), sn={x:-su.y,y:su.x}, fr=sn.x>0?sn:mul(sn,-1), L=len(g.stTop), bk=mul(fr,-1);
+    const pt=(t,o)=>add(mul(su,t*L),mul(fr,o));
+    s+=`<path d="M${P(pt(0,40))} L${P(pt(1,24))} L${P(pt(1,-26))} Q${P(pt(0.5,-24))} ${P(pt(0.16,-68))} L${P(pt(0,-58))} Z" fill="${F}"/>`; }
+  if(bt==="tri") s+=line({x:0,y:0},g.dtFront,W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   // vorn direkt hinten an der Gabel, hinten klein auf der Kettenstrebe
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
+  if(tri){ /* flache Aero-Flasche im Rahmendreieck auf dem Unterrohr */
+    const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.2*Ld),mul(n,W.dt/2-4)), b2=add(mul(d,0.52*Ld),mul(n,W.dt/2-4));
+    s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
+      +line(add(b2,add(mul(n,26),mul(d,-16))),add(b2,add(mul(n,40),mul(d,-30))),9,"#1B1E21")+line(add(a,add(mul(n,24),mul(d,30))),add(b2,add(mul(n,24),mul(d,-40))),3,"#4A5157",`opacity=".6"`); }
   s+=rd.s+chainSVG(g,rd)+chainringSVG(tri);   // ohne Trinkflasche
   { const st=unit(g.stTop), fd=add(mul(st,150),{x:14,y:0}); s+=limbShape(fd,add(fd,mul(st,-34)),9,7,"band",0,0,"var(--parts)"); }   // Umwerfer
   { /* Spacer und Vorbauklemmung enden bündig oben am Vorbau, kein Gabelschaft darüber */
@@ -1504,14 +1512,16 @@ function bikeSVG(v,g,c){
     }
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
-    s+=`<path d="M${P(b)} L${P(add(b,{x:60,y:0}))} Q${P(add(b,{x:118,y:0}))} ${P(add(b,{x:132,y:-34}))}" stroke="${Pt}" stroke-width="22" fill="none" stroke-linecap="round"/>`+circ(b,16,Pt,0,Pt);
+    s+=`<path d="M${P(add(b,{x:-10,y:9}))} L${P(add(b,{x:96,y:7}))} Q${P(add(b,{x:122,y:6}))} ${P(add(b,{x:134,y:-12}))} L${P(add(b,{x:158,y:-62}))} L${P(add(b,{x:146,y:-66}))} L${P(add(b,{x:122,y:-20}))} Q${P(add(b,{x:112,y:-7}))} ${P(add(b,{x:92,y:-7}))} L${P(add(b,{x:-10,y:-7}))} Z" fill="${Pt}"/>`+circ(b,15,Pt,0,Pt);   /* Flügel-Basislenker mit schräg abfallenden Enden */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const top={x:b.x,y:g.pad.y-14}; s+=line(add(b,{x:0,y:6}),top,18,Pt);
       if(Math.abs(g.pad.x-b.x)>2) s+=line({x:Math.min(top.x,g.pad.x)-10,y:top.y},{x:Math.max(top.x,g.pad.x)+10,y:top.y},10,Pt); }
     const e1=add(g.ext0,mul(g.extD,isFinite(c.extLen)?c.extLen:340));
     s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
     { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
-      s+=line(add(g.pad,mul(pd,-58)),add(g.pad,mul(pd,42)),20,"#2B2F33")+line(add(add(g.pad,mul(pn,6)),mul(pd,-58)),add(add(g.pad,mul(pn,6)),mul(pd,42)),5,"#4A5157"); }
+      const up=pn.y<0?mul(pn,-1):pn, L=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y));
+      s+=`<path d="M${P(L(-64,30))} Q${P(L(-70,-2))} ${P(L(-46,-6))} L${P(L(34,-6))} Q${P(L(50,-6))} ${P(L(50,10))} L${P(L(40,10))} Q${P(L(38,4))} ${P(L(30,4))} L${P(L(-40,4))} Q${P(L(-54,6))} ${P(L(-52,30))} Z" fill="#2B2F33"/>`
+        +line(L(-42,7),L(30,7),5,"#4A5157"); }   /* Armschale: hohe Rückwand, flache Auflage, kleine Lippe vorn */
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
@@ -1520,7 +1530,8 @@ function bikeSVG(v,g,c){
     s+=limbShape(a0,a1,12,14,"band",0,0,F); }   // Oberrohr-Box hinter dem Vorbau
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
   s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
-  s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
+  if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`+`<line x1="${r1(sp.x+84)}" y1="${r1(-(sp.y-4))}" x2="${r1(sp.x+111)}" y2="${r1(-(sp.y-4))}" stroke="var(--paper)" stroke-width="3"/>`;   /* Triathlon-Sattel: kurz, breite geteilte Nase */
+  else s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
   return s;
 }
 /* ---- Person: Formen liegen nur über den Gelenkpunkten, die Maße bleiben unverändert ---- */
