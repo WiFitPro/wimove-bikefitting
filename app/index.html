@@ -1380,6 +1380,11 @@ function compute(v,c){
 }
 /* Triathlon-Zeichnung: im Rahmen versenktes Cockpit (Höhe Cockpit z. B. 0, zählt nicht zum Stack) wird trotzdem mit sichtbarem Vorbaukörper gezeichnet – Lenkerposition bleibt unverändert */
 const triStemVis=c=>Math.max(isFinite(c.stemHeight)?c.stemHeight:0,30);
+function triTop(g,c,W){ /* Oberkante des versenkten Triathlon-Vorbaus: hinten (Rt), vorn über dem Steuerrohr (Ft) */
+  const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(g.htTop,mul(g.u,capOf(c)+c.spacer+triStemVis(c)));
+  const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, bT=add(g.barC,mul(nU,Math.min(triStemVis(c)/2,13)));
+  let Rt=add(top,mul(hb,W.ht/2+44)); const Ft=add(top,mul(hf,W.ht/2+2)), lt=sub(Rt,bT), above=(lt.x*(Ft.y-bT.y)-lt.y*(Ft.x-bT.x))*(lt.x>0?1:-1)>0;
+  if(above) Rt={x:Rt.x,y:Math.max(Rt.y,Ft.y)}; return {Rt,Ft,above}; }
 /* Zwei-Glieder-Kette: Gelenk zwischen A und B, Seite über sign */
 function ik(A,B,L1,L2,sign){
   const d=len(sub(B,A)), u=unit(sub(B,A));
@@ -1586,7 +1591,7 @@ function bikeSVG(v,g,c){
     s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} Q${P(c3)} ${P(P1)} Z" fill="${F}"/>`; }
   if(tri&&g.ttFront&&g.ttRear){ /* Staufach: schließt bündig an die Oberkante des versenkten Vorbaus an, hinten abgeschrägt */
     const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0;
-    const colTop=add(add(g.htTop,mul(g.u,capOf(c)+c.spacer+triStemVis(c))),mul(hb,W.ht/2+44)), ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
+    const colTop=triTop(g,c,W).Rt, ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
     const lenB=230, rearTop=add(ttTop(-lenB),mul(nU,Math.max(16,Math.min(60,(colTop.y-ttTop(-lenB).y)*0.85))));
     const fb=(()=>{ const r=g.u, t=tu, q=ttTop(0), p=colTop, d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return ttTop(-10); const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); })();   /* vorne unten genau an der Hinterkante des Vorbaus: keine Kante */
     const BH=34, du=g.u.x*nU.x+g.u.y*nU.y, fTop=add(fb,mul(g.u,BH/Math.max(0.3,du))), rTop=add(ttTop(-lenB),mul(nU,BH-4));   /* Staufach immer gleich hoch – unabhängig von Spacern und Vorbau */
@@ -1614,7 +1619,8 @@ function bikeSVG(v,g,c){
       { const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, tU=tn.y<0?mul(tn,-1):tn, Q=add(g.ttFront,mul(tU,W.tt/2-2));   /* Unterkante = Oberkante Oberrohr, durchgehend bis zur Steuerrohr-Vorderkante */
         const f2=cross(F0,g.u,Q,tu), r2=cross(Rb,g.u,Q,tu); if((f2.y<F0.y+40)&&(r2.y<Rt.y)){ F0=f2; Rb=r2; } g.colRb=Rb; }
       let Fs=cross(F0,g.u,bB,g.sd); if((Fs.x-F0.x)*g.u.x+(Fs.y-F0.y)*g.u.y<0) Fs=F0;   // Vorbau-Unterkante trifft die Vorderkante des Steuerrohrs
-      s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`;   /* Vorbau und Klemmung in Teilefarbe */
+      const TT=triTop(g,c,W);   /* stark abfallender Vorbau: Oberkante waagerecht bis vor das Steuerrohr, dann zum Lenker – Steuerrohr steht nicht über */
+      s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)}${TT.above?` ${P(TT.Ft)}`:""} ${P(TT.Rt)}" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`;   /* Vorbau und Klemmung in Teilefarbe */
  }
     const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
     if(triS){}
@@ -2423,7 +2429,9 @@ function partsForBrand(t,all,showAll,cur){
   const own=all.filter(x=>partMatchesBrand(t,x,b)); if(!own.length) return all;
   return all.filter(x=>partMatchesBrand(t,x,b)||x.name==="Standard"||x.name===cur);
 }
-const barsForBrand=all=>partsForBrand("bars",all,S.barAll,S.compSel.bar);
+const BAR_KINDS=[["drop","Rennrad"],["aero","Triathlon"],["flat","Flat"]];   /* Lenkerart je Teil: Auswahl zeigt nur passende Lenker (ohne Angabe: überall) */
+const barKind=x=>x&&typeof x.kind==="string"&&BAR_KINDS.some(([k])=>k===x.kind)?x.kind:"";
+const barsForBrand=all=>partsForBrand("bars",all.filter(x=>!barKind(x)||barKind(x)===S.bar||x.name===S.compSel.bar),S.barAll,S.compSel.bar);
 function fillCompSelects(){
   try{ S.comp.barTop=barIsTop(S.compSel&&S.compSel.bar?FIT.lists.bars.find(x=>x.name===S.compSel.bar):null); }catch(e){}   // Doppeldecker-Lenker auch für schon ausgewählte Teile
   const L=FIT.lists, nv=x=>isFinite(x)?x:"–", o=(arr,cur,fmt)=>`<option value="">Werte manuell eingeben</option>`+arr.map(x=>`<option value="${esc(x.name)}"${x.name===cur?" selected":""}>${esc(x.name)} · ${fmt(x)}</option>`).join("")+`<option value="__add">+ Bauteil hinzufügen …</option>`;
@@ -3320,12 +3328,14 @@ function renderPartsManager(){
   let hh=`<div class="pmhead"><select id="pmType">${PM_TYPES.map(([k,l])=>`<option value="${k}"${k===t?" selected":""}>${l}</option>`).join("")}</select><input class="bfi" id="pmQ" placeholder="Suchen …" value="${esc(pmQuery)}"></div>`;
   const canBrand=t==="bars"||t==="stems", pbW=pmBrand===null?(S.sel&&S.sel.b):pmBrand, pb=canBrand&&pbW&&pbW!=="Standard"&&DB&&DB.brands.includes(pbW)?pbW:"";
   if(canBrand) hh+=`<div class="frow" style="margin:0 0 8px"><label class="f" for="pmBrand">Radmarke zuordnen${infoH("Radmarke wählen und die passenden "+(t==="bars"?"Lenker":"Vorbauten")+" anhaken. Bei einem Rad dieser Marke werden dann nur diese Teile angezeigt (plus Standard). Teile mit dem Markennamen oder der Hausmarke (z. B. Syncros bei Scott) sind automatisch zugeordnet.")}</label><select id="pmBrand" style="width:auto;flex:0 1 220px"><option value="">– keine –</option>${(DB?DB.brands:[]).filter(b=>b!=="Standard").map(b=>`<option${b===pb?" selected":""}>${esc(b)}</option>`).join("")}</select></div>`;
-  hh+=`<div class="pmtable" style="grid-template-columns:${pb?"28px ":""}minmax(0,1.6fr) ${fields.map(()=>"58px").join(" ")} 28px">${pb?`<b title="gehört zu ${esc(pb)}">✓</b>`:""}<b>Bezeichnung</b>${fields.map(([,l])=>`<b>${l}</b>`).join("")}<span></span>`;
+  const isB=t==="bars";
+  hh+=`<div class="pmtable" style="grid-template-columns:${pb?"28px ":""}minmax(0,1.6fr) ${isB?"92px ":""}${fields.map(()=>"58px").join(" ")} 28px">${pb?`<b title="gehört zu ${esc(pb)}">✓</b>`:""}<b>Bezeichnung</b>${isB?"<b>Lenkerart</b>":""}${fields.map(([,l])=>`<b>${l}</b>`).join("")}<span></span>`;
   for(const x of items.slice(0,200)){
     const name=t==="saddles"?x:x.name;
     if(pb){ const ex=((S.partBrands&&S.partBrands[t]&&S.partBrands[t][name])||[]).includes(pb), au=!ex&&partMatchesBrand(t,{name},pb);
       hh+=`<input type="checkbox" data-pmbr="${esc(name)}"${ex||au?" checked":""}${au?' disabled title="automatisch über Marken-/Hausmarkennamen"':` title="${esc(name)} gehört zu ${esc(pb)}"`} aria-label="${esc(name)} gehört zu ${esc(pb)}" style="width:auto">`; }
     hh+=`<input type="text" class="pmname" data-pmname="${esc(name)}" value="${esc(name)}" title="${esc(name)}${isCustom(x)?" (eigenes Teil)":""}" aria-label="Bezeichnung">`;
+    if(isB) hh+=`<select data-pmk="${esc(name)}" aria-label="Lenkerart ${esc(name)}"><option value="">alle</option>${BAR_KINDS.map(([k,l])=>`<option value="${k}"${barKind(x)===k?" selected":""}>${l}</option>`).join("")}</select>`;
     for(const [f] of fields) hh+=`<input type="text" inputmode="decimal" data-pm="${esc(name)}|${f}" value="${t==="saddles"||!isFinite(x[f])?"":x[f]}" placeholder="–">`;
     hh+=`<button type="button" class="suback" data-pmdel="${esc(name)}" title="Teil entfernen" aria-label="${esc(name)} entfernen">✕</button>`;
   }
@@ -3353,6 +3363,12 @@ function renderPartsManager(){
     const it=(FIT.lists[t]||[]).find(p=>p.name===name); if(it) it[f]=x;
     const cp=S.customParts&&(S.customParts[t]||[]).find(p=>p.name===name);
     if(cp) cp[f]=x; else { S.partFix=S.partFix||{}; ((S.partFix[t]=S.partFix[t]||{})[name]=S.partFix[t][name]||{})[f]=isFinite(x)?x:null; }
+    setTimeout(afterPartChange,0);
+  });
+  box.querySelectorAll("[data-pmk]").forEach(el=>el.onchange=()=>{
+    const name=el.dataset.pmk, v=el.value||null, it=(FIT.lists.bars||[]).find(p=>p.name===name); if(it) it.kind=v||undefined;
+    const cp=S.customParts&&(S.customParts.bars||[]).find(p=>p.name===name);
+    if(cp){ if(v) cp.kind=v; else delete cp.kind; } else { S.partFix=S.partFix||{}; ((S.partFix.bars=S.partFix.bars||{})[name]=S.partFix.bars[name]||{}).kind=v; }
     setTimeout(afterPartChange,0);
   });
   box.querySelectorAll("[data-pmdel]").forEach(b=>b.onclick=()=>{
@@ -4130,12 +4146,15 @@ function openAddPart(pk,boxId="suAddBox",onDone=null,tOverride=null){
   const box=$(boxId);
   box.innerHTML=`<div class="suadd"><h3 style="margin:0 0 6px">${F.title}</h3>
     <label class="f" for="pa_name">Bezeichnung</label><input class="bfi" id="pa_name" placeholder="z. B. Hersteller und Modell">
-    ${F.fields.map(([k,l])=>`<label class="f" for="pa_${k}">${l}</label><input class="bfi" id="pa_${k}" inputmode="decimal">`).join("")}
+    ${t==="bars"?`<label class="f" for="pa_kind">Lenkerart</label><div class="seg" id="pa_kindSeg" role="group" aria-label="Lenkerart" style="display:flex;gap:6px;flex-wrap:wrap">${BAR_KINDS.map(([k,l])=>`<button type="button" class="btn ghost small" data-pakind="${k}" aria-pressed="${k===S.bar}">${l}</button>`).join("")}</div><input type="hidden" id="pa_kind" value="${S.bar||""}">`:""}
+    ${F.fields.map(([k,l])=>`<label class="f" for="pa_${k}"${t==="bars"&&k==="reach"?' data-pareach="1"':""}>${l}</label><input class="bfi" id="pa_${k}" inputmode="decimal"${t==="bars"&&k==="reach"?' data-pareach="1"':""}>`).join("")}
     ${F.integ?`<label class="toggle" style="margin-top:10px"><input type="checkbox" id="pa_integ"> Integriertes Cockpit (Lenker mit Vorbau)</label>
       <div id="pa_integbox" hidden><label class="f" for="pa_angle">Vorbauwinkel (°)</label><input class="bfi" id="pa_angle" inputmode="decimal"><label class="f" for="pa_height">Vorbauhöhe / Klemmung (mm)</label><input class="bfi" id="pa_height" inputmode="decimal"><label class="toggle" style="margin-top:8px;white-space:normal"><input type="checkbox" id="pa_top"> Lenker sitzt oben am Cockpit (z. B. Doppeldecker / Hover Bar)</label><label class="f" for="pa_stemlen">Vorbaulänge, falls fest vorgegeben (mm)</label><input class="bfi" id="pa_stemlen" inputmode="decimal" placeholder="leer = Vorschlag wählt die Länge"></div>`:""}
     <div class="row" style="margin-top:10px"><button class="btn small" id="pa_save">Speichern und auswählen</button><button class="btn ghost small" id="pa_cancel">Abbrechen</button></div>
     <p class="note warn" id="pa_err"></p></div>`;
   if(F.integ) $("pa_integ").onchange=e=>{ $("pa_integbox").hidden=!e.target.checked; };
+  if(t==="bars"){ const setK=k=>{ $("pa_kind").value=k; box.querySelectorAll("[data-pakind]").forEach(b=>{ const on=b.dataset.pakind===k; b.setAttribute("aria-pressed",on); b.classList.toggle("ghost",!on); }); box.querySelectorAll("[data-pareach]").forEach(e=>e.hidden=k!=="drop"); };   /* Lenker-Reach nur beim Rennlenker */
+    box.querySelectorAll("[data-pakind]").forEach(b=>b.onclick=()=>setK(b.dataset.pakind)); setK(S.bar||"drop"); }
   $("pa_cancel").onclick=()=>{ box.innerHTML=""; suAddCtx=null; renderSetup(); };
   $("pa_save").onclick=savePart;
   box.scrollIntoView({block:"nearest",behavior:"smooth"}); $("pa_name").focus();
@@ -4149,7 +4168,8 @@ function savePart(){
     let part=name;
     if(t!=="saddles"){
       part={name};
-      for(const [k,l] of F.fields){ const x=num($("pa_"+k).value); if(!isFinite(x)){ err.textContent=`Bitte „${l}“ als Zahl eingeben.`; return; } part[k]=x; }
+      const kind=t==="bars"&&$("pa_kind")?$("pa_kind").value:""; if(kind) part.kind=kind;
+      for(const [k,l] of F.fields){ const x=num($("pa_"+k).value); if(t==="bars"&&k==="reach"&&kind&&kind!=="drop"){ if(isFinite(x)) part[k]=x; continue; } if(!isFinite(x)){ err.textContent=`Bitte „${l}“ als Zahl eingeben.`; return; } part[k]=x; }
       if(F.integ&&$("pa_integ").checked){ const a=num($("pa_angle").value), hh=num($("pa_height").value);
         if(!isFinite(a)||!isFinite(hh)){ err.textContent="Bitte Vorbauwinkel und -höhe des integrierten Cockpits eingeben."; return; }
         part.angle=a; part.height=hh; if($("pa_top")&&$("pa_top").checked) part.top=true; const sl=num($("pa_stemlen")&&$("pa_stemlen").value); if(isFinite(sl)&&sl>0) part.stemLen=sl; }
