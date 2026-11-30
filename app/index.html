@@ -1518,12 +1518,15 @@ function bikeSVG(v,g,c){
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
   { const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1); g.dtIn=tri?mul(n,6):{x:0,y:0}; }   /* Triathlon: Unterrohr nach innen versetzt – mehr Abstand zum Vorderrad */
   const stTube=()=>{ /* Sitzrohr: gebogen, wenn der Reifen sonst durch das Rohr ginge (z. B. 32"-Laufräder) */
-    const A={x:0,y:0}, B=g.stTop, u=unit(B), L=len(B), t0=Math.max(0,Math.min(L,(g.rAxle.x*u.x+g.rAxle.y*u.y))), C=mul(u,t0), dv=sub(C,g.rAxle), dist=len(dv), need=g.R+W.st/2+8;
-    if(dist>=need||t0<=0||t0>=L) return line(A,B,W.st,F);
-    const push=mul(unit(dv),2*(need-dist)), Q=add(C,push);
-    return `<path d="M${P(A)} Q${P(Q)} ${P(B)}" stroke="${F}" stroke-width="${W.st}" fill="none" stroke-linecap="round"/>`; };
+    const u0=unit(g.stTop), tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, tU=tn.y<0?mul(tn,-1):tn, Qt=add(g.ttRear,mul(tU,W.tt/2)), den=u0.x*tu.y-u0.y*tu.x;
+    const kC=Math.abs(den)>1e-6?(Qt.x*tu.y-Qt.y*tu.x)/den:len(g.stTop), Cst=kC>0&&kC<len(g.stTop)?mul(u0,kC):g.stTop;   /* Sitzrohr endet auf Höhe der Oberrohr-Oberkante – dort beginnt die Sattelstütze */
+    { const f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1); g.stCut={f:add(Cst,mul(fr,W.st/2)),r:add(Cst,mul(fr,-W.st/2))};   /* unten so breit wie das Sitzrohr: kein Absatz */ }
+    const A={x:0,y:0}, B=Cst, u=unit(B), L=len(B), t0=Math.max(0,Math.min(L,(g.rAxle.x*u.x+g.rAxle.y*u.y))), C=mul(u,t0), dv=sub(C,g.rAxle), dist=len(dv), need=g.R+W.st/2+8;
+    if(dist>=need||t0<=0||t0>=L) return line(A,B,W.st,F).replace('stroke-linecap="round"','stroke-linecap="butt"');
+    const push=mul(unit(dv),2.6*(need-dist)), Q=add(C,push), Q2=sub(B,mul(u,L*0.3));   /* oben in Rohrrichtung auslaufend: Sattelstütze sitzt bündig */
+    return `<path d="M${P(A)} C${P(Q)} ${P(Q2)} ${P(B)}" stroke="${F}" stroke-width="${W.st}" fill="none" stroke-linecap="butt"/>`; };
   s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   /* Bremssättel hinter den Rahmenrohren (vorn an der Gabel, hinten an der Kettenstrebe) */
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":stTube())+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F).replace('stroke-linecap="round"','stroke-linecap="butt"'));   /* oben gerade: kein Steuerrohr-Rund neben dem Vorbau */   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":stTube())+(tri?line(g.ttRear,g.ttFront,W.tt,F):line(g.ttRear,g.ttFront,W.tt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'))+(tri?"":line(g.htBot,g.htTop,W.ht,F).replace('stroke-linecap="round"','stroke-linecap="butt"'));   /* oben gerade: kein Steuerrohr-Rund neben dem Vorbau */   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(!tri&&g.ttFront&&g.ttRear){ /* Oberrohr läuft ohne Absatz in die Oberkante des Steuerrohrs */
     const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0, cT=add(g.htTop,mul(hb,W.ht/2));
     const back=add(add(g.ttFront,mul(tu,-60)),mul(nU,W.tt/2));
@@ -1631,7 +1634,7 @@ function bikeSVG(v,g,c){
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
-  { const pu=unit(sub(g.postTop,g.stTop)), pn0={x:-pu.y,y:pu.x}, pn=pn0.x>0?pn0:mul(pn0,-1), hw=(tri?40:26)/2, k=tri&&g.stCut;   /* Triathlon: Stütze beginnt an der Oberkante des Oberrohrs */
+  { const pu=unit(sub(g.postTop,g.stTop)), pn0={x:-pu.y,y:pu.x}, pn=pn0.x>0?pn0:mul(pn0,-1), hw=(tri?40:26)/2, k=!!g.stCut;   /* Triathlon: Stütze beginnt an der Oberkante des Oberrohrs */
     const b1=k?g.stCut.f:add(g.stTop,mul(pn,hw)), b2=k?g.stCut.r:add(g.stTop,mul(pn,-hw));
     s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt); }   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
