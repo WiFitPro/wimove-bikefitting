@@ -1974,18 +1974,19 @@ function suggest(){
       sbS=(lo2+hi2)/2; shS=solveS(sbS); }
     const gI=idealGrid(cS,sbS,shS); if(gI) idealStd={...gI,sb:sbS,sh:shS,sy:Math.sqrt(shS*shS-sbS*sbS),crank:cS.crank}; }
   let best=null;
-  for(const sa of angles) for(let L=SR[0];L<=SR[1]+1e-6;L+=STEP_L) for(let sp=0;sp<=SP_MAX+1e-6;sp+=STEP_S) for(const ps of pads){
-    const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps})}), G=g.grip;
+  const pxs=aero&&personReady()?[0,-20,20,-40,40,-60,60]:[null];   /* Triathlon: Armpad-Versatz (±60 mm) mitsuchen */
+  for(const sa of angles) for(let L=SR[0];L<=SR[1]+1e-6;L+=STEP_L) for(let sp=0;sp<=SP_MAX+1e-6;sp+=STEP_S) for(const ps of pads) for(const px of pxs){
+    const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps}),...(px===null?{}:{padReach:px})}), G=g.grip;
     const D=len(sub(G,hip)); if(!(D<T0+dt&&D>Math.abs(T0-dt))) continue;
     const a=(T0*T0-dt*dt+D*D)/(2*D), hh=Math.sqrt(Math.max(T0*T0-a*a,0)), u=unit(sub(G,hip));
     const Sh=add(add(hip,mul(u,a)),mul({x:-u.y,y:u.x},hh));
     const bk=degs(Math.atan2(Sh.y-hip.y,Sh.x-hip.x));
     const E=aero?G:ik(Sh,G,L1,L2,-1).mid, shA=angAt(Sh,hip,E);
     const cost=ideal
-      ? (Math.hypot(G.x-ideal.gx,G.y-ideal.gy)/5)**2+0.15*(((bk-back)/4)**2+((shA-T.shoulder)/8)**2)+(sa!==saRef?9+Math.abs(sa-saRef)*0.4:0)+0.15*((L-SI)/20)**2+sp/400+(ps===null?0:Math.abs(ps-70)/250)   /* Griff möglichst nah am Idealpunkt; anderer Vorbauwinkel als der Standard nur, wenn er den Griff deutlich (≈ 15–20 mm) näher bringt */
+      ? (Math.hypot(G.x-ideal.gx,G.y-ideal.gy)/5)**2+0.15*(((bk-back)/4)**2+((shA-T.shoulder)/8)**2)+(sa!==saRef?9+Math.abs(sa-saRef)*0.4:0)+0.15*((L-SI)/20)**2+sp/400+(ps===null?0:Math.abs(ps-70)/250)+(px===null?0:0.1*(px/20)**2)   /* Griff möglichst nah am Idealpunkt; anderer Vorbauwinkel als der Standard nur, wenn er den Griff deutlich (≈ 15–20 mm) näher bringt */
       : ((bk-back)/4)**2+((shA-T.shoulder)/8)**2+(sa!==saRef?0.3+Math.abs(sa-saRef)*0.06:0)+Math.abs(L-c0.stemLen)/400+Math.abs(sp-c0.spacer)/400
-      +STEM_PREF*((L-SI)/20)**2+(ps===null?0:Math.abs(ps-70)/250);   /* Vorliebe für die zur Sitzposition passende Vorbaulänge (comfort 90 … professional 125 mm), Abweichung nur wenn die Winkel es verlangen */
-    if(!best||cost<best.cost) best={L,sp,sa,ps,cost,grip:G,back:bk,shoulder:shA};
+      +STEM_PREF*((L-SI)/20)**2+(ps===null?0:Math.abs(ps-70)/250)+(px===null?0:0.1*(px/20)**2);   /* Vorliebe für die zur Sitzposition passende Vorbaulänge (comfort 90 … professional 125 mm), Abweichung nur wenn die Winkel es verlangen */
+    if(!best||cost<best.cost) best={L,sp,sa,ps,px,cost,grip:G,back:bk,shoulder:shA};
   }
   if(!best){ const g=compute(vals,base.c); best={L:c0.stemLen,sp:c0.spacer,sa:c0.stemAngle,grip:g.grip,back,shoulder:NaN,cost:Infinity}; }
   /* Rahmenhinweis: Idealpunkt mit Vorbau/Spacer nicht erreichbar */
@@ -1997,8 +1998,9 @@ function suggest(){
     frameHint=msg.join(" · "); }
   const parts={setback:Math.round(sb),saddleH:Math.round(sh),stemLen:best.L,spacer:best.sp,stemAngle:best.sa};
   if(aero&&best.ps!=null) parts.padStack=best.ps;
+  if(aero&&best.px!=null) parts.padReach=best.px;
   /* Triathlon: Extensions-Winkel so, dass der Ellbogenwinkel (Ellbogen auf dem Pad, Hand auf der Extension) den Richtwert trifft */
-  let forearm=NaN; if(aero){ const tgt=T.elbow, cB={...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,...(best.ps==null?{}:{padStack:best.ps})}; let bE=null;
+  let forearm=NaN; if(aero){ const tgt=T.elbow, cB={...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,...(best.ps==null?{}:{padStack:best.ps})}; let bE=null; if(best.px!=null) cB.padReach=best.px;
     if(personReady()) for(let e=cfgV("extMin");e<=cfgV("extMax")+1e-6;e+=1){ try{ const cc={...cB,extAngle:e}, gg=compute(vals,cc), R=riderPose(gg,cc,Bx,90), fa=jointAngles(R).elbow, d=Math.abs(fa-tgt);
       if(isFinite(fa)&&(!bE||d<bE.d-1e-9)) bE={e,fa,d}; }catch(err){} }
     if(bE){ parts.extAngle=bE.e; forearm=bE.fa; } }
@@ -2072,7 +2074,7 @@ function renderSug(){
   const P2=r.parts;
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
-    const ca=crankAdvice(), tip=`Bauteile für den Vorschlag: Sattelhöhe ${shWithCrank(P2.saddleH)} mm, Versatz ${P2.setback} mm, Vorbau ${P2.stemLen} mm mit ${P2.stemAngle}°, Spacer ${P2.spacer} mm${isFinite(P2.padStack)?`, Armpad-Höhe ${P2.padStack} mm`:""}${isFinite(P2.extAngle)?`, Extensions-Winkel ${P2.extAngle}° (Ellbogen ${Math.round(r.forearm)}°, Richtwert ${T.elbow}°)`:""}. `+
+    const ca=crankAdvice(), tip=`Bauteile für den Vorschlag: Sattelhöhe ${shWithCrank(P2.saddleH)} mm, Versatz ${P2.setback} mm, Vorbau ${P2.stemLen} mm mit ${P2.stemAngle}°, Spacer ${P2.spacer} mm${isFinite(P2.padStack)?`, Armpad-Höhe ${P2.padStack} mm`:""}${isFinite(P2.padReach)?`, Armpad-Versatz ${P2.padReach>0?"+":""}${P2.padReach} mm`:""}${isFinite(P2.extAngle)?`, Extensions-Winkel ${P2.extAngle}° (Ellbogen ${Math.round(r.forearm)}°, Richtwert ${T.elbow}°)`:""}. `+
       `${S.bar==="aero"?"Mit dem Ellbogen auf dem Armpad":`Bei Ellbogen ${T.elbow}°`} ergibt das einen Rückenwinkel von ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und einen Schulterwinkel von ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°).\n`+
       `Vorschlag für ${cb?`${cb.b} ${cb.m} ${cb.s}`:"–"} (Stack ${Math.round(vals.stack)} / Reach ${Math.round(vals.reach)} mm, Sitzwinkel ${(Math.round(vals.sta*10)/10).toLocaleString("de-DE")}°). Sattelhöhe und -versatz hängen nur von Körper, Kurbel, Pedal und Schuh ab; der Rahmen bestimmt Vorbau und Spacer.`;
     { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } }
@@ -2533,9 +2535,25 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["sugStemStep","Vorschlag Cockpit","Vorbaulänge in Schritten von","mm",10,1,"z. B. 10 (übliche Vorbaulängen) oder 5"],
   ["sugSpMax","Vorschlag Cockpit","Spacer höchstens","mm",50,5,""],
   ["sugSpStep","Vorschlag Cockpit","Spacer in Schritten von","mm",5,1,"z. B. 5 oder 2,5 (mit dünnen Spacern)"],
+  ["triPadEdge","Bewertung Triathlon","Pad-Höhe: Abstand zu den Enden ohne Strafpunkte","mm",10,1,"Spacer unter dem Armpad: innerhalb des Verstellbereichs mit diesem Abstand zum kleinsten/größten Wert"],
+  ["triPadPer","Bewertung Triathlon","Pad-Höhe: 1 Punkt je","mm",10,1,"näher am Ende des Verstellbereichs"],
+  ["triPadOut","Bewertung Triathlon","Pad-Höhe nicht erreichbar","Punkte",5,0.5,"wenn die nötige Pad-Höhe außerhalb des Verstellbereichs liegt"],
+  ["triPxTol","Bewertung Triathlon","Pad-Versatz: Toleranz","± mm",20,1,"Versatz der Armpads vor/zurück ohne Strafpunkte"],
+  ["triPxPer","Bewertung Triathlon","Pad-Versatz: 1 Punkt je","mm",10,1,"darüber hinaus"],
+  ["triSbMin","Bewertung Triathlon","Sattel zur Stützenachse: von","mm",-15,1,"+ = Sattel vor der Stützenachse (Tri-Stützen erlauben weit vorn)"],
+  ["triSbMax","Bewertung Triathlon","Sattel zur Stützenachse: bis","mm",30,1,""],
+  ["triSbPer","Bewertung Triathlon","Sattel: 1 Punkt je","mm",10,1,"außerhalb des Bereichs"],
+  ["triShTol","Bewertung Triathlon","Schulterwinkel: Toleranz","°",5,0.5,"Oberarm zum Rumpf, Abweichung vom Ziel ohne Strafpunkte"],
+  ["triShPer","Bewertung Triathlon","Schulterwinkel: 1 Punkt je","°",5,0.5,"darüber hinaus"],
+  ["triElTol","Bewertung Triathlon","Ellbogenwinkel: Toleranz","°",5,0.5,"mit dem besten Extensions-Winkel"],
+  ["triElPer","Bewertung Triathlon","Ellbogenwinkel: 1 Punkt je","°",5,0.5,"darüber hinaus"],
+  ["softTriPad","Bewertung Triathlon","Feinabstimmung Pad-Höhe: 1 Punkt je","mm",40,1,"Abstand zur Mitte des Spacer-Bereichs"],
+  ["softTriPx","Bewertung Triathlon","Feinabstimmung Pad-Versatz: 1 Punkt je","mm",40,1,"Abstand zur Mitte (0)"],
+  ["softTriSb","Bewertung Triathlon","Feinabstimmung Sattel: 1 Punkt je","mm",40,1,"Abstand zur Stützenachse"],
   ["green","Farben","Grün bis Score","",1.3,0.1,"darunter: passt"],
   ["orange","Farben","Orange bis Score","",3,0.1,"darunter: bedingt, ab hier rot; die beste Größe unter diesem Wert ist immer grün"]];
 const FITM={}; for(const d of FITM_DEF) FITM[d[0]]=d[4];
+const TRI_NOT=new Set(["stemTol","stemPer","spacerMax","spacerPer","shTol","shPer","softStem","softSpacer"]);   /* beim Triathlon durch „Bewertung Triathlon“ ersetzt */
 const STEM_FACTORY={comfort:90,endurance:100,sportlich:105,ambitioniert:115,professional:125}, SPACER_FACTORY={comfort:25,endurance:20,sportlich:15,ambitioniert:10,professional:5};
 const STEM_FACTORY_T={road:STEM_FACTORY,gravel:{comfort:80,endurance:90,sportlich:95,ambitioniert:105,professional:115},tri:{comfort:80,endurance:85,sportlich:90,ambitioniert:100,professional:110},mtb:{comfort:50,endurance:55,sportlich:60,ambitioniert:70,professional:80}};
 const SPACER_FACTORY_T={road:SPACER_FACTORY,gravel:{comfort:30,endurance:25,sportlich:20,ambitioniert:15,professional:10},tri:{comfort:30,endurance:25,sportlich:20,ambitioniert:10,professional:5},mtb:{comfort:20,endurance:15,sportlich:10,ambitioniert:5,professional:0}};
@@ -2615,7 +2633,7 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
   let h=note!==undefined?note:!full?`<p class="note info" style="margin-top:0">Grundlage für den Vorschlag von Lenkerbreite und Kurbellänge (Tab Sitzposition) und den Report.</p>`:`<p class="note info" style="margin-top:0">Für jede Größe wird zuerst die beste Position berechnet (${BTYPES[bt]}: Vorbau ${stemRange(bt)[0]}–${stemRange(bt)[1]} mm, Spacer 0–40 mm, Vorbauwinkel ${STEM_ANGLES_T[bt].map(a=>(a>0?"+":a<0?"−":"")+Math.abs(a)).join("/")}°${bt==="tri"?", Armpad-Höhe 30–130 mm":""}). Score = Strafpunkte + Feinabstimmung; die Größe mit dem niedrigsten Score ist die Empfehlung.</p>`;
   let grp="";
   h+=`<div class="fitmGrid">`;
-  for(const [k,g,lab,unit,def,step,expl] of FITM_DEF){ if(!filt(g)||g[0]==="_"||(g==="Radart"&&bt!=="mtb")||(g==="Vorschlag Triathlon"&&bt!=="tri")) continue;
+  for(const [k,g,lab,unit,def,step,expl] of FITM_DEF){ if(!filt(g)||g[0]==="_"||(g==="Radart"&&bt!=="mtb")||(g==="Vorschlag Triathlon"&&bt!=="tri")||(g==="Bewertung Triathlon"&&bt!=="tri")||(bt==="tri"&&TRI_NOT.has(k))) continue;
     if(g!==grp){ if(grp==="Lenkerbreite"&&extra) h+=extra(tag); grp=g; h+=`<div class="suh">${g}${g==="Kurbellänge"?ib("Kurbellänge = Grundwert + Faktor × Schrittlänge (760 mm → 165, 895 mm → 175) – gilt überall"):""}${g==="Lenkerbreite"?ib(`Lenkerbreite = ${bt==="mtb"?"Körpergröße":"Schulterbreite"} × Lenker-Faktor der Disziplin × Faktor der Sitzposition, gerundet auf 20 mm`):""}</div>`; }
     if(k==="barSt_comfort") h+=`<div style="grid-column:1/-1;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--muted)">Faktor je Sitzposition</div>`;
     h+=`<label for="${pf}_${k}">${esc(lab)}${expl?ib(expl):""}</label><div class="fitmIn">${inp(k,fitmOf(bt,k),step).replace('data-fitm','id="'+pf+'_'+k+'" data-fitm')}<span class="note" style="margin:0">${esc(unit)}</span>${tag(k)}</div>`;
@@ -2644,6 +2662,22 @@ function sizeFitFor(bike){   // Vorschlag für diese Größe; Bewertung nach Vor
     const dev=r.sb-r.sy/Math.tan(rad(v.sta));   // Sattel vor (+) / hinter (−) der Stützenachse bei Nullversatz
     const expo=(isFinite(v.stl)&&v.stl>0?r.sh-v.stl:NaN)-(btype()==="mtb"?(FITM.expoShiftMtb||0):0);   // MTB: kurze Sitzrohre, Auszug-Grenzen höher   // Sattelhöhe über Sitzrohr-Ende (Stützenauszug inkl. Sattel)
     const M=FITM;
+    if(btype()==="tri"&&S.bar==="aero"){ /* Triathlon: erreichbare Aero-Position mit Reserven (Pad-Höhe, Pad-Versatz, Sattel), Haltung, Stützenauszug */
+      const ps=p.padStack, pMin=cfgV("padMin"), pMax=cfgV("padMax"), px=isFinite(p.padReach)?p.padReach:0, fwd=-dev, sh=r.ev&&r.ev.shoulder, el=r.forearm;
+      let pt=isFinite(r.cost)?0:9;
+      if(isFinite(ps)){ const lo=pMin+M.triPadEdge, hi=pMax-M.triPadEdge; pt+=ps<pMin-1e-6||ps>pMax+1e-6?M.triPadOut:(Math.max(0,lo-ps)+Math.max(0,ps-hi))/M.triPadPer;
+        if(r.frameHint&&/zu hoch|zu tief/.test(r.frameHint)) pt+=M.triPadOut; }
+      pt+=Math.max(0,Math.abs(px)-M.triPxTol)/M.triPxPer+(Math.abs(px)>=60-1e-6&&r.frameHint&&/zu weit/.test(r.frameHint)?M.triPadOut:0);
+      pt+=(Math.max(0,M.triSbMin-fwd)+Math.max(0,fwd-M.triSbMax))/M.triSbPer;
+      pt+=isFinite(r.back)&&isFinite(r.backTarget)?Math.max(0,Math.abs(r.back-r.backTarget)-M.backTol)/M.backPer:0;
+      pt+=isFinite(sh)?Math.max(0,Math.abs(sh-sugT().shoulder)-M.triShTol)/M.triShPer:0;
+      pt+=isFinite(el)?Math.max(0,Math.abs(el-sugT().elbow)-M.triElTol)/M.triElPer:0;
+      pt+=isFinite(expo)?Math.max(0,expo-M.expoMax)/M.expoPer+Math.max(0,M.expoMin-expo)/M.expoPer:0;
+      const SR2=stemRange("tri"); pt+=Math.max(0,SR2[0]-p.stemLen,p.stemLen-SR2[1])/10;
+      const soft=(isFinite(ps)?Math.abs(ps-(pMin+pMax)/2)/M.softTriPad:0)+Math.abs(px)/M.softTriPx+Math.abs(fwd-(M.triSbMin+M.triSbMax)/2)/M.softTriSb
+        +(isFinite(r.back)&&isFinite(r.backTarget)?Math.abs(r.back-r.backTarget)/M.softBack:0)+(isFinite(expo)?Math.abs(expo-M.expoTarget/100*r.sh)/M.softExpo:0);
+      return {pen:pt,score:pt+soft,stem:p.stemLen,spacer:p.spacer,setback:Math.round(fwd),expo:isFinite(expo)?Math.round(expo):null,pad:ps,padX:px,tri:true};
+    }
     let pen=(isFinite(r.cost)?0:9)
       +Math.max(0,Math.abs(p.stemLen-SI)-M.stemTol)/M.stemPer
       +(p.spacer>M.spacerMax?(p.spacer-M.spacerMax)/M.spacerPer:0)   /* 0 mm Spacer ist erlaubt; ob die Front dann noch zu hoch ist, zeigt die Rückenwinkel-Abweichung */
@@ -2675,7 +2709,7 @@ function paintSizeFit(){
   const R=sizeFitCache.res||{};
   document.querySelectorAll("#sizeChips .chip").forEach(c=>{ const f=R[c.dataset.s]; c.classList.remove("fit-g","fit-o","fit-r","fit-best");
     if(!f) return; c.classList.add(f.cls); if(c.dataset.s===sizeFitCache.best) c.classList.add("fit-best");
-    c.title=f.pen>=99?"Keine Bewertung möglich":`Vorbau ${f.stem} mm · Spacer ${f.spacer} mm · Sattel ${f.setback>=0?"+":""}${f.setback} mm zur Stützenachse${f.cls==="fit-g"?" – passt":f.cls==="fit-o"?" – bedingt passend":" – passt nicht"}`; });
+    c.title=f.pen>=99?"Keine Bewertung möglich":`Vorbau ${f.stem} mm · ${f.tri?`Pad-Höhe ${f.pad} mm · Pad-Versatz ${f.padX>0?"+":""}${f.padX} mm`:`Spacer ${f.spacer} mm`} · Sattel ${f.setback>=0?"+":""}${f.setback} mm zur Stützenachse${f.cls==="fit-g"?" – passt":f.cls==="fit-o"?" – bedingt passend":" – passt nicht"}`; });
   const n=$("sizeFitNote"); if(n) n.innerHTML=sizeFitCache.best?`<span class="fitdot g"></span>passt <span class="fitdot o"></span>bedingt <span class="fitdot r"></span>passt nicht · Empfehlung: <b>${esc(String(sizeFitCache.best))}</b>`:"";
 }
 function fillMain(){
@@ -2723,7 +2757,7 @@ function fillCmp(){
       ${sl.b?`<label class="cmpVis" style="--cc:${CMP_COLORS[i]}" title="In der Zeichnung ein-/ausblenden"><input type="checkbox" data-cmpvis="${i}"${sl.off?"":" checked"} aria-label="Vergleich ${i+1} in der Zeichnung zeigen"></label>`:"<span></span>"}
       <button type="button" class="btn ghost small cmpDel" data-cmpdel="${i}" title="Vergleich entfernen" aria-label="Vergleich ${i+1} entfernen">×</button></div>`;
     if(sl.b){ h+=`<label class="f">Größe</label><div class="chips">${sizesOf(sl.b,sl.m).map(x=>{ const f=F&&F.res[x.s];
-        return `<button type="button" class="chip${f?" "+f.cls:""}${F&&x.s===F.best?" fit-best":""}" data-cmpsize="${i}" data-s="${esc(x.s)}" aria-pressed="${x.s===sl.s}"${x.hasData?"":` disabled title="Keine Geometriedaten"`}${f&&f.pen<99?` title="Vorbau ${f.stem} mm · Spacer ${f.spacer} mm"`:""}>${esc(x.s)}</button>`; }).join("")}</div>
+        return `<button type="button" class="chip${f?" "+f.cls:""}${F&&x.s===F.best?" fit-best":""}" data-cmpsize="${i}" data-s="${esc(x.s)}" aria-pressed="${x.s===sl.s}"${x.hasData?"":` disabled title="Keine Geometriedaten"`}${f&&f.pen<99?` title="Vorbau ${f.stem} mm · ${f.tri?`Pad-Höhe ${f.pad} mm · Pad-Versatz ${f.padX} mm`:`Spacer ${f.spacer} mm`}"`:""}>${esc(x.s)}</button>`; }).join("")}</div>
       <p class="note" style="margin-top:6px">${F?(F.best?`<span class="fitdot g"></span>passt <span class="fitdot o"></span>bedingt <span class="fitdot r"></span>passt nicht · Empfehlung: <b>${esc(String(F.best))}</b>`:"Keine Bewertung möglich."):"Größenempfehlung wird berechnet …"}</p>`; }
     h+=`</div>`;
   }
