@@ -1590,7 +1590,7 @@ function bikeSVG(v,g,c){
     const P1=add(o,add(mul(d,0.42*Ld),mul(n,h))), P2=add(o,add(mul(d,0.42*Ld),mul(n,-h))), P3=add(o,mul(n,-h)), c2=add(mul(d,-40),mul(n,-70)), P4=add(mul(d,-70),mul(n,-34));   /* Unterseite läuft gerade bis zum Tretlager */
     const cs=unit(g.rAxle), cn0={x:-cs.y,y:cs.x}, cn=cn0.y>0?cn0:mul(cn0,-1), P5=add(mul(cs,60),mul(cn,9)), P6=add(mul(cs,60),mul(cn,-9))   /* endet am Tretlager: Kettenstrebe in normaler Form */;
     const su=unit(g.stTop), sn0={x:-su.y,y:su.x}, sf=sn0.x>0?sn0:mul(sn0,-1), S=add(mul(su,165),mul(sf,22)), c3=add(o,add(mul(d,0.2*Ld),mul(n,h+38)));   /* setzt höher am Sitzrohr an */
-    s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} Q${P(c3)} ${P(P1)} Z" fill="${F}"/>`; }
+    s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} C${P(add(S,mul(su,-70)))} ${P(add(P1,mul(d,-90)))} ${P(P1)} Z" fill="${F}"/>`; }   /* runder Übergang: am Sitzrohr und am Unterrohr tangential */
   if(tri&&g.ttFront&&g.ttRear){ /* Staufach: schließt bündig an die Oberkante des versenkten Vorbaus an, hinten abgeschrägt */
     const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0;
     const colTop=triTop(g,c,W).Rt, ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
@@ -1601,7 +1601,7 @@ function bikeSVG(v,g,c){
     const fPts=low?`L${P(colTop)} L${P(add(add(fb,mul(tu,-45)),mul(nU,BH)))}`:`L${P(fTop)}`;
     s+=`<path d="M${P(fb)} ${fPts} L${P(rTop)} L${P(ttTop(-lenB-55))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`; }   /* Staufach in Teilefarbe */   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
   if(tri){ /* flache Aero-Flasche im Rahmendreieck auf dem Unterrohr */
-    const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.34*Ld),mul(n,W.dt/2-4+6)), b2=add(mul(d,0.66*Ld),mul(n,W.dt/2-4+6));   /* Flasche weiter oben am Unterrohr */
+    const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.5*Ld),mul(n,W.dt/2-4+6)), b2=add(mul(d,0.8*Ld),mul(n,W.dt/2-4+6));   /* Flasche oberhalb des breiten Tretlagerbereichs */
     s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
       +line(add(b2,add(mul(n,26),mul(d,-16))),add(b2,add(mul(n,40),mul(d,-30))),9,"#1B1E21")+line(add(a,add(mul(n,24),mul(d,30))),add(b2,add(mul(n,24),mul(d,-40))),3,"#4A5157",`opacity=".6"`); }
   s+=rd.s+chainSVG(g,rd)+line(g.rAxle,ssTop,tri?20:W.ss,F)+chainringSVG(tri);   /* Sitzstrebe liegt außen: die Kette läuft darunter durch */   // ohne Trinkflasche
