@@ -1522,6 +1522,7 @@ function bikeSVG(v,g,c){
     if(dist>=need||t0<=0||t0>=L) return line(A,B,W.st,F);
     const push=mul(unit(dv),2*(need-dist)), Q=add(C,push);
     return `<path d="M${P(A)} Q${P(Q)} ${P(B)}" stroke="${F}" stroke-width="${W.st}" fill="none" stroke-linecap="round"/>`; };
+  s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   /* Bremssättel hinter den Rahmenrohren (vorn an der Gabel, hinten an der Kettenstrebe) */
   s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":stTube())+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F).replace('stroke-linecap="round"','stroke-linecap="butt"'));   /* oben gerade: kein Steuerrohr-Rund neben dem Vorbau */   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
     const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), T0=add(g.htTop,mul(g.d,-6)), B0=add(g.htBot,mul(g.d,-4));   /* bis zum Beginn der Gabelkrone: keine Kante */
@@ -1542,7 +1543,6 @@ function bikeSVG(v,g,c){
   if(bt==="tri") s+=line({x:0,y:0},mul(g.dtFront,Math.max(0.5,1-(W.ht/2+40)/len(g.dtFront))),W.dt*0.38,"#000",`opacity=".10" transform="translate(${r1(g.dtIn.x)},${r1(W.dt*0.28-g.dtIn.y)})"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
-  s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   // vorn direkt hinten an der Gabel, hinten klein auf der Kettenstrebe
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
   if(tri){ /* ausgeprägter Tretlagerbereich (wie bei Cube Aerium): Unterrohr läuft breit in das Tretlager aus, Kettenstreben setzen hoch und kräftig an */
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), o=g.dtIn, h=W.dt/2;
