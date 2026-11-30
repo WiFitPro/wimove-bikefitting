@@ -2431,9 +2431,10 @@ function partsForBrand(t,all,showAll,cur){
   const own=all.filter(x=>partMatchesBrand(t,x,b)); if(!own.length) return all;
   return all.filter(x=>partMatchesBrand(t,x,b)||x.name==="Standard"||x.name===cur);
 }
-const BAR_KINDS=[["drop","Rennrad"],["aero","Triathlon"],["flat","Flat"]];   /* Lenkerart je Teil: Auswahl zeigt nur passende Lenker (ohne Angabe: überall) */
+const BAR_KINDS=[["drop","Rennrad"],["aero","Triathlon"],["flat","MTB / Flat"]];   /* Lenkerart je Teil: Auswahl zeigt nur Lenker dieser Art (außer „alle Lenker“) */
+function barKindGuess(n){ return /speedmax|aerium|\btri(athlon)?\b|base ?bar|\btt\b|aero ?bar|extension/i.test(n)?"aero":/\b(mtb|riser|flat ?bar|xc|trail|enduro)\b/i.test(n)?"flat":"drop"; }
 const barKind=x=>x&&typeof x.kind==="string"&&BAR_KINDS.some(([k])=>k===x.kind)?x.kind:"";
-const barsForBrand=all=>partsForBrand("bars",all.filter(x=>!barKind(x)||barKind(x)===S.bar||x.name===S.compSel.bar),S.barAll,S.compSel.bar);
+const barsForBrand=all=>S.barAll?all:partsForBrand("bars",all.filter(x=>barKind(x)===S.bar||x.name==="Standard"||x.name===S.compSel.bar),false,S.compSel.bar);   /* nur Lenker der passenden Art; „alle Lenker“ zeigt alles */
 function fillCompSelects(){
   try{ S.comp.barTop=barIsTop(S.compSel&&S.compSel.bar?FIT.lists.bars.find(x=>x.name===S.compSel.bar):null); }catch(e){}   // Doppeldecker-Lenker auch für schon ausgewählte Teile
   const L=FIT.lists, nv=x=>isFinite(x)?x:"–", o=(arr,cur,fmt)=>`<option value="">Werte manuell eingeben</option>`+arr.map(x=>`<option value="${esc(x.name)}"${x.name===cur?" selected":""}>${esc(x.name)} · ${fmt(x)}</option>`).join("")+`<option value="__add">+ Bauteil hinzufügen …</option>`;
@@ -3312,6 +3313,8 @@ function mergeCustomParts(){
   }
   /* in der App nachgetragene Maße vorhandener Teile */
   for(const [t,names] of Object.entries(S.partFix||{})) for(const [n,vals] of Object.entries(names)){ const it=(L[t]||[]).find(x=>x.name===n); if(it) for(const [f,x] of Object.entries(vals)) it[f]=x===null?NaN:x; }
+  /* Lenkerart: Lenker ohne eigene Angabe nach Namen einsortieren (Triathlon-Cockpits, MTB/Flat, sonst Rennrad) */
+  for(const x of L.bars||[]) if(x&&!barKind(x)&&!/^(standard|ohne|kein)/i.test(String(x.name))) x.kind=barKindGuess(x.name);
   /* alle Teilelisten alphabetisch (Standard bleibt oben) */
   const nmOf=x=>String(typeof x==="string"?x:x.name).trim(), top=x=>/^(standard|ohne|kein)/i.test(nmOf(x))?0:1;
   const cmp=(a,b)=>top(a)-top(b)||nmOf(a).localeCompare(nmOf(b),"de",{numeric:true,sensitivity:"base"});
@@ -3337,7 +3340,7 @@ function renderPartsManager(){
     if(pb){ const ex=((S.partBrands&&S.partBrands[t]&&S.partBrands[t][name])||[]).includes(pb), au=!ex&&partMatchesBrand(t,{name},pb);
       hh+=`<input type="checkbox" data-pmbr="${esc(name)}"${ex||au?" checked":""}${au?' disabled title="automatisch über Marken-/Hausmarkennamen"':` title="${esc(name)} gehört zu ${esc(pb)}"`} aria-label="${esc(name)} gehört zu ${esc(pb)}" style="width:auto">`; }
     hh+=`<input type="text" class="pmname" data-pmname="${esc(name)}" value="${esc(name)}" title="${esc(name)}${isCustom(x)?" (eigenes Teil)":""}" aria-label="Bezeichnung">`;
-    if(isB) hh+=`<select data-pmk="${esc(name)}" aria-label="Lenkerart ${esc(name)}"><option value="">alle</option>${BAR_KINDS.map(([k,l])=>`<option value="${k}"${barKind(x)===k?" selected":""}>${l}</option>`).join("")}</select>`;
+    if(isB) hh+=`<select data-pmk="${esc(name)}" aria-label="Lenkerart ${esc(name)}"><option value="">automatisch</option>${BAR_KINDS.map(([k,l])=>`<option value="${k}"${barKind(x)===k?" selected":""}>${l}</option>`).join("")}</select>`;
     for(const [f] of fields) hh+=`<input type="text" inputmode="decimal" data-pm="${esc(name)}|${f}" value="${t==="saddles"||!isFinite(x[f])?"":x[f]}" placeholder="–">`;
     hh+=`<button type="button" class="suback" data-pmdel="${esc(name)}" title="Teil entfernen" aria-label="${esc(name)} entfernen">✕</button>`;
   }
@@ -3368,7 +3371,7 @@ function renderPartsManager(){
     setTimeout(afterPartChange,0);
   });
   box.querySelectorAll("[data-pmk]").forEach(el=>el.onchange=()=>{
-    const name=el.dataset.pmk, v=el.value||null, it=(FIT.lists.bars||[]).find(p=>p.name===name); if(it) it.kind=v||undefined;
+    const name=el.dataset.pmk, v=el.value||null, it=(FIT.lists.bars||[]).find(p=>p.name===name); if(it) it.kind=v||barKindGuess(name);
     const cp=S.customParts&&(S.customParts.bars||[]).find(p=>p.name===name);
     if(cp){ if(v) cp.kind=v; else delete cp.kind; } else { S.partFix=S.partFix||{}; ((S.partFix.bars=S.partFix.bars||{})[name]=S.partFix.bars[name]||{}).kind=v; }
     setTimeout(afterPartChange,0);
