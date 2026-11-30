@@ -1645,7 +1645,8 @@ function bikeSVG(v,g,c){
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
   { const pu=unit(sub(g.postTop,g.stTop)), pn0={x:-pu.y,y:pu.x}, pn=pn0.x>0?pn0:mul(pn0,-1), hw=(tri?40:26)/2, k=!!g.stCut;   /* Triathlon: Stütze beginnt an der Oberkante des Oberrohrs */
     const b1=k?g.stCut.f:add(g.stTop,mul(pn,hw)), b2=k?g.stCut.r:add(g.stTop,mul(pn,-hw));
-    s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt); }   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
+    const fw=tri?16:0;   /* Triathlon: Aero-Stütze nach vorn breiter (Sattelklemmung weit vorn) */
+    s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw+fw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt)+(fw?circ(add(g.postTop,mul(pn,fw)),hw,Pt,0,Pt):""); }   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
   s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
   if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
@@ -2541,7 +2542,7 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["triPxTol","Bewertung Triathlon","Pad-Versatz: Toleranz","± mm",20,1,"Versatz der Armpads vor/zurück ohne Strafpunkte"],
   ["triPxPer","Bewertung Triathlon","Pad-Versatz: 1 Punkt je","mm",10,1,"darüber hinaus"],
   ["triSbMin","Bewertung Triathlon","Sattel zur Stützenachse: von","mm",-15,1,"+ = Sattel vor der Stützenachse (Tri-Stützen erlauben weit vorn)"],
-  ["triSbMax","Bewertung Triathlon","Sattel zur Stützenachse: bis","mm",30,1,""],
+  ["triSbMax","Bewertung Triathlon","Sattel zur Stützenachse: bis","mm",50,1,""],
   ["triSbPer","Bewertung Triathlon","Sattel: 1 Punkt je","mm",10,1,"außerhalb des Bereichs"],
   ["triShTol","Bewertung Triathlon","Schulterwinkel: Toleranz","°",5,0.5,"Oberarm zum Rumpf, Abweichung vom Ziel ohne Strafpunkte"],
   ["triShPer","Bewertung Triathlon","Schulterwinkel: 1 Punkt je","°",5,0.5,"darüber hinaus"],
