@@ -1515,7 +1515,8 @@ function bikeSVG(v,g,c){
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
   const bt=btype(), W=bt==="tri"?{dt:62,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line({x:0,y:0},g.dtFront,W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F));   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
+  { const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1); g.dtIn=tri?mul(n,12):{x:0,y:0}; }   /* Triathlon: Unterrohr nach innen versetzt – mehr Abstand zum Vorderrad */
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F));   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
     const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), T0=add(g.htTop,mul(g.d,-6)), B0=add(g.htBot,mul(g.d,-4));   /* bis zum Beginn der Gabelkrone: keine Kante */
     const lA=add(g.htBot,mul(g.d,-4)), lB=add(g.crown,mul(g.d,60)), lu=unit(sub(lB,lA)), lL=len(sub(lB,lA)), dz=Math.min(24,lL*0.5), rz=W.ht/2+(W.fk/2-W.ht/2)*dz/Math.max(1,lL), C0=add(lA,mul(lu,dz));   /* Unterkante läuft entlang der Gabelkrone weiter: keine Kante, keine Fuge */
@@ -1532,7 +1533,7 @@ function bikeSVG(v,g,c){
       const tu=unit(sub(g.ttFront,g.ttRear)), tn0={x:-tu.y,y:tu.x}, tup=tn0.y>0?tn0:mul(tn0,-1), J=g.ttRear;
       const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), rw=t=>-(26-6*t), tJ=Math.min(1,(len(J)+W.tt/2)/L), p2=cR, p3=pt(0.64,-rw(0.64)), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));   /* hinten genau auf der Sitzrohrkante: kein Absatz */
       s+=`<path d="M${P(p1)} L${P(p2)} L${P(pt(0.64,rw(0.64)))} L${P(p3)} Q${P(add(J,add(mul(tu,40),mul(tup,-W.tt))))} ${P(p5)} Z" fill="${F}"/>`; } }   /* nur nach vorn ausgeformt, keine Beule nach hinten */
-  if(bt==="tri") s+=line({x:0,y:0},mul(g.dtFront,Math.max(0.5,1-(W.ht/2+40)/len(g.dtFront))),W.dt*0.38,"#000",`opacity=".10" transform="translate(0,${r1(W.dt*0.28)})"`);   // Kamm-Hinterkante der Aero-Profile
+  if(bt==="tri") s+=line({x:0,y:0},mul(g.dtFront,Math.max(0.5,1-(W.ht/2+40)/len(g.dtFront))),W.dt*0.38,"#000",`opacity=".10" transform="translate(${r1(g.dtIn.x)},${r1(W.dt*0.28-g.dtIn.y)})"`);   // Kamm-Hinterkante der Aero-Profile
   s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   // vorn direkt hinten an der Gabel, hinten klein auf der Kettenstrebe
@@ -1547,7 +1548,7 @@ function bikeSVG(v,g,c){
     const fPts=low?`L${P(colTop)} L${P(add(add(fb,mul(tu,-45)),mul(nU,BH)))}`:`L${P(fTop)}`;
     s+=`<path d="M${P(fb)} ${fPts} L${P(rTop)} L${P(ttTop(-lenB-55))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`; }   /* Staufach in Teilefarbe */   // Oberrohr-Box hinter dem Vorbau   /* vor dem Cockpit gezeichnet, damit der Vorbau sichtbar bleibt */
   if(tri){ /* flache Aero-Flasche im Rahmendreieck auf dem Unterrohr */
-    const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.2*Ld),mul(n,W.dt/2-4)), b2=add(mul(d,0.52*Ld),mul(n,W.dt/2-4));
+    const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.2*Ld),mul(n,W.dt/2-4+12)), b2=add(mul(d,0.52*Ld),mul(n,W.dt/2-4+12));
     s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
       +line(add(b2,add(mul(n,26),mul(d,-16))),add(b2,add(mul(n,40),mul(d,-30))),9,"#1B1E21")+line(add(a,add(mul(n,24),mul(d,30))),add(b2,add(mul(n,24),mul(d,-40))),3,"#4A5157",`opacity=".6"`); }
   s+=rd.s+chainSVG(g,rd)+line(g.rAxle,ssTop,tri?20:W.ss,F)+chainringSVG(tri);   /* Sitzstrebe liegt außen: die Kette läuft darunter durch */   // ohne Trinkflasche
