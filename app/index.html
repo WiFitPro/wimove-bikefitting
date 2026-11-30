@@ -2311,6 +2311,7 @@ function initControls(){
   const cGet=p=>compGet(S.comp,p.key);
   const cSet=(p,x)=>{
       if(p.key==="saddleY") S.comp.saddleH=Math.round(Math.hypot(S.comp.setback,x)*10)/10;
+      else if(p.key==="setback"){ const y=Math.sqrt(Math.max(0,S.comp.saddleH**2-S.comp.setback**2)); S.comp.setback=x; S.comp.saddleH=Math.round(Math.hypot(x,y)*10)/10; }   /* Sattelversatz verschiebt nur waagerecht: Höhe über dem Tretlager (Y) bleibt */
       else if(p.key==="gripX"||p.key==="gripY"){ const gr=compute(vals,S.comp).grip; setGrip(p.key==="gripX"?x:gr.x,p.key==="gripY"?x:gr.y); }
       else { S.comp[p.key]=x; if(p.key==="crank") S.crankManual=true; if(p.key==="cap") suSet(["c",S.compBaseName==="Optimiert"?"opt":"ist","cap"],x); }   // Kappe auch im Bike Set Up nachführen
       if(!updateSelPart(p.key,S.comp[p.key])) clearSelFor(p.key); syncComp(); render(); save(); };
