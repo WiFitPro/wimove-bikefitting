@@ -793,7 +793,7 @@ const PARAMS = [
   {key:"cs", label:"Kettenstrebe", g:"Rahmen", min:380,max:480,step:1,def:415, al:["kettenstrebenlange","kettenstrebe","kettenstreben","hinterbaulange","chainstaylength","chainstays","chainstay","cs"]},
   {key:"bbDrop", label:"Tretlager-Offset (Drop)", g:"Rahmen", min:0,max:100,step:1,def:70, al:["tretlageroffset","tretlagerabsenkung","tretlagerdrop","absenkung","bbdrop","drop"]},
   {key:"offset", label:"Gabelvorlauf", g:"Gabel und Laufrad", min:20,max:75,step:1,def:45, al:["gabelvorlauf","gabelversatz","gabeloffset","forkoffset","forkrake","vorlauf","offset","rake"]},
-  {key:"wheel", label:"Felgen-Ø (ETRTO)", g:"Gabel und Laufrad", min:406,max:635,step:1,def:622, al:["laufradgrosse","radgrosse","laufrad","wheelsize","wheel","etrto","felge"]},
+  {key:"wheel", label:"Felgen-Ø (ETRTO)", g:"Gabel und Laufrad", min:406,max:700,step:1,def:622, al:["laufradgrosse","radgrosse","laufrad","wheelsize","wheel","etrto","felge"]},
   {key:"tire", label:"Reifenbreite", g:"Gabel und Laufrad", min:23,max:65,step:1,def:32, al:["reifenbreite","tirewidth","tyrewidth","reifen","tire","tyre"]}
 ];
 const INFO = [
@@ -873,7 +873,7 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
 /* ================= Grundeinstellungen (Admin): Startwerte, Standardschuh, Vorbauwinkel, Ampelgrenzen, Info-Texte – zentral in settings/factory → cfg ================= */
 let CFG_DEF=null;
 const WHEEL_T={road:622,gravel:622,tri:622,mtb:622}, TIRE_T={road:32,gravel:45,tri:26,mtb:58};   /* Laufrad (ETRTO-Felgen-Ø) und Reifenbreite je Radart; MTB 29" = 622 */
-const WHEEL_OPTS=[[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
+const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
 function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
@@ -1059,7 +1059,7 @@ function matchKey(label){
 }
 function parseWheel(raw){
   const s=String(raw).toLowerCase().replace(",",".");
-  if(/27\.5|650b/.test(s)) return 584; if(/650c/.test(s)) return 571; if(/700|29|28/.test(s)) return 622;
+  if(/\b32\b/.test(s)) return 686; if(/27\.5|650b/.test(s)) return 584; if(/650c/.test(s)) return 571; if(/700|29|28/.test(s)) return 622;
   if(/\b26\b/.test(s)) return 559; if(/\b24\b/.test(s)) return 507; if(/\b20\b/.test(s)) return 406;
   const n=parseFloat(s); return n>300?n:NaN;
 }
