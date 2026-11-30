@@ -1504,9 +1504,9 @@ function bikeSVG(v,g,c){
   s+=rotor(g.rAxle,{x:0,y:0})+rotor(g.fAxle,g.crown)+bikeRear(g);
   const rd=derailleur(g);
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
-  const bt=btype(), W=bt==="tri"?{dt:54,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
+  const bt=btype(), W=bt==="tri"?{dt:62,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+line({x:0,y:0},g.dtFront,W.dt,F)+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F));   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line({x:0,y:0},g.dtFront,W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":line({x:0,y:0},g.stTop,W.st,F))+line(g.ttRear,g.ttFront,W.tt,F)+(tri?"":line(g.htBot,g.htTop,W.ht,F));   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
     const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), T0=add(g.htTop,mul(g.d,-6)), B0=add(g.htBot,mul(g.d,10));
     s+=`<path d="M${P(add(T0,mul(hf,W.ht/2)))} L${P(add(B0,mul(hf,W.ht/2)))} L${P(add(B0,mul(hb,W.ht/2+22)))} L${P(add(T0,mul(hb,W.ht/2+44)))} Z" fill="${F}"/>`; }
