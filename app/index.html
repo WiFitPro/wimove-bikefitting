@@ -1941,9 +1941,10 @@ let sugCache={key:"",val:null};
 const styleBack=()=>(STYLE_STD[S.person.style]||STYLE_STD.sportlich).back;
 const STEM_PREF=0.6;
 const STEM_BY_STYLE={comfort:90,endurance:100,sportlich:105,ambitioniert:115,professional:125};   // bevorzugte Vorbaulänge je Sitzposition (mm)
-const stemIdeal=()=>STEM_BY_STYLE[S.person&&S.person.style]||105;
+const stemIdeal=()=>{ if(btype()==="tri"){ try{ const r=stemRange("tri"), st=stemStep("tri")||5; return Math.round(((r[0]+r[1])/2)/st)*st; }catch(e){ return 100; } }   /* Triathlon: keine Vorliebe je Sitzposition – Mitte des Vorbau-Bereichs (fester Vorbau: dessen Länge) */
+  return STEM_BY_STYLE[S.person&&S.person.style]||105; };
 const SPACER_BY_STYLE={comfort:25,endurance:20,sportlich:15,ambitioniert:10,professional:5};   // übliche Spacerhöhe je Sitzposition (mm)
-const spacerIdeal=()=>{ const v=SPACER_BY_STYLE[S.person&&S.person.style]; return isFinite(v)?v:15; };
+const spacerIdeal=()=>{ if(btype()==="tri") return 0; const v=SPACER_BY_STYLE[S.person&&S.person.style]; return isFinite(v)?v:15; };
 /* Cockpit-Grundwerte für Vorschlag und Größenempfehlung – im Admin je Radart einstellbar */
 const stemAngleStd=bt=>{ try{ const v=((S.modelStd&&S.modelStd.cfg&&S.modelStd.cfg.stemA)||{})[bt]; if(v!==undefined&&v!==null&&v!==""&&isFinite(+v)) return +v; }catch(e){} return STEM_ANGLE_T[bt]; };   // Grundeinstellungen → Standard-Vorbauwinkel
 const stemRange=bt=>{ try{ const a=fitmOf(bt,"sugStemMin"), b=fitmOf(bt,"sugStemMax"); if(isFinite(a)&&isFinite(b)&&b>=a) return [a,b]; }catch(e){} return STEM_RANGE_T[bt]; };
@@ -2664,7 +2665,7 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
     h+=`<label for="${pf}_${k}">${esc(lab)}${expl?ib(expl):""}</label><div class="fitmIn">${inp(k,fitmOf(bt,k),step).replace('data-fitm','id="'+pf+'_'+k+'" data-fitm')}<span class="note" style="margin:0">${esc(unit)}</span>${tag(k)}</div>`;
   }
   if(grp==="Lenkerbreite"&&extra) h+=extra(tag);
-  h+=`</div>`; if(full) h+=`<h3 style="margin:14px 0 4px">Vorlieben je Sitzposition – ${BTYPES[bt]}</h3><div class="bfg styleGrid" style="grid-template-columns:minmax(90px,120px) repeat(2,minmax(64px,92px))"><span></span><b>Vorbau (mm)</b><b>Spacer (mm)</b>`+
+  h+=`</div>`; if(full&&bt!=="tri") h+=`<h3 style="margin:14px 0 4px">Vorlieben je Sitzposition – ${BTYPES[bt]}</h3><div class="bfg styleGrid" style="grid-template-columns:minmax(90px,120px) repeat(2,minmax(64px,92px))"><span></span><b>Vorbau (mm)</b><b>Spacer (mm)</b>`+
     Object.keys(STEM_FACTORY).map(st=>`<span>${st}</span><div>${inp(kp+"stem_"+st,STEM_T[bt][st],5)}${tag(kp+"stem_"+st)||'<small class="src">&nbsp;</small>'}</div><div>${inp(kp+"spacer_"+st,SPACER_T[bt][st],5)}${tag(kp+"spacer_"+st)||'<small class="src">&nbsp;</small>'}</div>`).join("")+`</div>`;
   h+=`<div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" id="${pf}Reset" hidden>Diesen Bereich auf App-Grundwerte zurücksetzen</button>${ib(`Änderungen wirken sofort${full?" auf die Größenempfehlung":" auf den Vorschlag"} und sind mit „geändert“ markiert. „Modellwerte als Standard speichern“ (unten) macht sie zu App-Grundwerten für alle Geräte.`)}</div><p class="note" id="${pf}Note"></p>`;
   box.innerHTML=h;
