@@ -918,7 +918,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
       ${num("spacer0","Spacer unter dem Vorbau beim Start","mm",5,"Rennrad; Gravel/MTB nach Sitzposition (Bewertungsmodell → Vorlieben je Sitzposition), Triathlon 0")}${num("cap0","Steuersatzkappe","mm",1)}
       ${num("stemLen0","Vorbaulänge beim Start","mm",5,"Rennrad; andere Radarten nach Sitzposition")}${num("stemH0","Vorbauhöhe (Klemmung) ohne gewählten Vorbau","mm",1)}${num("hose0","Polsterdicke Hose","mm",1)}
-      ${num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)}${num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
+      ${abt==="tri"?"":num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)+num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
       ${abt==="tri"?`      <div class="suh">Armpads und Extensions</div>
       ${num("pad0","Spacer unter den Armpads beim Start","mm",5,"Höhe von der Lenkermitte bis zur Unterseite der Armschale, bis die Messwerte eingetragen sind; danach wählt der Vorschlag die Höhe")}
@@ -1019,7 +1019,7 @@ const STEM_ANGLES_T={road:[-6,-17,-10,-12,-8,-4,0,6,10],gravel:[-6,0,6,-10,10,-1
 const STEM_ANGLE_T={road:-6,gravel:-6,tri:-6,mtb:0};   // Standard-Vorbauwinkel je Radart
 const KOPS_T={road:0,gravel:0,tri:50,mtb:0};          // Knielot-Ziel: Triathlon sitzt weiter vorn
 const PAD_STACKS=[20,30,40,50,60,70,80,90,100,110,120,130,140,150,160], PAD_REAR=60, PAD_SPW=30;   // PAD_REAR: Hinterkante der Armschale hinter ihrer Mitte, PAD_SPW: Breite der Spacer (mm)      // Armpad-Höhen im Vorschlag (Triathlon)
-const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],extAngle:["aero"],extLen:["aero"]};
+const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],padGap:["aero"],extAngle:["aero"],extLen:["aero"]};
 const barRowOn=k=>!BAR_ROWS[k]||BAR_ROWS[k].includes(S.bar);
 const gripLbl=()=>S.bar==="aero"?"Armauflage":"Griff";
 const SETBACK_T={road:200,gravel:200,tri:110,mtb:200};   // Sattelversatz-Grundwert je Radart (Triathlon weit vorn)
@@ -1378,6 +1378,8 @@ function compute(v,c){
     trail:(R*Math.cos(f.h)-v.offset)/Math.sin(f.h),wheelbase:fAxle.x-rAxle.x,frontCenter:Math.hypot(fAxle.x,fAxle.y),
     a2c:Math.hypot(t,v.offset),ett:v.reach+v.stack/Math.tan(s),bbHeight:R-drop,sr:v.stack/v.reach};
 }
+/* Triathlon-Zeichnung: im Rahmen versenktes Cockpit (Höhe Cockpit z. B. 0, zählt nicht zum Stack) wird trotzdem mit sichtbarem Vorbaukörper gezeichnet – Lenkerposition bleibt unverändert */
+const triStemVis=c=>Math.max(isFinite(c.stemHeight)?c.stemHeight:0,30);
 /* Zwei-Glieder-Kette: Gelenk zwischen A und B, Seite über sign */
 function ik(A,B,L1,L2,sign){
   const d=len(sub(B,A)), u=unit(sub(B,A));
@@ -1584,7 +1586,7 @@ function bikeSVG(v,g,c){
     s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} Q${P(c3)} ${P(P1)} Z" fill="${F}"/>`; }
   if(tri&&g.ttFront&&g.ttRear){ /* Staufach: schließt bündig an die Oberkante des versenkten Vorbaus an, hinten abgeschrägt */
     const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0;
-    const colTop=add(add(g.htTop,mul(g.u,capOf(c)+c.spacer+c.stemHeight)),mul(hb,W.ht/2+44)), ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
+    const colTop=add(add(g.htTop,mul(g.u,capOf(c)+c.spacer+triStemVis(c))),mul(hb,W.ht/2+44)), ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
     const lenB=230, rearTop=add(ttTop(-lenB),mul(nU,Math.max(16,Math.min(60,(colTop.y-ttTop(-lenB).y)*0.85))));
     const fb=(()=>{ const r=g.u, t=tu, q=ttTop(0), p=colTop, d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return ttTop(-10); const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); })();   /* vorne unten genau an der Hinterkante des Vorbaus: keine Kante */
     const BH=34, du=g.u.x*nU.x+g.u.y*nU.y, fTop=add(fb,mul(g.u,BH/Math.max(0.3,du))), rTop=add(ttTop(-lenB),mul(nU,BH-4));   /* Staufach immer gleich hoch – unabhängig von Spacern und Vorbau */
@@ -1604,8 +1606,8 @@ function bikeSVG(v,g,c){
     s+=bl(g.htTop,spTop,btype()==="tri"?30:W.ht);
     const triS=btype()==="tri"&&!(c.barTop&&g.armC);
     if(triS){ /* Triathlon: Vorbauklemmung im Rahmen versenkt (Steuerrohr läuft bis zur Vorbau-Oberkante), Vorbau gleich breit bis zur Oberkante, ohne Rundungen */
-      const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(spTop,mul(g.u,c.stemHeight));
-      const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=Math.min(c.stemHeight/2,13), sE=g.barC;
+      const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(spTop,mul(g.u,triStemVis(c)));
+      const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, hw=Math.min(triStemVis(c)/2,13), sE=g.barC;
       /* Steuerrohr und Vorbau als eine Fläche: Oberkante von der hinteren Turmkante gerade bis zur Lenkermitte, Unterkante des Vorbaus trifft die Steuerrohr-Vorderkante – keine Kanten */
       let F0=add(add(g.htTop,mul(g.d,-6)),mul(hf,W.ht/2)), Rb; const Rt=add(top,mul(hb,W.ht/2+44)); Rb=add(add(g.htTop,mul(g.d,-6)),mul(hb,W.ht/2+44)); const bT=add(sE,mul(nU,hw)), bB=add(add(sE,mul(g.sd.x>0?g.sd:mul(g.sd,-1),-10)),mul(nU,-7));   /* genau auf der Unterkante des Basislenkers (dessen Anfang): keine Stufe unter den Spacern */   /* unten bündig mit dem Basislenker: keine Kante */
       const cross=(p,r,q,t)=>{ const d=r.x*t.y-r.y*t.x; if(Math.abs(d)<1e-9) return p; const k=((q.x-p.x)*t.y-(q.y-p.y)*t.x)/d; return add(p,mul(r,k)); };
@@ -2001,7 +2003,8 @@ function suggest(){
     const gI=idealGrid(cS,sbS,shS); if(gI) idealStd={...gI,sb:sbS,sh:shS,sy:Math.sqrt(shS*shS-sbS*sbS),crank:cS.crank}; }
   let best=null;
   const pxs=aero&&personReady()?[0,-20,20,-40,40,-60,60]:[null];   /* Triathlon: Armpad-Versatz (±60 mm) mitsuchen */
-  for(const sa of angles) for(let L=SR[0];L<=SR[1]+1e-6;L+=STEP_L) for(let sp=0;sp<=SP_MAX+1e-6;sp+=STEP_S) for(const ps of pads) for(const px of pxs){
+  const SP0=aero?Math.max(0,cfgV("spacer0")):0, SP1=aero?SP0:SP_MAX;   /* Triathlon: Spacer unter dem Vorbau fix (Startwert), Höhe über die Spacer unter den Armpads */
+  for(const sa of angles) for(let L=SR[0];L<=SR[1]+1e-6;L+=STEP_L) for(let sp=SP0;sp<=SP1+1e-6;sp+=STEP_S) for(const ps of pads) for(const px of pxs){
     const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps}),...(px===null?{}:{padReach:px})}), G=g.grip;
     const D=len(sub(G,hip)); if(!(D<T0+dt&&D>Math.abs(T0-dt))) continue;
     const a=(T0*T0-dt*dt+D*D)/(2*D), hh=Math.sqrt(Math.max(T0*T0-a*a,0)), u=unit(sub(G,hip));
@@ -2017,8 +2020,11 @@ function suggest(){
   if(!best){ const g=compute(vals,base.c); best={L:c0.stemLen,sp:c0.spacer,sa:c0.stemAngle,grip:g.grip,back,shoulder:NaN,cost:Infinity}; }
   /* Rahmenhinweis: Idealpunkt mit Vorbau/Spacer nicht erreichbar */
   let frameHint=""; if(ideal&&best.grip){ const dx=best.grip.x-ideal.gx, dy=best.grip.y-ideal.gy, tol=15, msg=[];
-    if(dy>tol&&best.sp<=0) msg.push(`Lenker ${Math.round(dy)} mm zu hoch, obwohl keine Spacer mehr verbaut sind: Rahmen vorn zu hoch (Stack) – kleinere Größe oder Rahmen mit weniger Stack prüfen`);
-    if(dy<-tol&&best.sp>=SP_MAX) msg.push(`Lenker ${Math.round(-dy)} mm zu tief, obwohl ${SP_MAX} mm Spacer verbaut sind: Rahmen vorn zu niedrig (Stack) – größere Größe oder Rahmen mit mehr Stack prüfen`);
+    if(aero){ const pMin=cfgV("padMin"), pMax=cfgV("padMax");
+      if(dy>tol&&best.ps!=null&&best.ps<=pMin) msg.push(`Armpads ${Math.round(dy)} mm zu hoch, obwohl die Spacer unter den Armpads schon auf ${pMin} mm stehen: Rahmen vorn zu hoch (Stack) – kleinere Größe prüfen`);
+      if(dy<-tol&&best.ps!=null&&best.ps>=pMax) msg.push(`Armpads ${Math.round(-dy)} mm zu tief, obwohl schon ${pMax} mm Spacer unter den Armpads verbaut sind: Rahmen vorn zu niedrig (Stack) – größere Größe prüfen`); }
+    else if(dy>tol&&best.sp<=0) msg.push(`Lenker ${Math.round(dy)} mm zu hoch, obwohl keine Spacer mehr verbaut sind: Rahmen vorn zu hoch (Stack) – kleinere Größe oder Rahmen mit weniger Stack prüfen`);
+    if(!aero&&dy<-tol&&best.sp>=SP_MAX) msg.push(`Lenker ${Math.round(-dy)} mm zu tief, obwohl ${SP_MAX} mm Spacer verbaut sind: Rahmen vorn zu niedrig (Stack) – größere Größe oder Rahmen mit mehr Stack prüfen`);
     if(dx>tol&&best.L<=SR[0]) msg.push(`Griff ${Math.round(dx)} mm zu weit vorn, obwohl schon der kürzeste Vorbau gewählt ist: Rahmen zu lang (Reach) – kleinere Größe prüfen`);
     if(dx<-tol&&best.L>=SR[1]) msg.push(`Griff ${Math.round(-dx)} mm zu weit hinten, obwohl schon der längste Vorbau gewählt ist: Rahmen zu kurz (Reach) – größere Größe prüfen`);
     frameHint=msg.join(" · "); }
@@ -2439,10 +2445,11 @@ function fillCompSelects(){
 /* „Werte manuell eingeben“: Maße direkt unter der jeweiligen Auswahl eintragen */
 const MANUAL={bar:["selBar",["barReach"]],stem:["selStem",["stemAngle","stemHeight"]],lever:["selLever",["leverReach"]],pedal:["selPedal",["pedalStack"]],shoe:["selShoe",["sole"]]};
 function renderManual(){
-  for(const [k,[selId,keys]] of Object.entries(MANUAL)){
+  for(let [k,[selId,keys]] of Object.entries(MANUAL)){
     const sel=document.getElementById(selId); if(!sel) continue;
     let box=document.getElementById("man_"+k); if(!box){ box=document.createElement("div"); box.id="man_"+k; (sel.closest(".barSelRow")||sel).insertAdjacentElement("afterend",box); }
     if(S.compSel[k]){ box.innerHTML=""; continue; }
+    keys=keys.filter(barRowOn); if(!keys.length){ box.innerHTML=""; continue; }   /* Lenker-/Bremsgriff-Reach nur beim Rennlenker */
     if(box.contains(document.activeElement)) continue;   // nicht während der Eingabe neu aufbauen
     { const ex=[...box.querySelectorAll("[data-man]")]; if(ex.length===keys.length&&ex.every((e,i)=>e.dataset.man===keys[i])){ ex.forEach(e=>{ const v=S.comp[e.dataset.man], t=isFinite(v)?String(v):""; if(e.value!==t) e.value=t; }); continue; } }   // Felder behalten (Pfeile bleiben bedienbar), nur Werte setzen
     box.innerHTML=keys.map(key=>{ const p=COMP.find(x=>x.key===key), v=S.comp[key];
@@ -2459,6 +2466,7 @@ function renderMissing(){
   let h="";
   for(const [sel,t,f,ck,lab0,inf] of MISS){ const lab=lab0+(inf?infoH(inf):"");
     if(sel==="stem"&&integ) continue;
+    if(!barRowOn(ck)) continue;   // Reach-Maße nur beim Rennlenker
     if(sel==="barI"&&!integ) continue;   // Cockpit-Maße nur bei integriertem Cockpit
     const name=S.compSel[sel==="barI"?"bar":sel], part=name&&(L[t]||[]).find(x=>x.name===name);
     if(part&&isFinite(part[f])) continue;
@@ -4226,7 +4234,7 @@ const SU_ROWS=[
   ["c","stemAngle","Vorbauwinkel","num"],["c","stemHeight","Vorbauhöhe","num"],["c","cap","Steuersatzkappe","num"],["c","spacer","Spacer","num"],
   ["c","shoeName","Schuhe","shoes"],["c","sole","Sohlendicke","num"],
   ["c","leverName","Schalt-/Bremsgriffe","levers"],["c","leverReach","Schalt-/Bremsgriff-Reach","num"],["c","leverAngle","Bremsgriffwinkel","num"],
-  ["c","barRise","Lenker-Rise","num"],["c","padStack","Spacer unter den Armpads (Lenkermitte bis Unterseite Schale)","num"],["c","extAngle","Extensions-Winkel","num"],["c","extLen","Extensions-Länge","num"],
+  ["c","barRise","Lenker-Rise","num"],["c","padStack","Spacer unter den Armpads (Lenkermitte bis Unterseite Schale)","num"],["c","padGap","Abstand der Armschalen","num"],["c","extAngle","Extensions-Winkel","num"],["c","extLen","Extensions-Länge","num"],
   ["c","cleatPct","Cleatposition (% Fußlänge ab Ferse)","num"]
 ];
 const CLEAT_PCTS=Array.from({length:21},(_,i)=>60+i);   // Auswahl 60–80 %
@@ -4350,13 +4358,13 @@ function renderSetup(){
     if(r[0]==="h"){ h+=`<div class="suh">${r[1]}</div>`; continue; }
     if(r[0]==="calc"){
       const a=suCalc("ist"), o=suCalc("opt"), f=x=>isFinite(x)?Math.round(x*10)/10+" mm":"–";
-      for(const [lab,k] of [["Sattelhöhe","sh"],["Sattelüberhöhung","drop"],["Abstand Sattel – Griff","dist"]])
+      for(const [lab,k] of [["Sattelhöhe","sh"],["Sattelüberhöhung","drop"],[S.bar==="aero"?"Abstand Sattel – Armpad":"Abstand Sattel – Griff","dist"]])
         h+=`<span>${lab}</span><span class="suv">${f(a[k])}</span><span class="suv">${f(o[k])}</span>`;
       continue;
     }
     const [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r;
     const rowStart=h.length, rowLinked=g==="c"&&!!SU_LINK[k];
-    const SU_DESC={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt"};
+    const SU_DESC={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen"};
     h+=`<span>${lab}${SU_DESC[k]&&g==="c"?`<small>${SU_DESC[k]}</small>`:""}</span>`;
     for(const w of ["ist","opt"]){
       let val=g==="pos"?U.pos[w][k]:(w==="ist"?U.ci:U.co)[k];
