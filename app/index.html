@@ -791,7 +791,7 @@ const PARAMS = [
   {key:"htl", label:"Steuerrohr", g:"Rahmen", min:80,max:260,step:1,def:150, al:["steuerrohrlange","steuerrohr","headtubelength","headtube","htl"]},
   {key:"stl", label:"Sitzrohr", g:"Rahmen", min:350,max:650,step:1,def:520, al:["sitzrohrlange","sitzrohr","seattubelength","seattube","rahmenhohe","stl"]},
   {key:"cs", label:"Kettenstrebe", g:"Rahmen", min:380,max:480,step:1,def:415, al:["kettenstrebenlange","kettenstrebe","kettenstreben","hinterbaulange","chainstaylength","chainstays","chainstay","cs"]},
-  {key:"bbDrop", label:"Tretlager-Offset (Drop)", g:"Rahmen", min:0,max:100,step:1,def:70, al:["tretlageroffset","tretlagerabsenkung","tretlagerdrop","absenkung","bbdrop","drop"]},
+  {key:"bbDrop", label:"Tretlager-Offset (Drop)", g:"Rahmen", min:0,max:130,step:1,def:70, al:["tretlageroffset","tretlagerabsenkung","tretlagerdrop","absenkung","bbdrop","drop"]},
   {key:"offset", label:"Gabelvorlauf", g:"Gabel und Laufrad", min:20,max:75,step:1,def:45, al:["gabelvorlauf","gabelversatz","gabeloffset","forkoffset","forkrake","vorlauf","offset","rake"]},
   {key:"wheel", label:"Felgen-Ø (ETRTO)", g:"Gabel und Laufrad", min:406,max:700,step:1,def:622, al:["laufradgrosse","radgrosse","laufrad","wheelsize","wheel","etrto","felge"]},
   {key:"tire", label:"Reifenbreite", g:"Gabel und Laufrad", min:23,max:65,step:1,def:32, al:["reifenbreite","tirewidth","tyrewidth","reifen","tire","tyre"]}
@@ -2202,6 +2202,7 @@ function makeControls(boxId,prefix,list,get,set,tag){
   const box=document.getElementById(boxId); let h="",grp="";
   for(const p of list){
     if(p.g&&p.g!==grp){grp=p.g; h+=`<h3>${grp}</h3>`;}
+    if(p.key==="wheel"&&prefix==="f"){ h+=`<div class="param"><label class="lbl" for="fn_wheel">Laufradgröße <span class="src" id="fs_wheel"></span></label><select class="bfi" id="fn_wheel" style="grid-column:1/-1;width:100%;margin-top:2px">${WHEEL_OPTS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select></div>`; continue; }   /* Laufrad als Auswahlfeld */
     h+=`<div class="param"><label class="lbl" for="${prefix}n_${p.key}">${p.label}${p.info?infoH(p.info):""} <span class="src" id="${prefix}s_${p.key}"></span></label>
       <input type="number" id="${prefix}n_${p.key}" step="${p.step||1}" aria-label="${p.label} in ${p.unit||"mm"}">
       <input type="range" id="${prefix}r_${p.key}" min="${p.min}" max="${p.max}" step="${p.step||1}" aria-label="${p.label}"${prefix==="p"?' tabindex="-1"':""}></div>`;   // Tab springt im Tab „Person“ von Eingabefeld zu Eingabefeld
@@ -2209,6 +2210,7 @@ function makeControls(boxId,prefix,list,get,set,tag){
   box.innerHTML=h;
   for(const p of list){
     const n=document.getElementById(prefix+"n_"+p.key), r=document.getElementById(prefix+"r_"+p.key);
+    if(n&&n.tagName==="SELECT"){ n.addEventListener("change",()=>set(p,+n.value,false)); continue; }
     r.addEventListener("input",()=>set(p,parseFloat(r.value),true));
     n.addEventListener("change",()=>{
       const x=parseFloat(String(n.value).replace(",",".")); if(!isFinite(x)) return;
@@ -2227,6 +2229,7 @@ function makeControls(boxId,prefix,list,get,set,tag){
   return ()=>{ for(const p of list){
     const n=document.getElementById(prefix+"n_"+p.key), r=document.getElementById(prefix+"r_"+p.key), s=document.getElementById(prefix+"s_"+p.key);
     const x=get(p); if(!isFinite(x)) continue;
+    if(n&&n.tagName==="SELECT"){ if(![...n.options].some(o=>+o.value===Math.round(x))) n.insertAdjacentHTML("beforeend",`<option value="${Math.round(x)}">ETRTO ${Math.round(x)}</option>`); n.value=String(Math.round(x)); const [txt,ed]=tag(p); s.textContent=txt; s.className="src"+(ed?" edit":""); continue; }
     r.min=Math.min(p.min,Math.floor(x)); r.max=Math.max(p.max,Math.ceil(x));   // Bereich wieder auf Standard, wenn der Wert passt
     r.value=x; if(document.activeElement!==n) n.value=Number.isInteger(p.step||1)?Math.round(x):Math.round(x*10)/10;   // Kommaschritte (z. B. Kurbel 172,5) nicht runden
     const [txt,ed]=tag(p); s.textContent=txt; s.className="src"+(ed?" edit":"");
@@ -2723,7 +2726,8 @@ function matchSel(sel){ // tolerant gegen Leerzeichen und Groß/Klein
 
 /* ================= Datenquellen ================= */
 function useData(geoRows,fitObj,fileName,source,keep){
-  const parsed=parseList(geoRows&&geoRows.length?[...geoRows,...customRows(geoRows[0]||[])]:geoRows); if(!parsed||!parsed.bikes.length) return false;   // eigene Räder ergänzt
+  const H0=(geoRows&&geoRows[0])||[], H=[...H0,...["Laufradgröße","Reifenbreite","Gabelvorlauf"].filter(x=>!H0.some(h=>norm(h)===norm(x)))];   /* eigene Räder: auch Laufradgröße, Reifenbreite, Gabelvorlauf */
+  const parsed=parseList(geoRows&&geoRows.length?[H,...geoRows.slice(1),...customRows(H)]:geoRows); if(!parsed||!parsed.bikes.length) return false;   // eigene Räder ergänzt
   DB=buildDB(parsed); applyBikeOverrides(); FIT=buildFit(fitObj||{});
   if(keep&&S.noExcelPerson) FIT.person=null; if(!keep) S.noExcelPerson=false;
   if(keep) applySetupOv(); else S.setupOv=null;
@@ -3396,8 +3400,10 @@ const BUILTIN_BIKES=[
     ["Time","Alpe d'Huez","road",[["XS",372,514,71,74.7,513,122,430,410,977,65],["S",377,538,72.5,74,531,142,460,410,976,65],["M",383,562,73,73,555,166,490,410,985,65],["L",392,582,73,73,570,186,520,410,1000,65],["XL",397,601,73.5,73,580,204,540,410,1005,65]]],
     ["MSE","R-369","road",[["49",373,515,71.5,75,510,105,460,406,968,72],["52",380,527,72.5,74,531,115,480,406,970,72],["54",384,547,73,74,541,135,495,406,976,72],["56",394,568,73.5,73.5,562,155,520,406,987,72],["58",403,592,73.5,73.5,577,180,540,406,1002,72]]],
     ["Scott","Spark RC (2025)","mtb",[["S",430,591,65.9,76.4,573,88,385,434,1155,44],["M",455,591,65.9,75.3,610,88,410,434,1180,44],["L",480,598,65.9,75.3,637,95,460,434,1208,44],["XL",505,613,65.9,75.3,666,112,510,434,1240,44]]],
+    /* Avona Callis 32 – Gravel mit 32"-Laufrädern (ETRTO 686), Serienreifen 50-686, Gabelvorlauf 60; Sitzwinkel effektiv mit 15 mm Versatz-Stütze (Quelle: callis32.avona.cc) */
+    ["Avona","Callis 32","gravel",[["M",391,578,70,75,534,80,460,440,1050,112],["L",398,598,70,75,546,101,490,440,1064,112],["XL",405,618,70,75,558,122,530,440,1078,112]],{laufradgrosse:686,reifenbreite:50,gabelvorlauf:60}],
     ["Canyon","Lux World Cup CF (2026)","mtb",[["XS",415,595,66,75.5,569,93,390,435,1144,42],["S",435,595,66,75.5,589,93,420,435,1164,42],["M",455,597,66,75.5,609,95,440,435,1185,42],["L",475,609,66,75.5,632,108,470,440,1216,42],["XL",495,624,66,75.5,655,120,500,440,1242,42]]]
-  ].flatMap(([marke,modell,radart,rows])=>rows.map(([s,r,st,hta,sta,tt,ht,stl,cs,wb,bb])=>({marke,modell,radart,grosse:s,reach:r,stack:st,steuerwinkel:hta,sitzwinkel:sta,oberrohr:tt,steuerrohr:ht,sitzrohr:stl,kettenstrebe:cs,radstand:wb,tretlageroffset:bb})))
+  ].flatMap(([marke,modell,radart,rows,ex])=>rows.map(([s,r,st,hta,sta,tt,ht,stl,cs,wb,bb])=>({marke,modell,radart,grosse:s,reach:r,stack:st,steuerwinkel:hta,sitzwinkel:sta,oberrohr:tt,steuerrohr:ht,sitzrohr:stl,kettenstrebe:cs,radstand:wb,tretlageroffset:bb,...(ex||{})})))
 ];
 /* Räder, die Nutzer (ohne Admin-Rechte) angelegt haben – eigene Tabelle in Supabase, für alle sichtbar, nur Admins können ändern/löschen */
 const userBikesExtra=()=>{ const own=new Set((S.customBikes||[]).map(o=>norm(o.marke)+"|"+norm(o.modell)+"|"+norm(o.grosse))); return (S.userBikes||[]).filter(o=>!own.has(norm(o.marke)+"|"+norm(o.modell)+"|"+norm(o.grosse))); };
@@ -3411,7 +3417,7 @@ function customRows(header){ return [...BUILTIN_BIKES,...(S.customBikes||[]),...
 /* ================= Geometrie aus Bild: Screenshot einer Geometrietabelle → Werte je Größe → eigene Räder ================= */
 const GEO_F=[["reach","Reach"],["stack","Stack"],["steuerwinkel","Steuerwinkel","°"],["sitzwinkel","Sitzwinkel","°"],["oberrohr","Oberrohr (eff.)"],["steuerrohr","Steuerrohr"],
   ["sitzrohr","Sitzrohr"],["kettenstrebe","Kettenstrebe"],["radstand","Radstand"],["tretlageroffset","Tretlager-Offset"]];
-const GEO_RANGE={reach:[300,560],stack:[440,720],steuerwinkel:[60,80],sitzwinkel:[66,84],oberrohr:[440,720],steuerrohr:[40,260],sitzrohr:[300,650],kettenstrebe:[370,480],radstand:[900,1320],tretlageroffset:[20,95]};
+const GEO_RANGE={reach:[300,560],stack:[440,720],steuerwinkel:[60,80],sitzwinkel:[66,84],oberrohr:[440,720],steuerrohr:[40,260],sitzrohr:[300,650],kettenstrebe:[370,480],radstand:[900,1320],tretlageroffset:[20,130]};
 /* Zeilenbeschriftungen (deutsch/englisch) → Feld; Winkel vor Längen prüfen */
 const GEO_ALIAS=[
   ["grosse",/^(rahmen)?gr(ö|o|oe)(ß|ss|s)e|^size|^frame ?size/i],
@@ -3849,7 +3855,8 @@ function geoTable(r){
   const art0=$("geoArt")?$("geoArt").value:(r.art||btype());
   $("geoRes").innerHTML=colBox+(r.head===false?"":`<div class="two" style="margin-top:6px"><div><label class="f" for="geoMarke">Marke</label><input class="bfi" id="geoMarke" value="${esc(r.marke)}"></div>
     <div><label class="f" for="geoModell">Modell</label><input class="bfi" id="geoModell" value="${esc(r.modell)}"></div>
-    <div><label class="f" for="geoArt">Radart</label><select id="geoArt">${Object.entries(BTYPES).map(([k,l])=>`<option value="${k}"${k===art0?" selected":""}>${l}</option>`).join("")}</select></div></div>`)+`
+    <div><label class="f" for="geoArt">Radart</label><select id="geoArt">${Object.entries(BTYPES).map(([k,l])=>`<option value="${k}"${k===art0?" selected":""}>${l}</option>`).join("")}</select></div>
+    <div><label class="f" for="geoWheel">Laufradgröße</label><select id="geoWheel"><option value="">Standard der Radart</option>${WHEEL_OPTS.map(([v,l])=>`<option value="${v}"${String(v)===String(r.wheel||"")?" selected":""}>${esc(l)}</option>`).join("")}</select></div></div>`)+`
     <div class="geoWrap"><table class="geoT"><thead><tr><th>Größe</th>${r.sizes.map((s,i)=>`<th><span class="geoSz"><input class="bfi geoIn" data-k="grosse" data-i="${i}" value="${esc(s)}" placeholder="z. B. M">${r.sizes.length>1?`<button type="button" class="geoDel" data-i="${i}" title="Größe entfernen">×</button>`:""}</span></th>`).join("")}</tr></thead>
     <tbody>${GEO_F.map(([k,l,u])=>`<tr><th>${l}${u?" ("+u+")":" (mm)"}</th>${r.sizes.map((_,i)=>`<td>${cell(k,i,r.werte[k][i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" id="geoAdd" title="Weitere Größe als Spalte hinzufügen">+ Größe</button><button class="btn small" type="button" id="geoSave">Alle Größen speichern</button></div><p class="note warn" id="geoErr"></p>`;
@@ -3863,7 +3870,8 @@ function geoTable(r){
     if(!marke||!modell){ $("geoErr").textContent="Bitte Marke und Modell eintragen."; return; }
     const get=(k,i)=>{ const el=$("geoRes").querySelector(`.geoIn[data-k="${k}"][data-i="${i}"]`); return el?el.value.trim():""; };
     const add=[], skip=[], miss=[];
-    r.sizes.forEach((_,i)=>{ const o={marke,modell,grosse:get("grosse",i),radart:art};
+    const wSel=($("geoWheel")||$("nbW")), wh=wSel?+wSel.value:NaN;
+    r.sizes.forEach((_,i)=>{ const o={marke,modell,grosse:get("grosse",i),radart:art}; if(isFinite(wh)&&wh>300) o.laufradgrosse=wh;   /* verbaute Laufradgröße (leer = Standard der Radart) */
       for(const [k] of GEO_F){ const v=geoNum(get(k,i)); if(isFinite(v)) o[k]=v; }
       if(!o.grosse) return;
       if(["reach","stack","steuerwinkel","sitzwinkel"].some(k=>!isFinite(o[k]))){ miss.push(o.grosse); return; }
@@ -3886,7 +3894,8 @@ function renderNewBikeStart(){
   box.innerHTML=`<div class="suadd"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><h3 style="margin:0">Rad anlegen</h3><span style="display:inline-flex;align-items:flex-start"><button class="btn small" type="button" id="nbGeo" title="Screenshot einer Geometrietabelle auslesen – alle Größen auf einmal">Geometrie aus Bild …</button><button type="button" class="infoBtn" data-tip="So funktioniert es:&#10;1. Button antippen, dann einen Screenshot der Geometrietabelle des Herstellers hineinziehen, auswählen oder mit Strg/⌘+V einfügen.&#10;2. Die App liest Marke, Modell, Größen und je Größe Reach, Stack, Lenk- und Sitzwinkel, Oberrohr, Steuerrohr, Sitzrohr, Kettenstrebe, Radstand und Tretlagerabsenkung.&#10;3. Die Werte erscheinen zum Prüfen in einer Tabelle – fehlende oder falsch gelesene Werte dort korrigieren.&#10;4. Erst „Speichern“ legt das Rad mit allen Größen an.&#10;Hinweise: Am besten nur die Tabelle ausschneiden, ohne Werbung oder Zeichnung. Fehlt die Kettenstrebe, wird sie aus Radstand und Front-Center berechnet." aria-label="Info: Geometrie aus Bild">i</button></span></div>
     <p class="note info" style="margin-top:0">Marke, Modell und Radart eintragen, dann erscheint die Tabelle. Größen mit „+ Größe“ als Spalten hinzufügen. Oder mit „Geometrie aus Bild“ eine Geometrietabelle einlesen.</p>
     <div class="two"><div><label class="f" for="nbM">Marke</label><input class="bfi" id="nbM"></div><div><label class="f" for="nbMo">Modell</label><input class="bfi" id="nbMo"></div>
-    <div><label class="f" for="nbA">Radart</label><select id="nbA"><option value="">– bitte wählen –</option>${Object.entries(BTYPES).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div></div>
+    <div><label class="f" for="nbA">Radart</label><select id="nbA"><option value="">– bitte wählen –</option>${Object.entries(BTYPES).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div>
+    <div><label class="f" for="nbW">Laufradgröße</label><select id="nbW"><option value="">Standard der Radart</option>${WHEEL_OPTS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select></div></div>
     <div id="nbTab" hidden><p class="note" id="geoNote" style="margin:10px 0 0">Pflicht je Größe: Reach, Stack, Steuer- und Sitzwinkel. Leere Felder ergänzt die App aus der Geometrie.</p><div id="geoRes"></div></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" id="nbCancel">Abbrechen</button></div></div>`;
   $("nbGeo").onclick=()=>{ box.innerHTML=""; renderGeoImg(); };
