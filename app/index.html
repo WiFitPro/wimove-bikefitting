@@ -811,7 +811,7 @@ const COLOR_NAMES=["Kobaltblau","Racinggrün","Ocker","Silber","Rot","Orange","S
 
 const COMP = [
   {key:"saddleH", label:"Sattelhöhe (Tretlager bis Sattel)", g:"Sattel", min:600,max:900,step:1,def:760},
-  {key:"setback", label:"Sattelversatz hinter Tretlager (X)", g:"Sattel", min:0,max:300,step:1,def:200},
+  {key:"setback", label:"Sattelversatz hinter Tretlager (X)", g:"Sattel", min:0,max:250,step:1,def:200},
   {key:"saddleY", label:"Sattel Y (Höhe über Tretlager)", g:"Sattel", min:550,max:880,step:1,virt:true},
   {key:"gripX", label:"Griff X (vor Tretlager)", g:"Griff", min:400,max:800,step:1,virt:true},
   {key:"gripY", label:"Griff Y (über Tretlager)", g:"Griff", min:450,max:900,step:1,virt:true},
@@ -885,7 +885,11 @@ const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v
 function cfgV(k,bt){ if(CFG_BT.includes(k)){ const t=cfgBT(k,bt); if(t!==undefined) return t; } const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
 function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?o:t; }
-function applyCfg(){ const D=cfgDefaults(), C=cfgOf();
+/* Regler-Bereiche (Admin → Allgemein): von/bis je Schieberegler; Kopien der Regler erben min/max (Object.create), damit Änderungen überall wirken */
+let RNG0=null; const rngList=()=>[...COMP.filter(p=>isFinite(p.min)&&isFinite(p.max)).map(p=>["Bauteile & Sattel",p]),...PARAMS.filter(p=>isFinite(p.min)&&isFinite(p.max)&&p.key!=="wheel").map(p=>["Rahmen",p])];
+function applyRng(){ const L=rngList(); if(!RNG0){ RNG0={}; for(const [,p] of L) RNG0[p.key]=[p.min,p.max]; } const R=(cfgOf().rng)||{};
+  for(const [,p] of L){ const o=RNG0[p.key], r=R[p.key]; const a=r&&isFinite(+r[0])?+r[0]:o[0], b=r&&isFinite(+r[1])?+r[1]:o[1]; if(b>a){ p.min=a; p.max=b; } else { p.min=o[0]; p.max=o[1]; } } }
+function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e){}
   for(const k of ["barReach","leverReach","pedalStack","sole"]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(k); }
   for(const [k,ck] of [["spacer","spacer0"],["cap","cap0"],["stemLen","stemLen0"],["stemHeight","stemH0"],["pad","hose0"]]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(ck); }
   { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); const q2=COMP.find(x=>x.key==="padReach"); if(q2) q2.def=Math.max(-60,Math.min(60,cfgV("padX0"))); const r2=COMP.find(x=>x.key==="extLen"); if(r2) r2.def=cfgV("extLen0"); }
@@ -899,6 +903,9 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
   box.innerHTML=`<p class="note info" style="margin-top:0">${ADM_ALL?"Einstellungen für alle Radarten.":`Einstellungen für ${esc(BTYPES[abt])} – die anderen Radarten wählst du oben.`} Jede Änderung gilt sofort als Grundwert der App – zentral gespeichert für alle, die die App öffnen.</p>
     ${ADM_ALL?`<div class="fitmGrid">${`<div class="suh">Normwerte-Ampel (Tab Person)</div>
       ${num("sd1","Grün bis","SD",0.1,"Abweichung von der Norm in Streuungen (SD) bei gleicher Größe und gleichem Geschlecht")}${num("sd2","Gelb bis","SD",0.1,"darüber rot")}`}</div>
+    <div class="suh" style="margin-top:14px">Regler-Bereiche${ib("Von–bis der Schieberegler in den Tabs Bauteile, Sitzposition und Rad. Werte außerhalb lassen sich weiter eintippen; der Regler passt sich dann an.")}</div>
+    <div class="fitmGrid">${(()=>{ try{ applyRng(); }catch(e){} let grp="", h=""; for(const [g,p] of rngList()){ if(g!==grp){ grp=g; h+=`<div class="suh" style="font-size:14px">${esc(g)}</div>`; } const o=RNG0[p.key]||[p.min,p.max];
+      h+=`<label>${esc(p.label)}</label><div class="fitmIn"><input class="bfi" type="number" data-rng="${p.key}" data-end="0" value="${p.min}" style="max-width:80px"><span class="note" style="margin:0">bis</span><input class="bfi" type="number" data-rng="${p.key}" data-end="1" value="${p.max}" style="max-width:80px"><small class="src edit" data-cfgtag="rng:${p.key}" title="App-Grundwert: ${o[0]}–${o[1]}"></small></div>`; } return h; })()}</div>
     <div class="suh" style="margin-top:14px">Info-Texte (i-Buttons)</div>
     <p class="note" style="margin-top:4px">Texte der i-Buttons ändern. Die Liste zeigt alle i-Buttons, die die App gerade anzeigt (einmal alle Tabs öffnen, dann erscheinen alle). Feld leeren = ursprünglicher Text.</p>
     <div class="row"><input class="bfi" id="cfgTipQ" placeholder="Suchen …" style="max-width:260px"><button class="btn ghost small" type="button" id="cfgTipLoad">Info-Texte anzeigen</button></div><div id="cfgTips"></div>
@@ -939,7 +946,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     if(!personReady()){ if(ch("spacer0")) c.spacer=cfgV("spacer0"); if(ch("stemLen0")) c.stemLen=cfgV("stemLen0"); } if(ch("padThick")) sugCache.key=""; if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
     { const bt=btype(), nA=stemAngleStd(bt), integ=(()=>{ try{ const b=FIT.lists.bars.find(x=>x.name===sel.bar); return !!(b&&isFinite(b.angle)); }catch(e){ return false; } })(); if((oldA[bt]??STEM_ANGLE_T[bt])!==nA&&!sel.stem&&!integ) c.stemAngle=nA; }
     if(colorStd(btype())!==oldCol){ S.color=colorStd(btype()); try{ syncSw(); }catch(e){} }   /* Standard-Rahmenfarbe der aktuellen Radart live */
-    sugCache.key=""; sizeFitCache.key=""; save(); try{ loadBike(); }catch(e){} try{ applyShoeDef(); fillCompSelects(); syncComp(); syncPerson(); render(); renderBikeResults(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
+    sugCache.key=""; sizeFitCache.key=""; save(); try{ loadBike(); }catch(e){} try{ applyRng(); syncComp(); syncFrame(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); }catch(e){} try{ applyShoeDef(); fillCompSelects(); syncComp(); syncPerson(); render(); renderBikeResults(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
     factorySave().then(ok=>{ const n2=$("cfgNote"); if(n2) n2.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich. Bitte die App angemeldet öffnen und den Wert dort ändern."; }); };
   const collect=()=>{ const C0=cfgOf(), Cn=JSON.parse(JSON.stringify(C0)), err=[]; delete Cn.byT;   /* Werte anderer Seiten bleiben erhalten */
     const byT=JSON.parse(JSON.stringify(C0.byT||{}));
@@ -953,6 +960,8 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     if((Cn.extMax??D.extMax)<(Cn.extMin??D.extMin)) err.push("Extensions-Winkel „bis“ muss mindestens so groß sein wie „von“.");
     const sub=(o,bt)=>{ Cn[o]=Cn[o]||{}; delete Cn[o][bt]; return Cn[o]; }, tidy=()=>{ for(const o of ["shoe","stemA","wheel","tire","color","angles","tips"]) if(Cn[o]&&!Object.keys(Cn[o]).length) delete Cn[o]; };
     box.querySelectorAll("[data-cfgshoe]").forEach(s=>{ const o=sub("shoe",s.dataset.cfgshoe); if(s.value&&s.value!==D.shoe[s.dataset.cfgshoe]) o[s.dataset.cfgshoe]=s.value; });
+    if(box.querySelector("[data-rng]")){ const rg={}; box.querySelectorAll('[data-rng][data-end="0"]').forEach(i=>{ const k=i.dataset.rng, j=box.querySelector(`[data-rng="${k}"][data-end="1"]`), a=num2(i.value), b=num2(j&&j.value), o=(RNG0||{})[k]; if(!o) return;
+        if(!isFinite(a)||!isFinite(b)||b<=a){ err.push(`Regler-Bereich: „bis“ muss größer sein als „von“.`); return; } if(a!==o[0]||b!==o[1]) rg[k]=[a,b]; }); delete Cn.rng; if(Object.keys(rg).length) Cn.rng=rg; }
     box.querySelectorAll("[data-cfgcolor]").forEach(i=>{ const bt=i.dataset.cfgcolor, x=+i.value, o=sub("color",bt); if(Number.isInteger(x)&&x!==D.color[bt]) o[bt]=x; });
     box.querySelectorAll("[data-cfgwheel]").forEach(i=>{ const bt=i.dataset.cfgwheel, x=+i.value, o=sub("wheel",bt); if(isFinite(x)&&x!==D.wheel[bt]) o[bt]=x; });
     box.querySelectorAll("[data-cfgtire]").forEach(i=>{ const bt=i.dataset.cfgtire, x=num2(i.value); if(!isFinite(x)||x<18||x>80){ err.push(`Reifenbreite ${BTYPES[bt]}: Zahl zwischen 18 und 80 mm.`); return; } const o=sub("tire",bt); if(x!==D.tire[bt]) o[bt]=x; });
@@ -963,16 +972,17 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     return {Cn,err}; };
   const num2=v=>Number(String(v).replace(",","."));
   const tags=()=>{ const C2=cfgOf(); box.querySelectorAll("[data-cfgtag]").forEach(t=>{ const k=t.dataset.cfgtag, [a,bt]=k.split(":"); let ch=false;
-      if(bt&&a==="color") ch=!!(C2.color&&Number.isInteger(+C2.color[bt])&&+C2.color[bt]!==D.color[bt]);
+      if(a==="rng"){ const r=(C2.rng||{})[bt]; ch=!!r; }
+      else if(bt&&a==="color") ch=!!(C2.color&&Number.isInteger(+C2.color[bt])&&+C2.color[bt]!==D.color[bt]);
       else if(bt&&(a==="wheel"||a==="tire")) ch=!!(C2[a]&&isFinite(+C2[a][bt])&&+C2[a][bt]!==D[a][bt]);
       else if(bt) ch=a==="shoe"?!!(C2.shoe&&C2.shoe[bt]):a==="stemA"?!!(C2.stemA&&isFinite(C2.stemA[bt])):!!(C2.angles&&C2.angles[bt]);
       else if(CFG_BT.includes(k)){ const v=cfgV(k,abt); ch=v!==D[k]; }
       else ch=C2[k]!==undefined&&C2[k]!==""&&+C2[k]!==D[k];
-      t.textContent=ch?"geändert":""; t.title=ch?`App-Grundwert: ${bt?(a==="color"?COLOR_NAMES[D.color[bt]]:a==="wheel"?D.wheel[bt]:a==="tire"?D.tire[bt]+" mm":a==="shoe"?D.shoe[bt]:a==="stemA"?D.stemA[bt]+"°":D.angles[bt].join(", ")):D[k]}`:""; }); };   /* „geändert“ = weicht vom ursprünglichen App-Grundwert ab */
+      t.textContent=ch?"geändert":""; t.title=ch?`App-Grundwert: ${bt?(a==="rng"?((RNG0||{})[bt]||[]).join("–"):a==="color"?COLOR_NAMES[D.color[bt]]:a==="wheel"?D.wheel[bt]:a==="tire"?D.tire[bt]+" mm":a==="shoe"?D.shoe[bt]:a==="stemA"?D.stemA[bt]+"°":D.angles[bt].join(", ")):D[k]}`:""; }); };   /* „geändert“ = weicht vom ursprünglichen App-Grundwert ab */
   tags();
   /* jede Änderung sofort als Grundwert übernehmen und zentral speichern */
   const autoSave=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); tags(); };
-  box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgstema],[data-cfgcolor],[data-cfgwheel],[data-cfgtire],[data-cfgang],[data-tipk]")) autoSave(); });
+  box.addEventListener("change",e=>{ if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgstema],[data-cfgcolor],[data-rng],[data-cfgwheel],[data-cfgtire],[data-cfgang],[data-tipk]")) autoSave(); });
   const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
     document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
       const txt=el=>{ if(!el) return ""; const c=el.cloneNode(true); c.querySelectorAll(".infoBtn,input,select,textarea,button").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim(); };   // ohne das „i“ des Buttons
@@ -2300,12 +2310,12 @@ function initControls(){
   const EXTRA=["stemHeight","barReach","leverReach","pedalStack","sole"];   // Polsterdicke kommt nur aus der Excel
   syncCompFields=makeControls("compParams","c",COMP.filter(p=>!["saddleH","setback","saddleY","gripX","gripY","cleat","pad","stemAngle",...EXTRA].includes(p.key)),cGet,cSet,cTag);   // Sattelposition nur im Tab „Sitzposition“
   { const cp=$("compParams"), ww=$("wheelWrap"); if(cp&&ww){ const hs=[...cp.querySelectorAll("h3")], ia=hs.findIndex(h=>h.textContent.trim()==="Antrieb"), nx=ia>=0?hs[ia+1]:null; if(nx) cp.insertBefore(ww,nx); else cp.appendChild(ww); } }   /* Laufradgröße unterhalb von „Antrieb“ */
-  syncCompExtra=makeControls("compExtra","c",COMP.filter(p=>EXTRA.includes(p.key)).map(p=>({...p,g:""})),cGet,cSet,cTag);
-  syncCleat=makeControls("pCleat","c",COMP.filter(p=>p.key==="cleat").map(p=>({...p,g:""})),cGet,cSet,cTag);
+  syncCompExtra=makeControls("compExtra","c",COMP.filter(p=>EXTRA.includes(p.key)).map(p=>Object.assign(Object.create(p),{g:""})),cGet,cSet,cTag);
+  syncCleat=makeControls("pCleat","c",COMP.filter(p=>p.key==="cleat").map(p=>Object.assign(Object.create(p),{g:""})),cGet,cSet,cTag);
   { const cr=document.getElementById("cn_crank"), w=document.getElementById("compCleatWrap"); if(cr&&w) cr.closest(".param").after(w); }   // Cleats direkt unter der Kurbellänge
-  syncCompCleat=makeControls("compCleatPct","cc",COMP.filter(p=>p.key==="cleat").map(p=>({...p,g:"",label:"Cleatposition (% Fußlänge ab Ferse)"})),cGet,cSet,cTag);
-  syncFitSaddle=makeControls("fitSaddle","q",COMP.filter(p=>["saddleH","setback","saddleY"].includes(p.key)).map(p=>({...p,g:""})),cGet,cSet,cTag);
-  syncFitGrip=makeControls("fitGrip","gr",COMP.filter(p=>["gripX","gripY"].includes(p.key)).map(p=>({...p,g:""})),cGet,cSet,cTag);
+  syncCompCleat=makeControls("compCleatPct","cc",COMP.filter(p=>p.key==="cleat").map(p=>Object.assign(Object.create(p),{g:"",label:"Cleatposition (% Fußlänge ab Ferse)"})),cGet,cSet,cTag);
+  syncFitSaddle=makeControls("fitSaddle","q",COMP.filter(p=>["saddleH","setback","saddleY"].includes(p.key)).map(p=>Object.assign(Object.create(p),{g:""})),cGet,cSet,cTag);
+  syncFitGrip=makeControls("fitGrip","gr",COMP.filter(p=>["gripX","gripY"].includes(p.key)).map(p=>Object.assign(Object.create(p),{g:""})),cGet,cSet,cTag);
   const pGet=p=>body()[p.key], pSet=(p,x)=>{ const wasReady=personReady();
     if(P_REQ.includes(p.key)&&S.person.entered) S.person.entered[p.key]=true;
     if(p.key==="inseam"){ S.person.inseam=x; autoCrank(); }   // Kurbel passend zur Schrittlänge
