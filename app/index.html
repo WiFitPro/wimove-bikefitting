@@ -1624,7 +1624,8 @@ function bikeSVG(v,g,c){
       const w={x:g.u.y,y:-g.u.x}, sr=c.stemHeight/2, nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, T0=add(g.stemC,mul(nU,sr)), sEnd=S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC, td=unit(sub(add(sEnd,mul(nU,11)),T0));   // Oberkante des sich verjüngenden Vorbaus
       const hit=B=>{ const den=g.u.x*td.y-g.u.y*td.x; if(Math.abs(den)<1e-6) return add(B,mul(g.u,c.stemHeight)); const t=((T0.x-B.x)*td.y-(T0.y-B.y)*td.x)/den; return add(B,mul(g.u,Math.max(4,Math.min(c.stemHeight+12,t)))); };
       const b1=add(spTop,mul(w,CW)), b2=add(spTop,mul(w,-CW));
-      s+=`<polygon points="${P(b1)} ${P(hit(b1))} ${P(hit(b2))} ${P(b2)}" fill="${Pt}"/>`; }
+      const hF=hit(b1), hC=hit(spTop), hT=hit(b2), hh=p=>(p.x-spTop.x)*g.u.x+(p.y-spTop.y)*g.u.y, rT=hh(hT)<=hh(hC)?hT:add(b2,sub(hC,spTop));   /* Oberkante bündig mit dem Vorbau bis zur Mitte, hinten nicht höher: keine Spitze nach hinten */
+      s+=`<polygon points="${P(b1)} ${P(hF)} ${P(hC)} ${P(rT)} ${P(b2)}" fill="${Pt}"/>`; }
     if(!tall&&!triS){ /* Vorbau: Oberkante bündig mit der Klemmung, Unterkante fast parallel – nur ein kleiner Keil unter dem Vorbau */
       const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, sE=S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC;
       const T0=add(g.stemC,mul(nU,c.stemHeight/2)), B0=add(g.stemC,mul(nU,-Math.min(c.stemHeight/2,9))), T1=add(sE,mul(nU,11)), B1=add(sE,mul(nU,-11));
