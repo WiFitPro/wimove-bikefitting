@@ -1384,7 +1384,7 @@ function triTop(g,c,W){ /* Oberkante des versenkten Triathlon-Vorbaus: hinten (R
   const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), top=add(g.htTop,mul(g.u,capOf(c)+c.spacer+triStemVis(c)));
   const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, bT=add(g.barC,mul(nU,Math.min(triStemVis(c)/2,13)));
   let Rt=add(top,mul(hb,W.ht/2+44)); const Ft=add(top,mul(hf,W.ht/2+2)), lt=sub(Rt,bT), above=(lt.x*(Ft.y-bT.y)-lt.y*(Ft.x-bT.x))*(lt.x>0?1:-1)>0;
-  if(above) Rt={x:Rt.x,y:Math.max(Rt.y,Ft.y)}; return {Rt,Ft,above}; }
+  return {Rt,Ft,above,bT}; }
 /* Zwei-Glieder-Kette: Gelenk zwischen A und B, Seite über sign */
 function ik(A,B,L1,L2,sign){
   const d=len(sub(B,A)), u=unit(sub(B,A));
@@ -1566,7 +1566,9 @@ function bikeSVG(v,g,c){
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
     const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), T0=add(g.htTop,mul(g.d,-6)), B0=add(g.htBot,mul(g.d,-4));   /* bis zum Beginn der Gabelkrone: keine Kante */
     const lA=add(g.htBot,mul(g.d,-4)), lB=add(g.crown,mul(g.d,60)), lu=unit(sub(lB,lA)), lL=len(sub(lB,lA)), dz=Math.min(24,lL*0.5), rz=W.ht/2+(W.fk/2-W.ht/2)*dz/Math.max(1,lL), C0=add(lA,mul(lu,dz));   /* Unterkante läuft entlang der Gabelkrone weiter: keine Kante, keine Fuge */
-    s+=`<path d="M${P(add(T0,mul(hf,W.ht/2)))} L${P(add(B0,mul(hf,W.ht/2)))} L${P(add(C0,mul(hf,rz)))} L${P(add(C0,mul(hb,rz)))} L${P(add(B0,mul(hb,W.ht/2+22)))} L${P(add(T0,mul(hb,W.ht/2+44)))} Z" fill="${F}"/>`; }
+    let FT=add(T0,mul(hf,W.ht/2));
+    if(!(c.barTop&&g.armC)){ const TT=triTop(g,c,W); if(TT.above){ const r=g.u, t=sub(TT.Rt,TT.bT), d0=r.x*t.y-r.y*t.x; if(Math.abs(d0)>1e-9){ const k=((TT.bT.x-FT.x)*t.y-(TT.bT.y-FT.y)*t.x)/d0; if(k<0) FT=add(FT,mul(r,k-1)); } } }   /* stark abfallender Vorbau: vordere Steuerrohrkante bis unter die Vorbau-Oberkante abschneiden */
+    s+=`<path d="M${P(FT)} L${P(add(B0,mul(hf,W.ht/2)))} L${P(add(C0,mul(hf,rz)))} L${P(add(C0,mul(hb,rz)))} L${P(add(B0,mul(hb,W.ht/2+22)))} L${P(add(T0,mul(hb,W.ht/2+44)))} Z" fill="${F}"/>`; }
   if(tri){ /* Aero-Sitzrohr: vorn gerade, hinten konkav um das Hinterrad, unten breit in das Tretlager übergehend */
     const su=unit(g.stTop), sn={x:-su.y,y:su.x}, fr=sn.x>0?sn:mul(sn,-1), L=len(g.stTop), bk=mul(fr,-1);
     const pt=(t,o)=>add(mul(su,t*L),mul(fr,o));
@@ -1619,8 +1621,8 @@ function bikeSVG(v,g,c){
       { const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, tU=tn.y<0?mul(tn,-1):tn, Q=add(g.ttFront,mul(tU,W.tt/2-2));   /* Unterkante = Oberkante Oberrohr, durchgehend bis zur Steuerrohr-Vorderkante */
         const f2=cross(F0,g.u,Q,tu), r2=cross(Rb,g.u,Q,tu); if((f2.y<F0.y+40)&&(r2.y<Rt.y)){ F0=f2; Rb=r2; } g.colRb=Rb; }
       let Fs=cross(F0,g.u,bB,g.sd); if((Fs.x-F0.x)*g.u.x+(Fs.y-F0.y)*g.u.y<0) Fs=F0;   // Vorbau-Unterkante trifft die Vorderkante des Steuerrohrs
-      const TT=triTop(g,c,W);   /* stark abfallender Vorbau: Oberkante waagerecht bis vor das Steuerrohr, dann zum Lenker – Steuerrohr steht nicht über */
-      s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)}${TT.above?` ${P(TT.Ft)}`:""} ${P(TT.Rt)}" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`;   /* Vorbau und Klemmung in Teilefarbe */
+      
+      s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`;   /* Vorbau und Klemmung in Teilefarbe */
  }
     const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
     if(triS){}
