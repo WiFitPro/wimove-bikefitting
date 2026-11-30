@@ -2628,7 +2628,7 @@ function renderFitModel(){ renderFitBox("fitModelBox","fm",g=>!COMP_FITM.include
 function renderFitBox(boxId,pf,filt,full,note,extra){
   const box=$(boxId); if(!box) return; applyFitModel();
   const bt=admBt(), kp=kpT(bt);
-  const tag=k0=>{ const k=fitmKeyT(bt,k0); return S.fitOv&&isFinite(S.fitOv[k])?'<small class="src edit">geändert</small>':S.modelStd&&S.modelStd.fitModel&&isFinite(S.modelStd.fitModel[k])?'<small class="src">Standard</small>':''; };
+  const tag=k0=>{ const v=fitmOf(bt,k0), d=fitmDefT(bt,k0); return isFinite(v)&&isFinite(d)&&Math.abs(v-d)>1e-9?`<small class="src edit" title="App-Grundwert: ${String(d).replace(".",",")}">geändert</small>`:''; };   /* Abweichung vom ursprünglichen App-Grundwert */
   const inp=(k,v,st)=>`<input class="bfi" type="number" step="${st}" data-fitm="${fitmKeyT(bt,k)}" value="${v}" style="max-width:90px">`;
   let h=note!==undefined?note:!full?`<p class="note info" style="margin-top:0">Grundlage für den Vorschlag von Lenkerbreite und Kurbellänge (Tab Sitzposition) und den Report.</p>`:`<p class="note info" style="margin-top:0">Für jede Größe wird zuerst die beste Position berechnet (${BTYPES[bt]}: Vorbau ${stemRange(bt)[0]}–${stemRange(bt)[1]} mm, Spacer 0–40 mm, Vorbauwinkel ${STEM_ANGLES_T[bt].map(a=>(a>0?"+":a<0?"−":"")+Math.abs(a)).join("/")}°${bt==="tri"?", Armpad-Höhe 30–130 mm":""}). Score = Strafpunkte + Feinabstimmung; die Größe mit dem niedrigsten Score ist die Empfehlung.</p>`;
   let grp="";
@@ -2641,12 +2641,13 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
   if(grp==="Lenkerbreite"&&extra) h+=extra(tag);
   h+=`</div>`; if(full) h+=`<h3 style="margin:14px 0 4px">Vorlieben je Sitzposition – ${BTYPES[bt]}</h3><div class="bfg styleGrid" style="grid-template-columns:minmax(90px,120px) repeat(2,minmax(64px,92px))"><span></span><b>Vorbau (mm)</b><b>Spacer (mm)</b>`+
     Object.keys(STEM_FACTORY).map(st=>`<span>${st}</span><div>${inp(kp+"stem_"+st,STEM_T[bt][st],5)}${tag(kp+"stem_"+st)||'<small class="src">&nbsp;</small>'}</div><div>${inp(kp+"spacer_"+st,SPACER_T[bt][st],5)}${tag(kp+"spacer_"+st)||'<small class="src">&nbsp;</small>'}</div>`).join("")+`</div>`;
-  h+=`<div class="row" style="margin-top:10px"><button class="btn small" type="button" id="${pf}Save">Als Standard speichern</button><button class="btn ghost small" type="button" id="${pf}Reset">Auf App-Grundwerte zurücksetzen</button>${ib(`Änderungen wirken sofort${full?" auf die Größenempfehlung":" auf den Vorschlag"}. „Als Standard speichern“ macht sie zur Werkseinstellung für alle Geräte.`)}</div><p class="note" id="${pf}Note"></p>`;
+  h+=`<div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" id="${pf}Reset">Diesen Bereich auf App-Grundwerte zurücksetzen</button>${ib(`Änderungen wirken sofort${full?" auf die Größenempfehlung":" auf den Vorschlag"} und gelten direkt als Grundwert der App für alle Geräte. Der Knopf setzt nur die Werte dieses Bereichs für ${BTYPES[bt]} zurück.`)}</div><p class="note" id="${pf}Note"></p>`;
   box.innerHTML=h;
   box.querySelectorAll("[data-fitm]").forEach(el=>el.onchange=()=>{ const k=el.dataset.fitm, kb=k.replace(/^[a-z]+__/,""), x=num(el.value); if(!isFinite(x)||(x<0&&!/^disc_|^sugStemA$/.test(kb))||(/Per$|^soft/.test(kb)&&x<=0)){ renderFitModel(); return; }
-    (S.fitOv=S.fitOv||{})[k]=x; applyFitModel(); fitModelChanged(); markEdited(el); });
-  $(pf+"Save").onclick=()=>{ applyFitModel(); S.modelStd=S.modelStd||{}; S.modelStd.fitModel=fitModelVals(); delete S.fitOv; S.modelStdAt=Date.now(); save(); renderFitModel(); $(pf+"Note").textContent="Speichere …";
-    factorySave().then(ok=>{ $(pf+"Note").textContent=ok?"Als Werkseinstellung gespeichert. Gilt ab jetzt überall, wo die App geöffnet wird.":"In diesem Browser gespeichert. Für alle Geräte die App über ihren Link öffnen und erneut speichern."; }); };
+    (S.fitOv=S.fitOv||{})[k]=x; applyFitModel();
+    /* sofort als Grundwert der App speichern – kein eigener Speichern-Knopf */
+    S.modelStd=S.modelStd||{}; S.modelStd.fitModel=fitModelVals(); delete S.fitOv; S.modelStdAt=Date.now(); fitModelChanged(); renderFitModel();
+    factorySave().then(ok=>{ const n=$(pf+"Note"); if(n) n.textContent=ok?"Gespeichert – gilt als Grundwert der App.":"In diesem Browser gespeichert."; }); });
   $(pf+"Reset").onclick=()=>{ const ks=FITM_DEF.filter(d=>filt(d[1]));   // nur die Werte dieses Bereichs und dieser Radart zurücksetzen
     S.modelStd=S.modelStd||{}; S.modelStd.fitModel=S.modelStd.fitModel||{};
     for(const [k] of ks){ const t=fitmKeyT(bt,k); if(S.fitOv) delete S.fitOv[t]; if(t!==k) S.modelStd.fitModel[t]=fitmDefT(bt,k); else delete S.modelStd.fitModel[k]; }
