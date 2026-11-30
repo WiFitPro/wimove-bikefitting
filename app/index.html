@@ -932,7 +932,6 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("padThick","Polsterdicke der Armpads","mm",1,"Bezugspunkt der Sitzposition ist die Hinterkante der Armschale auf dem Polster – dort liegt das Olecranon; im Tab Bauteile je Fitting änderbar")}
       <div class="suh" style="font-size:14px">Abstand der Armschalen (Vorschlag)${ib("Innenkante bis Innenkante = Schulterbreite × Anteil je Fahrstil − Breite einer Armschale")}</div>
       ${num("padCupW","Breite einer Armschale","mm",1)}${num("gapP_comfort","Mitte–Mitte bei comfort","% Schulterbr.",1)}${num("gapP_endurance","Mitte–Mitte bei endurance","% Schulterbr.",1)}${num("gapP_sportlich","Mitte–Mitte bei sportlich","% Schulterbr.",1)}${num("gapP_ambitioniert","Mitte–Mitte bei ambitioniert","% Schulterbr.",1)}${num("gapP_professional","Mitte–Mitte bei professional","% Schulterbr.",1)}
-      ${num("extRes","Extensions-Länge: Reserve hinter dem Griffpunkt","mm",5,"Der Vorschlag nimmt die Länge bis zum Griffpunkt der Hand plus diese Reserve")}
       ${num("padX0","Versatz der Armpad-Hinterkante vor (+) / hinter (−) der Spacer-Hinterkante","mm",5,"0 = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; verstellbar ±60 mm, im Tab Bauteile je Fitting änderbar")}
       ${num("ext0","Extensions-Winkel beim Start","°",1,"bis die Messwerte eingetragen sind; danach wählt der Vorschlag den Winkel nach dem Ellbogen-Richtwert")}
       ${num("extMin","Vorschlag: Extensions-Winkel von","°",1)}${num("extMax","Vorschlag: Extensions-Winkel bis","°",1)}
@@ -2059,7 +2058,8 @@ function suggest(){
   let forearm=NaN; if(aero){ const tgt=T.elbow, cB={...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,...(best.ps==null?{}:{padStack:best.ps})}; let bE=null; if(best.px!=null) cB.padReach=best.px;
     if(personReady()) for(let e=cfgV("extMin");e<=cfgV("extMax")+1e-6;e+=1){ try{ const cc={...cB,extAngle:e}, gg=compute(vals,cc), R=riderPose(gg,cc,Bx,90), fa=jointAngles(R).elbow, d=Math.abs(fa-tgt);
       if(isFinite(fa)&&(!bE||d<bE.d-1e-9)){ const hv=sub(R.hand,gg.grip); bE={e,fa,d,hl:hv.x*gg.extD.x+hv.y*gg.extD.y}; } }catch(err){} }
-    if(bE){ parts.extAngle=bE.e; forearm=bE.fa; if(isFinite(bE.hl)) parts.extLen=Math.max(200,Math.min(450,Math.round((bE.hl+cfgV("extRes"))/5)*5)); }   /* Extensions-Länge: Hand greift im Abstand Unterarm, plus Reserve bis zum Ende (Admin) */
+    if(bE){ parts.extAngle=bE.e; forearm=bE.fa; }
+    if(isFinite(Bx.forearm)) parts.extLen=Math.max(200,Math.min(450,Math.round(Bx.forearm/5)*5));   /* Extensions-Länge = Segment „Unterarm inkl. Hand“, auf 5 mm gerundet */
     const pg=padGapIdeal(); if(isFinite(pg)) parts.padGap=pg; }
   const sy=Math.sqrt(sh*sh-sb*sb);
   const val={sb,sh,sy,saRef,gt:best.grip,grip:best.grip,parts,back:best.back,backTarget:back,cost:best.cost,ideal,idealStd,frameHint,forearm,
