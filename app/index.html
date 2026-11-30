@@ -811,7 +811,7 @@ const COLOR_NAMES=["Kobaltblau","Racinggrün","Ocker","Silber","Rot","Orange","S
 
 const COMP = [
   {key:"saddleH", label:"Sattelhöhe (Tretlager bis Sattel)", g:"Sattel", min:600,max:900,step:1,def:760},
-  {key:"setback", label:"Sattelversatz hinter Tretlager (X)", g:"Sattel", min:100,max:300,step:1,def:200},
+  {key:"setback", label:"Sattelversatz hinter Tretlager (X)", g:"Sattel", min:0,max:300,step:1,def:200},
   {key:"saddleY", label:"Sattel Y (Höhe über Tretlager)", g:"Sattel", min:550,max:880,step:1,virt:true},
   {key:"gripX", label:"Griff X (vor Tretlager)", g:"Griff", min:400,max:800,step:1,virt:true},
   {key:"gripY", label:"Griff Y (über Tretlager)", g:"Griff", min:450,max:900,step:1,virt:true},
@@ -1645,8 +1645,9 @@ function bikeSVG(v,g,c){
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
   { const pu=unit(sub(g.postTop,g.stTop)), pn0={x:-pu.y,y:pu.x}, pn=pn0.x>0?pn0:mul(pn0,-1), hw=(tri?40:26)/2, k=!!g.stCut;   /* Triathlon: Stütze beginnt an der Oberkante des Oberrohrs */
     const b1=k?g.stCut.f:add(g.stTop,mul(pn,hw)), b2=k?g.stCut.r:add(g.stTop,mul(pn,-hw));
-    const fw=tri?16:0;   /* Triathlon: Aero-Stütze nach vorn breiter (Sattelklemmung weit vorn) */
-    s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw+fw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt)+(fw?circ(add(g.postTop,mul(pn,fw)),hw,Pt,0,Pt):""); }   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
+    const fw=tri?16:0;   /* Triathlon: Aero-Stütze über die ganze Länge nach vorn breiter; unten sitzt die Verbreiterung auf dem Oberrohr */
+    const tuF=unit(sub(g.ttFront,g.ttRear)), b1w=fw?add(b1,mul(tuF,fw/Math.max(0.3,Math.abs(tuF.x*pn.x+tuF.y*pn.y)))):b1;
+    s+=`<polygon points="${P(b1w)} ${P(add(g.postTop,mul(pn,hw+fw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt)+(fw?circ(add(g.postTop,mul(pn,fw)),hw,Pt,0,Pt):""); }   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
   s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
   if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
