@@ -1556,7 +1556,7 @@ function bikeSVG(v,g,c){
   if(tri){ /* ausgeprägter Tretlagerbereich (wie bei Cube Aerium): Unterrohr läuft breit in das Tretlager aus, Kettenstreben setzen hoch und kräftig an */
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), o=g.dtIn, h=W.dt/2;
     const P1=add(o,add(mul(d,0.42*Ld),mul(n,h))), P2=add(o,add(mul(d,0.42*Ld),mul(n,-h))), P3=add(o,mul(n,-h)), c2=add(mul(d,-40),mul(n,-70)), P4=add(mul(d,-70),mul(n,-34));   /* Unterseite läuft gerade bis zum Tretlager */
-    const cs=unit(g.rAxle), cn0={x:-cs.y,y:cs.x}, cn=cn0.y>0?cn0:mul(cn0,-1), P5=add(mul(cs,190),mul(cn,9)), P6=add(mul(cs,190),mul(cn,-9));
+    const cs=unit(g.rAxle), cn0={x:-cs.y,y:cs.x}, cn=cn0.y>0?cn0:mul(cn0,-1), P5=add(mul(cs,60),mul(cn,9)), P6=add(mul(cs,60),mul(cn,-9))   /* endet am Tretlager: Kettenstrebe in normaler Form */;
     const su=unit(g.stTop), sn0={x:-su.y,y:su.x}, sf=sn0.x>0?sn0:mul(sn0,-1), S=add(mul(su,165),mul(sf,22)), c3=add(o,add(mul(d,0.2*Ld),mul(n,h+38)));   /* setzt höher am Sitzrohr an */
     s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} Q${P(c3)} ${P(P1)} Z" fill="${F}"/>`; }
   if(tri&&g.ttFront&&g.ttRear){ /* Staufach: schließt bündig an die Oberkante des versenkten Vorbaus an, hinten abgeschrägt */
