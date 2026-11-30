@@ -614,7 +614,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc"><summary>Segmente</summary><div id="pSeg"></div><div id="pCleat"></div></details>
       <details class="acc"><summary>Haltung</summary><div id="pHalt"></div><div id="styleStdBox"></div></details>
       <section id="stdBox" class="adminOnly" style="border-top:0">
-        <div class="row"><button class="btn ghost small" id="saveStd">Modellwerte als Standard speichern</button><button class="btn ghost small" id="resetStd">Ursprüngliche App-Werte</button></div>
+        <div class="row"><button class="btn ghost small" id="saveStd">Modellwerte als Standard speichern</button><button class="btn ghost small" id="resetStd" hidden>Ursprüngliche App-Werte</button></div>
         <p class="note" id="stdNote"></p>
       </section>
     </div>
@@ -2662,7 +2662,7 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
   if(grp==="Lenkerbreite"&&extra) h+=extra(tag);
   h+=`</div>`; if(full) h+=`<h3 style="margin:14px 0 4px">Vorlieben je Sitzposition – ${BTYPES[bt]}</h3><div class="bfg styleGrid" style="grid-template-columns:minmax(90px,120px) repeat(2,minmax(64px,92px))"><span></span><b>Vorbau (mm)</b><b>Spacer (mm)</b>`+
     Object.keys(STEM_FACTORY).map(st=>`<span>${st}</span><div>${inp(kp+"stem_"+st,STEM_T[bt][st],5)}${tag(kp+"stem_"+st)||'<small class="src">&nbsp;</small>'}</div><div>${inp(kp+"spacer_"+st,SPACER_T[bt][st],5)}${tag(kp+"spacer_"+st)||'<small class="src">&nbsp;</small>'}</div>`).join("")+`</div>`;
-  h+=`<div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" id="${pf}Reset">Diesen Bereich auf App-Grundwerte zurücksetzen</button>${ib(`Änderungen wirken sofort${full?" auf die Größenempfehlung":" auf den Vorschlag"} und gelten direkt als Grundwert der App für alle Geräte. Der Knopf setzt nur die Werte dieses Bereichs für ${BTYPES[bt]} zurück.`)}</div><p class="note" id="${pf}Note"></p>`;
+  h+=`<div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" id="${pf}Reset" hidden>Diesen Bereich auf App-Grundwerte zurücksetzen</button>${ib(`Änderungen wirken sofort${full?" auf die Größenempfehlung":" auf den Vorschlag"} und gelten direkt als Grundwert der App für alle Geräte.`)}</div><p class="note" id="${pf}Note"></p>`;
   box.innerHTML=h;
   box.querySelectorAll("[data-fitm]").forEach(el=>el.onchange=()=>{ const k=el.dataset.fitm, kb=k.replace(/^[a-z]+__/,""), x=num(el.value); if(!isFinite(x)||(x<0&&!/^disc_|^sugStemA$/.test(kb))||(/Per$|^soft/.test(kb)&&x<=0)){ renderFitModel(); return; }
     (S.fitOv=S.fitOv||{})[k]=x; applyFitModel(); markEdited(el);
@@ -3053,9 +3053,9 @@ $("saveStd").onclick=()=>{
   applyFitModel(); S.modelStd.fitModel=fitModelVals(); delete S.fitOv; renderFitModel();   // Bewertungsmodell mitspeichern   // Richtwerte je Fahrstil mitspeichern
   S.modelStdAt=Date.now();
   syncPerson(); syncComp(); render(); save();
-  $("stdNote").textContent=`Gespeichert als Werkseinstellung: ${n+1} Werte (Modellwerte, von Hand geänderte Längen, Cleatposition je Radart) …`;
+  $("stdNote").textContent=`Gespeichert als neue App-Grundwerte: ${n+1} Werte (Modellwerte, von Hand geänderte Längen, Cleatposition je Radart) …`;
   factorySave().then(ok=>{ $("stdNote").textContent=ok
-    ?`Als Werkseinstellung gespeichert: ${n+1} Werte (Modellwerte, von Hand geänderte Längen, Cleatposition je Radart). Sie gelten ab jetzt überall, wo die App geöffnet wird. Berechnete Längen richten sich weiter nach der Person.`
+    ?`Als neue App-Grundwerte gespeichert: ${n+1} Werte (Modellwerte, von Hand geänderte Längen, Cleatposition je Radart). Sie gelten ab jetzt überall, wo die App geöffnet wird. Berechnete Längen richten sich weiter nach der Person.`
     :`Als Werkseinstellung in diesem Browser gespeichert (${n+1} Werte). Für alle Geräte die App über ihren Link öffnen und erneut speichern.`; });
 };
 $("resetStd").onclick=()=>{
