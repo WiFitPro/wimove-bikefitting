@@ -3683,12 +3683,12 @@ const MEAS_KW=[   // Erkennung der Bezeichnungen (klein, ohne Umlaute)
   ["sternum",/^(brustbein|brustbeins|brustbeinhohe|sternum|sternumhohe|torsoheight|sternumheight|sternalheight|sternalnotch|sternalnotchheight|chestheight)$/],
   ["inseam",/^(schrittlange|schritthohe|schrittlaenge|innenbeinlange|innenbein|inseam|inseamheight|inseamlength|crotchheight)$/],
   ["shoulderW",/^(schulterbreite|shoulderwidth|shoulderbreadth)$/],
-  ["acromion",/^(schulterhohe|schulterdach|schulterdachhohe|akromion|acromion|shoulderheight|acromionheight)$/],
+  ["acromion",/^(schulterhohe|schulterdach|schulterdachhohe|akromion|acromion|shoulderheight|acromionheight|(hohe)?a[ck]romion(schulterdach)?(hohe)?|(hohe)?schulterdach(a[ck]romion)?(hohe)?)$/],   /* auch „Acromion/Schulterdach“ */
   ["hand",/^(handhohe|handheight|wristheight)$/],
   ["foot",/^(fu(ss|ß)lange|fuslange|fusslange|footlength|fusslaenge|shoelength)$/]];   // deutsch und englisch
 const measKey=t=>String(t).toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss").replace(/[^a-z]/g,"");
 const MEAS_CANON=[["height","korpergrosse"],["height","korperhohe"],["sternum","brustbein"],["sternum","brustbeins"],["sternum","brustbeinhohe"],["inseam","schrittlange"],["inseam","schritthohe"],["inseam","innenbeinlange"],
-  ["sternum","torsoheight"],["inseam","inseamheight"],["shoulderW","shoulderwidth"],["foot","footlength"],["acromion","shoulderheight"],["hand","handheight"],["shoulderW","schulterbreite"],["acromion","schulterhohe"],["acromion","schulterdach"],["acromion","schulterdachhohe"],["hand","handhohe"],["foot","fusslange"]];
+  ["sternum","torsoheight"],["inseam","inseamheight"],["shoulderW","shoulderwidth"],["foot","footlength"],["acromion","shoulderheight"],["hand","handheight"],["shoulderW","schulterbreite"],["acromion","schulterhohe"],["acromion","schulterdach"],["acromion","schulterdachhohe"],["acromion","acromionschulterdach"],["hand","handhohe"],["foot","fusslange"]];
 function measLev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>3) return 9; let p=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
 function measKw(t){ const k=measKey(t); if(!k) return null; for(const [key,re] of MEAS_KW) if(re.test(k)) return key;
   if(k.length<8) return null; let best=null,bd=9; for(const [key,c] of MEAS_CANON){ const d=measLev(k,c); if(d<bd){ bd=d; best=key; } }   // OCR-Fehler wie „Schritthéhe“, „FuRlinge“
