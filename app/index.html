@@ -2430,7 +2430,7 @@ function fillCompSelects(){
   const bars=barsForBrand(L.bars), bn=document.getElementById("barBrandNote"), ba=document.getElementById("barAll");
   if(ba) ba.checked=!!S.barAll;
   if(bn){ const b=S.sel&&S.sel.b; bn.hidden=!(b&&b!=="Standard"&&!S.barAll&&bars.length===L.bars.length); bn.textContent=bn.hidden?"":`Keine Lenker der Marke ${b} hinterlegt – alle Lenker werden angezeigt.`; }
-  document.getElementById("selBar").innerHTML=o(bars,S.compSel.bar,x=>`Reach ${nv(x.reach)}${isFinite(x.angle)?`, integriert ${x.angle}°`:""}`);
+  document.getElementById("selBar").innerHTML=o(bars,S.compSel.bar,x=>[S.bar==="drop"?`Reach ${nv(x.reach)}`:"",isFinite(x.angle)?`integriert ${x.angle}°`:""].filter(Boolean).join(", "));
   const stems=partsForBrand("stems",L.stems,S.stemAll,S.compSel.stem), sn=document.getElementById("stemBrandNote"), sa=document.getElementById("stemAll");
   if(sa) sa.checked=!!S.stemAll;
   if(sn){ const b=S.sel&&S.sel.b; sn.hidden=!(b&&b!=="Standard"&&!S.stemAll&&stems.length===L.stems.length); sn.textContent=sn.hidden?"":`Keine Vorbauten der Marke ${b} hinterlegt – alle Vorbauten werden angezeigt.`; }
