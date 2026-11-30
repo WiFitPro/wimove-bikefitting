@@ -2533,6 +2533,9 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["expoMin","Strafpunkte","Stützenauszug: Minimum","mm",120,5,"Sattelhöhe minus Sitzrohrlänge"],
   ["expoMax","Strafpunkte","Stützenauszug: Maximum","mm",290,5,"Sattelhöhe minus Sitzrohrlänge"],
   ["expoPer","Strafpunkte","Stützenauszug: 1 Punkt je","mm",15,1,"unter dem Minimum oder über dem Maximum"],
+  ["sbMin","Strafpunkte","Sattel zur Stützenachse: von","mm",-50,1,"Verstellbereich für den Sattelversatz: + = Sattel vor, − = hinter der Stützenachse (Sattelstreben und Versatzstütze); je Radart"],
+  ["sbMax","Strafpunkte","Sattel zur Stützenachse: bis","mm",50,1,""],
+  ["sbPer","Strafpunkte","Sattel: 1 Punkt je","mm",10,1,"außerhalb des Bereichs"],
   ["anglePer","Strafpunkte","Steilerer Vorbauwinkel: 1 Punkt je","°",8,1,"Unterschied zum Bezugswinkel (−6° bzw. gewählter Vorbau)"],
   ["softStem","Feinabstimmung","Vorbau: 1 Punkt je","mm",40,1,"Abstand zur bevorzugten Vorbaulänge"],
   ["softSpacer","Feinabstimmung","Spacer: 1 Punkt je","mm",30,1,"Abstand zur üblichen Spacerhöhe"],
@@ -2566,9 +2569,6 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["triPadOut","Bewertung Triathlon","Pad-Höhe nicht erreichbar","Punkte",5,0.5,"wenn die nötige Pad-Höhe außerhalb des Verstellbereichs liegt"],
   ["triPxTol","Bewertung Triathlon","Pad-Versatz: Toleranz","± mm",20,1,"Versatz der Armpads vor/zurück ohne Strafpunkte"],
   ["triPxPer","Bewertung Triathlon","Pad-Versatz: 1 Punkt je","mm",10,1,"darüber hinaus"],
-  ["triSbMin","Bewertung Triathlon","Sattel zur Stützenachse: von","mm",-15,1,"+ = Sattel vor der Stützenachse (Tri-Stützen erlauben weit vorn)"],
-  ["triSbMax","Bewertung Triathlon","Sattel zur Stützenachse: bis","mm",50,1,""],
-  ["triSbPer","Bewertung Triathlon","Sattel: 1 Punkt je","mm",10,1,"außerhalb des Bereichs"],
   ["triShTol","Bewertung Triathlon","Schulterwinkel: Toleranz","°",5,0.5,"Oberarm zum Rumpf, Abweichung vom Ziel ohne Strafpunkte"],
   ["triShPer","Bewertung Triathlon","Schulterwinkel: 1 Punkt je","°",5,0.5,"darüber hinaus"],
   ["triElTol","Bewertung Triathlon","Ellbogenwinkel: Toleranz","°",5,0.5,"mit dem besten Extensions-Winkel"],
@@ -2620,7 +2620,7 @@ const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: st
 /* Jede Radart hat ihre eigenen Modellwerte (Schlüssel „radart__wert“); solange nicht eigens gesetzt, gilt der frühere gemeinsame Wert */
 const FITM_TYPED=new Set(FITM_DEF.filter(x=>x[1][0]!=="_"&&x[1]!=="Farben"&&!/^Disziplin/.test(x[1])).map(x=>x[0]));
 const fitmKeyT=(bt,k)=>FITM_TYPED.has(k)?bt+"__"+k:k;
-const FITM_DEF_T={sugStemA:STEM_ANGLE_T,sugStemMin:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[0]])),sugStemMax:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[1]])),sugSpMax:{road:50,gravel:50,tri:0,mtb:50}};   // App-Grundwerte je Radart
+const FITM_DEF_T={sugStemA:STEM_ANGLE_T,sugStemMin:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[0]])),sugStemMax:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[1]])),sugSpMax:{road:50,gravel:50,tri:0,mtb:50},sbMin:{road:-50,gravel:-50,tri:-15,mtb:-50},sbMax:{road:50,gravel:50,tri:50,mtb:50}};   // App-Grundwerte je Radart
 const fitmDefT=(bt,k)=>{ const t=FITM_DEF_T[k]; if(t&&isFinite(t[bt])) return t[bt]; const x=FITM_DEF.find(e=>e[0]===k); return x?x[4]:NaN; };
 function fitmOf(bt,k){ const o=S.fitOv||{}, d=(S.modelStd&&S.modelStd.fitModel)||{}, def=fitmDefT(bt,k), t=fitmKeyT(bt,k);
   return isFinite(o[t])?o[t]:isFinite(d[t])?d[t]:isFinite(o[k])?o[k]:isFinite(d[k])?d[k]:def; }
@@ -2695,13 +2695,13 @@ function sizeFitFor(bike){   // Vorschlag für diese Größe; Bewertung nach Vor
       if(isFinite(ps)){ const lo=pMin+M.triPadEdge, hi=pMax-M.triPadEdge; pt+=ps<pMin-1e-6||ps>pMax+1e-6?M.triPadOut:(Math.max(0,lo-ps)+Math.max(0,ps-hi))/M.triPadPer;
         if(r.frameHint&&/zu hoch|zu tief/.test(r.frameHint)) pt+=M.triPadOut; }
       pt+=Math.max(0,Math.abs(px)-M.triPxTol)/M.triPxPer+(Math.abs(px)>=60-1e-6&&r.frameHint&&/zu weit/.test(r.frameHint)?M.triPadOut:0);
-      pt+=(Math.max(0,M.triSbMin-fwd)+Math.max(0,fwd-M.triSbMax))/M.triSbPer;
+      pt+=(Math.max(0,M.sbMin-fwd)+Math.max(0,fwd-M.sbMax))/M.sbPer;
       pt+=isFinite(r.back)&&isFinite(r.backTarget)?Math.max(0,Math.abs(r.back-r.backTarget)-M.backTol)/M.backPer:0;
       pt+=isFinite(sh)?Math.max(0,Math.abs(sh-sugT().shoulder)-M.triShTol)/M.triShPer:0;
       pt+=isFinite(el)?Math.max(0,Math.abs(el-sugT().elbow)-M.triElTol)/M.triElPer:0;
       pt+=isFinite(expo)?Math.max(0,expo-M.expoMax)/M.expoPer+Math.max(0,M.expoMin-expo)/M.expoPer:0;
       const SR2=stemRange("tri"); pt+=Math.max(0,SR2[0]-p.stemLen,p.stemLen-SR2[1])/10;
-      const soft=(isFinite(ps)?Math.abs(ps-(pMin+pMax)/2)/M.softTriPad:0)+Math.abs(px)/M.softTriPx+Math.abs(fwd-(M.triSbMin+M.triSbMax)/2)/M.softTriSb
+      const soft=(isFinite(ps)?Math.abs(ps-(pMin+pMax)/2)/M.softTriPad:0)+Math.abs(px)/M.softTriPx+Math.abs(fwd-(M.sbMin+M.sbMax)/2)/M.softTriSb
         +(isFinite(r.back)&&isFinite(r.backTarget)?Math.abs(r.back-r.backTarget)/M.softBack:0)+(isFinite(expo)?Math.abs(expo-M.expoTarget/100*r.sh)/M.softExpo:0);
       return {pen:pt,score:pt+soft,stem:p.stemLen,spacer:p.spacer,setback:Math.round(fwd),expo:isFinite(expo)?Math.round(expo):null,pad:ps,padX:px,tri:true};
     }
@@ -2710,7 +2710,8 @@ function sizeFitFor(bike){   // Vorschlag für diese Größe; Bewertung nach Vor
       +(p.spacer>M.spacerMax?(p.spacer-M.spacerMax)/M.spacerPer:0)   /* 0 mm Spacer ist erlaubt; ob die Front dann noch zu hoch ist, zeigt die Rückenwinkel-Abweichung */
       +(isFinite(r.back)&&isFinite(r.backTarget)?Math.max(0,Math.abs(r.back-r.backTarget)-M.backTol)/M.backPer:0)
       +(isFinite(r.ev&&r.ev.shoulder)?Math.max(0,Math.abs(r.ev.shoulder-sugT().shoulder)-M.shTol)/M.shPer:0)
-      +(isFinite(expo)?Math.max(0,expo-M.expoMax)/M.expoPer+Math.max(0,M.expoMin-expo)/M.expoPer:0);
+      +(isFinite(expo)?Math.max(0,expo-M.expoMax)/M.expoPer+Math.max(0,M.expoMin-expo)/M.expoPer:0)
+      +(isFinite(dev)?(Math.max(0,M.sbMin+dev)+Math.max(0,-dev-M.sbMax))/M.sbPer:0);   /* Sattel zur Stützenachse außerhalb des Verstellbereichs */
     pen+=isFinite(r.saRef)&&p.stemAngle!==r.saRef?Math.abs(p.stemAngle-r.saRef)/M.anglePer:0;   // Größe nicht durch einen steileren Vorbau „schönrechnen“
     const soft=Math.abs(p.stemLen-SI)/M.softStem+Math.abs(p.spacer-spacerIdeal())/M.softSpacer
       +(isFinite(r.back)&&isFinite(r.backTarget)?Math.abs(r.back-r.backTarget)/M.softBack:0)+(isFinite(expo)?Math.abs(expo-M.expoTarget/100*r.sh)/M.softExpo:0);
