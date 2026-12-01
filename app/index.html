@@ -1255,7 +1255,7 @@ function compsFrom(which){
   }
   const L=FIT.lists, f=(arr,n)=>arr.find(x=>x.name===n);
   const sel={bar:"",stem:"",lever:"",pedal:"",shoe:""};
-  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); c.padBaseH=bar&&isFinite(bar.padH)?bar.padH:cfgV("padBase0"); c.padSpW=bar&&isFinite(bar.padSpW)?bar.padSpW:cfgV("padSpW0"); c.cupBack=bar&&isFinite(bar.cupBack)?bar.cupBack:cfgV("cupBack0"); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
+  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); c.padBaseH=bar&&isFinite(bar.padH)?bar.padH:cfgV("padBase0"); if(bar&&isFinite(bar.barW)) c.barWidth=bar.barW; c.padSpW=bar&&isFinite(bar.padSpW)?bar.padSpW:cfgV("padSpW0"); c.cupBack=bar&&isFinite(bar.cupBack)?bar.cupBack:cfgV("cupBack0"); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
   const stem=f(L.stems,names.stemName); if(stem&&!(bar&&isFinite(bar.angle))){ sel.stem=stem.name; if(isFinite(stem.angle)) c.stemAngle=stem.angle; if(isFinite(stem.height)) c.stemHeight=stem.height; }
   const lev=f(L.levers,names.leverName); if(lev){ sel.lever=lev.name; c.leverReach=lev.reach; }
   const ped=f(L.pedals,names.pedalName); if(ped){ sel.pedal=ped.name; c.pedalStack=ped.stack; }
@@ -2655,7 +2655,7 @@ function syncComp(){ fillCompSelects(); syncCompFields(); if(syncCompExtra) sync
 function barIsTop(b){ return !!(b&&(b.top||isFinite(b.angle)&&isFinite(b.height)&&b.height>60)); }
 function onPick(kind,name){
   const L=FIT.lists, c=S.comp; S.compSel[kind]=name;
-  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); c.padBaseH=b&&isFinite(b.padH)?b.padH:cfgV("padBase0"); c.padSpW=b&&isFinite(b.padSpW)?b.padSpW:cfgV("padSpW0"); c.cupBack=b&&isFinite(b.cupBack)?b.cupBack:cfgV("cupBack0"); if(b&&isFinite(b.stemLen)) c.stemLen=b.stemLen; if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
+  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); c.padBaseH=b&&isFinite(b.padH)?b.padH:cfgV("padBase0"); if(b&&isFinite(b.barW)) c.barWidth=b.barW; c.padSpW=b&&isFinite(b.padSpW)?b.padSpW:cfgV("padSpW0"); c.cupBack=b&&isFinite(b.cupBack)?b.cupBack:cfgV("cupBack0"); if(b&&isFinite(b.stemLen)) c.stemLen=b.stemLen; if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
   if(kind==="stem"){ const b=L.stems.find(x=>x.name===name); if(b){ if(isFinite(b.angle)) c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; } }
   if(kind==="lever"){ const b=L.levers.find(x=>x.name===name); if(b) c.leverReach=b.reach; }
   if(kind==="pedal"){ const b=L.pedals.find(x=>x.name===name); if(b) c.pedalStack=b.stack; }
@@ -3482,7 +3482,7 @@ function mergeCustomParts(){
   for(const t of Object.keys(C)) if(Array.isArray(C[t])) C[t].sort(cmp);
 }
 /* ================= Teileverwaltung ================= */
-const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["cupBack","Schale hinter Spacer"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
+const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["cupBack","Schale hinter Spacer"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
   ["levers","Schalt-/Bremsgriffe",[["reach","Reach"]]],["pedals","Pedale",[["stack","Stack Height"]]],["shoes","Schuhe",[["sole","Sohlendicke"]]],["saddles","Sättel",[]]];
 let pmType="bars", pmQuery="", pmBrand=null;   // pmBrand null = Marke des gewählten Rads
 function renderPartsManager(){
@@ -4466,7 +4466,7 @@ const SU_COMMON={crank:[150,155,160,162.5,165,167.5,170,172.5,175,177.5,180],ped
 const SU_LINK={pedalStack:[["pedalName","pedals","stack"]],barReach:[["barName","bars","reach"]],
   stemAngle:[["barName","bars","angle"],["stemName","stems","angle"]],stemHeight:[["barName","bars","height","integrated"],["stemName","stems","height"]],
   sole:[["shoeName","shoes","sole"]],leverReach:[["leverName","levers","reach"]],
-  stemLen:[["barName","bars","stemLen"]],padBaseH:[["barName","bars","padH"]],padSpW:[["barName","bars","padSpW"]],cupBack:[["barName","bars","cupBack"]]};   // Werte des Cockpits (Teileverwaltung) beim Wählen übernehmen
+  barWidth:[["barName","bars","barW"]],stemLen:[["barName","bars","stemLen"]],padBaseH:[["barName","bars","padH"]],padSpW:[["barName","bars","padSpW"]],cupBack:[["barName","bars","cupBack"]]};   // Werte des Cockpits (Teileverwaltung) beim Wählen übernehmen
 const SU_PARTNAME={pedalName:"Pedal",barName:"Lenker",stemName:"Vorbau",shoeName:"Schuh",leverName:"Griff"};
 function suPart(w,nameKey){ // Teilname der Spalte; leer in Optimiert = wie Ist
   const U=ensureSetup(), o=clean(U.co[nameKey]), i=clean(U.ci[nameKey]);
