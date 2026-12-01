@@ -4495,7 +4495,7 @@ const SU_ROWS=[
 ];
 const CLEAT_PCTS=Array.from({length:21},(_,i)=>60+i);   // Auswahl 60–80 %
 const suRng=(a,b,st)=>Array.from({length:Math.round((b-a)/st)+1},(_,i)=>Math.round((a+i*st)*10)/10);
-const SU_ARR={padReach:[suRng(-60,60,5)," mm"],padSpW:[suRng(20,80,5)," mm"],cupDeg:[suRng(0,4,0.1)," mm/°"],cupDrop:[suRng(0,4,0.1)," mm/°"],padBaseH:[suRng(0,150,5)," mm"],padStack:[suRng(0,200,5)," mm"],shellThick:[suRng(0,20,1)," mm"],padThick:[suRng(0,30,1)," mm"],padGap:[suRng(0,300,5)," mm"],extAngle:[suRng(-10,40,1),"°"],extLen:[suRng(200,450,5)," mm"]};   // Triathlon: Auswahllisten, eigener Wert möglich
+const SU_ARR={stemAngle:[suRng(-25,25,1),"°"],stemHeight:[suRng(0,60,1)," mm"],padReach:[suRng(-60,60,5)," mm"],padSpW:[suRng(20,80,5)," mm"],cupDeg:[suRng(0,4,0.1)," mm/°"],cupDrop:[suRng(0,4,0.1)," mm/°"],padBaseH:[suRng(0,150,5)," mm"],padStack:[suRng(0,200,5)," mm"],shellThick:[suRng(0,20,1)," mm"],padThick:[suRng(0,30,1)," mm"],padGap:[suRng(0,300,5)," mm"],extAngle:[suRng(-10,40,1),"°"],extLen:[suRng(200,450,5)," mm"]};   // Triathlon: Auswahllisten, eigener Wert möglich
 /* Cleats: Längsposition im Modell plus Einstellung je Seite (dokumentiert) */
 const CLEAT_SIDE=[];   // nur die Cleatposition in % (keine Einzelwerte je Seite)
 const CLEAT_KEYS=["cleatPct",...CLEAT_SIDE.flatMap(([k])=>["cleat"+k+"R","cleat"+k+"L"])];
@@ -4632,7 +4632,7 @@ function renderSetup(){
       if(w==="opt"&&g==="c"&&optSame(k,val)) val="";
       const ph=w==="opt"&&g==="c"?fmt(U.ci[k]):"";
       const lk=null;   // aus dem Teil übernommene Werte bleiben als normales Feld änderbar (werden beim Wählen des Teils ausgefüllt)
-      const mp=!lk&&g==="c"?suMissingPart(w,k):null;
+      const mp=!lk&&g==="c"&&rowLinked?suMissingPart(w,k):null;   // „eintragen“-Feld nur unter Gekoppelte Maße; in der Liste normale Auswahlfelder
       if(mp){ h+=`<span class="sul"><input type="text" inputmode="decimal" data-su="${g}|${w}|${k}" data-t="num" data-part="${mp.t}|${esc(mp.name)}|${mp.field}" value="" placeholder="eintragen"><small>${esc(mp.label)} ${esc(mp.name)}: nicht hinterlegt</small></span>`; continue; }
       if(lk){ h+=`<span class="sul" title="aus ${esc(lk.from)}">${lk.val}<small>${esc(lk.from)}</small></span>`; continue; }
       const xl={crank:"crankOpts",barWidth:"barWidths",stemLen:"stemLens",spacer:"spacers",leverAngle:"leverAngles",cap:"capOpts",cleatPct:"cleatPcts"}[k];
