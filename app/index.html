@@ -4366,7 +4366,7 @@ function renderPainPicker(){
 }
 
 /* ================= Bike Set Up direkt in der App ================= */
-const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>isFinite(p[k]));
+const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>typeof p[k]==="number"&&Number.isFinite(p[k]))&&p.sy>0;   // leere Felder (gespeichert als null) gelten nicht als Position
 const suLab=(k,l)=>fldLabel("su",k,k==="barWidth"&&S.bar==="aero"?"Lenkerbreite Basebar":l);   // Triathlon: Breite des Basislenkers; Admin-Bezeichnung je Radart
 const SU_DESC0={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
 const suKey=r=>r[0]==="h"||r[0]==="calc"?null:r[1];
