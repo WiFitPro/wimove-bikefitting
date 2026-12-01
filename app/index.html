@@ -1548,9 +1548,10 @@ function aeroTopSVG(g,c){ if(!g.pad||!g.ext0||!g.extD) return ""; const Pt="var(
     const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-eo));   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen (Bezugspunkt Armpad) */
   s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
   { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
-    const up=pn.y<0?mul(pn,-1):pn, L=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y));
+    const up=pn.y<0?mul(pn,-1):pn, rise=Math.max(0,shellOf(c)-1), L0=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y)), L=(x,y)=>L0(x,y+rise);   /* Aufbauhöhe der Schale als Sockel unter der Schale: Schale samt Polster sitzt höher, der Arm bleibt in der Schale */
+    if(rise>0.5) s+=`<path d="M${P(L0(-48,-7))} L${P(L0(34,-7))} L${P(L0(34,-6+rise))} L${P(L0(-48,-6+rise))} Z" fill="${Pt}"/>`;
     s+=`<path d="M${P(L(-60,18))} L${P(L(-60,-3))} Q${P(L(-60,-7))} ${P(L(-55,-7))} L${P(L(36,-7))} Q${P(L(52,-7))} ${P(L(48,18))} Q${P(L(-6,10))} ${P(L(-60,18))} Z" fill="#2B2F33"/>`
-      +line(L(-50,shellOf(c)+Math.max(2,padThickOf(c))/2-7),L(40,shellOf(c)+Math.max(2,padThickOf(c))/2-7),Math.max(2,padThickOf(c)),"#4A5157")+`<path d="M${P(L(-56,14))} Q${P(L(-6,6))} ${P(L(44,14))}" stroke="#4A5157" stroke-width="3" fill="none"/>`; }   /* Polster in eingestellter Dicke */   /* Armschale: seitlich hochgezogene Wand über die ganze Länge, liegt direkt auf den Extensions */
+      +line(L(-50,1+Math.max(2,padThickOf(c))/2-7),L(40,1+Math.max(2,padThickOf(c))/2-7),Math.max(2,padThickOf(c)),"#4A5157")+`<path d="M${P(L(-56,14))} Q${P(L(-6,6))} ${P(L(44,14))}" stroke="#4A5157" stroke-width="3" fill="none"/>`; }   /* Polster in eingestellter Dicke */   /* Armschale: seitlich hochgezogene Wand über die ganze Länge, liegt direkt auf den Extensions */
   return s; }
 function bikeSVG(v,g,c){
   const F="var(--frame)",Pt="var(--parts)"; let s=""; const tri=btype()==="tri";
