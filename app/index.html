@@ -4465,7 +4465,8 @@ const SU_COMMON={crank:[150,155,160,162.5,165,167.5,170,172.5,175,177.5,180],ped
 /* Werte, die an ein Teil gekoppelt sind: aus der Teileliste übernommen, nur ohne hinterlegten Wert frei einstellbar */
 const SU_LINK={pedalStack:[["pedalName","pedals","stack"]],barReach:[["barName","bars","reach"]],
   stemAngle:[["barName","bars","angle"],["stemName","stems","angle"]],stemHeight:[["barName","bars","height","integrated"],["stemName","stems","height"]],
-  sole:[["shoeName","shoes","sole"]],leverReach:[["leverName","levers","reach"]]};
+  sole:[["shoeName","shoes","sole"]],leverReach:[["leverName","levers","reach"]],
+  stemLen:[["barName","bars","stemLen"]],padBaseH:[["barName","bars","padH"]],padSpW:[["barName","bars","padSpW"]],cupBack:[["barName","bars","cupBack"]]};   // Werte des Cockpits (Teileverwaltung) beim Wählen übernehmen
 const SU_PARTNAME={pedalName:"Pedal",barName:"Lenker",stemName:"Vorbau",shoeName:"Schuh",leverName:"Griff"};
 function suPart(w,nameKey){ // Teilname der Spalte; leer in Optimiert = wie Ist
   const U=ensureSetup(), o=clean(U.co[nameKey]), i=clean(U.ci[nameKey]);
