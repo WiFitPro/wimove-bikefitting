@@ -835,6 +835,7 @@ const COMP = [
   {key:"padBaseH", label:"Grundhöhe der Armpad-Halterung", info:"Lenkermitte bis zur Auflage der Spacer; kommt vom gewählten Lenker (Teileverwaltung), sonst aus dem Admin", g:"Cockpit", min:0,max:150,step:1,def:0, bars:["aero"]},
   {key:"padSpW", label:"Breite der Armpad-Spacer", info:"die Vorbaulänge wird bis zur Spacermitte gemessen; die Hinterkante liegt eine halbe Breite dahinter", g:"Cockpit", min:20,max:80,step:1,def:30, bars:["aero"]},
   {key:"cupDeg", label:"Armschale nach hinten je Grad Extensions-Winkel", unit:"mm/°", info:"waagerecht montiert ist die Hinterkante der Armschale bündig mit der Spacer-Hinterkante; je Grad Neigung wandert sie so viele mm nach hinten (z. B. Cube Aerium ca. 1,5)", g:"Cockpit", min:0,max:4,step:0.1,def:0, bars:["aero"]},
+  {key:"cupDrop", label:"Armschale nach unten je Grad Extensions-Winkel", unit:"mm/°", info:"mit der Neigung der Armschale sinkt ihre Hinterkante (Ellbogen) um so viele mm je Grad", g:"Cockpit", min:0,max:4,step:0.1,def:0, bars:["aero"]},
   {key:"padStack", label:"Spacer unter den Armpads", info:"nur die Spacer zwischen Halterung und Armschale", g:"Cockpit", min:0,max:200,step:5,def:70, bars:["aero"]},
   {key:"shellThick", label:"Aufbauhöhe der Armschale", info:"Unterseite bis Oberseite der Schale, auf der das Polster liegt", g:"Cockpit", min:0,max:40,step:0.5,def:1, bars:["aero"]},
   {key:"padThick", label:"Polsterdicke der Armpads", info:"auf dem Polster liegt das Olecranon – Bezugspunkt der Armpad-Position", g:"Cockpit", min:0,max:40,step:1,def:15, bars:["aero"]},
@@ -890,7 +891,7 @@ const COLOR_T={road:16,gravel:16,tri:16,mtb:16};   /* Standard-Rahmenfarbe je Ra
 const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
 const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 const CFG_BT=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack"];   // Startwerte der Bauteile: je Radart
 const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v=T[k]; return v!==undefined&&v!==null&&v!==""&&isFinite(+v)?+v:undefined; }catch(e){ return undefined; } };
@@ -905,7 +906,7 @@ function applyRng(){ const L=rngList(); if(!RNG0){ RNG0={}; for(const [,p] of L)
 function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e){}
   for(const k of ["barReach","leverReach","pedalStack","sole"]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(k); }
   for(const [k,ck] of [["spacer","spacer0"],["cap","cap0"],["stemLen","stemLen0"],["stemHeight","stemH0"],["pad","hose0"]]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(ck); }
-  { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); for(const [k,ck] of [["padBaseH","padBase0"],["shellThick","shellThick"],["padThick","padThick"],["padSpW","padSpW0"],["cupDeg","cupDeg0"]]){ const p3=COMP.find(x=>x.key===k); if(p3) p3.def=cfgV(ck); } const q2=COMP.find(x=>x.key==="padReach"); if(q2) q2.def=Math.max(-60,Math.min(60,cfgV("padX0"))); const r2=COMP.find(x=>x.key==="extLen"); if(r2) r2.def=cfgV("extLen0"); }
+  { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); for(const [k,ck] of [["padBaseH","padBase0"],["shellThick","shellThick"],["padThick","padThick"],["padSpW","padSpW0"],["cupDeg","cupDeg0"],["cupDrop","cupDrop0"]]){ const p3=COMP.find(x=>x.key===k); if(p3) p3.def=cfgV(ck); } const q2=COMP.find(x=>x.key==="padReach"); if(q2) q2.def=Math.max(-60,Math.min(60,cfgV("padX0"))); const r2=COMP.find(x=>x.key==="extLen"); if(r2) r2.def=cfgV("extLen0"); }
   for(const bt of Object.keys(D.shoe)) SHOE_DEF[bt]=(C.shoe&&C.shoe[bt])||D.shoe[bt];
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   try{ fldDefApply(); }catch(e){}
@@ -933,6 +934,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
       ${num("padBase0","Grundhöhe der Armpad-Halterung (ohne Angabe am Lenker)","mm",1,"Lenkermitte bis zur Auflage der Spacer. Je Lenker in der Teileverwaltung hinterlegbar (Spalte „Grundhöhe Armpads“)")}
       ${num("padSpW0","Breite der Armpad-Spacer (ohne Angabe am Lenker)","mm",1,"Die Vorbaulänge wird bis zur Spacermitte gemessen. Je Lenker in der Teileverwaltung hinterlegbar (Spalte „Spacerbreite Armpads“)")}
       ${num("cupDeg0","Armschale nach hinten je Grad Extensions-Winkel (ohne Angabe am Lenker)","mm/°",0.1,"Waagerecht montiert ist die Hinterkante der Armschale bündig mit der Spacer-Hinterkante; je Grad Neigung wandert sie so viele mm nach hinten. Je Lenker hinterlegbar (Spalte „Schale je Grad“)")}
+      ${num("cupDrop0","Armschale nach unten je Grad Extensions-Winkel (ohne Angabe am Lenker)","mm/°",0.1,"Mit der Neigung sinkt die Hinterkante der Armschale (Ellbogen) um diesen Wert je Grad. Je Lenker hinterlegbar (Spalte „Schale runter je Grad“)")}
       ${num("pad0","Spacer unter den Armpads beim Start","mm",5,"nur die Spacer zwischen Halterung und Armschale, bis die Messwerte eingetragen sind; danach wählt der Vorschlag die Spacer")}
       ${num("padMin","Vorschlag: Spacer unter den Armpads von","mm",5)}${num("padMax","Vorschlag: Spacer unter den Armpads bis","mm",5)}${num("padStep","Vorschlag: Spacer unter den Armpads in Schritten von","mm",1,"z. B. 10 oder 5")}
       ${num("shellThick","Aufbauhöhe der Armschale","mm",0.5,"Unterseite bis Oberseite der Schale, auf der das Polster liegt; im Tab Bauteile je Fitting änderbar")}
@@ -958,13 +960,13 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     </div>
 `}
     <p class="note" id="cfgNote"></p>`;
-  const store=Cn=>{ const oldCol=colorStd(btype()), KS=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","pad0","padX0","padThick","shellThick","padBase0","padSpW0","cupDeg0","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
+  const store=Cn=>{ const oldCol=colorStd(btype()), KS=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","pad0","padX0","padThick","shellThick","padBase0","padSpW0","cupDeg0","cupDrop0","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
     S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); applyCfg();
     /* geänderte Grundwerte sofort im aktuellen Fitting zeigen (nur wo kein Teil ausgewählt bzw. noch nichts eingetragen ist) */
     const ch=k=>cfgV(k)!==old[k], c=S.comp, sel=S.compSel||{};
     if(ch("barReach")&&!sel.bar) c.barReach=cfgV("barReach"); if(ch("leverReach")&&!sel.lever) c.leverReach=cfgV("leverReach"); if(ch("pedalStack")&&!sel.pedal) c.pedalStack=cfgV("pedalStack");
     if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("cap0")) c.cap=cfgV("cap0"); if(ch("hose0")) c.pad=cfgV("hose0"); if(ch("stemH0")&&!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
-    if(!personReady()){ if(ch("spacer0")) c.spacer=cfgV("spacer0"); if(ch("stemLen0")) c.stemLen=cfgV("stemLen0"); } if(ch("padThick")){ c.padThick=cfgV("padThick"); sugCache.key=""; } if(ch("shellThick")){ c.shellThick=cfgV("shellThick"); sugCache.key=""; } for(const [ck,k,pf] of [["padSpW0","padSpW","padSpW"],["cupDeg0","cupDeg","cupDeg"]]) if(ch(ck)){ const bb=FIT&&FIT.lists&&(FIT.lists.bars||[]).find(x=>x.name===(S.compSel||{}).bar); if(!(bb&&isFinite(bb[pf]))) c[k]=cfgV(ck); sugCache.key=""; } if(ch("padBase0")){ const bb=FIT&&FIT.lists&&(FIT.lists.bars||[]).find(x=>x.name===(S.compSel||{}).bar); if(!(bb&&isFinite(bb.padH))) c.padBaseH=cfgV("padBase0"); sugCache.key=""; } if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
+    if(!personReady()){ if(ch("spacer0")) c.spacer=cfgV("spacer0"); if(ch("stemLen0")) c.stemLen=cfgV("stemLen0"); } if(ch("padThick")){ c.padThick=cfgV("padThick"); sugCache.key=""; } if(ch("shellThick")){ c.shellThick=cfgV("shellThick"); sugCache.key=""; } for(const [ck,k,pf] of [["padSpW0","padSpW","padSpW"],["cupDeg0","cupDeg","cupDeg"],["cupDrop0","cupDrop","cupDrop"]]) if(ch(ck)){ const bb=FIT&&FIT.lists&&(FIT.lists.bars||[]).find(x=>x.name===(S.compSel||{}).bar); if(!(bb&&isFinite(bb[pf]))) c[k]=cfgV(ck); sugCache.key=""; } if(ch("padBase0")){ const bb=FIT&&FIT.lists&&(FIT.lists.bars||[]).find(x=>x.name===(S.compSel||{}).bar); if(!(bb&&isFinite(bb.padH))) c.padBaseH=cfgV("padBase0"); sugCache.key=""; } if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
     { const bt=btype(), nA=stemAngleStd(bt), integ=(()=>{ try{ const b=FIT.lists.bars.find(x=>x.name===sel.bar); return !!(b&&isFinite(b.angle)); }catch(e){ return false; } })(); if((oldA[bt]??STEM_ANGLE_T[bt])!==nA&&!sel.stem&&!integ) c.stemAngle=nA; }
     if(colorStd(btype())!==oldCol){ S.color=colorStd(btype()); try{ syncSw(); }catch(e){} }   /* Standard-Rahmenfarbe der aktuellen Radart live */
     sugCache.key=""; sizeFitCache.key=""; save(); try{ loadBike(); }catch(e){} try{ applyRng(); syncComp(); syncFrame(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); gripUI(); }catch(e){} try{ applyShoeDef(); fillCompSelects(); syncComp(); syncPerson(); render(); renderBikeResults(); }catch(e){} const n=$("cfgNote"); if(n) n.textContent="Speichere …";
@@ -1035,7 +1037,7 @@ const STEM_ANGLES_T={road:[-6,-17,-10,-12,-8,-4,0,6,10],gravel:[-6,0,6,-10,10,-1
 const STEM_ANGLE_T={road:-6,gravel:-6,tri:-6,mtb:0};   // Standard-Vorbauwinkel je Radart
 const KOPS_T={road:0,gravel:0,tri:50,mtb:0};          // Knielot-Ziel: Triathlon sitzt weiter vorn
 const PAD_STACKS=[20,30,40,50,60,70,80,90,100,110,120,130,140,150,160], PAD_REAR=60, PAD_SPW=30;   // PAD_REAR: Hinterkante der Armschale hinter ihrer Mitte, PAD_SPW: Breite der Spacer (mm)      // Armpad-Höhen im Vorschlag (Triathlon)
-const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],padGap:["aero"],padBaseH:["aero"],shellThick:["aero"],padThick:["aero"],padSpW:["aero"],cupDeg:["aero"],extAngle:["aero"],extLen:["aero"]};
+const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],padGap:["aero"],padBaseH:["aero"],shellThick:["aero"],padThick:["aero"],padSpW:["aero"],cupDeg:["aero"],cupDrop:["aero"],extAngle:["aero"],extLen:["aero"]};
 const barRowOn=k=>!BAR_ROWS[k]||BAR_ROWS[k].includes(S.bar);
 const gripLbl=()=>S.bar==="aero"?"Armauflage":"Griff";
 const SETBACK_T={road:200,gravel:200,tri:110,mtb:200};   // Sattelversatz-Grundwert je Radart (Triathlon weit vorn)
@@ -1255,7 +1257,7 @@ function compsFrom(which){
   }
   const L=FIT.lists, f=(arr,n)=>arr.find(x=>x.name===n);
   const sel={bar:"",stem:"",lever:"",pedal:"",shoe:""};
-  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); c.padBaseH=bar&&isFinite(bar.padH)?bar.padH:cfgV("padBase0"); if(bar&&isFinite(bar.barW)) c.barWidth=bar.barW; c.padSpW=bar&&isFinite(bar.padSpW)?bar.padSpW:cfgV("padSpW0"); c.cupDeg=bar&&isFinite(bar.cupDeg)?bar.cupDeg:cfgV("cupDeg0"); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
+  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); c.padBaseH=bar&&isFinite(bar.padH)?bar.padH:cfgV("padBase0"); if(bar&&isFinite(bar.barW)) c.barWidth=bar.barW; c.padSpW=bar&&isFinite(bar.padSpW)?bar.padSpW:cfgV("padSpW0"); c.cupDeg=bar&&isFinite(bar.cupDeg)?bar.cupDeg:cfgV("cupDeg0"); c.cupDrop=bar&&isFinite(bar.cupDrop)?bar.cupDrop:cfgV("cupDrop0"); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
   const stem=f(L.stems,names.stemName); if(stem&&!(bar&&isFinite(bar.angle))){ sel.stem=stem.name; if(isFinite(stem.angle)) c.stemAngle=stem.angle; if(isFinite(stem.height)) c.stemHeight=stem.height; }
   const lev=f(L.levers,names.leverName); if(lev){ sel.lever=lev.name; c.leverReach=lev.reach; }
   const ped=f(L.pedals,names.pedalName); if(ped){ sel.pedal=ped.name; c.pedalStack=ped.stack; }
@@ -1381,7 +1383,7 @@ function compute(v,c){
     /* Armpad: Nullposition = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; Höhe = Lenkermitte bis Unterseite der Schale */
     extD=dir(isFinite(c.extAngle)?c.extAngle:10); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
     padBase=add(barC,{x:-padSpWOf(c)/2,y:padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70)});   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
-    padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0)),{x:-cupDegOf(c),y:0});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
+    padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0)),{x:-cupDegOf(c),y:-cupDropOf(c)});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
     pad=add(add(padRear,mul(extD,PAD_REAR)),mul(pu,7));   // Mitte der Schale (Zeichnung)
     ext0=add(add(padRear,mul(extD,cfgV("extDx"))),mul(pu,cfgV("extDy")));   /* Extensions beginnen an der Hinterkante, direkt unter der Schale */
     grip=add(add(padRear,mul(extD,4)),mul(pu,shellOf(c)+padThickOf(c)));   /* Bezugspunkt = Hinterkante auf dem Polster (Olecranon): Schale + Polster */ }
@@ -1406,6 +1408,7 @@ const padBaseOf=c=>isFinite(c&&c.padBaseH)?c.padBaseH:cfgV("padBase0");
 const shellOf=c=>isFinite(c&&c.shellThick)?c.shellThick:cfgV("shellThick");
 const padThickOf=c=>isFinite(c&&c.padThick)?c.padThick:cfgV("padThick");
 const padSpWOf=c=>isFinite(c&&c.padSpW)&&c.padSpW>0?c.padSpW:cfgV("padSpW0");   // Breite der Armpad-Spacer (Vorbaulänge wird bis zur Spacermitte gemessen)
+const cupDropOf=c=>(isFinite(c&&c.cupDrop)?c.cupDrop:cfgV("cupDrop0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale sinkt mit der Neigung
 const cupDegOf=c=>(isFinite(c&&c.cupDeg)?c.cupDeg:cfgV("cupDeg0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale hinter der Spacer-Hinterkante: waagerecht bündig, je Grad Extensions-Winkel weiter nach hinten
 /* Abstand der Armschalen (Innenkanten): Mitte–Mitte = Schulterbreite × Anteil je Fahrstil (Admin), minus Breite einer Armschale */
 function padGapIdeal(){ const P=S.person||{}, st=P.style||"sportlich", pct=cfgV("gapP_"+st), w=cfgV("padCupW");
@@ -2689,7 +2692,7 @@ function syncComp(){ fillCompSelects(); syncCompFields(); if(syncCompExtra) sync
 function barIsTop(b){ return !!(b&&(b.top||isFinite(b.angle)&&isFinite(b.height)&&b.height>60)); }
 function onPick(kind,name){
   const L=FIT.lists, c=S.comp; S.compSel[kind]=name;
-  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); c.padBaseH=b&&isFinite(b.padH)?b.padH:cfgV("padBase0"); if(b&&isFinite(b.barW)) c.barWidth=b.barW; c.padSpW=b&&isFinite(b.padSpW)?b.padSpW:cfgV("padSpW0"); c.cupDeg=b&&isFinite(b.cupDeg)?b.cupDeg:cfgV("cupDeg0"); if(b&&isFinite(b.stemLen)) c.stemLen=b.stemLen; if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
+  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); c.padBaseH=b&&isFinite(b.padH)?b.padH:cfgV("padBase0"); if(b&&isFinite(b.barW)) c.barWidth=b.barW; c.padSpW=b&&isFinite(b.padSpW)?b.padSpW:cfgV("padSpW0"); c.cupDeg=b&&isFinite(b.cupDeg)?b.cupDeg:cfgV("cupDeg0"); c.cupDrop=b&&isFinite(b.cupDrop)?b.cupDrop:cfgV("cupDrop0"); if(b&&isFinite(b.stemLen)) c.stemLen=b.stemLen; if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
   if(kind==="stem"){ const b=L.stems.find(x=>x.name===name); if(b){ if(isFinite(b.angle)) c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; } }
   if(kind==="lever"){ const b=L.levers.find(x=>x.name===name); if(b) c.leverReach=b.reach; }
   if(kind==="pedal"){ const b=L.pedals.find(x=>x.name===name); if(b) c.pedalStack=b.stack; }
@@ -3250,7 +3253,7 @@ function setBtype(bt){
   if(old!==bt){   // Cockpit auf die Radart einstellen: Vorbau und Spacer nach Sitzposition, MTB mit Riserbar
     S.comp.cleat=cleatStd(bt); if(S.compBase) S.compBase.cleat=S.comp.cleat; if(S.color===colorStd(old)) S.color=colorStd(bt);   /* Standard-Rahmenfarbe der Radart, sofern nicht selbst gewählt */   // Cleatposition-Standard der neuen Radart
     const keepA=S.comp.stemAngle; typeCompDef(S.comp); if(S.compSel.stem||S.compSel.bar) S.comp.stemAngle=keepA;
-    for(const k of ["padStack","padReach","extAngle","extLen","padBaseH","shellThick","padThick","padGap","padSpW","cupDeg"]) if(!isFinite(S.comp[k])){ const d=COMP.find(x=>x.key===k); S.comp[k]=d.def; }
+    for(const k of ["padStack","padReach","extAngle","extLen","padBaseH","shellThick","padThick","padGap","padSpW","cupDeg","cupDrop"]) if(!isFinite(S.comp[k])){ const d=COMP.find(x=>x.key===k); S.comp[k]=d.def; }
     S.cmp=EMPTY_CMP(); S.cmpX=[]; cmpRowsN=0; }
   applyShoeDef(bt);
   delete S.person.ov.backAngle;   // Rückenwinkel folgt den Richtwerten der Radart
@@ -3440,7 +3443,7 @@ window.addEventListener("beforeunload",e=>{
     /* manuell eingegebene Bauteilmaße beim Start auf die Standardwerte (Lenker-Reach 60, Schalt-/Bremsgriff-Reach 50, Pedal 16 …) */
     try{ for(const [k,[,keys]] of Object.entries(MANUAL)) if(!S.compSel[k]) for(const key of keys){ const d=COMP.find(x=>x.key===key); if(d) S.comp[key]=d.def; } syncComp(); render(); }catch(e){}   /* PDF: Voreinstellung des Kontos (Standard: nichts ausgewählt) */
     S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
-    const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.shellThick=cfgV("shellThick"); S.comp.padThick=cfgV("padThick"); S.comp.padBaseH=cfgV("padBase0"); S.comp.padSpW=cfgV("padSpW0"); S.comp.cupDeg=cfgV("cupDeg0"); S.comp.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); S.comp.extLen=cfgV("extLen0"); S.crankManual=false;
+    const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.shellThick=cfgV("shellThick"); S.comp.padThick=cfgV("padThick"); S.comp.padBaseH=cfgV("padBase0"); S.comp.padSpW=cfgV("padSpW0"); S.comp.cupDeg=cfgV("cupDeg0"); S.comp.cupDrop=cfgV("cupDrop0"); S.comp.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); S.comp.extLen=cfgV("extLen0"); S.crankManual=false;
     { /* Startwerte der Bauteile der gewählten Radart (Admin → Seite der Radart) */ const c=S.comp, sel=S.compSel||{}; c.spacer=cfgV("spacer0"); c.cap=cfgV("cap0"); c.stemLen=cfgV("stemLen0"); c.pad=cfgV("hose0"); if(!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
       for(const k of ["spacer","cap","stemLen","pad","stemHeight","crank"]) if(S.edits) delete S.edits[k]; S.color=colorStd(btype()); try{ syncSw(); }catch(e){} { const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; }   /* Sattel mittig nach dem Sitzwinkel des Rads */ if(S.compBase) for(const k of ["spacer","cap","stemLen"]) S.compBase[k]=c[k]; } try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
   const scr=$("startScr"), done=()=>{ startFresh(); scr.hidden=true; $("startTypes").hidden=true; scr.querySelector(".startBtns:not(.types)").hidden=false; $("startQ").textContent="Welches Fitting möchtest du machen?"; showTab(S.basic?"person":"befund"); try{ $("basicBtn").focus(); }catch(e){} };   /* WiFitPro startet bei Befund, Basic bei Person (je 30/70) */
@@ -3516,7 +3519,7 @@ function mergeCustomParts(){
   for(const t of Object.keys(C)) if(Array.isArray(C[t])) C[t].sort(cmp);
 }
 /* ================= Teileverwaltung ================= */
-const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["cupDeg","Schale je Grad (mm/°)"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
+const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["cupDeg","Schale je Grad (mm/°)"],["cupDrop","Schale runter je Grad (mm/°)"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
   ["levers","Schalt-/Bremsgriffe",[["reach","Reach"]]],["pedals","Pedale",[["stack","Stack Height"]]],["shoes","Schuhe",[["sole","Sohlendicke"]]],["saddles","Sättel",[]]];
 let pmType="bars", pmQuery="", pmBrand=null;   // pmBrand null = Marke des gewählten Rads
 function renderPartsManager(){
@@ -4462,12 +4465,12 @@ const SU_ROWS=[
   ["c","stemAngle","Vorbauwinkel","num"],["c","stemHeight","Vorbauhöhe","num"],["c","cap","Steuersatzkappe","num"],["c","spacer","Spacer","num"],
   ["c","shoeName","Schuhe","shoes"],["c","sole","Sohlendicke","num"],
   ["c","leverName","Schalt-/Bremsgriffe","levers"],["c","leverReach","Schalt-/Bremsgriff-Reach","num"],["c","leverAngle","Bremsgriffwinkel","num"],
-  ["c","barRise","Lenker-Rise","num"],["c","padBaseH","Grundhöhe der Armpad-Halterung","num"],["c","padSpW","Breite der Armpad-Spacer","num"],["c","cupDeg","Armschale nach hinten je Grad Extensions-Winkel (mm/°)","num"],["c","padStack","Spacer unter den Armpads","num"],["c","shellThick","Aufbauhöhe der Armschale","num"],["c","padThick","Polsterdicke der Armpads","num"],["c","padGap","Abstand der Armschalen","num"],["c","extAngle","Extensions-Winkel","num"],["c","extLen","Extensions-Länge","num"],
+  ["c","barRise","Lenker-Rise","num"],["c","padBaseH","Grundhöhe der Armpad-Halterung","num"],["c","padSpW","Breite der Armpad-Spacer","num"],["c","cupDeg","Armschale nach hinten je Grad Extensions-Winkel (mm/°)","num"],["c","cupDrop","Armschale nach unten je Grad Extensions-Winkel (mm/°)","num"],["c","padStack","Spacer unter den Armpads","num"],["c","shellThick","Aufbauhöhe der Armschale","num"],["c","padThick","Polsterdicke der Armpads","num"],["c","padGap","Abstand der Armschalen","num"],["c","extAngle","Extensions-Winkel","num"],["c","extLen","Extensions-Länge","num"],
   ["c","cleatPct","Cleatposition (% Fußlänge ab Ferse)","num"]
 ];
 const CLEAT_PCTS=Array.from({length:21},(_,i)=>60+i);   // Auswahl 60–80 %
 const suRng=(a,b,st)=>Array.from({length:Math.round((b-a)/st)+1},(_,i)=>Math.round((a+i*st)*10)/10);
-const SU_ARR={padSpW:[suRng(20,80,5)," mm"],cupDeg:[suRng(0,4,0.1)," mm/°"],padBaseH:[suRng(0,150,5)," mm"],padStack:[suRng(0,200,5)," mm"],shellThick:[suRng(0,20,1)," mm"],padThick:[suRng(0,30,1)," mm"],padGap:[suRng(0,300,5)," mm"],extAngle:[suRng(-10,40,1),"°"],extLen:[suRng(200,450,5)," mm"]};   // Triathlon: Auswahllisten, eigener Wert möglich
+const SU_ARR={padSpW:[suRng(20,80,5)," mm"],cupDeg:[suRng(0,4,0.1)," mm/°"],cupDrop:[suRng(0,4,0.1)," mm/°"],padBaseH:[suRng(0,150,5)," mm"],padStack:[suRng(0,200,5)," mm"],shellThick:[suRng(0,20,1)," mm"],padThick:[suRng(0,30,1)," mm"],padGap:[suRng(0,300,5)," mm"],extAngle:[suRng(-10,40,1),"°"],extLen:[suRng(200,450,5)," mm"]};   // Triathlon: Auswahllisten, eigener Wert möglich
 /* Cleats: Längsposition im Modell plus Einstellung je Seite (dokumentiert) */
 const CLEAT_SIDE=[];   // nur die Cleatposition in % (keine Einzelwerte je Seite)
 const CLEAT_KEYS=["cleatPct",...CLEAT_SIDE.flatMap(([k])=>["cleat"+k+"R","cleat"+k+"L"])];
@@ -4501,7 +4504,7 @@ const SU_COMMON={crank:[150,155,160,162.5,165,167.5,170,172.5,175,177.5,180],ped
 const SU_LINK={pedalStack:[["pedalName","pedals","stack"]],barReach:[["barName","bars","reach"]],
   stemAngle:[["barName","bars","angle"],["stemName","stems","angle"]],stemHeight:[["barName","bars","height","integrated"],["stemName","stems","height"]],
   sole:[["shoeName","shoes","sole"]],leverReach:[["leverName","levers","reach"]],
-  barWidth:[["barName","bars","barW"]],stemLen:[["barName","bars","stemLen"]],padBaseH:[["barName","bars","padH"]],padSpW:[["barName","bars","padSpW"]],cupDeg:[["barName","bars","cupDeg"]]};   // Werte des Cockpits (Teileverwaltung) beim Wählen übernehmen
+  barWidth:[["barName","bars","barW"]],stemLen:[["barName","bars","stemLen"]],padBaseH:[["barName","bars","padH"]],padSpW:[["barName","bars","padSpW"]],cupDeg:[["barName","bars","cupDeg"]],cupDrop:[["barName","bars","cupDrop"]]};   // Werte des Cockpits (Teileverwaltung) beim Wählen übernehmen
 const SU_PARTNAME={pedalName:"Pedal",barName:"Lenker",stemName:"Vorbau",shoeName:"Schuh",leverName:"Griff"};
 function suPart(w,nameKey){ // Teilname der Spalte; leer in Optimiert = wie Ist
   const U=ensureSetup(), o=clean(U.co[nameKey]), i=clean(U.ci[nameKey]);
