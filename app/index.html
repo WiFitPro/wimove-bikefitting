@@ -4559,14 +4559,14 @@ function renderSetup(){
       continue;
     }
     let [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r; lab=suLab(k,lab);
-    const rowStart=h.length, rowLinked=g==="c"&&!!SU_LINK[k];
+    const rowStart=h.length, rowLinked=false;   // Maße der Teile stehen normal in der Liste (Sichtbarkeit über Admin „Felder je Tab“)
     const SU_DESC=SU_DESC0;
     const dsc=fldDesc("su",k,g==="c"?SU_DESC[k]:""); h+=`<span>${esc(lab)}${dsc?`<small>${esc(dsc)}</small>`:""}</span>`;
     for(const w of ["ist","opt"]){
       let val=g==="pos"?U.pos[w][k]:(w==="ist"?U.ci:U.co)[k];
       if(w==="opt"&&g==="c"&&optSame(k,val)) val="";
       const ph=w==="opt"&&g==="c"?fmt(U.ci[k]):"";
-      const lk=g==="c"?suLinked(w,k):null;
+      const lk=null;   // aus dem Teil übernommene Werte bleiben als normales Feld änderbar (werden beim Wählen des Teils ausgefüllt)
       const mp=!lk&&g==="c"?suMissingPart(w,k):null;
       if(mp){ h+=`<span class="sul"><input type="text" inputmode="decimal" data-su="${g}|${w}|${k}" data-t="num" data-part="${mp.t}|${esc(mp.name)}|${mp.field}" value="" placeholder="eintragen"><small>${esc(mp.label)} ${esc(mp.name)}: nicht hinterlegt</small></span>`; continue; }
       if(lk){ h+=`<span class="sul" title="aus ${esc(lk.from)}">${lk.val}<small>${esc(lk.from)}</small></span>`; continue; }
