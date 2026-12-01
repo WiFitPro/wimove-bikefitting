@@ -1416,11 +1416,11 @@ function thumbLen(){ const h=(S.person||{}).height, p=cfgV("thumbP"); return isF
 let ADM_FLD_TAB="setup";
 function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, bezeichnung, beschreibung, zahl{min,max,step,def}|null]]]
   const P=k=>PERS.find(d=>d.key===k)||{key:k,label:k}, num=(p,def)=>({min:p.min,max:p.max,step:p.step||1,def:def?p.def:undefined});
-  if(tab==="befund"){ G.push(["Beschwerden","bfp",BF_PAIN.map(r=>[r[0],r[1],"",null])]);
-    for(const [grp,rows] of ANAM) G.push([grp,"bfa",rows.map(r=>[r[0],r[1],"",null])]);
+  if(tab==="befund"){ for(const [grp,rows] of ANAM) G.push(["Anamnese – "+grp,"bfa",rows.map(r=>[r[0],r[1],"",null])]);   /* Reihenfolge wie im Tab Befund */
+    G.push(["Beschwerden","bfp",BF_PAIN.map(r=>[r[0],r[1],"",null])]);
     G.push(["Statikbefund","bfs",BF_STATIK.map(r=>[r[0],r[1],"",null])]);
     let seg=null; for(const r of BF_DYN){ if(r[0]==="h"){ seg=["Dynamik: "+r[1],"bfd",[]]; G.push(seg); continue; } if(!seg){ seg=["Dynamischer Befund","bfd",[]]; G.push(seg); } seg[2].push([r[0],r[1],"",null]); }
-    G.push(["Mobilität","bfm",BF_MOB.map(r=>[r[0],r[1],"",null])]); G.push(["Kraft","bfk",BF_KRAFT.map(r=>[r[0],r[1],"",null])]); }
+    G.push(["Mobilitätstests","bfm",BF_MOB.map(r=>[r[0],r[1],"",null])]); G.push(["Muskelfunktion / Krafttests","bfk",BF_KRAFT.map(r=>[r[0],r[1],"",null])]); }
   if(tab==="setup"){ let seg=null; for(const r of SU_ROWS){ if(r[0]==="h"){ seg=[r[1],"su",[]]; G.push(seg); continue; } if(r[0]==="calc"||!seg) continue;
       const k=r[1], isNum=r[0]==="c"&&r[3]==="num", a=SU_ARR[k]; seg[2].push([k,r[2],(r[0]==="c"&&SU_DESC0[k])||"",isNum?{min:a?a[0][0]:undefined,max:a?a[0][a[0].length-1]:undefined,step:a&&a[0].length>1?Math.round((a[0][1]-a[0][0])*10)/10:undefined,list:true}:null]); } }
   if(tab==="person"){ const L={footL:"Fußlänge links",acromionL:"Höhe Schulterdach links",handL:"Handhöhe links"};
