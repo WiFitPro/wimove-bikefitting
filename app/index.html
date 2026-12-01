@@ -4622,7 +4622,7 @@ function renderSetup(){
       continue;
     }
     let [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r; lab=suLab(k,lab);
-    const rowStart=h.length, rowLinked=g==="c"&&suLinkRow(k)&&!(["stemLen","stemAngle","stemHeight"].includes(k)&&!suStemFixed());   /* Vorbau-Maße nur gekoppelt, wenn der Lenker eine feste Vorbaulänge hat (integriertes Cockpit) */   // gekoppelte Maße (Admin „Felder je Tab“: Spalte „Gekoppelt“) gesammelt unter den Teilen, als änderbare Felder
+    const rowStart=h.length, rowLinked=g==="c"&&suLinkRow(k)&&!(["stemLen","stemAngle"].includes(k)&&!suStemFixed());   /* Vorbau-Maße nur gekoppelt, wenn der Lenker eine feste Vorbaulänge hat (integriertes Cockpit) */   // gekoppelte Maße (Admin „Felder je Tab“: Spalte „Gekoppelt“) gesammelt unter den Teilen, als änderbare Felder
     const SU_DESC=SU_DESC0;
     const xd=r[4]&&r[4].id?r[4]:null;
     if(xd) h+=`<span>${esc(lab)}${xfDesc(xd)}</span>`;   // eigenes Feld: Unterschrift oder i-Button
