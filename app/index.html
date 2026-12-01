@@ -1495,10 +1495,10 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
     <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:10px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
   for(const [title,ns,rows] of G){ if(!rows.length) continue;
     const ord=rows.map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {r,o:od!==undefined?od:i,i}; }).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.r);
-    h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th><th title="sichtbar in WiFitPro">Pro</th><th title="sichtbar in WiFitBasic">Basic</th><th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3])?"<th>Min</th><th>Max</th><th>Schritt</th><th>Start</th>":""}</tr></thead><tbody>`;
+    h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th><th title="sichtbar in WiFitPro">Pro</th><th title="sichtbar in WiFitBasic">Basic</th>${ns==="su"&&title!==XF_SUSEC[0]?'<th title="im aufklappbaren Bereich „Gekoppelte Maße“">Gekoppelt</th>':""}<th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3])?"<th>Min</th><th>Max</th><th>Schritt</th><th>Start</th>":""}</tr></thead><tbody>`;
     ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=ns+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]);
       h+=`<tr><td style="white-space:nowrap"><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${i?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${i<ord.length-1?"":" disabled"}>↓</button></td>
-        <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>
+        <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>${ns==="su"&&title!==XF_SUSEC[0]?`<td style="text-align:center"><input type="checkbox" data-fldlink="${esc(id)}"${suLinkRow(k)?" checked":""} aria-label="${esc(l)} unter Gekoppelte Maße"></td>`:""}
         <td>${inp(id,"l",o.l,l,220)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button><br><select class="bfi" data-xfsec="${esc(k)}" aria-label="Abschnitt für ${esc(l)}" style="max-width:220px;margin-top:4px">${xfSections(ADM_FLD_TAB).map(x=>`<option${(r[5]||XF_OWN)===x||(!r[5]&&ADM_FLD_TAB==="setup"&&x===XF_SUSEC[1])?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
     h+=`</tbody></table></div>`; }
@@ -1521,6 +1521,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   box.querySelectorAll("[data-fld]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fld.split("|"), raw=el.value.trim();
     let v=raw; if(["min","max","step","def"].includes(f)){ if(raw===""){ v=""; } else { const x=num(raw); if(!isFinite(x)){ el.value=""; return; } v=x; } }
     fldStore(bt,id,{[f]:v}); });
+  box.querySelectorAll("[data-fldlink]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldlink,{link:el.checked?1:0}); });
   box.querySelectorAll("[data-fldshow]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldshow,{showB:el.checked}); });
   box.querySelectorAll("[data-fldvis]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fldvis.split("|"); fldStore(bt,id,{[f]:!el.checked}); });
   box.querySelectorAll("[data-fldmv]").forEach(b=>b.onclick=()=>{ const [id,dirS,title]=b.dataset.fldmv.split("|"), gr=G.find(x=>x[0]===title); if(!gr) return; const ns=gr[1];
@@ -4445,6 +4446,7 @@ function renderPainPicker(){
 const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>typeof p[k]==="number"&&Number.isFinite(p[k]))&&p.sy>0;   // leere Felder (gespeichert als null) gelten nicht als Position
 const suLab=(k,l)=>fldLabel("su",k,k==="barWidth"&&S.bar==="aero"?"Lenkerbreite Basebar":l);   // Triathlon: Breite des Basislenkers; Admin-Bezeichnung je Radart
 const SU_DESC0={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
+const suLinkRow=k=>{ const o=fldOv("su",k); return o&&o.link!==undefined?!!+o.link:!!SU_LINK[k]; };
 const suKey=r=>r[0]==="h"||r[0]==="calc"?null:r[1];
 const suRows=()=>{ const X=xfTab("setup"), base=SU_ROWS.slice(); if(X.length){ for(const d of X){ const row=["c","x_"+d.id,d.l+xfUnit(d),d.t==="sel"?"xsel":d.t==="num"?"num":"text",d];
       const hi=base.findIndex(r=>r[0]==="h"&&r[1]===(d.sec||XF_SUSEC[1])); let at=base.length; if(hi>=0){ at=base.findIndex((r,i)=>i>hi&&(r[0]==="h"||r[0]==="calc")); if(at<0) at=base.length; } base.splice(at,0,row); } }
@@ -4592,7 +4594,7 @@ function renderSetup(){
       continue;
     }
     let [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r; lab=suLab(k,lab);
-    const rowStart=h.length, rowLinked=false;   // Maße der Teile stehen normal in der Liste (Sichtbarkeit über Admin „Felder je Tab“)
+    const rowStart=h.length, rowLinked=g==="c"&&suLinkRow(k);   // gekoppelte Maße (Admin „Felder je Tab“: Spalte „Gekoppelt“) gesammelt unter den Teilen, als änderbare Felder
     const SU_DESC=SU_DESC0;
     const dsc=fldDesc("su",k,g==="c"?SU_DESC[k]:""); h+=`<span>${esc(lab)}${dsc?`<small>${esc(dsc)}</small>`:""}</span>`;
     for(const w of ["ist","opt"]){
@@ -4639,7 +4641,7 @@ function renderSetup(){
         r+=`<input type="text"${t==="num"?' inputmode="decimal"':""} data-su="c|${w}|${k}" data-t="${t}" value="${esc(String(val))}" placeholder="${esc(ph)}">`; }
       return r; };
     for(const [side,sx] of [["rechts","R"],["links","L"]]) for(const [k,lab,sub,t] of CLEAT_SIDE) h+=row("cleat"+k+sx,`${lab} ${side}`,sub,t); }
-  box.innerHTML=h+"</div>"+(hl?`<details class="acc" id="suLinked" style="margin-top:26px"${suLinkOpen?" open":""}><summary>Gekoppelte Maße</summary><p class="note info" style="margin-top:0">Kommen aus dem gewählten Teil. Eingabefelder erscheinen nur, wenn beim Teil kein Maß hinterlegt ist.</p><div class="su"><span></span><b>Ist-Zustand</b><b>Optimiert</b>${hl}</div></details>`:"")+dls;
+  box.innerHTML=h+"</div>"+(hl?`<details class="acc" id="suLinked" style="margin-top:26px"${suLinkOpen?" open":""}><summary>Gekoppelte Maße</summary><p class="note info" style="margin-top:0">Werden beim Wählen des Teils automatisch ausgefüllt und bleiben änderbar. Welche Maße hier stehen, legst du im Admin unter „Felder je Tab“ (Spalte „Gekoppelt“) fest.</p><div class="su"><span></span><b>Ist-Zustand</b><b>Optimiert</b>${hl}</div></details>`:"")+dls;
   { const d=document.getElementById("suLinked"); if(d) d.ontoggle=()=>{ suLinkOpen=d.open; }; }
   restoreFocus(box,"su",fk);
   if(!box._tabCol){ box._tabCol=true;
