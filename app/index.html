@@ -1753,6 +1753,8 @@ function bikeSVG(v,g,c){
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const yT=g.padBase?g.padBase.y:g.pad.y-14, sw=padSpWOf(c), x0=b.x-sw/2, x1=b.x+sw/2;
       s+=`<polygon points="${P({x:x0,y:b.y+4})} ${P({x:x0,y:yT})} ${P({x:x1,y:yT})} ${P({x:x1,y:b.y+4})}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
+      if(g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6){ const yE=x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x, e0=yE(x0), e1=yE(x1);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
+        if(Math.max(e0,e1)>yT+0.5) s+=`<polygon points="${P({x:x0,y:yT})} ${P({x:x1,y:yT})} ${P({x:x1,y:Math.max(yT,e1)})} ${P({x:x0,y:Math.max(yT,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
     s+=aeroTopSVG(g,c);
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
