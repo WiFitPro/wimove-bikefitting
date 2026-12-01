@@ -1465,7 +1465,9 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   const TABS=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","PDF"]];
   const inp=(id,f,v,ph,w,t)=>`<input class="bfi" data-fld="${esc(id)}|${f}" value="${v===undefined||v===null?"":esc(String(v))}" placeholder="${ph===undefined||ph===null?"":esc(String(ph))}"${t?' inputmode="decimal"':""} style="width:${w}px;max-width:${w}px">`;
   let h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste.</p>
-    <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:6px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
+    <div class="suh" style="font-size:14px">Tabs anzeigen</div><div class="fldTab" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td></tr>`; }).join("")}</tbody></table></div>
+    <div class="suh" style="font-size:14px">Felder</div>
+    <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:10px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
   for(const [title,ns,rows] of G){ if(!rows.length) continue;
     const ord=rows.map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {r,o:od!==undefined?od:i,i}; }).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.r);
     h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th><th title="sichtbar in WiFitPro">Pro</th><th title="sichtbar in WiFitBasic">Basic</th><th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3])?"<th>Min</th><th>Max</th><th>Schritt</th><th>Start</th>":""}</tr></thead><tbody>`;
@@ -1476,7 +1478,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
     h+=`</tbody></table></div>`; }
   if(XF_TABS[ADM_FLD_TAB]){ const secs=ADM_FLD_TAB==="setup"?XF_SUSEC:ADM_FLD_TAB==="befund"?XF_BFSEC.map(x=>x[1]):[];
-    h+=`<div class="suh" style="font-size:14px">Feld hinzufügen</div><div class="bfg" style="max-width:640px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
+    h+=`<div class="suh" style="font-size:14px;margin-top:22px">Feld hinzufügen</div><div class="bfg" style="max-width:640px;margin-top:12px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
       <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
       <label for="xfU">Einheit bzw. Auswahl (mit Komma trennen)</label><input class="bfi" id="xfU" placeholder="z. B. mm  –  oder: ja, nein" style="grid-column:2/4">
       ${secs.length?`<label for="xfS">Abschnitt</label><select class="bfi" id="xfS" style="grid-column:2/4">${secs.map((x,i)=>`<option${i===secs.length-1&&ADM_FLD_TAB==="setup"?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}
@@ -1493,6 +1495,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   box.querySelectorAll("[data-fld]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fld.split("|"), raw=el.value.trim();
     let v=raw; if(["min","max","step","def"].includes(f)){ if(raw===""){ v=""; } else { const x=num(raw); if(!isFinite(x)){ el.value=""; return; } v=x; } }
     fldStore(bt,id,{[f]:v}); });
+  box.querySelectorAll("[data-fldshow]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldshow,{showB:el.checked}); });
   box.querySelectorAll("[data-fldvis]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fldvis.split("|"); fldStore(bt,id,{[f]:!el.checked}); });
   box.querySelectorAll("[data-fldmv]").forEach(b=>b.onclick=()=>{ const [id,dirS,title]=b.dataset.fldmv.split("|"), gr=G.find(x=>x[0]===title); if(!gr) return; const ns=gr[1];
     const ord=gr[2].map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {k:ns+":"+r[0],o:od!==undefined?od:i,i}; }).sort((a,c)=>a.o-c.o||a.i-c.i).map(x=>x.k);
@@ -2264,7 +2267,11 @@ function calc(){
   const kops={knee:k3.knee,pedal:k3.pedal,dx:k3.knee.x-k3.pedal.x};
   return {c,B,g,R,J,cyc,kops};
 }
-function render(full=true){ try{ renderXF(); }catch(e){}
+const TAB_OPT=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","PDF"],["data","Daten"]];
+/* Tabs je Radart in WiFitPro/WiFitBasic ausblenden (Admin „Felder je Tab“) */
+function tabsApply(){ let cur=false; document.querySelectorAll(".tab[data-tab]").forEach(b=>{ const t=b.dataset.tab, o=fldOv("tab",t), h=t!=="admin"&&(S.basic&&b.classList.contains("basicOff")?!(o&&o.showB):fldHid(o)); b.classList.toggle("fldHide",h); if(h&&b.getAttribute("aria-selected")==="true") cur=true; });
+  if(cur){ const nx=[...document.querySelectorAll(".tab[data-tab]")].find(t=>getComputedStyle(t).display!=="none"); if(nx) showTab(nx.dataset.tab); } }
+function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
   if(S.tab==="bike"&&sizeFitCache.key&&sizeFitCache.key!==sizeFitKey()) updateSizeFit();   // Empfehlung nach Änderungen an Person oder Bauteilen aktualisieren
   cur=calc(); const {c,B,g,R,J}=cur;
   const cgs=cmpGhosts(c);
@@ -3318,7 +3325,7 @@ function markBasic(){
   const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
   adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest("section"),$("loadBtnT"));   // Laden aus Set-up / Excel und Bauteile anpassen
-  document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>adv.push(t));
+  document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>t.classList.add("basicOff"));   // in WiFitBasic standardmäßig aus; im Admin einschaltbar (tabsApply)
   /* Tab „Daten“ in WiFitBasic nur mit Konto (Passwort, Abmelden) und – für Admins – Benutzerverwaltung */
   $("exportBtn").closest("details,section").classList.add("adv");
   adv.forEach(e=>e&&e.classList.add("adv"));
@@ -3380,7 +3387,7 @@ function applyBasic(){ try{ placeGeo(); }catch(e){}
   /* Vorschlag vergleichen: Ist- und optimierte Position nur in WiFitPro */
   { const sc=$("sugCmp"); [...sc.options].forEach(o=>{ if(o.value==="ist"||o.value==="opt"){ o.hidden=on; o.disabled=on; } });
     if(on&&(S.sugCmp==="ist"||S.sugCmp==="opt")){ S.sugCmp="now"; sc.value="now"; sugCache.key=""; render(); } }
-  try{ syncComp(); syncFrame(); syncPerson(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); renderSetup(); renderBefund(); }catch(e){}   /* Felder je nach WiFitPro/WiFitBasic ein-/ausblenden (Admin) */
+  try{ syncComp(); syncFrame(); syncPerson(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); renderSetup(); renderBefund(); tabsApply(); }catch(e){}   /* Felder und Tabs je nach WiFitPro/WiFitBasic ein-/ausblenden (Admin) */
   renderPdfTab(); renderNext();
 }
 const proAllowed=()=>!(window.WF&&WF.canPro===false);   /* Freigabe je Konto: WiFitPro oder nur WiFitBasic */
