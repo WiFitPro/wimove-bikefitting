@@ -839,7 +839,7 @@ const COMP = [
   {key:"padStack", label:"Spacer unter den Armpads", info:"nur die Spacer zwischen Halterung und Armschale", g:"Cockpit", min:0,max:200,step:5,def:70, bars:["aero"]},
   {key:"shellThick", label:"Aufbauhöhe der Armschale", info:"Unterseite bis Oberseite der Schale, auf der das Polster liegt", g:"Cockpit", min:0,max:40,step:0.5,def:1, bars:["aero"]},
   {key:"padThick", label:"Polsterdicke der Armpads", info:"auf dem Polster liegt das Olecranon – Bezugspunkt der Armpad-Position", g:"Cockpit", min:0,max:40,step:1,def:15, bars:["aero"]},
-  {key:"padReach", label:"Armpad-Hinterkante vor (+) / hinter (−) Spacer-Hinterkante", g:"Cockpit", min:-60,max:60,step:5,def:0, bars:["aero"]},
+  {key:"padReach", label:"Versatz der Armschalen zur Spacer-Hinterkante", info:"+ nach vorn, − nach hinten entlang der Extension (0 = bündig mit der Spacer-Hinterkante, ohne Neigung)", g:"Cockpit", min:-60,max:60,step:5,def:0, bars:["aero"]},
   {key:"extAngle", label:"Extensions-Winkel (Anstieg nach vorn)", g:"Cockpit", unit:"°", min:-5,max:45,step:1,def:10, bars:["aero"]},
   {key:"extLen", label:"Extensions-Länge ab Armpad", info:"gemessen ab der hinteren Kante der Armschale, an der der Ellbogen liegt, bis zum Ende der Extension", g:"Cockpit", min:200,max:450,step:5,def:340, bars:["aero"]},
   {key:"padGap", label:"Abstand der Armschalen", info:"gemessen zwischen den Innenkanten der Armschalen; Vorschlag nach Schulterbreite und Fahrstil", g:"Cockpit", min:0,max:300,step:5,def:150, bars:["aero"]},
@@ -1477,7 +1477,7 @@ function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, b
     G.push(["Segmente","p",PERS.filter(d=>d.g==="Segmente").map(d=>[d.key,d.label,d.info||"",num(d)])]);
     G.push(["Haltung","p",["backAngle","shoulderT","elbowT"].map(k=>{ const p=P(k); return [k,p.label,p.info||"",num(p)]; })]); }
   if(tab==="bike"){ let seg=null; for(const p of PARAMS){ if(p.key==="wheel") continue; if(!seg||(p.g&&p.g!==seg[0])){ seg=[p.g||"Rahmen","f",[]]; G.push(seg); } seg[2].push([p.key,p.label,p.info||"",num(p)]); } }
-  if(tab==="comp"){ const skip=["saddleH","setback","saddleY","gripX","gripY","pad","padReach"]; let seg=null;
+  if(tab==="comp"){ const skip=["saddleH","setback","saddleY","gripX","gripY","pad"]; let seg=null;
     for(const p of COMP){ if(skip.includes(p.key)) continue; const gg=p.g||"Weitere"; if(!seg||seg[0]!==gg){ seg=G.find(x=>x[0]===gg)||null; if(!seg){ seg=[gg,"c",[]]; G.push(seg); } } seg[2].push([p.key,p.label,p.info||"",num(p,true)]); } }
   if(tab==="fit"){ G.push(["Sattelposition","c",["saddleH","setback","saddleY"].map(k=>{ const p=COMP.find(x=>x.key===k); return [k,p.label,p.info||"",num(p,true)]; })]);
     G.push(["Griff- / Armpad-Position","c",["gripX","gripY"].map(k=>{ const p=COMP.find(x=>x.key===k); return [k,p.label,p.info||"",num(p)]; })]); }
@@ -2558,7 +2558,7 @@ function initControls(){
       if(!updateSelPart(p.key,S.comp[p.key])) clearSelFor(p.key); syncComp(); render(); save(); };
   const cTag=p=>{ const o=S.compBase?compGet(S.compBase,p.key):NaN, v=compGet(S.comp,p.key); return isFinite(o)&&Math.abs(o-v)>0.05?["geändert",true]:[S.compBaseName||"Standard",false]; };
   const EXTRA=["stemHeight","barReach","leverReach","pedalStack","sole"];   // Polsterdicke kommt nur aus der Excel
-  syncCompFields=makeControls("compParams","c",COMP.filter(p=>!["saddleH","setback","saddleY","gripX","gripY","cleat","pad","stemAngle","padReach",...EXTRA].includes(p.key)),cGet,cSet,cTag);   // Sattelposition nur im Tab „Sitzposition“
+  syncCompFields=makeControls("compParams","c",COMP.filter(p=>!["saddleH","setback","saddleY","gripX","gripY","cleat","pad","stemAngle",...EXTRA].includes(p.key)),cGet,cSet,cTag);   // Sattelposition nur im Tab „Sitzposition“
   { const cp=$("compParams"), ww=$("wheelWrap"); if(cp&&ww){ const hs=[...cp.querySelectorAll("h3")], ia=hs.findIndex(h=>h.textContent.trim()==="Antrieb"), nx=ia>=0?hs[ia+1]:null; if(nx) cp.insertBefore(ww,nx); else cp.appendChild(ww); } }   /* Laufradgröße unterhalb von „Antrieb“ */
   syncCompExtra=makeControls("compExtra","c",COMP.filter(p=>EXTRA.includes(p.key)).map(p=>Object.assign(Object.create(p),{g:""})),cGet,cSet,cTag);
   syncCleat=makeControls("pCleat","c",COMP.filter(p=>p.key==="cleat").map(p=>Object.assign(Object.create(p),{g:""})),cGet,cSet,cTag);
