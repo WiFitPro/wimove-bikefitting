@@ -1836,11 +1836,13 @@ function bikeSVG(v,g,c){
       const yT=g.postTop.y+hw+4, onY=(p0,d)=>Math.abs(d.y)<1e-6?p0:add(p0,mul(d,(yT-p0.y)/d.y));
       const fT=onY(b1w,unit(sub(add(g.postTop,mul(pn,hw+fw)),b1w))), rT=onY(b2,unit(sub(add(g.postTop,mul(pn,-hw)),b2)));
       const rr=5, uF=unit(sub(fT,b1w)), uR=unit(sub(rT,b2)), uX=unit(sub(rT,fT));   /* nur oben gerundet; unten exakt auf dem Rahmen, keine Kante über die Rohrkanten */
-      s+=`<path d="M${P(b1w)} L${P(sub(fT,mul(uF,rr)))} Q${P(fT)} ${P(add(fT,mul(uX,rr)))} L${P(sub(rT,mul(uX,rr)))} Q${P(rT)} ${P(sub(rT,mul(uR,rr)))} L${P(b2)} Z" fill="${Pt}"/>`; }
+      if(g.railShift>8){ /* Sattel vor der Stützenachse: Stützenkopf nach vorn, aus einem Stück mit der Stütze */
+        const hx=Math.max(fT.x+12,g.seat.x+18), hh=18, fe=add(b1w,mul(uF,(yT-hh-22-b1w.y)/(Math.abs(uF.y)>1e-6?uF.y:1)));
+        s+=`<path d="M${P(b1w)} L${P(fe)} Q${P({x:fe.x+4,y:yT-hh})} ${P({x:fe.x+22,y:yT-hh})} L${P({x:hx-rr,y:yT-hh})} Q${P({x:hx,y:yT-hh})} ${P({x:hx,y:yT-hh+rr})} L${P({x:hx,y:yT-rr})} Q${P({x:hx,y:yT})} ${P({x:hx-rr,y:yT})} L${P(sub(rT,mul(uX,rr)))} Q${P(rT)} ${P(sub(rT,mul(uR,rr)))} L${P(b2)} Z" fill="${Pt}"/>`; }
+      else s+=`<path d="M${P(b1w)} L${P(sub(fT,mul(uF,rr)))} Q${P(fT)} ${P(add(fT,mul(uX,rr)))} L${P(sub(rT,mul(uX,rr)))} Q${P(rT)} ${P(sub(rT,mul(uR,rr)))} L${P(b2)} Z" fill="${Pt}"/>`; }
     else s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt); }   /* oben ein durchgehender, abgerundeter Abschluss */   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
-  if(tri&&g.railShift>8) s+=line(g.postTop,{x:sp.x+10,y:sp.y-36},18,Pt)+line({x:sp.x-22,y:sp.y-30},{x:sp.x+22,y:sp.y-30},10,Pt);   /* Triathlon: nach vorn versetzter Stützenkopf bis unter den Sattel */
-  else s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
+  if(!(tri&&g.railShift>8)) s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);   /* Triathlon mit Versatz: Kopf ist Teil der Stütze */
   if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
   else s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
   return s;
