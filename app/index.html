@@ -1545,7 +1545,7 @@ function bottleSVG(g){
 
 /* Extensions und Armschalen (Triathlon) – auch über der Person gezeichnet, damit sie sichtbar bleiben */
 function aeroTopSVG(g,c){ if(!g.pad||!g.ext0||!g.extD) return ""; const Pt="var(--parts)"; let s="";
-    const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-eo));   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen (Bezugspunkt Armpad) */
+    const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-eo-34*Math.cos(40*Math.PI/180)));   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen bis zur Spitze (inkl. Endbogen): bei Länge = Unterarm bis Griffpunkt liegt der Bogen in der Hand */
   s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
   { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
     const up=pn.y<0?mul(pn,-1):pn, rise=Math.max(0,shellOf(c)-1), L0=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y)), L=(x,y)=>L0(x,y+rise);   /* Aufbauhöhe der Schale als Sockel unter der Schale: Schale samt Polster sitzt höher, der Arm bleibt in der Schale */
