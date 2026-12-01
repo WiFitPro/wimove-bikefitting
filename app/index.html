@@ -891,11 +891,11 @@ const COLOR_T={road:16,gravel:16,tri:16,mtb:16};   /* Standard-Rahmenfarbe je Ra
 const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
 const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
-const CFG_BT=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack"];   // Startwerte der Bauteile: je Radart
+const CFG_BT=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","postFwd","postBack"];   // Startwerte der Bauteile: je Radart
 const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v=T[k]; return v!==undefined&&v!==null&&v!==""&&isFinite(+v)?+v:undefined; }catch(e){ return undefined; } };
-function cfgV(k,bt){ if(CFG_BT.includes(k)){ const t=cfgBT(k,bt); if(t!==undefined) return t; } const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
+function cfgV(k,bt){ if(CFG_BT.includes(k)){ const t=cfgBT(k,bt); if(t!==undefined) return t; if(k==="postFwd"&&(bt||btype())==="tri") return 70; }   /* Triathlon: moderne Stützen erlauben bis +70 mm */ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
 function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?o:t; }
 const CFG_ACUTE=new Set();   /* Grundeinstellungen, die seit dem letzten Speichern als Standard geändert wurden */
@@ -911,7 +911,7 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   try{ fldDefApply(); }catch(e){}
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
-function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
+function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
   const abt=admBt();
   const num=(k,l,u,st,expl)=>`<label for="cfg_${k}">${esc(l)}${expl?ib(expl):""}</label><div class="fitmIn"><input class="bfi" type="number" step="${st}" id="cfg_${k}" data-cfg="${k}"${CFG_BT.includes(k)?` data-cfgbt="${abt}"`:""} value="${cfgV(k,CFG_BT.includes(k)?abt:undefined)}" style="max-width:90px"><span class="note" style="margin:0">${u}</span><small class="src edit" data-cfgtag="${k}"></small></div>`;
   const shoes=(((typeof FIT!=="undefined"&&FIT&&FIT.lists)||{}).shoes||[]);
@@ -926,7 +926,7 @@ function renderCfg(){ const box=document.getElementById("admCfgBox"); if(!box) r
     <div class="row"><input class="bfi" id="cfgTipQ" placeholder="Suchen …" style="max-width:260px"><button class="btn ghost small" type="button" id="cfgTipLoad">Info-Texte anzeigen</button></div><div id="cfgTips"></div>
     `:`<div class="fitmGrid"><div class="suh">Startwerte der Bauteile – ${esc(BTYPES[abt])}${ib("Je Radart eigene Werte. Die Radart wählst du oben im Admin-Tab.")}</div>
       ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
-      ${num("spacer0","Spacer unter dem Vorbau beim Start","mm",5,"Rennrad; Gravel/MTB nach Sitzposition (Bewertungsmodell → Vorlieben je Sitzposition), Triathlon 0")}${num("cap0","Steuersatzkappe","mm",1)}
+      ${num("spacer0","Spacer unter dem Vorbau beim Start","mm",5,"Rennrad; Gravel/MTB nach Sitzposition (Bewertungsmodell → Vorlieben je Sitzposition), Triathlon 0")}${num("cap0","Steuersatzkappe","mm",1)}${num("postFwd","Sattelstütze: Sattel vor der Stützenachse bis","mm",5,"so weit kann der Sattel mit den üblichen Stützen dieser Radart vor der Sitzrohr-Achse sitzen (Triathlon: nach vorn versetzte Stütze, meist bis +70 mm) – darüber erscheint ein Hinweis")}${num("postBack","Sattelstütze: Sattel hinter der Stützenachse bis","mm",5,"so weit kann der Sattel mit den üblichen Stützen hinter der Sitzrohr-Achse sitzen (Versatzstütze) – darüber erscheint ein Hinweis")}
       ${num("stemLen0","Vorbaulänge beim Start","mm",5,"Rennrad; andere Radarten nach Sitzposition")}${num("stemH0","Vorbauhöhe (Klemmung) ohne gewählten Vorbau","mm",1)}${num("hose0","Polsterdicke Hose","mm",1)}
       ${abt==="tri"?"":num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)+num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
@@ -1835,7 +1835,8 @@ function bikeSVG(v,g,c){
       s+=`<path d="M${P(b1w)} L${P(sub(fT,mul(uF,rr)))} Q${P(fT)} ${P(add(fT,mul(uX,rr)))} L${P(sub(rT,mul(uX,rr)))} Q${P(rT)} ${P(sub(rT,mul(uR,rr)))} L${P(b2)} Z" fill="${Pt}"/>`; }
     else s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt); }   /* oben ein durchgehender, abgerundeter Abschluss */   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
-  s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
+  if(tri&&g.railShift>8) s+=line(g.postTop,{x:sp.x+10,y:sp.y-36},18,Pt)+line({x:sp.x-22,y:sp.y-30},{x:sp.x+22,y:sp.y-30},10,Pt);   /* Triathlon: nach vorn versetzter Stützenkopf bis unter den Sattel */
+  else s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);
   if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
   else s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
   return s;
@@ -2276,7 +2277,7 @@ function renderSug(){
     /* im Text bleiben nur Warnungen */
     $("sugParts").innerHTML=[ca&&!ca.ok?`Kurbel ${String(ca.L).replace(".",",")} mm: <span class="bad">Hüfte oben ${String(Math.floor(ca.hip*10)/10).replace(".",",")}° unter dem Mindestwert (${ca.hipT}°), kürzere Kurbel prüfen</span>.`:"",
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen – Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
-      Math.abs(rs)>35?`<span class="bad">Mit dem Sitzwinkel dieses Rahmens liegt der Sattel ${Math.round(Math.abs(rs))} mm ${rs<0?"hinter":"vor"} der Stützenachse – nur mit ${rs<0?"Versatzstütze (Setback)":"nach vorn versetzter Stütze oder einem Rahmen mit steilerem Sitzwinkel"} möglich.</span>`:""].filter(Boolean).join("<br>"); }
+      (rs>cfgV("postFwd")||-rs>cfgV("postBack"))?`<span class="bad">Mit dem Sitzwinkel dieses Rahmens liegt der Sattel ${Math.round(Math.abs(rs))} mm ${rs<0?"hinter":"vor"} der Stützenachse – mehr als mit üblichen Stützen möglich (bis ${rs<0?cfgV("postBack"):cfgV("postFwd")} mm, Admin); ${rs<0?"Versatzstütze mit mehr Setback":"Stütze mit mehr Versatz nach vorn oder ein Rahmen mit steilerem Sitzwinkel"} nötig.</span>`:""].filter(Boolean).join("<br>"); }
 }
 const sugInfoBase=()=>{ const bt=btype(), r=stemRange(bt), f=x=>String(x).replace(".",","); if(S.bar==="aero") return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Spacer unter den Armpads ${f(cfgV("padMin"))}–${f(cfgV("padMax"))} mm in ${f(cfgV("padStep"))}-mm-Schritten, Armschale ±60 mm verschiebbar, Extensions-Winkel ${f(cfgV("extMin"))}–${f(cfgV("extMax"))}°; die Spacer unter dem Vorbau bleiben beim Startwert. Der Sattel liegt auf der Idealposition; die Armauflage weicht je nach Stack und Reach des Rads von der Idealposition ab.`; return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten ${f(r[0])}–${f(r[1])} mm in ${f(stemStep(bt))}-mm-Stufen, Spacer in ${f(spStep(bt))}-mm-Schritten bis ${f(spMax())} mm, handelsübliche Vorbauwinkel.`+SUG_INFO_REST; };
 const SUG_INFO_REST=" Der Sattel liegt auf der Idealposition; der Griff weicht je nach Stack und Reach des Rads von der Idealposition ab.";
@@ -2404,7 +2405,7 @@ function renderFit(){
   if(cyc.over>1) w.push(`Das Bein reicht unten nicht ganz bis zum Pedal (${mm(cyc.over)} mm zu kurz) – der Sattel steht für diese Beinlänge zu hoch.`);
   if(R.armOver>1) w.push(`Die Griffe liegen ${mm(R.armOver)} mm außerhalb der Armlänge – Lenker näher oder Rückenwinkel flacher.`);
   if(R.autoFail) w.push("Der Rückenwinkel ließ sich aus der Griffposition nicht ermitteln; es wird der Wert des Fahrstils genutzt.");
-  if(Math.abs(g.railShift)>35) w.push(`Der Sattel sitzt ${mm(Math.abs(g.railShift))} mm ${g.railShift<0?"hinter":"vor"} der Sattelstützen-Achse. Mit geraden Stützen sind meist nur etwa ±30 mm über die Sattelstreben möglich – ggf. Stütze mit Versatz nötig.`);
+  if(g.railShift>cfgV("postFwd")||-g.railShift>cfgV("postBack")) w.push(`Der Sattel sitzt ${mm(Math.abs(g.railShift))} mm ${g.railShift<0?"hinter":"vor"} der Sattelstützen-Achse – mehr als mit den üblichen Stützen dieser Radart möglich (bis ${g.railShift<0?cfgV("postBack"):cfgV("postFwd")} mm, Admin).`);
   document.getElementById("fitWarn").innerHTML=w.map(x=>`<p class="warn">${esc(x)}</p>`).join("");
   renderSug();
 }
@@ -2854,7 +2855,7 @@ const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: st
 /* Jede Radart hat ihre eigenen Modellwerte (Schlüssel „radart__wert“); solange nicht eigens gesetzt, gilt der frühere gemeinsame Wert */
 const FITM_TYPED=new Set(FITM_DEF.filter(x=>x[1][0]!=="_"&&x[1]!=="Farben"&&!/^Disziplin/.test(x[1])).map(x=>x[0]));
 const fitmKeyT=(bt,k)=>FITM_TYPED.has(k)?bt+"__"+k:k;
-const FITM_DEF_T={sugStemA:STEM_ANGLE_T,sugStemMin:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[0]])),sugStemMax:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[1]])),sugSpMax:{road:50,gravel:50,tri:0,mtb:50},sbMin:{road:-50,gravel:-50,tri:-15,mtb:-50},sbMax:{road:50,gravel:50,tri:50,mtb:50}};   // App-Grundwerte je Radart
+const FITM_DEF_T={sugStemA:STEM_ANGLE_T,sugStemMin:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[0]])),sugStemMax:Object.fromEntries(Object.entries(STEM_RANGE_T).map(([b,r])=>[b,r[1]])),sugSpMax:{road:50,gravel:50,tri:0,mtb:50},sbMin:{road:-50,gravel:-50,tri:-15,mtb:-50},sbMax:{road:50,gravel:50,tri:70,mtb:50}};   // App-Grundwerte je Radart
 const fitmDefT=(bt,k)=>{ const t=FITM_DEF_T[k]; if(t&&isFinite(t[bt])) return t[bt]; const x=FITM_DEF.find(e=>e[0]===k); return x?x[4]:NaN; };
 function fitmOf(bt,k){ const o=S.fitOv||{}, d=(S.modelStd&&S.modelStd.fitModel)||{}, def=fitmDefT(bt,k), t=fitmKeyT(bt,k);
   return isFinite(o[t])?o[t]:isFinite(d[t])?d[t]:isFinite(o[k])?o[k]:isFinite(d[k])?d[k]:def; }
@@ -3178,7 +3179,8 @@ function tick(now){
 const $=id=>document.getElementById(id);
 /* Aufteilung Darstellung / Eingabe je Tab (Anteil der Eingabe): Befund, Bike Set Up, Person 30/70 – ab Rad 60/40 – PDF, Daten 40/60 */
 const TAB_SPLIT={befund:0.6,setup:0.6,person:0.6,bike:0.4,comp:0.4,fit:0.4,pdf:0.6,data:0.6};
-function showTab(t){ S.tab=t; document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t)); document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="tab-"+t);
+let ADM_RENDER_BT=null;
+function showTab(t){ S.tab=t; if(t==="admin"&&ADM_RENDER_BT!==admBt()){ try{ renderCfg(); }catch(e){} }   /* Admin-Werte der aktuellen Radart neu anzeigen */ document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t)); document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="tab-"+t);
   if(window.setPanelShare&&TAB_SPLIT[t]) window.setPanelShare(TAB_SPLIT[t]);
   if(t==="bike"){ try{ if(sizeFitCache.key!==sizeFitKey()) updateSizeFit(); if(cmpSlots().some(x=>x.b)) fillCmp(); }catch(e){} }   /* Größenempfehlung nach Änderungen an Person, Fahrstil oder Bauteilen neu rechnen */
   save(); }
