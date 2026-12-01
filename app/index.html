@@ -2790,6 +2790,9 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["softBack","Feinabstimmung","Rückenwinkel: 1 Punkt je","°",5,0.5,"Abweichung vom Ziel"],
   ["expoTarget","Feinabstimmung","Typischer Stützenauszug","% der Sattelhöhe",26,1,"Bezug für die Feinabstimmung"],
   ["softExpo","Feinabstimmung","Stützenauszug: 1 Punkt je","mm",150,5,"Abstand zum typischen Auszug"],
+  ["hMin","Körpergröße","Größenraster: Körpergröße von","cm",150,1,"die Körpergrößen von–bis werden in so viele gleich große Abschnitte geteilt, wie das Modell Größen hat (kleinste Größe = kleinster Abschnitt)"],
+  ["hMax","Körpergröße","Größenraster: Körpergröße bis","cm",200,1,""],
+  ["hPer","Körpergröße","Größe außerhalb des eigenen Abschnitts: 1 Punkt je","cm",5,0.5,"Abstand der Körpergröße zum Abschnitt dieser Rahmengröße; 0 = aus"],
   ["barFacRoad","_alt","Rennrad/Gravel: Faktor × Schulterbreite","",0.945,0.005,"Lenkerbreite (Mitte–Mitte) = Schulterbreite × Faktor, gerundet auf 20 mm"],
   ["barFacTri","_alt","Triathlon: Faktor × Schulterbreite","",1,0.005,"Basislenker = Schulterbreite × Faktor, gerundet auf 20 mm"],
   ["barFacMtb","_alt","MTB: Faktor × Körpergröße","",0.42,0.005,"Lenkerbreite = Körpergröße × Faktor, gerundet auf 20 mm"],
@@ -2930,6 +2933,11 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
     S.modelStdAt=Date.now(); applyFitModel(); fitModelChanged(); renderFitModel();
     factorySave().then(ok=>{ $(pf+"Note").textContent=ok?"App-Grundwerte wiederhergestellt (auch als Werkseinstellung).":"App-Grundwerte wiederhergestellt (in diesem Browser)."; }); };
 }
+/* Rahmengröße nach Körpergröße: Körpergrößen hMin–hMax in so viele Abschnitte wie das Modell Größen hat */
+function sizeHeightPts(bike){ try{ const M=FITM, h=(S.person||{}).height/10; if(!(h>0)||!(M.hPer>0)) return 0;
+  const L=sizesOf(bike.b,bike.m).filter(x=>x.hasData), n=L.length; if(n<2) return 0;
+  const i=L.findIndex(x=>x.s===bike.s); if(i<0) return 0; const w=(M.hMax-M.hMin)/n, lo=M.hMin+i*w, hi=lo+w;
+  return (i>0?Math.max(0,lo-h):0)/M.hPer+(i<n-1?Math.max(0,h-hi):0)/M.hPer; }catch(e){ return 0; } }
 function sizeFitFor(bike){   // Vorschlag für diese Größe; Bewertung nach Vorbau, Spacer, Sattelversatz zur Stütze und Haltung
   const keepV=vals, keepC=sugCache;
   try{
@@ -2952,7 +2960,7 @@ function sizeFitFor(bike){   // Vorschlag für diese Größe; Bewertung nach Vor
       const SR2=stemRange("tri"); pt+=Math.max(0,SR2[0]-p.stemLen,p.stemLen-SR2[1])/10;
       const soft=(isFinite(ps)?Math.abs(ps-(pMin+pMax)/2)/M.softTriPad:0)+Math.abs(px)/M.softTriPx
         +(isFinite(r.back)&&isFinite(r.backTarget)?Math.abs(r.back-r.backTarget)/M.softBack:0)+(isFinite(expo)?Math.abs(expo-M.expoTarget/100*r.sh)/M.softExpo:0);
-      return {pen:pt,score:pt+soft,stem:p.stemLen,spacer:p.spacer,setback:Math.round(fwd),expo:isFinite(expo)?Math.round(expo):null,pad:ps,padX:px,tri:true};
+      const hp=sizeHeightPts(bike); return {pen:pt,score:pt+soft+hp,hpts:hp,stem:p.stemLen,spacer:p.spacer,setback:Math.round(fwd),expo:isFinite(expo)?Math.round(expo):null,pad:ps,padX:px,tri:true};
     }
     let pen=(isFinite(r.cost)?0:9)
       +Math.max(0,Math.abs(p.stemLen-SI)-M.stemTol)/M.stemPer
@@ -2964,7 +2972,7 @@ function sizeFitFor(bike){   // Vorschlag für diese Größe; Bewertung nach Vor
     pen+=isFinite(r.saRef)&&p.stemAngle!==r.saRef?Math.abs(p.stemAngle-r.saRef)/M.anglePer:0;   // Größe nicht durch einen steileren Vorbau „schönrechnen“
     const soft=Math.abs(p.stemLen-SI)/M.softStem+Math.abs(p.spacer-spacerIdeal())/M.softSpacer
       +(isFinite(r.back)&&isFinite(r.backTarget)?Math.abs(r.back-r.backTarget)/M.softBack:0)+(isFinite(expo)?Math.abs(expo-M.expoTarget/100*r.sh)/M.softExpo:0);
-    return {pen,score:pen+soft,stem:p.stemLen,spacer:p.spacer,setback:Math.round(-dev),expo:isFinite(expo)?Math.round(expo):null};
+    const hp=sizeHeightPts(bike); return {pen,score:pen+soft+hp,hpts:hp,stem:p.stemLen,spacer:p.spacer,setback:Math.round(-dev),expo:isFinite(expo)?Math.round(expo):null};
   }catch(e){ return {pen:99,score:99}; }
   finally{ vals=keepV; sugCache=keepC; }
 }
