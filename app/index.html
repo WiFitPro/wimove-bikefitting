@@ -4271,6 +4271,7 @@ function renderPainPicker(){
 
 /* ================= Bike Set Up direkt in der App ================= */
 const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>isFinite(p[k]));
+const suLab=(k,l)=>k==="barWidth"&&S.bar==="aero"?"Lenkerbreite Basebar":l;   // Triathlon: Breite des Basislenkers
 const SU_ROWS=[
   ["h","Position (mm ab Tretlager)"],
   ["pos","sx","Sattelposition X"],["pos","sy","Sattelposition Y"],["pos","gx","Griffposition X"],["pos","gy","Griffposition Y"],
@@ -4412,7 +4413,7 @@ function renderSetup(){
         h+=`<span>${lab}</span><span class="suv">${f(a[k])}</span><span class="suv">${f(o[k])}</span>`;
       continue;
     }
-    const [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r;
+    let [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r; lab=suLab(k,lab);
     const rowStart=h.length, rowLinked=g==="c"&&!!SU_LINK[k];
     const SU_DESC={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
     h+=`<span>${lab}${SU_DESC[k]&&g==="c"?`<small>${SU_DESC[k]}</small>`:""}</span>`;
@@ -5701,7 +5702,7 @@ async function makePdf(){
     cmp("Reach / Stack (Rahmen)",`${mm(ca.reach)} / ${mm(ca.stack)}`,`${mm(cOpt.reach)} / ${mm(cOpt.stack)}`);
     H2("Komponenten");
     const PDF_SKIP=["barReach","stemHeight","sole","leverReach","pedalStack"];   // gekoppelte Maße der Teile nicht im Bericht
-    for(const r of SU_ROWS) if(r[0]==="c"&&!PDF_SKIP.includes(r[1])&&barRowOn(r[1])){ const a=fmtSu(ci[r[1]]), b=optSame(r[1],co[r[1]])?"wie Ist":(fmtSu(co[r[1]])||"wie Ist"); if(!a&&b==="wie Ist") continue; cmp(r[2],a||"-",b); }
+    for(const r of SU_ROWS) if(r[0]==="c"&&!PDF_SKIP.includes(r[1])&&barRowOn(r[1])){ const a=fmtSu(ci[r[1]]), b=optSame(r[1],co[r[1]])?"wie Ist":(fmtSu(co[r[1]])||"wie Ist"); if(!a&&b==="wie Ist") continue; cmp(suLab(r[1],r[2]),a||"-",b); }
   }
 
   if(pdfOn("bikedims")){
