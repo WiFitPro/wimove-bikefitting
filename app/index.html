@@ -4473,6 +4473,7 @@ function renderPainPicker(){
 const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>typeof p[k]==="number"&&Number.isFinite(p[k]))&&p.sy>0;   // leere Felder (gespeichert als null) gelten nicht als Position
 const suLab=(k,l)=>fldLabel("su",k,k==="barWidth"&&S.bar==="aero"?"Lenkerbreite Basebar":l);   // Triathlon: Breite des Basislenkers; Admin-Bezeichnung je Radart
 const SU_DESC0={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",padReach:"+ nach vorn, − nach hinten (0 = bündig mit der Spacer-Hinterkante, ohne Neigung)",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
+const suStemFixed=()=>{ try{ const U=ensureSetup(), L=FIT.lists||{}; return ["ci","co"].some(w=>{ const n=U[w]&&U[w].barName; const bar=n&&(L.bars||[]).find(x=>x.name===n); return !!(bar&&isFinite(bar.stemLen)); }); }catch(e){ return false; } };
 const suLinkRow=k=>{ const o=fldOv("su",k); return o&&o.link!==undefined?!!+o.link:!!SU_LINK[k]; };
 const suKey=r=>r[0]==="h"||r[0]==="calc"?null:r[1];
 const suRows=()=>{ const X=xfTab("setup"), base=SU_ROWS.slice(); if(X.length){ for(const d of X){ const row=["c","x_"+d.id,d.l+xfUnit(d),d.t==="sel"?"xsel":d.t==="num"?"num":"text",d];
@@ -4621,7 +4622,7 @@ function renderSetup(){
       continue;
     }
     let [g,k,lab,typ]=r.length===3?["pos",r[1],r[2],"num"]:r; lab=suLab(k,lab);
-    const rowStart=h.length, rowLinked=g==="c"&&suLinkRow(k);   // gekoppelte Maße (Admin „Felder je Tab“: Spalte „Gekoppelt“) gesammelt unter den Teilen, als änderbare Felder
+    const rowStart=h.length, rowLinked=g==="c"&&suLinkRow(k)&&!(["stemLen","stemAngle","stemHeight"].includes(k)&&!suStemFixed());   /* Vorbau-Maße nur gekoppelt, wenn der Lenker eine feste Vorbaulänge hat (integriertes Cockpit) */   // gekoppelte Maße (Admin „Felder je Tab“: Spalte „Gekoppelt“) gesammelt unter den Teilen, als änderbare Felder
     const SU_DESC=SU_DESC0;
     const xd=r[4]&&r[4].id?r[4]:null;
     if(xd) h+=`<span>${esc(lab)}${xfDesc(xd)}</span>`;   // eigenes Feld: Unterschrift oder i-Button
