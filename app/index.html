@@ -1442,10 +1442,10 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
     <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:6px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
   for(const [title,ns,rows] of G){ if(!rows.length) continue;
     const ord=rows.map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {r,o:od!==undefined?od:i,i}; }).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.r);
-    h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th><th>Sichtbar</th><th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3])?"<th>Min</th><th>Max</th><th>Schritt</th><th>Start</th>":""}</tr></thead><tbody>`;
+    h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th><th title="sichtbar in WiFitPro">Pro</th><th title="sichtbar in WiFitBasic">Basic</th><th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3])?"<th>Min</th><th>Max</th><th>Schritt</th><th>Start</th>":""}</tr></thead><tbody>`;
     ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=ns+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]);
       h+=`<tr><td style="white-space:nowrap"><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${i?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${i<ord.length-1?"":" disabled"}>↓</button></td>
-        <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar"></td>
+        <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>
         <td>${inp(id,"l",o.l,l,220)}</td><td>${inp(id,"d",o.d,d,220)}</td>`
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
     h+=`</tbody></table></div>`; }
@@ -1456,7 +1456,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   box.querySelectorAll("[data-fld]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fld.split("|"), raw=el.value.trim();
     let v=raw; if(["min","max","step","def"].includes(f)){ if(raw===""){ v=""; } else { const x=num(raw); if(!isFinite(x)){ el.value=""; return; } v=x; } }
     fldStore(bt,id,{[f]:v}); });
-  box.querySelectorAll("[data-fldvis]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldvis,{hide:!el.checked}); });
+  box.querySelectorAll("[data-fldvis]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fldvis.split("|"); fldStore(bt,id,{[f]:!el.checked}); });
   box.querySelectorAll("[data-fldmv]").forEach(b=>b.onclick=()=>{ const [id,dirS,title]=b.dataset.fldmv.split("|"), gr=G.find(x=>x[0]===title); if(!gr) return; const ns=gr[1];
     const ord=gr[2].map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {k:ns+":"+r[0],o:od!==undefined?od:i,i}; }).sort((a,c)=>a.o-c.o||a.i-c.i).map(x=>x.k);
     const i=ord.indexOf(id), j=i+(+dirS); if(i<0||j<0||j>=ord.length) return; [ord[i],ord[j]]=[ord[j],ord[i]];
@@ -2369,14 +2369,15 @@ const FLD_NS={c:"c",cc:"c",q:"c",gr:"c",f:"f",p:"p"};
 const fldAll=bt=>{ try{ return ((cfgOf().byT||{})[bt||btype()]||{}).fld||{}; }catch(e){ return {}; } };
 const fldOv=(ns,k,bt)=>ns&&k!=null?fldAll(bt)[ns+":"+k]||null:null;
 const fldNum=(o,f)=>o&&o[f]!==undefined&&o[f]!==null&&o[f]!==""&&isFinite(+o[f])?+o[f]:undefined;
-const fldHidden=(ns,k)=>{ const o=fldOv(ns,k); return !!(o&&o.hide); };
+const fldHid=o=>!!o&&!!(S.basic?o.hideB:o.hide);   // getrennt für WiFitPro (hide) und WiFitBasic (hideB)
+const fldHidden=(ns,k)=>fldHid(fldOv(ns,k));
 const fldLabel=(ns,k,l)=>{ const o=fldOv(ns,k); return o&&o.l?o.l:l; };
 const fldDesc=(ns,k,d)=>{ const o=fldOv(ns,k); return o&&typeof o.d==="string"&&o.d!==""?o.d:d; };
 /* Liste aus Zeilen: ausgeblendete weg, Bezeichnung ersetzt, innerhalb der Abschnitte (Zeilen ohne Schlüssel = Überschrift) neu sortiert */
 function fldRows(ns,list,keyOf,lblIdx){ const F=fldAll(), out=[]; let seg=[];
   const flush=()=>{ seg.sort((a,b)=>a.o-b.o||a.i-b.i); for(const x of seg) out.push(x.r); seg=[]; };
   list.forEach((r,i)=>{ const k=keyOf(r); if(k==null){ flush(); out.push(r); return; }
-    const o=F[ns+":"+k]; if(o&&o.hide) return; let r2=r;
+    const o=F[ns+":"+k]; if(fldHid(o)) return; let r2=r;
     if(o&&o.l&&lblIdx!=null){ r2=r.slice(); r2[lblIdx]=o.l; }
     const od=fldNum(o,"ord"); seg.push({r:r2,o:od!==undefined?od:i,i}); });
   flush(); return out; }
@@ -2388,7 +2389,7 @@ function fldDefApply(){ if(!FLD_DEF0){ FLD_DEF0={}; for(const p of COMP) FLD_DEF
 /* Zeilen in den Regler-Boxen: Bezeichnung, Beschreibung, Sichtbarkeit, Reihenfolge */
 function fldDecorate(box,ns,list){ if(!box||!ns) return; let anyOrd=false;
   for(const p of list){ const n=box.querySelector(`[id$="n_${CSS.escape(p.key)}"]`); const row=n&&n.closest(".param"); if(!row) continue; const o=fldOv(ns,p.key);
-    row.classList.toggle("fldHide",!!(o&&o.hide)); row.dataset.fk=p.key;
+    row.classList.toggle("fldHide",fldHid(o)); row.dataset.fk=p.key;
     const lb=row.querySelector("label.lbl"); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3){ if(lb.dataset.l0===undefined) lb.dataset.l0=lb.firstChild.textContent; if(!(p.key==="gripX"||p.key==="gripY")||(o&&o.l)) lb.firstChild.textContent=o&&o.l?o.l+" ":lb.dataset.l0; }
     let dd=lb&&lb.querySelector(".fldD"); const dt=o&&typeof o.d==="string"?o.d:"", ib=lb&&lb.querySelector(".infoBtn");
     if(ib){ if(ib.dataset.tip0===undefined) ib.dataset.tip0=ib.dataset.tip||""; const t=dt||ib.dataset.tip0; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); if(dd) dd.remove(); }   /* Beschreibung ersetzt den i-Text, wo es einen gibt */
@@ -3340,6 +3341,7 @@ function applyBasic(){ try{ placeGeo(); }catch(e){}
   /* Vorschlag vergleichen: Ist- und optimierte Position nur in WiFitPro */
   { const sc=$("sugCmp"); [...sc.options].forEach(o=>{ if(o.value==="ist"||o.value==="opt"){ o.hidden=on; o.disabled=on; } });
     if(on&&(S.sugCmp==="ist"||S.sugCmp==="opt")){ S.sugCmp="now"; sc.value="now"; sugCache.key=""; render(); } }
+  try{ syncComp(); syncFrame(); syncPerson(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); renderSetup(); renderBefund(); }catch(e){}   /* Felder je nach WiFitPro/WiFitBasic ein-/ausblenden (Admin) */
   renderPdfTab(); renderNext();
 }
 const proAllowed=()=>!(window.WF&&WF.canPro===false);   /* Freigabe je Konto: WiFitPro oder nur WiFitBasic */
