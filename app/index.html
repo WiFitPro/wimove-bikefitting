@@ -1416,6 +1416,31 @@ function thumbLen(){ const h=(S.person||{}).height, p=cfgV("thumbP"); return isF
 const XF_TABS={befund:"Befund",setup:"Bike Set Up",person:"Person",bike:"Rad",comp:"Bauteile",fit:"Sitzposition"};
 const XF_BFSEC=[["bfText","Anamnese"],["bfPain","Beschwerden"],["bfStatik","Statikbefund"],["bfDyn","Dynamischer Befund"],["bfMob","Mobilitätstests"],["bfKraft","Muskelfunktion / Krafttests"]];
 const XF_SUSEC=["Position (mm ab Tretlager)","Komponenten & Zubehör"];
+const XF_OWN="Weitere Angaben (eigener Kasten)";
+const XF_BOX={person:{"Messwerte":"pBottom","Segmente":"pSeg","Haltung":"pHalt"},fit:{"Sattelposition":"fitSaddle","Griff- / Armpad-Position":"fitGrip"}};
+const h3s=id=>{ const b=$(id); return b?[...b.querySelectorAll(":scope > h3")].map(h=>h.textContent.trim()).filter(Boolean):[]; };
+function xfSections(tab){ if(tab==="setup") return XF_SUSEC;
+  if(tab==="befund") return [...ANAM.map(g=>"Anamnese – "+g[0]),...XF_BFSEC.slice(1).map(x=>x[1])];
+  if(tab==="person"||tab==="fit") return [XF_OWN,...Object.keys(XF_BOX[tab])];
+  if(tab==="comp") return [XF_OWN,...h3s("compParams")];
+  if(tab==="bike"){ const h=h3s("params"); return [XF_OWN,...(h.length?h:["Rahmenwerte"])]; } return []; }
+/* Einfügestelle in den Regler-Boxen: am Ende der Gruppe unter der Überschrift */
+function xfTarget(tab,sec){ if(XF_BOX[tab]&&XF_BOX[tab][sec]){ const b=$(XF_BOX[tab][sec]); return b?{par:b,before:null}:null; }
+  const id=tab==="comp"?"compParams":tab==="bike"?"params":null; const b=id&&$(id); if(!b) return null;
+  if(tab==="bike"&&sec==="Rahmenwerte") return {par:b,before:null};
+  const h=[...b.querySelectorAll(":scope > h3")].find(x=>x.textContent.trim()===sec); if(!h) return null;
+  let n=h.nextElementSibling; while(n&&n.tagName!=="H3") n=n.nextElementSibling; return {par:b,before:n}; }
+function placeXF(){ const want=new Set();
+  for(const tab of ["person","bike","comp","fit"]) for(const d of xfTab(tab)){ if(!d.sec||d.sec===XF_OWN) continue; const tg=xfTarget(tab,d.sec); if(!tg) continue; want.add(d.id);
+    const sig=JSON.stringify([d.l,d.t,d.u,d.o,d.sec]); let row=document.querySelector(`[data-xfrow="${d.id}"]`);
+    if(row&&row.dataset.sig===sig&&row.parentNode===tg.par){ const el=row.querySelector("[data-xf]"); if(el&&document.activeElement!==el&&el.value!==xfVal(d)) el.value=xfVal(d); continue; }
+    if(row) row.remove(); row=document.createElement("div"); row.className="param xfRow"; row.dataset.xfrow=d.id; row.dataset.sig=sig;
+    const v=xfVal(d), full=d.t==="text"||d.t==="area"?' style="grid-column:1/-1"':"";
+    row.innerHTML=`<label class="lbl" for="xfi_${d.id}"${full}>${esc(d.l)}${xfUnit(d)}</label>`+(d.t==="sel"?`<select class="bfi" id="xfi_${d.id}" data-xf="${d.id}"><option value="">–</option>${(d.o||[]).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`
+      :d.t==="area"?`<textarea class="bfi" rows="3" id="xfi_${d.id}" data-xf="${d.id}"${full}>${esc(v)}</textarea>`:d.t==="num"?`<input type="number" id="xfi_${d.id}" data-xf="${d.id}" value="${esc(v)}">`:`<input class="bfi" id="xfi_${d.id}" data-xf="${d.id}" value="${esc(v)}"${full}>`);
+    tg.par.insertBefore(row,tg.before);
+    row.querySelector("[data-xf]").oninput=row.querySelector("[data-xf]").onchange=e=>{ S.xf=S.xf||{}; S.xf[d.id]=e.target.value; save(); }; }
+  document.querySelectorAll("[data-xfrow]").forEach(r=>{ if(!want.has(r.dataset.xfrow)) r.remove(); }); }
 const xfDefs=bt=>{ try{ const a=((cfgOf().byT||{})[bt||btype()]||{}).xf; return Array.isArray(a)?a:[]; }catch(e){ return []; } };
 const xfTab=tab=>fldRows("xf",xfDefs().filter(d=>d.tab===tab).map(d=>[d.id,d.l,d]),r=>r[0],1).map(r=>({...r[2],l:r[1]}));
 const xfUnit=d=>d.t==="num"&&d.u?" ("+d.u+")":"";
@@ -1425,7 +1450,7 @@ function xfInput(d,attr,v){ const st=' style="grid-column:2/4"';
   if(d.t==="area") return `<textarea class="bfi" rows="3" ${attr}${st}>${esc(v)}</textarea>`;
   return `<input class="bfi" ${attr} value="${esc(v)}"${d.t==="num"?' inputmode="decimal"':""}${st}>`; }
 /* Person, Rad, Bauteile, Sitzposition: eigener Kasten „Weitere Angaben“ am Ende des Tabs */
-function renderXF(){ for(const tab of ["person","bike","comp","fit"]){ const pane=$("tab-"+tab); if(!pane) continue; let box=$("xf_"+tab); const L=xfTab(tab);
+function renderXF(){ try{ placeXF(); }catch(e){} for(const tab of ["person","bike","comp","fit"]){ const pane=$("tab-"+tab); if(!pane) continue; let box=$("xf_"+tab); const L=xfTab(tab).filter(d=>!d.sec||d.sec===XF_OWN||!xfTarget(tab,d.sec));
     if(!L.length){ if(box) box.remove(); continue; }
     if(!box){ box=document.createElement("section"); box.id="xf_"+tab; const nb=pane.querySelector(".nextbar"); if(nb) pane.insertBefore(box,nb); else pane.appendChild(box); }
     const sig=JSON.stringify(L)+JSON.stringify(L.map(xfVal)); if(box.dataset.sig===sig||box.contains(document.activeElement)) continue; box.dataset.sig=sig;
@@ -1453,7 +1478,7 @@ function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, b
   if(tab==="fit"){ G.push(["Sattelposition","c",["saddleH","setback","saddleY"].map(k=>{ const p=COMP.find(x=>x.key===k); return [k,p.label,p.info||"",num(p,true)]; })]);
     G.push(["Griff- / Armpad-Position","c",["gripX","gripY"].map(k=>{ const p=COMP.find(x=>x.key===k); return [k,p.label,p.info||"",num(p)]; })]); }
   if(tab==="pdf") G.push(["PDF-Inhalte","pdf",PDF_SECS.map(r=>[r[0],r[1],"",null])]);
-  if(XF_TABS[tab]){ const D=xfDefs(ADM_ALL?btype():admBt()).filter(d=>d.tab===tab); if(D.length) G.push(["Eigene Felder","xf",D.map(d=>[d.id,d.l+(d.sec?" · "+d.sec:""),"",null,true])]); }
+  if(XF_TABS[tab]){ const D=xfDefs(ADM_ALL?btype():admBt()).filter(d=>d.tab===tab); if(D.length) G.push(["Eigene Felder","xf",D.map(d=>[d.id,d.l,"",null,true,d.sec||""])]); }
   return G; }
 function fldStore(bt,id,patch){ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const F=C.byT[bt].fld=C.byT[bt].fld||{};
   const o={...(F[id]||{}),...patch}; for(const k of Object.keys(o)) if(o[k]===""||o[k]===null||o[k]===undefined||o[k]===false) delete o[k];
@@ -1474,10 +1499,10 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
     ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=ns+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]);
       h+=`<tr><td style="white-space:nowrap"><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${i?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${i<ord.length-1?"":" disabled"}>↓</button></td>
         <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>
-        <td>${inp(id,"l",o.l,l,220)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
+        <td>${inp(id,"l",o.l,l,220)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button><br><select class="bfi" data-xfsec="${esc(k)}" aria-label="Abschnitt für ${esc(l)}" style="max-width:220px;margin-top:4px">${xfSections(ADM_FLD_TAB).map(x=>`<option${(r[5]||XF_OWN)===x||(!r[5]&&ADM_FLD_TAB==="setup"&&x===XF_SUSEC[1])?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
     h+=`</tbody></table></div>`; }
-  if(XF_TABS[ADM_FLD_TAB]){ const secs=ADM_FLD_TAB==="setup"?XF_SUSEC:ADM_FLD_TAB==="befund"?XF_BFSEC.map(x=>x[1]):[];
+  if(XF_TABS[ADM_FLD_TAB]){ const secs=xfSections(ADM_FLD_TAB);
     h+=`<div class="suh" style="font-size:14px;margin-top:22px">Feld hinzufügen</div><div class="bfg" style="max-width:640px;margin-top:12px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
       <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
       <label for="xfU">Einheit bzw. Auswahl (mit Komma trennen)</label><input class="bfi" id="xfU" placeholder="z. B. mm  –  oder: ja, nein" style="grid-column:2/4">
@@ -1488,6 +1513,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   if($("xfAdd")) $("xfAdd").onclick=()=>{ const l=$("xfL").value.trim(), t=$("xfT").value, u=$("xfU").value.trim(); if(!l){ $("xfL").focus(); return; }
     const d={id:"f"+Date.now().toString(36),tab:ADM_FLD_TAB,l,t}; if(t==="sel"){ const o=u.split(",").map(x=>x.trim()).filter(Boolean); if(!o.length){ $("xfU").focus(); return; } d.o=o; } else if(u&&t==="num") d.u=u;
     if($("xfS")) d.sec=$("xfS").value; xfPut(A=>[...A,d]); };
+  box.querySelectorAll("[data-xfsec]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfsec, v=el.value; xfPut(A=>A.map(d=>d.id===id?{...d,sec:v}:d)); });
   box.querySelectorAll("[data-xfdel]").forEach(b=>b.onclick=()=>{ const id=b.dataset.xfdel; if(!confirm("Feld entfernen? Bereits eingetragene Werte bleiben in den Fittings gespeichert, werden aber nicht mehr angezeigt.")) return; xfPut(A=>A.filter(d=>d.id!==id)); });
   $("fldCopy").onclick=()=>{ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; const src=(C.byT[bt]||{}).fld||{}; for(const o of Object.keys(BTYPES)) if(o!==bt){ C.byT[o]=C.byT[o]||{}; if(Object.keys(src).length) C.byT[o].fld=JSON.parse(JSON.stringify(src)); else delete C.byT[o].fld; const xs=(C.byT[bt]||{}).xf; if(Array.isArray(xs)&&xs.length) C.byT[o].xf=JSON.parse(JSON.stringify(xs)); else delete C.byT[o].xf; }
     S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; fldStore(bt,"_",{}); const n=$("fldNote"); if(n) n.textContent="Auf alle Radarten übertragen."; };
@@ -5090,6 +5116,10 @@ function renderBefund(){
         s+=`<span class="bfu">${u==="s"?"Haltezeit (s)":"Wiederholungen"}</span>`+(mode==="lr"?inp(`k_${k}_vl`,u)+inp(`k_${k}_vr`,u):inp(`k_${k}_vl`,u,true));
         s+=`<input class="bfi bfn" data-bf="k_${k}_n" value="${v("k_"+k+"_n")}" placeholder="Notiz zur Auffälligkeit">`; }
       return s; }).join("")+`</div>`; }
+  { const g=$("bfText")&&$("bfText").querySelector(".bfg"); if(g) for(const [grp] of ANAM){ const L=xfTab("befund").filter(d=>d.sec==="Anamnese – "+grp); if(!L.length) continue;
+      const hs=[...g.querySelectorAll(":scope > .suh")], hi=hs.findIndex(x=>x.textContent.trim()===grp), nx=hi>=0?hs[hi+1]:null;
+      const html=L.map(d=>`<label for="bfx_${d.id}">${esc(d.l)}${xfUnit(d)}</label>`+xfInput(d,`id="bfx_${d.id}" data-bf="x_${d.id}"`,xfVal(d))).join("");
+      if(nx) nx.insertAdjacentHTML("beforebegin",html); else g.insertAdjacentHTML("beforeend",html); } }   /* eigene Felder unter der gewählten Anamnese-Überschrift */
   for(const [sid,sl] of XF_BFSEC){ const L=xfTab("befund").filter(d=>(d.sec||"Anamnese")===sl), g=$(sid)&&$(sid).querySelector(".bfg"); if(!L.length||!g) continue;
     g.insertAdjacentHTML("beforeend",(sid==="bfText"?"":`<div class="suh">Weitere Angaben</div>`)+L.map(d=>`<label for="bfx_${d.id}">${esc(d.l)}${xfUnit(d)}</label>`+xfInput(d,`id="bfx_${d.id}" data-bf="x_${d.id}"`,xfVal(d))).join("")); }   /* eigene Felder (Admin) */
   if(!B.date) B.date=new Date().toISOString().slice(0,10);
