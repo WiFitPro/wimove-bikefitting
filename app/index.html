@@ -115,7 +115,7 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 select,input,textarea{box-sizing:border-box;max-width:100%}.pmhead>*{min-width:0}.pmhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:8px}
 .pmhead select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--field);color:var(--ink)}
 .pmtable{display:grid;gap:3px 6px;align-items:center;font-size:13px;max-height:420px;overflow:auto}
-.pmtable b{font-size:12px;color:var(--muted);position:sticky;top:0;background:var(--panel);padding:2px 0;line-height:1.2}
+.pmtable b{font-size:12px;color:var(--muted);padding:2px 0;line-height:1.2;align-self:end;hyphens:manual;overflow-wrap:break-word}
 .pmtable input{font:inherit;font-size:13px;padding:3px 5px;border:1px solid var(--rule);border-radius:6px;background:var(--field);color:var(--ink);width:100%;min-width:0}
 .pmname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bmwrap{overflow-x:auto;max-width:100%}
@@ -1412,6 +1412,25 @@ function padGapIdeal(){ const P=S.person||{}, st=P.style||"sportlich", pct=cfgV(
   if(!(isFinite(P.shoulderW)&&P.shoulderW>0)||!isFinite(pct)) return NaN; return Math.max(0,Math.round((P.shoulderW*pct/100-(isFinite(w)?w:90))/5)*5); }
 /* Daumenlänge aus der Körpergröße (Anteil im Admin) – kommt bei der Extensions-Länge dazu */
 function thumbLen(){ const h=(S.person||{}).height, p=cfgV("thumbP"); return isFinite(h)&&h>0&&isFinite(p)?h*p/100:0; }
+/* ===== Eigene Felder je Radart (Admin): hinzufügen/entfernen; Werte je Fitting ===== */
+const XF_TABS={befund:"Befund",setup:"Bike Set Up",person:"Person",bike:"Rad",comp:"Bauteile",fit:"Sitzposition"};
+const XF_BFSEC=[["bfText","Anamnese"],["bfPain","Beschwerden"],["bfStatik","Statikbefund"],["bfDyn","Dynamischer Befund"],["bfMob","Mobilitätstests"],["bfKraft","Muskelfunktion / Krafttests"]];
+const XF_SUSEC=["Position (mm ab Tretlager)","Komponenten & Zubehör"];
+const xfDefs=bt=>{ try{ const a=((cfgOf().byT||{})[bt||btype()]||{}).xf; return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+const xfTab=tab=>fldRows("xf",xfDefs().filter(d=>d.tab===tab).map(d=>[d.id,d.l,d]),r=>r[0],1).map(r=>({...r[2],l:r[1]}));
+const xfUnit=d=>d.t==="num"&&d.u?" ("+d.u+")":"";
+const xfVal=(d)=>{ const v=d.tab==="befund"?bf()["x_"+d.id]:(S.xf||{})[d.id]; return v===undefined||v===null?"":String(v); };
+function xfInput(d,attr,v){ const st=' style="grid-column:2/4"';
+  if(d.t==="sel") return `<select class="bfi" ${attr}${st}><option value="">–</option>${(d.o||[]).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
+  if(d.t==="area") return `<textarea class="bfi" rows="3" ${attr}${st}>${esc(v)}</textarea>`;
+  return `<input class="bfi" ${attr} value="${esc(v)}"${d.t==="num"?' inputmode="decimal"':""}${st}>`; }
+/* Person, Rad, Bauteile, Sitzposition: eigener Kasten „Weitere Angaben“ am Ende des Tabs */
+function renderXF(){ for(const tab of ["person","bike","comp","fit"]){ const pane=$("tab-"+tab); if(!pane) continue; let box=$("xf_"+tab); const L=xfTab(tab);
+    if(!L.length){ if(box) box.remove(); continue; }
+    if(!box){ box=document.createElement("section"); box.id="xf_"+tab; const nb=pane.querySelector(".nextbar"); if(nb) pane.insertBefore(box,nb); else pane.appendChild(box); }
+    const sig=JSON.stringify(L)+JSON.stringify(L.map(xfVal)); if(box.dataset.sig===sig||box.contains(document.activeElement)) continue; box.dataset.sig=sig;
+    box.innerHTML=`<h2>Weitere Angaben</h2><div class="bfg">`+L.map(d=>`<label for="xfi_${d.id}">${esc(d.l)}${xfUnit(d)}</label>`+xfInput(d,`id="xfi_${d.id}" data-xf="${d.id}"`,xfVal(d))).join("")+`</div>`;
+    box.querySelectorAll("[data-xf]").forEach(el=>el.oninput=el.onchange=()=>{ S.xf=S.xf||{}; S.xf[el.dataset.xf]=el.value; save(); }); } }
 /* ===== Admin „Felder je Tab“ ===== */
 let ADM_FLD_TAB="setup";
 function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, bezeichnung, beschreibung, zahl{min,max,step,def}|null]]]
@@ -1434,6 +1453,7 @@ function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, b
   if(tab==="fit"){ G.push(["Sattelposition","c",["saddleH","setback","saddleY"].map(k=>{ const p=COMP.find(x=>x.key===k); return [k,p.label,p.info||"",num(p,true)]; })]);
     G.push(["Griff- / Armpad-Position","c",["gripX","gripY"].map(k=>{ const p=COMP.find(x=>x.key===k); return [k,p.label,p.info||"",num(p)]; })]); }
   if(tab==="pdf") G.push(["PDF-Inhalte","pdf",PDF_SECS.map(r=>[r[0],r[1],"",null])]);
+  if(XF_TABS[tab]){ const D=xfDefs(ADM_ALL?btype():admBt()).filter(d=>d.tab===tab); if(D.length) G.push(["Eigene Felder","xf",D.map(d=>[d.id,d.l+(d.sec?" · "+d.sec:""),"",null,true])]); }
   return G; }
 function fldStore(bt,id,patch){ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const F=C.byT[bt].fld=C.byT[bt].fld||{};
   const o={...(F[id]||{}),...patch}; for(const k of Object.keys(o)) if(o[k]===""||o[k]===null||o[k]===undefined||o[k]===false) delete o[k];
@@ -1452,11 +1472,22 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
     ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=ns+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]);
       h+=`<tr><td style="white-space:nowrap"><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${i?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${i<ord.length-1?"":" disabled"}>↓</button></td>
         <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>
-        <td>${inp(id,"l",o.l,l,220)}</td><td>${inp(id,"d",o.d,d,220)}</td>`
+        <td>${inp(id,"l",o.l,l,220)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
     h+=`</tbody></table></div>`; }
+  if(XF_TABS[ADM_FLD_TAB]){ const secs=ADM_FLD_TAB==="setup"?XF_SUSEC:ADM_FLD_TAB==="befund"?XF_BFSEC.map(x=>x[1]):[];
+    h+=`<div class="suh" style="font-size:14px">Feld hinzufügen</div><div class="bfg" style="max-width:640px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
+      <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
+      <label for="xfU">Einheit bzw. Auswahl (mit Komma trennen)</label><input class="bfi" id="xfU" placeholder="z. B. mm  –  oder: ja, nein" style="grid-column:2/4">
+      ${secs.length?`<label for="xfS">Abschnitt</label><select class="bfi" id="xfS" style="grid-column:2/4">${secs.map((x,i)=>`<option${i===secs.length-1&&ADM_FLD_TAB==="setup"?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}
+      <span></span><div style="grid-column:2/4"><button type="button" class="btn small" id="xfAdd">Feld hinzufügen</button></div></div>`; }
   h+=`<div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" id="fldCopy">Felder von „${esc(BTYPES[bt]||bt)}“ für alle Radarten übernehmen</button></div><p class="note" id="fldNote"></p>`; box.innerHTML=h;
-  $("fldCopy").onclick=()=>{ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; const src=(C.byT[bt]||{}).fld||{}; for(const o of Object.keys(BTYPES)) if(o!==bt){ C.byT[o]=C.byT[o]||{}; if(Object.keys(src).length) C.byT[o].fld=JSON.parse(JSON.stringify(src)); else delete C.byT[o].fld; }
+  const xfPut=fn=>{ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const A=Array.isArray(C.byT[bt].xf)?C.byT[bt].xf:[]; const N=fn(A); if(N.length) C.byT[bt].xf=N; else delete C.byT[bt].xf; S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; fldStore(bt,"_",{}); renderAdmFld(); };
+  if($("xfAdd")) $("xfAdd").onclick=()=>{ const l=$("xfL").value.trim(), t=$("xfT").value, u=$("xfU").value.trim(); if(!l){ $("xfL").focus(); return; }
+    const d={id:"f"+Date.now().toString(36),tab:ADM_FLD_TAB,l,t}; if(t==="sel"){ const o=u.split(",").map(x=>x.trim()).filter(Boolean); if(!o.length){ $("xfU").focus(); return; } d.o=o; } else if(u&&t==="num") d.u=u;
+    if($("xfS")) d.sec=$("xfS").value; xfPut(A=>[...A,d]); };
+  box.querySelectorAll("[data-xfdel]").forEach(b=>b.onclick=()=>{ const id=b.dataset.xfdel; if(!confirm("Feld entfernen? Bereits eingetragene Werte bleiben in den Fittings gespeichert, werden aber nicht mehr angezeigt.")) return; xfPut(A=>A.filter(d=>d.id!==id)); });
+  $("fldCopy").onclick=()=>{ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; const src=(C.byT[bt]||{}).fld||{}; for(const o of Object.keys(BTYPES)) if(o!==bt){ C.byT[o]=C.byT[o]||{}; if(Object.keys(src).length) C.byT[o].fld=JSON.parse(JSON.stringify(src)); else delete C.byT[o].fld; const xs=(C.byT[bt]||{}).xf; if(Array.isArray(xs)&&xs.length) C.byT[o].xf=JSON.parse(JSON.stringify(xs)); else delete C.byT[o].xf; }
     S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; fldStore(bt,"_",{}); const n=$("fldNote"); if(n) n.textContent="Auf alle Radarten übertragen."; };
   box.querySelectorAll("[data-fldtab]").forEach(b=>b.onclick=()=>{ ADM_FLD_TAB=b.dataset.fldtab; renderAdmFld(); });
   box.querySelectorAll("[data-fld]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fld.split("|"), raw=el.value.trim();
@@ -2233,7 +2264,7 @@ function calc(){
   const kops={knee:k3.knee,pedal:k3.pedal,dx:k3.knee.x-k3.pedal.x};
   return {c,B,g,R,J,cyc,kops};
 }
-function render(full=true){
+function render(full=true){ try{ renderXF(); }catch(e){}
   if(S.tab==="bike"&&sizeFitCache.key&&sizeFitCache.key!==sizeFitKey()) updateSizeFit();   // Empfehlung nach Änderungen an Person oder Bauteilen aktualisieren
   cur=calc(); const {c,B,g,R,J}=cur;
   const cgs=cmpGhosts(c);
@@ -3451,7 +3482,7 @@ function mergeCustomParts(){
   for(const t of Object.keys(C)) if(Array.isArray(C[t])) C[t].sort(cmp);
 }
 /* ================= Teileverwaltung ================= */
-const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grundhöhe Armpads"],["padSpW","Spacerbreite Armpads"],["cupBack","Schale hinter Spacer"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
+const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["cupBack","Schale hinter Spacer"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
   ["levers","Schalt-/Bremsgriffe",[["reach","Reach"]]],["pedals","Pedale",[["stack","Stack Height"]]],["shoes","Schuhe",[["sole","Sohlendicke"]]],["saddles","Sättel",[]]];
 let pmType="bars", pmQuery="", pmBrand=null;   // pmBrand null = Marke des gewählten Rads
 function renderPartsManager(){
@@ -3463,7 +3494,7 @@ function renderPartsManager(){
   const canBrand=t==="bars"||t==="stems", pbW=pmBrand===null?(S.sel&&S.sel.b):pmBrand, pb=canBrand&&pbW&&pbW!=="Standard"&&DB&&DB.brands.includes(pbW)?pbW:"";
   if(canBrand) hh+=`<div class="frow" style="margin:0 0 8px"><label class="f" for="pmBrand">Radmarke zuordnen${infoH("Radmarke wählen und die passenden "+(t==="bars"?"Lenker":"Vorbauten")+" anhaken. Bei einem Rad dieser Marke werden dann nur diese Teile angezeigt (plus Standard). Teile mit dem Markennamen oder der Hausmarke (z. B. Syncros bei Scott) sind automatisch zugeordnet.")}</label><select id="pmBrand" style="width:auto;flex:0 1 220px"><option value="">– keine –</option>${(DB?DB.brands:[]).filter(b=>b!=="Standard").map(b=>`<option${b===pb?" selected":""}>${esc(b)}</option>`).join("")}</select></div>`;
   const isB=t==="bars";
-  hh+=`<div class="pmtable" style="grid-template-columns:${pb?"28px ":""}minmax(0,1.6fr) ${isB?"92px ":""}${fields.map(()=>"58px").join(" ")} 28px">${pb?`<b title="gehört zu ${esc(pb)}">✓</b>`:""}<b>Bezeichnung</b>${isB?"<b>Lenkerart</b>":""}${fields.map(([,l])=>`<b>${l}</b>`).join("")}<span></span>`;
+  hh+=`<div class="pmtable" style="grid-template-columns:${pb?"28px ":""}minmax(150px,1.6fr) ${isB?"92px ":""}${fields.map(()=>"58px").join(" ")} 28px">${pb?`<b title="gehört zu ${esc(pb)}">✓</b>`:""}<b>Bezeichnung</b>${isB?"<b>Lenkerart</b>":""}${fields.map(([,l])=>`<b>${l}</b>`).join("")}<span></span>`;
   for(const x of items.slice(0,200)){
     const name=t==="saddles"?x:x.name;
     if(pb){ const ex=((S.partBrands&&S.partBrands[t]&&S.partBrands[t][name])||[]).includes(pb), au=!ex&&partMatchesBrand(t,{name},pb);
@@ -4253,7 +4284,7 @@ function onPersonComplete(){
 function newPerson(){
   const p={style:S.person?S.person.style:"sportlich",sex:"männlich",ov:{},measured:{},autoBack:false,entered:{}};
   for(const d of PERS) if(d.g==="Messwerte"&&!d.f&&isFinite(d.def)) p[d.key]=d.def;
-  S.person=p; S.noExcelPerson=true; S.befund={date:new Date().toISOString().slice(0,10)}; FIT.person=null;
+  S.person=p; S.noExcelPerson=true; S.befund={date:new Date().toISOString().slice(0,10)}; FIT.person=null; S.xf={};
   sugCache.key=""; syncPerson(); renderBefund(); $("suClear").click(); render(); save();   // Standardrad und passende Position
 }
 async function exportData(){
@@ -4382,7 +4413,9 @@ const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>typeof p[k]==="number"&&Nu
 const suLab=(k,l)=>fldLabel("su",k,k==="barWidth"&&S.bar==="aero"?"Lenkerbreite Basebar":l);   // Triathlon: Breite des Basislenkers; Admin-Bezeichnung je Radart
 const SU_DESC0={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
 const suKey=r=>r[0]==="h"||r[0]==="calc"?null:r[1];
-const suRows=()=>fldRows("su",SU_ROWS,suKey,null);
+const suRows=()=>{ const X=xfTab("setup"), base=SU_ROWS.slice(); if(X.length){ for(const d of X){ const row=["c","x_"+d.id,d.l+xfUnit(d),d.t==="sel"?"xsel":d.t==="num"?"num":"text",d];
+      const hi=base.findIndex(r=>r[0]==="h"&&r[1]===(d.sec||XF_SUSEC[1])); let at=base.length; if(hi>=0){ at=base.findIndex((r,i)=>i>hi&&(r[0]==="h"||r[0]==="calc")); if(at<0) at=base.length; } base.splice(at,0,row); } }
+  return fldRows("su",base,suKey,null); };   /* eigene Felder (Admin) am Ende ihres Abschnitts */
 const SU_ROWS=[
   ["h","Position (mm ab Tretlager)"],
   ["pos","sx","Sattelposition X"],["pos","sy","Sattelposition Y"],["pos","gx","Griffposition X"],["pos","gy","Griffposition Y"],
@@ -4545,6 +4578,7 @@ function renderSetup(){
         h+=`<select data-su="${pk}" data-t="num"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+unit+")":"–"}</option>${arr.map(x=>`<option value="${x}"${x===cv?" selected":""}>${String(x).replace(".",",")}${unit}</option>`).join("")}<option value="__custom">Eigener Wert …</option></select>`;
         continue;
       }
+      if(typ==="xsel"){ const d=r[4]||{}; h+=`<select data-su="${g}|${w}|${k}" data-t="text"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+")":"–"}</option>${(d.o||[]).map(x=>`<option${String(val??"")===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`; continue; }
       if(typ==="num"||typ==="text"){
         const dl=SU_COMMON[k]?` list="dl_${k}"`:"";
         h+=`<input type="text" inputmode="decimal"${dl} data-su="${g}|${w}|${k}" data-t="${typ}" value="${esc(fmt(val))}" placeholder="${esc(ph)}">`;
@@ -5048,6 +5082,8 @@ function renderBefund(){
         s+=`<span class="bfu">${u==="s"?"Haltezeit (s)":"Wiederholungen"}</span>`+(mode==="lr"?inp(`k_${k}_vl`,u)+inp(`k_${k}_vr`,u):inp(`k_${k}_vl`,u,true));
         s+=`<input class="bfi bfn" data-bf="k_${k}_n" value="${v("k_"+k+"_n")}" placeholder="Notiz zur Auffälligkeit">`; }
       return s; }).join("")+`</div>`; }
+  for(const [sid,sl] of XF_BFSEC){ const L=xfTab("befund").filter(d=>(d.sec||"Anamnese")===sl), g=$(sid)&&$(sid).querySelector(".bfg"); if(!L.length||!g) continue;
+    g.insertAdjacentHTML("beforeend",(sid==="bfText"?"":`<div class="suh">Weitere Angaben</div>`)+L.map(d=>`<label for="bfx_${d.id}">${esc(d.l)}${xfUnit(d)}</label>`+xfInput(d,`id="bfx_${d.id}" data-bf="x_${d.id}"`,xfVal(d))).join("")); }   /* eigene Felder (Admin) */
   if(!B.date) B.date=new Date().toISOString().slice(0,10);
   $("bfName").value=B.name||""; $("bfDate").value=B.date; syncPName();
   document.querySelectorAll("[data-bfm]").forEach(el=>el.onchange=()=>{ const k=el.dataset.bfm, o=((ANAM.flatMap(g=>g[1]).find(r=>r[0]===k))||[])[3]||[];
@@ -5207,7 +5243,7 @@ async function drawingPng(){
   const cx=cv.getContext("2d"); cx.fillStyle="#ffffff"; cx.fillRect(0,0,W,H); cx.drawImage(img,0,0,W,H);
   return {url:cv.toDataURL("image/jpeg",0.9),ratio:H/W};
 }
-const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["rw","Empfohlene Richtwerte"],["video","Videoanalyse (Contemplas)"],["ev","Satteldruckmessung (Everve)"]];
+const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["rw","Empfohlene Richtwerte"],["video","Videoanalyse (Contemplas)"],["ev","Satteldruckmessung (Everve)"]];
 /* Pakete für den Report (WiFitPro): Plus, Advanced, Professional – bestimmen Inhalt und Deckblatt */
 const PDF_TIERS=[["plus","Plus",["person","pain","anam","setup","bikedims","rw"]],
   ["advanced","Advanced",["person","pain","anam","setup","bikedims","rw","video"]],
@@ -5752,6 +5788,8 @@ async function makePdf(){
       font(8.5,true); col(C.mute); need(8); doc.text(pdfTxt(grp.toUpperCase()),M,y+3); y+=5;
       kv(r,2); }
     if(!any) T("Keine Angaben.",9.5,false,C.mute); }
+  if(pdfOn("xf")){ const rows=[]; for(const tab of Object.keys(XF_TABS)){ if(tab==="setup") continue; for(const d of xfTab(tab)){ const v=xfVal(d).trim(); if(v&&v!=="–") rows.push([d.l,v+(d.t==="num"&&d.u?" "+d.u:"")]); } }
+    if(rows.length){ H2("Weitere Angaben"); kv(rows,2); } }
 
   if(pdfOn("pain")){ migratePain(); H2("Beschwerden");
     const L=[...(Bf.painList||[])]; for(const [k,l] of painRegions()) if(String(Bf["p_"+k]||"").trim()&&!L.some(e=>e.region===k)) L.push({regionLabel:l,region:k,items:[],qual:[],vas:"",when:""});
@@ -5986,7 +6024,7 @@ function applyPendingPerson(){
   S.pendingDone.push(P.id);
   S.person={style:P.style,sex:P.sex,ov:{},measured:{},autoBack:false,...P.vals};
   S.noExcelPerson=true; FIT.person=null;
-  S.befund={name:P.name,date:P.date};
+  S.befund={name:P.name,date:P.date}; S.xf={};
   sugCache.key=""; save();
 }
 
