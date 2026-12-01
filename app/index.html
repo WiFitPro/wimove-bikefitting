@@ -5287,12 +5287,13 @@ function fitDimsSVG(g){
   s+=circ(Sd,12,"var(--dim)",4)+circ(G,12,"var(--dim)",4);
   return s;
 }
+let PDF_POS_OV=null;
 async function fitDimsPng(){
   const keep={...S.show}, svg=$("svg"), vb0=svg.getAttribute("viewBox");
   try{
     S.show={...S.show,rider:false,angles:false,dims:false,plumb:false,targets:false};
     render(false);
-    const {g}=cur; svg.insertAdjacentHTML("beforeend",fitDimsSVG(g));
+    const g=PDF_POS_OV?{...cur.g,...PDF_POS_OV}:cur.g; svg.insertAdjacentHTML("beforeend",fitDimsSVG(g));   // Maße aus dem Bike Set Up, wenn eingetragen
     const v=svg.viewBox.baseVal, top=Math.max(g.seat.y,g.grip.y)+190, minX=Math.min(v.x,g.seat.x-220), maxX=Math.max(v.x+v.width,g.grip.x+220), maxY=Math.max(-v.y,top);
     svg.setAttribute("viewBox",`${r1(minX)} ${r1(-maxY)} ${r1(maxX-minX)} ${r1(maxY+(v.y+v.height))}`);
     return await drawingPng();
@@ -5929,20 +5930,19 @@ async function makePdf(){
     /* Sind im Bike Set Up Werte eingetragen, zeigt dieser Abschnitt Rad, Bauteile und Sattelposition aus dem Bike Set Up (optimierte Spalte, leere Felder wie Ist) */
     const useSU=!setupEmpty(), keepSU=useSU?{c:S.comp,sel:S.compSel,v:vals,bar:S.bar}:null;
     if(useSU){ try{ const r=compsFrom("opt"); S.comp=r.c; S.compSel=r.sel; const U=FIT.setup, bk=U.bikeOpt&&U.bikeOpt.b&&U.bikeOpt.m?U.bikeOpt:U.bike, hit=bk&&bk.b?matchSel(bk):null, fb=hit&&findBike(hit); if(fb) vals=valuesFor(fb,true).v;
-        /* eingetragene Armpad-/Griffposition (optimiert, sonst Ist) genau treffen: beim Triathlon über Spacer und Versatz der Armschale */
+        /* Positionen aus dem Bike Set Up: optimiert, sonst Ist; ohne Eintrag die berechneten */
         const P=validPos(U.pos&&U.pos.opt)?U.pos.opt:validPos(U.pos&&U.pos.ist)?U.pos.ist:null;
-        if(P&&S.bar==="aero") for(let it=0;it<3;it++){ const gg=compute(vals,S.comp), d=gg.extD; if(!d||Math.abs(d.x)<1e-6) break; const rx=P.gx-gg.grip.x, ry=P.gy-gg.grip.y, bb=rx/d.x;
-          S.comp={...S.comp,padReach:(isFinite(S.comp.padReach)?S.comp.padReach:0)+bb,padStack:(isFinite(S.comp.padStack)?S.comp.padStack:70)+ry-bb*d.y}; }
+        if(P) PDF_POS_OV={seat:{x:-P.sx,y:P.sy},grip:{x:P.gx,y:P.gy}};
         render(false); }catch(e){} }
     try{
     let fd=null; try{ fd=await fitDimsPng(); }catch(e){}
     const hh=fd?PW*fd.ratio:0; need(hh+60); H1("Sitzposition am Rad");
     T("Maße in mm, gemessen ab Tretlagermitte. Sattel X: Sattel hinter dem Tretlager, "+(S.bar==="aero"?"Armpad X: Hinterkante der Armschale (Ellbogen-Auflage) vor dem Tretlager":"Griff X: Griff vor dem Tretlager")+", Y: Höhe über dem Tretlager."+(useSU?" Werte aus Bike Set Up (optimierte Spalte, leere Felder wie Ist).":""),8.5,false,C.mute);
     if(fd){ doc.addImage(fd.url,"JPEG",M,y,PW,hh); y+=hh+3; } else T("Zeichnung konnte nicht eingefügt werden.",9);
-    try{ const {g}=cur, Sd=g.seat, G=g.grip;
+    try{ const g=PDF_POS_OV?{...cur.g,...PDF_POS_OV}:cur.g, Sd=g.seat, G=g.grip;
       tiles([["Sattelposition X / Y",`${Math.round(-Sd.x)} / ${Math.round(Sd.y)} mm`],[S.bar==="aero"?"Armauflage X / Y":"Griffposition X / Y",`${Math.round(G.x)} / ${Math.round(G.y)} mm`],["Sattelhöhe",`${Math.round(Math.hypot(Sd.x,Sd.y))} mm`,"Tretlager bis Sattel"],["Sattelüberhöhung",`${Math.round(Sd.y-G.y)} mm`,"Sattel über Griff"]]);
       tiles([[S.bar==="aero"?"Abstand Sattel - Armauflage":"Abstand Sattel - Griff",`${Math.round(Math.hypot(G.x-Sd.x,G.y-Sd.y))} mm`],S.bar==="aero"?["Spacer unter den Armpads",`${Math.round(S.comp.padStack)} mm`,`Armschale ${Math.round(S.comp.padReach||0)>0?"+":""}${Math.round(S.comp.padReach||0)} mm · Halterung ${Math.round(padBaseOf(S.comp))} mm · Schale ${shellOf(S.comp)} mm · Polster ${padThickOf(S.comp)} mm`]:["Kurbellänge",`${S.comp.crank} mm`],["Vorbau",`${S.comp.stemLen} mm`,`Winkel ${S.comp.stemAngle}°`],...(S.bar==="aero"?[]:[["Spacer",`${S.comp.spacer} mm`]]),["Lenkerbreite",`${S.comp.barWidth} mm`,"Mitte–Mitte"]]); }catch(e){}
-    } finally { if(keepSU){ S.comp=keepSU.c; S.compSel=keepSU.sel; vals=keepSU.v; S.bar=keepSU.bar; render(false); } }
+    } finally { PDF_POS_OV=null; if(keepSU){ S.comp=keepSU.c; S.compSel=keepSU.sel; vals=keepSU.v; S.bar=keepSU.bar; render(false); } }
   }
   let im=null; if(pdfOn("drawing")) try{ im=await drawingPng(); }catch(e){}
   if(pdfOn("drawing")||pdfOn("angles")||pdfOn("sug")){ need(im?PW*im.ratio+26:60); H1("Sitzposition"); }   // Überschrift und Zeichnung auf derselben Seite
