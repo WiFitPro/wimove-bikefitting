@@ -2210,6 +2210,9 @@ function suggest(){
     SR=(()=>{ const bb=FIT.lists.bars.find(x=>x.name===S.compSel.bar); return bb&&isFinite(bb.stemLen)?[bb.stemLen,bb.stemLen]:stemRange(bt); })(), pads=aero?(personReady()?padStacks():[cfgV("pad0")]):[null];   // ohne Messwerte: Armpad-Höhe vom Start
   /* Idealposition (radunabhängig): Griffpunkt, an dem bei Ziel-Rückenwinkel auch Schulter- und Ellbogenwinkel genau den Zielwerten entsprechen */
   const idealGrid=(cc,sb,sh)=>{ let ideal=null; const seat={x:-sb,y:Math.sqrt(sh*sh-sb*sb)}, Bi={...B,backAngle:back,_back:back};
+    if(aero){   /* Triathlon: der Ellbogen liegt auf der Armschale – Schulter aus Rückenwinkel, Armauflage aus Schulterwinkel (gleiches Modell wie der Vorschlag); der Ellbogenwinkel ergibt sich aus dem Extensions-Winkel */
+      try{ const c={...cc,setback:sb,saddleH:sh}, g=compute(vals,c), hp=hipOf(g,c,Bx), Sh=add(hp,mul(dir(back),T0)), E=add(Sh,mul(dir(back+180+T.shoulder),L1));
+        if(isFinite(E.x)&&isFinite(E.y)) return {gx:E.x,gy:E.y,J:{back,shoulder:T.shoulder,elbow:T.elbow},exact:true}; }catch(e){} }
     const err=(x,y)=>{ try{ const R=riderPose({seat,grip:{x,y}},cc,Bi,90), J=jointAngles(R); return ((J.shoulder-T.shoulder))**2+((J.elbow-T.elbow)/(aero?50:1))**2+((J.back-back)*2)**2; }catch(e){ return 1e9; } };
     let bx=600, by=650, be=err(bx,by);   // fester Startpunkt: Ergebnis hängt nicht vom Rad ab
     for(const st of [20,8,3,1,0.5]){ const R0=st===20?200:st*4; let cx=bx, cy=by;
