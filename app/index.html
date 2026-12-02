@@ -316,6 +316,8 @@ body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop)
 body:not(.isAdmin) .adminOnly{display:none!important}
 .barSelRow>.barAllT{margin:0 0 0 auto;white-space:nowrap;flex:none;font-size:13px}.barSelRow>select{margin-left:0}
 .notReady{display:none!important}
+.clothGrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px;font-weight:600}
+.clothGrid input[type=color]{width:64px;height:32px;padding:2px;border:1px solid var(--rule);border-radius:6px;background:var(--field);cursor:pointer}
 .fldHide{display:none!important}.param .lbl small.fldD{flex-basis:100%;font-size:11px;font-weight:400;color:var(--muted)}
 body.noPro #startPro,body.noPro #basicBtn{display:none!important}
 .ulist{display:grid;gap:6px;margin-top:8px}
@@ -614,6 +616,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       </section>
       <details class="acc"><summary>Segmente</summary><div id="pSeg"></div><div id="pCleat"></div></details>
       <details class="acc"><summary>Haltung</summary><div id="pHalt"></div><div id="styleStdBox"></div></details>
+      <details class="acc" id="clothBox"><summary>Kleidung</summary><p class="note" style="margin-top:0">Farben der Person in der Zeichnung (auch im PDF).</p><div class="clothGrid" id="clothGrid"></div><div class="row" style="margin-top:10px"><button class="btn ghost small" id="clothReset">Standardfarben</button></div></details>
       <section id="stdBox" class="adminOnly" style="border-top:0">
         <div class="row"><button class="btn ghost small" id="saveStd">Modellwerte als Standard speichern</button><button class="btn ghost small" id="resetStd" hidden>Ursprüngliche App-Werte</button></div>
         <p class="note" id="stdNote"></p>
@@ -1272,6 +1275,20 @@ function personFrom(){
   return p;
 }
 const isFem=()=>!!(S.person&&S.person.sex==="weiblich");
+/* Kleidungsfarben je Person (S.person.cloth); leer = Standardfarbe */
+const CLOTH=[["helmet","Helm"],["jersey","Trikot"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"]];
+const clothOf=()=>(S.person&&S.person.cloth)||{};
+function clothDef(k){ if(k==="jersey") return isFem()?"#9A4C6C":"#03A3DA"; const v=getComputedStyle(document.documentElement).getPropertyValue("--"+k).trim(); return /^#[0-9a-f]{6}$/i.test(v)?v:"#888888"; }
+function clothShade(h,f){ const n=parseInt(h.slice(1),16), c=x=>Math.max(0,Math.min(255,Math.round(x*f))).toString(16).padStart(2,"0"); return "#"+c(n>>16&255)+c(n>>8&255)+c(n&255); }
+function clothApply(svg){ const c=clothOf();
+  for(const [k] of CLOTH){ if(c[k]) svg.style.setProperty("--"+k,c[k]); else if(k!=="jersey") svg.style.removeProperty("--"+k); }
+  if(c.jersey) svg.style.setProperty("--jersey2",clothShade(c.jersey,.78));
+  if(c.shoe) svg.style.setProperty("--shoeline",clothShade(c.shoe,.7)); else svg.style.removeProperty("--shoeline");
+  const g=document.getElementById("clothGrid"); if(!g) return;
+  if(!g.childElementCount){ for(const [k,l] of CLOTH){ const lab=document.createElement("label"); lab.htmlFor="cloth_"+k; lab.textContent=l; const i=document.createElement("input"); i.type="color"; i.id="cloth_"+k;
+      i.oninput=()=>{ S.person.cloth={...clothOf(),[k]:i.value}; render(); save(); }; g.append(lab,i); }
+    const rb=document.getElementById("clothReset"); if(rb) rb.onclick=()=>{ delete S.person.cloth; render(); save(); }; }
+  for(const [k] of CLOTH){ const i=document.getElementById("cloth_"+k); if(i&&document.activeElement!==i) i.value=c[k]||clothDef(k); } }
 /* Modellwerte, die als eigener Standard gespeichert werden können (bleiben bei neuen Excel-Dateien erhalten) */
 const MODEL_KEYS=["hipStand","hipFwd","sitBack","sink","shoulderDrop","protr","kneeBack","ankleH","footAngle","armAdd"];   // Ellbogenwinkel kommt aus den Richtwerten je Fahrstil   // Hüftgelenk über Sattel folgt immer Hüftgelenk über Schritthöhe
 /* Modellwerte (Segmente/Haltung) je Radart: Änderung im Admin-Tab > gespeicherter Standard der Radart > früherer gemeinsamer Standard */
@@ -2330,6 +2347,7 @@ function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
   svg.setAttribute("viewBox",`${r1(minX)} ${r1(-maxY)} ${r1(maxX-minX)} ${r1(maxY-minY)}`);
   svg.style.setProperty("--frame",COLORS[S.color]||COLORS[0]);   // nur das Rad, nicht die Bedienelemente
   svg.style.setProperty("--jersey",isFem()?"#9A4C6C":"#03A3DA"); svg.style.setProperty("--jersey2",isFem()?"#7A3854":"#0279A6");   // Trikot: Herren wimove-Hellblau, Damen beere
+  try{ clothApply(svg); }catch(e){}   /* eigene Kleidungsfarben aus Person > Kleidung */
   { const cn=document.getElementById("colorName"); if(cn) cn.textContent=COLOR_NAMES[S.color]||""; }
   let s=`<style>.dl,.al{font:600 30px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--dim);paint-order:stroke;stroke:var(--paper);stroke-width:9px;stroke-linejoin:round}.al{font-size:36px}.pl{font:600 30px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--plumb);paint-order:stroke;stroke:var(--paper);stroke-width:9px;stroke-linejoin:round}</style>`;
   s+=line({x:minX+10,y:g.ground},{x:maxX-10,y:g.ground},2,"var(--rule)");
