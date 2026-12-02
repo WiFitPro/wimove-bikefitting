@@ -1522,8 +1522,8 @@ function fldStore(bt,id,patch){ const C=JSON.parse(JSON.stringify(cfgOf())); C.b
 function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=admBt(), F=fldAll(bt), G=fldRegistry(ADM_FLD_TAB);
   const TABS=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","PDF"]];
   const inp=(id,f,v,ph,w,t)=>`<input class="bfi" data-fld="${esc(id)}|${f}" value="${v===undefined||v===null?"":esc(String(v))}" placeholder="${ph===undefined||ph===null?"":esc(String(ph))}"${t?' inputmode="decimal"':""} style="width:${w}px;max-width:${w}px">`;
-  let h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste. Die Häkchen Pro/Basic zeigen, was bei dieser Radart angezeigt wird; Maße einer anderen Lenkerform (z. B. Armpads beim Rennrad) sind standardmäßig aus und lassen sich hier einschalten. Bei Auswahlfeldern steht unter der Bezeichnung ein zweites Feld mit den Auswahlmöglichkeiten (mit Komma trennen, leer = Standard).</p>
-    <div class="suh" style="font-size:14px">Tabs anzeigen</div><div class="fldTab" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td></tr>`; }).join("")}</tbody></table></div>
+  let h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). „Eingabebereich %“ legt je Tab fest, wie breit der rechte Bereich ist (20–80 %, der Rest ist die Zeichnung). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste. Die Häkchen Pro/Basic zeigen, was bei dieser Radart angezeigt wird; Maße einer anderen Lenkerform (z. B. Armpads beim Rennrad) sind standardmäßig aus und lassen sich hier einschalten. Bei Auswahlfeldern steht unter der Bezeichnung ein zweites Feld mit den Auswahlmöglichkeiten (mit Komma trennen, leer = Standard).</p>
+    <div class="suh" style="font-size:14px">Tabs anzeigen</div><div class="fldTab" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th><th title="Anteil des rechten Bereichs (Eingaben) an der Fensterbreite; der Rest ist die Zeichnung">Eingabebereich %</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td><td><input class="bfi" data-fld="tab:${k}|split" value="${o.split===undefined||o.split===null?"":esc(String(o.split))}" placeholder="${Math.round((TAB_SPLIT[k]||0.4)*100)}" inputmode="decimal" aria-label="Eingabebereich in Prozent bei Tab ${esc(l)}" style="width:64px;max-width:64px"></td></tr>`; }).join("")}</tbody></table></div>
     <div class="suh" style="font-size:14px">Felder</div>
     <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:10px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
   for(const [title,ns,rows] of G){ if(!rows.length) continue;
@@ -1556,7 +1556,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
     S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; fldStore(bt,"_",{}); const n=$("fldNote"); if(n) n.textContent="Auf alle Radarten übertragen."; };
   box.querySelectorAll("[data-fldtab]").forEach(b=>b.onclick=()=>{ ADM_FLD_TAB=b.dataset.fldtab; renderAdmFld(); });
   box.querySelectorAll("[data-fld]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fld.split("|"), raw=el.value.trim();
-    let v=raw; if(["min","max","step","def"].includes(f)){ if(raw===""){ v=""; } else { const x=num(raw); if(!isFinite(x)){ el.value=""; return; } v=x; } }
+    let v=raw; if(["min","max","step","def","split"].includes(f)){ if(raw===""){ v=""; } else { const x=num(raw); if(!isFinite(x)){ el.value=""; return; } v=x; } }
     fldStore(bt,id,{[f]:v}); });
   box.querySelectorAll("[data-fldon]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fldon.split("|"); fldStore(bt,id,{[f]:el.checked?1:"",[f==="on"?"hide":"hideB"]:""}); try{ applyBarVis(); }catch(e){} });
   box.querySelectorAll("[data-fldlink]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldlink,{link:el.checked?1:0}); });
@@ -3234,9 +3234,11 @@ function tick(now){
 const $=id=>document.getElementById(id);
 /* Aufteilung Darstellung / Eingabe je Tab (Anteil der Eingabe): Befund, Bike Set Up, Person 30/70 – ab Rad 60/40 – PDF, Daten 40/60 */
 const TAB_SPLIT={befund:0.6,setup:0.6,person:0.6,bike:0.4,comp:0.4,fit:0.4,pdf:0.6,data:0.6};
+/* Seitenverhältnis je Tab: Admin „Felder je Tab“ → Tabs anzeigen → Eingabebereich % (20–80), sonst Standard */
+const tabSplit=t=>{ let v; try{ v=fldNum(fldOv("tab",t),"split"); }catch(e){} return isFinite(v)&&v>=20&&v<=80?v/100:TAB_SPLIT[t]; };
 let ADM_RENDER_BT=null;
 function showTab(t){ S.tab=t; if(t==="admin"&&ADM_RENDER_BT!==admBt()){ try{ renderCfg(); }catch(e){} }   /* Admin-Werte der aktuellen Radart neu anzeigen */ document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t)); document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="tab-"+t);
-  if(window.setPanelShare&&TAB_SPLIT[t]) window.setPanelShare(TAB_SPLIT[t]);
+  if(window.setPanelShare&&tabSplit(t)) window.setPanelShare(tabSplit(t));
   if(t==="bike"){ try{ if(sizeFitCache.key!==sizeFitKey()) updateSizeFit(); if(cmpSlots().some(x=>x.b)) fillCmp(); }catch(e){} }   /* Größenempfehlung nach Änderungen an Person, Fahrstil oder Bauteilen neu rechnen */
   save(); }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -6624,7 +6626,7 @@ S.dataV=6; save();
 /* Seitenbereich in der Breite verstellbar (ziehen, Pfeiltasten, Doppelklick = Standard) */
 { const sp=$("splitter"), root=document.documentElement;
   const setW=w=>{ w=Math.round(Math.max(300,Math.min(window.innerWidth-380,w))); S.panelW=w; root.style.setProperty("--panelW",w+"px"); sp.setAttribute("aria-valuenow",w); };
-  const half=()=>(window.innerWidth-8)*(TAB_SPLIT[S.tab]||0.4);   // Aufteilung passend zum Tab
+  const half=()=>(window.innerWidth-8)*(tabSplit(S.tab)||0.4);   // Aufteilung passend zum Tab
   window.setPanelShare=f=>setW((window.innerWidth-8)*f);
   setW(half());
   let drag=false;
