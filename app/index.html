@@ -1500,7 +1500,7 @@ function renderXF(){ try{ placeXF(); }catch(e){} for(const tab of ["person","bik
 let ADM_FLD_TAB="setup";
 /* „geändert“ in Felder je Tab: seit dem letzten „Modellwerte als Standard speichern“ geänderte Einträge je Radart; nur diese werden übertragen */
 const FLD_ACUTE=new Set(), FLD_XF_ACUTE=new Set();
-const fldChg=(bt,id)=>FLD_ACUTE.has(bt+"|"+id)?'<small class="src edit" style="color:var(--dim);font-size:11px;margin-left:6px;white-space:nowrap">geändert</small>':"";
+const fldChg=(bt,id)=>FLD_ACUTE.has(bt+"|"+id)?'<small class="src edit fldChgTag" style="color:var(--dim);font-size:11px;margin-left:6px;white-space:nowrap">geändert</small>':"";
 function fldCopyAcute(bt){ const ids=[...FLD_ACUTE].filter(x=>x.startsWith(bt+"|")).map(x=>x.slice(bt.length+1)), xfCh=FLD_XF_ACUTE.has(bt); if(!ids.length&&!xfCh) return 0;
   const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; const src=(C.byT[bt]||{}).fld||{}, xs=(C.byT[bt]||{}).xf;
   for(const o of Object.keys(BTYPES)) if(o!==bt){ const T=C.byT[o]=C.byT[o]||{}, F=T.fld=T.fld||{};
@@ -1538,7 +1538,12 @@ function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, b
   if(tab==="pdf") G.push(["PDF-Inhalte","pdf",PDF_SECS.map(r=>[r[0],r[1],"",null])]);
   if(XF_TABS[tab]){ const D=xfDefs(ADM_ALL?btype():admBt()).filter(d=>d.tab===tab); if(D.length) G.push(["Eigene Felder","xf",D.map(d=>[d.id,d.l,d.d||"",null,true,d.sec||"",d])]); }
   return G; }
-function fldStore(bt,id,patch){ if(id&&id!=="_") FLD_ACUTE.add(bt+"|"+id); const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const F=C.byT[bt].fld=C.byT[bt].fld||{};
+/* „geändert“ sofort an der Zeile zeigen, ohne die Tabelle neu aufzubauen */
+function fldMarkRow(id){ try{ const box=document.getElementById("admFldBox"); if(!box) return; const q=CSS.escape(id+"|");
+  const el=box.querySelector(`[data-fldvis^="${q}"],[data-fld^="${q}"],[data-fldon^="${q}"],[data-fldlink^="${q}"]`), tr=el&&el.closest("tr"); if(!tr||tr.querySelector(".fldChgTag")) return;
+  const tag=document.createElement("small"); tag.className="src edit fldChgTag"; tag.style.cssText="color:var(--dim);font-size:11px;margin-left:6px;white-space:nowrap"; tag.textContent="geändert";
+  const li=tr.querySelector(`[data-fld="${CSS.escape(id+"|l")}"]`); if(li) li.after(tag); else tr.querySelector("td").appendChild(tag); }catch(e){} }
+function fldStore(bt,id,patch){ if(id&&id!=="_"){ FLD_ACUTE.add(bt+"|"+id); fldMarkRow(id); } const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const F=C.byT[bt].fld=C.byT[bt].fld||{};
   const o={...(F[id]||{}),...patch}; for(const k of Object.keys(o)) if(o[k]===""||o[k]===null||o[k]===undefined||o[k]===false) delete o[k];
   if(Object.keys(o).length) F[id]=o; else delete F[id]; if(!Object.keys(F).length) delete C.byT[bt].fld;
   S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; S.modelStdAt=Date.now(); applyCfg(); save();
