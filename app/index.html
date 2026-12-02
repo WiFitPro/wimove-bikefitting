@@ -1272,7 +1272,7 @@ function compsFrom(which){
   }
   const L=FIT.lists, f=(arr,n)=>arr.find(x=>x.name===n);
   const sel={bar:"",stem:"",lever:"",pedal:"",shoe:""};
-  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); c.padBaseH=bar&&isFinite(bar.padH)?bar.padH:cfgV("padBase0"); if(bar&&isFinite(bar.barW)) c.barWidth=bar.barW; c.padSpW=bar&&isFinite(bar.padSpW)?bar.padSpW:cfgV("padSpW0"); c.cupDeg=bar&&isFinite(bar.cupDeg)?bar.cupDeg:cfgV("cupDeg0"); c.cupDrop=bar&&isFinite(bar.cupDrop)?bar.cupDrop:cfgV("cupDrop0"); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
+  const bar=f(L.bars,names.barName); c.barTop=barIsTop(bar); c.padBaseH=bar&&isFinite(bar.padH)?bar.padH:cfgV("padBase0"); if(bar&&isFinite(bar.barW)) c.barWidth=bar.barW; c.padSpW=bar&&isFinite(bar.padSpW)?bar.padSpW:cfgV("padSpW0"); c.padTilt=!!(bar&&+bar.padTilt); c.cupDeg=bar&&isFinite(bar.cupDeg)?bar.cupDeg:cfgV("cupDeg0"); c.cupDrop=bar&&isFinite(bar.cupDrop)?bar.cupDrop:cfgV("cupDrop0"); if(bar){ sel.bar=bar.name; if(isFinite(bar.reach)) c.barReach=bar.reach; if(isFinite(bar.angle)){c.stemAngle=bar.angle; if(isFinite(bar.height)) c.stemHeight=bar.height;} }
   const stem=f(L.stems,names.stemName); if(stem&&!(bar&&isFinite(bar.angle))){ sel.stem=stem.name; if(isFinite(stem.angle)) c.stemAngle=stem.angle; if(isFinite(stem.height)) c.stemHeight=stem.height; }
   const lev=f(L.levers,names.leverName); if(lev){ sel.lever=lev.name; c.leverReach=lev.reach; }
   const ped=f(L.pedals,names.pedalName); if(ped){ sel.pedal=ped.name; c.pedalStack=ped.stack; }
@@ -1405,7 +1405,7 @@ function compute(v,c){
   /* Doppeldecker/Hover Bar: Lenker sitzt oben am Cockpit – der Vorbau-Arm beginnt oben an der Klemmung statt in deren Mitte */
   const armC=c.barTop?add(f.htTop,mul(f.u,capOf(c)+c.spacer+Math.max(c.stemHeight-20,c.stemHeight/2))):stemC;
   const sd=rot(f.n,rad(c.stemAngle)), barC=add(armC,mul(sd,c.stemLen));
-  let sti=null, grip, lev=null, pad=null, padRear=null, padBase=null, ext0=null, extD=null;
+  let sti=null, grip, lev=null, pad=null, padRear=null, padBase=null, ext0=null, extD=null, padUp=null, padRN=null;
   if(S.bar==="drop"){
     /* Griffpunkt = Mulde auf der Hood-Oberseite. Standardneigung des Hoods 20°, der Bremsgriffwinkel kommt dazu.
        Lenker-Reach: Mitte Oberlenker bis Klemmung, Griff-Reach: Klemmung bis Mulde. */
@@ -1418,7 +1418,8 @@ function compute(v,c){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
     /* Armpad: Nullposition = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; Höhe = Lenkermitte bis Unterseite der Schale */
     extD=dir(isFinite(c.extAngle)?c.extAngle:10); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
-    padBase=add(barC,{x:-padSpWOf(c)/2,y:padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70)});   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
+    padUp=c.padTilt&&f.u&&f.u.y>0?f.u:{x:0,y:1}; { const a={x:-padUp.y,y:padUp.x}; padRN=a.x<0?a:mul(a,-1); }   /* Spacer senkrecht oder im Lenkwinkel (entlang des Steuerrohrs), je Lenker einstellbar */
+    padBase=add(add(barC,mul(padUp,padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70))),mul(padRN,padSpWOf(c)/2));   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
     padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0)),{x:-cupDegOf(c),y:-cupDropOf(c)});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
     pad=add(add(padRear,mul(extD,PAD_REAR)),mul(pu,7));   // Mitte der Schale (Zeichnung)
     ext0=add(add(padRear,mul(extD,cfgV("extDx"))),mul(pu,cfgV("extDy")));   /* Extensions beginnen an der Hinterkante, direkt unter der Schale */
@@ -1428,7 +1429,7 @@ function compute(v,c){
   const postTop=mul(stDir,(seat.y-45)/stDir.y);
   return {...f,R,rimR:v.wheel/2,t,fAxle,rAxle,stDir,ground,G,
     stTop:mul(stDir,v.stl),ttRear:mul(stDir,v.stl-22),ttFront:add(f.htTop,mul(f.d,20)),dtFront:add(f.htBot,mul(f.u,28)),ssTop:mul(stDir,v.stl-38),
-    steererTop,stemC,armC,sd,barC,sti,grip,lev,pad,padRear,padBase,ext0,extD,seat,postTop,railShift:seat.x-postTop.x,
+    steererTop,stemC,armC,sd,barC,sti,grip,lev,pad,padRear,padBase,padUp,padRN,ext0,extD,seat,postTop,railShift:seat.x-postTop.x,
     trail:(R*Math.cos(f.h)-v.offset)/Math.sin(f.h),wheelbase:fAxle.x-rAxle.x,frontCenter:Math.hypot(fAxle.x,fAxle.y),
     a2c:Math.hypot(t,v.offset),ett:v.reach+v.stack/Math.tan(s),bbHeight:R-drop,sr:v.stack/v.reach};
 }
@@ -1879,10 +1880,11 @@ function bikeSVG(v,g,c){
       s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-9))} ${P(B(148,-7))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
-      const yT=g.padBase?g.padBase.y:g.pad.y-14, sw=padSpWOf(c), x0=b.x-sw/2, x1=b.x+sw/2;
-      s+=`<polygon points="${P({x:x0,y:b.y+4})} ${P({x:x0,y:yT})} ${P({x:x1,y:yT})} ${P({x:x1,y:b.y+4})}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
-      if(g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6){ const yE=x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x, e0=yE(x0), e1=yE(x1);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
-        if(Math.max(e0,e1)>yT+0.5) s+=`<polygon points="${P({x:x0,y:yT})} ${P({x:x1,y:yT})} ${P({x:x1,y:Math.max(yT,e1)})} ${P({x:x0,y:Math.max(yT,e0)})}" fill="${Pt}"/>`; }
+      const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, H=g.padBase?((g.padBase.x-b.x)*U.x+(g.padBase.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
+      const rB=add(add(b,mul(U,4)),mul(N,sw/2)), fB=add(add(b,mul(U,4)),mul(N,-sw/2)), rT=add(add(b,mul(U,H)),mul(N,sw/2)), fT=add(add(b,mul(U,H)),mul(N,-sw/2));
+      s+=`<polygon points="${P(rB)} ${P(rT)} ${P(fT)} ${P(fB)}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
+      if(g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6){ const yE=x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x, e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
+        if(Math.max(e0-rT.y,e1-fT.y)>0.5) s+=`<polygon points="${P(rT)} ${P(fT)} ${P({x:fT.x,y:Math.max(fT.y,e1)})} ${P({x:rT.x,y:Math.max(rT.y,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
     s+=aeroTopSVG(g,c);
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
@@ -2783,7 +2785,7 @@ function syncComp(){ fillCompSelects(); syncCompFields(); if(syncCompExtra) sync
 function barIsTop(b){ return !!(b&&(b.top||isFinite(b.angle)&&isFinite(b.height)&&b.height>60)); }
 function onPick(kind,name){
   const L=FIT.lists, c=S.comp; S.compSel[kind]=name;
-  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); c.padBaseH=b&&isFinite(b.padH)?b.padH:cfgV("padBase0"); if(b&&isFinite(b.barW)) c.barWidth=b.barW; c.padSpW=b&&isFinite(b.padSpW)?b.padSpW:cfgV("padSpW0"); c.cupDeg=b&&isFinite(b.cupDeg)?b.cupDeg:cfgV("cupDeg0"); c.cupDrop=b&&isFinite(b.cupDrop)?b.cupDrop:cfgV("cupDrop0"); if(b&&isFinite(b.stemLen)) c.stemLen=b.stemLen; if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
+  if(kind==="bar"){ const b=L.bars.find(x=>x.name===name); c.barTop=barIsTop(b); c.padBaseH=b&&isFinite(b.padH)?b.padH:cfgV("padBase0"); if(b&&isFinite(b.barW)) c.barWidth=b.barW; c.padSpW=b&&isFinite(b.padSpW)?b.padSpW:cfgV("padSpW0"); c.padTilt=!!(b&&+b.padTilt); c.cupDeg=b&&isFinite(b.cupDeg)?b.cupDeg:cfgV("cupDeg0"); c.cupDrop=b&&isFinite(b.cupDrop)?b.cupDrop:cfgV("cupDrop0"); if(b&&isFinite(b.stemLen)) c.stemLen=b.stemLen; if(b){ if(isFinite(b.reach)) c.barReach=b.reach; if(isFinite(b.angle)){ c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; S.compSel.stem=""; } } }
   if(kind==="stem"){ const b=L.stems.find(x=>x.name===name); if(b){ if(isFinite(b.angle)) c.stemAngle=b.angle; if(isFinite(b.height)) c.stemHeight=b.height; } }
   if(kind==="lever"){ const b=L.levers.find(x=>x.name===name); if(b) c.leverReach=b.reach; }
   if(kind==="pedal"){ const b=L.pedals.find(x=>x.name===name); if(b) c.pedalStack=b.stack; }
@@ -3628,7 +3630,7 @@ function mergeCustomParts(){
   for(const t of Object.keys(C)) if(Array.isArray(C[t])) C[t].sort(cmp);
 }
 /* ================= Teileverwaltung ================= */
-const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["cupDeg","Schale je Grad (mm/°)"],["cupDrop","Schale runter je Grad (mm/°)"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
+const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["padTilt","Spacer im Lenk\u00ADwinkel (1 = ja)"],["cupDeg","Schale je Grad (mm/°)"],["cupDrop","Schale runter je Grad (mm/°)"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
   ["levers","Schalt-/Bremsgriffe",[["reach","Reach"]]],["pedals","Pedale",[["stack","Stack Height"]]],["shoes","Schuhe",[["sole","Sohlendicke"]]],["saddles","Sättel",[]]];
 let pmType="bars", pmQuery="", pmBrand=null;   // pmBrand null = Marke des gewählten Rads
 function renderPartsManager(){
@@ -4467,7 +4469,7 @@ function openAddPart(pk,boxId="suAddBox",onDone=null,tOverride=null){
     <label class="f" for="pa_name">Bezeichnung</label><input class="bfi" id="pa_name" placeholder="z. B. Hersteller und Modell">
     ${t==="bars"?`<label class="f" for="pa_kind">Lenkerart</label><div class="seg" id="pa_kindSeg" role="group" aria-label="Lenkerart" style="display:flex;gap:6px;flex-wrap:wrap">${BAR_KINDS.map(([k,l])=>`<button type="button" class="btn ghost small" data-pakind="${k}" aria-pressed="${k===S.bar}">${l}</button>`).join("")}</div><input type="hidden" id="pa_kind" value="${S.bar||""}">`:""}
     ${F.fields.map(([k,l])=>`<label class="f" for="pa_${k}"${t==="bars"&&k==="reach"?' data-pareach="1"':""}>${l}</label><input class="bfi" id="pa_${k}" inputmode="decimal"${t==="bars"&&k==="reach"?' data-pareach="1"':""}>`).join("")}
-    ${t==="bars"?`<label class="f" for="pa_padH" data-papad="1">Grundhöhe der Armpad-Halterung (mm, Lenkermitte bis Auflage der Spacer)</label><input class="bfi" id="pa_padH" inputmode="decimal" data-papad="1">`:""}
+    ${t==="bars"?`<label class="f" for="pa_padH" data-papad="1">Grundhöhe der Armpad-Halterung (mm, Lenkermitte bis Auflage der Spacer)</label><input class="bfi" id="pa_padH" inputmode="decimal" data-papad="1"><label class="f" for="pa_padSpW" data-papad="1">Breite der Armpad-Spacer (mm)</label><input class="bfi" id="pa_padSpW" inputmode="decimal" data-papad="1" placeholder="leer = Standard aus dem Admin"><label class="toggle" style="margin-top:8px;white-space:normal" data-papad="1"><input type="checkbox" id="pa_padTilt"> Spacer verlaufen im Lenkwinkel (entlang des Steuerrohrs statt senkrecht)</label>`:""}
     ${F.integ?`<label class="toggle" style="margin-top:10px"><input type="checkbox" id="pa_integ"> Integriertes Cockpit (Lenker mit Vorbau)</label>
       <div id="pa_integbox" hidden><label class="f" for="pa_angle">Vorbauwinkel (°)</label><input class="bfi" id="pa_angle" inputmode="decimal"><label class="f" for="pa_height">Vorbauhöhe / Klemmung (mm)</label><input class="bfi" id="pa_height" inputmode="decimal"><label class="toggle" style="margin-top:8px;white-space:normal"><input type="checkbox" id="pa_top"> Lenker sitzt oben am Cockpit (z. B. Doppeldecker / Hover Bar)</label><label class="f" for="pa_stemlen">Vorbaulänge, falls fest vorgegeben (mm)</label><input class="bfi" id="pa_stemlen" inputmode="decimal" placeholder="leer = Vorschlag wählt die Länge"></div>`:""}
     <div class="row" style="margin-top:10px"><button class="btn small" id="pa_save">Speichern und auswählen</button><button class="btn ghost small" id="pa_cancel">Abbrechen</button></div>
@@ -4489,7 +4491,7 @@ function savePart(){
     if(t!=="saddles"){
       part={name};
       const kind=t==="bars"&&$("pa_kind")?$("pa_kind").value:""; if(kind) part.kind=kind;
-      if(kind==="aero"){ const ph=num($("pa_padH")&&$("pa_padH").value); if(isFinite(ph)) part.padH=ph; }
+      if(kind==="aero"){ const ph=num($("pa_padH")&&$("pa_padH").value); if(isFinite(ph)) part.padH=ph; const pw=num($("pa_padSpW")&&$("pa_padSpW").value); if(isFinite(pw)&&pw>0) part.padSpW=pw; if($("pa_padTilt")&&$("pa_padTilt").checked) part.padTilt=1; }
       for(const [k,l] of F.fields){ const x=num($("pa_"+k).value); if(t==="bars"&&k==="reach"&&kind&&kind!=="drop"){ if(isFinite(x)) part[k]=x; continue; } if(!isFinite(x)){ err.textContent=`Bitte „${l}“ als Zahl eingeben.`; return; } part[k]=x; }
       if(F.integ&&$("pa_integ").checked){ const a=num($("pa_angle").value), hh=num($("pa_height").value);
         if(!isFinite(a)||!isFinite(hh)){ err.textContent="Bitte Vorbauwinkel und -höhe des integrierten Cockpits eingeben."; return; }
