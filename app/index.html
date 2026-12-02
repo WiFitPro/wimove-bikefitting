@@ -4697,7 +4697,7 @@ function renderSetup(){
       const lk=rowLinked?suLinked(w,k):null;   /* gekoppelt: Wert aus dem gewählten Teil, nicht änderbar (Änderung beim Bauteil in der Liste) */
       const mp=!lk&&g==="c"&&rowLinked?suMissingPart(w,k):null;   // „eintragen“-Feld nur unter Gekoppelte Maße; in der Liste normale Auswahlfelder
       if(mp){ h+=`<span class="sul"><input type="text" inputmode="decimal" data-su="${g}|${w}|${k}" data-t="num" data-part="${mp.t}|${esc(mp.name)}|${mp.field}" value="" placeholder="eintragen"><small>${esc(mp.label)} ${esc(mp.name)}: nicht hinterlegt</small></span>`; continue; }
-      if(lk){ const u=SU_ARR[k]?SU_ARR[k][1]:""; h+=`<span class="sul" title="gekoppelt: aus ${esc(lk.from)} – ändern beim Bauteil in der Bauteilliste">${esc(String(fmt(lk.val)).replace(".",","))}${esc(u)} <span aria-hidden="true" style="font-size:12px;opacity:.6">🔒</span><small>${esc(lk.from)}</small></span>`; continue; }
+      if(lk){ const u=SU_ARR[k]?SU_ARR[k][1]:""; h+=`<span class="sul" title="gekoppelt: aus ${esc(lk.from)} – ändern beim Bauteil in der Bauteilliste">${esc(String(fmt(lk.val)).replace(".",","))}${esc(u)}<small>${esc(lk.from)}</small></span>`; continue; }
       const xl={crank:"crankOpts",barWidth:"barWidths",stemLen:"stemLens",spacer:"spacers",leverAngle:"leverAngles",cap:"capOpts",cleatPct:"cleatPcts"}[k];
       const pk=`${g}|${w}|${k}`;
       const fo=fldOv("su",k), fA=fldNum(fo,"min"), fB=fldNum(fo,"max"), fS=fldNum(fo,"step"), fArr=fA!==undefined&&fB!==undefined&&fB>fA?suRng(fA,fB,fS&&fS>0?fS:1):null;   // Admin: eigene Auswahlliste je Radart
