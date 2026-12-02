@@ -1250,7 +1250,7 @@ function buildFit(d){
 /* Bauteilwerte aus „Bike Set Up“ (Optimierte Spalte fällt auf Ist zurück, wenn leer) */
 /* In der optimierten Spalte bedeutet 0 „wie Ist“ (Excel-Konvention) – außer bei Maßen, für die 0 ein echter Wert ist */
 const ZERO_OK=new Set(["leverAngle","spacer","stemAngle","barRise","padReach","extAngle"]);
-const optSame=(k,v)=>(v===0||v==="0")&&!ZERO_OK.has(k);
+const optSame=(k,v)=>(v===0||v==="0")&&!ZERO_OK.has(k)&&!(typeof SU_ARR!=="undefined"&&SU_ARR[k]&&SU_ARR[k][0].includes(0))&&!["headsetCap","stemHeight","cleat"].includes(k);   /* 0 ist ein echter Wert, wo die Auswahlliste 0 enthält (z. B. je Grad, Spacer, Grundhöhe) */
 function compsFrom(which){
   const c=typeCompDef(Object.fromEntries(COMP.filter(p=>!p.virt).map(p=>[p.key,p.def]))), names={};
   const U=FIT.setup;
