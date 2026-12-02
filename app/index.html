@@ -520,6 +520,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <label class="f" for="sugCmp">Idealposition vergleichen mit</label>
         <select id="sugCmp"><option value="none">Kein Vergleich</option><option value="now">Aktuelle Einstellung</option><option value="ist">Ist-Position</option><option value="opt">Optimierte Position</option></select>
         <div id="sugTable" style="margin-top:10px"></div>
+        <div id="sugPartsT" style="margin-top:14px"></div>
         <p class="note" id="kopsNote"></p>
         <p class="note" id="sugParts"></p>
         <label class="toggle" style="margin-top:10px;white-space:normal;align-items:flex-start"><input type="checkbox" id="autoBack" style="margin-top:3px"> Rückenwinkel aus Griffposition ermitteln (Ellbogen-Ziel)</label>
@@ -2288,7 +2289,7 @@ function renderSug(){
   for(const [id,k] of [["tKnee","knee"],["tKops","kops"],["tBack","back"],["tShoulder","shoulder"],["tElbow","elbow"]]){ const el=$(id); if(document.activeElement!==el) el.value=isFinite(T[k])?T[k]:(k==="back"?styleBack():""); }
   $("tBack").placeholder=`${styleBack()} (Fahrstil)`;
   /* Vorschlag erst, wenn alle Körpermaße eingetragen sind */
-  const ready=personReady(); for(const el of [$("sugApply"),$("sugCmp"),document.querySelector('label[for="sugCmp"]'),$("sugParts"),$("autoBack")&&$("autoBack").closest("label")]) if(el) el.classList.toggle("notReady",!ready);
+  const ready=personReady(); for(const el of [$("sugApply"),$("sugCmp"),document.querySelector('label[for="sugCmp"]'),$("sugParts"),$("sugPartsT"),$("autoBack")&&$("autoBack").closest("label")]) if(el) el.classList.toggle("notReady",!ready);
   if(!ready){ $("sugNote").textContent=""; $("sugTable").innerHTML=`<div class="riderHint" style="margin:6px 0;max-width:none">Der Vorschlag erscheint, sobald alle Körpermaße eingetragen sind.<button type="button" class="btn small" onclick="document.querySelector('[data-tab=person]').click()">Zu den Messwerten</button></div>`; return; }
   const r=suggest(), mode=$("sugCmp").value, CA=crankAdvice(), BW=barWidthIdeal();
   const A={sx:r.sb,sy:r.sy,gx:r.grip.x,gy:r.grip.y,...r.ev,bw:BW,crank:CA?CA.L:NaN,ext:r.parts.extAngle,extLen:r.parts.extLen,gap:r.parts.padGap,fore:r.forearm};
@@ -2312,6 +2313,12 @@ function renderSug(){
     idealNote=`<p class="note" id="idealNote">${gripLbl()} im Vorschlag weicht ${d<3?"praktisch nicht":`um ${Math.round(d)} mm`} von der Idealposition ab${d<3?"":` (${Math.abs(dx)<1?"":`${Math.round(Math.abs(dx))} mm ${dx>0?"weiter vorn":"weiter hinten"}`}${Math.abs(dx)>=1&&Math.abs(dy)>=1?", ":""}${Math.abs(dy)<1?"":`${Math.round(Math.abs(dy))} mm ${dy>0?"höher":"tiefer"}`})`}.</p>`+(r.frameHint?`<p class="warn" id="frameHint">⚠ ${r.frameHint}.</p>`:""); }
   $("sugTable").innerHTML=h+"</table>"+idealNote+idealMiss+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
   const P2=r.parts;
+  { /* eigene Tabelle: Bauteile für den Vorschlag, daneben die aktuelle Einstellung */
+    const c=S.comp, aero=S.bar==="aero", f1=v=>!isFinite(v)?"–":String(Math.round(v*10)/10).replace(".",","), sg=v=>!isFinite(v)?"–":(v>0?"+":"")+f1(v);
+    const PR=[["Sattelhöhe",shWithCrank(P2.saddleH),c.saddleH,"mm"],["Sattelversatz",P2.setback,c.setback,"mm"],["Kurbellänge",CA?CA.L:NaN,c.crank,"mm"],["Lenkerbreite",BW,c.barWidth,"mm"],
+      ["Vorbaulänge",P2.stemLen,c.stemLen,"mm"],["Vorbauwinkel",P2.stemAngle,c.stemAngle,"°"],...(aero?[]:[["Spacer",P2.spacer,c.spacer,"mm"]]),
+      ...(aero?[["Spacer unter den Armpads",P2.padStack,c.padStack,"mm"],["Versatz der Armschalen",P2.padReach,c.padReach,"mm",1],["Extensions-Winkel",P2.extAngle,c.extAngle,"°"],["Extensions-Länge ab Armpad",P2.extLen,c.extLen,"mm"],["Abstand der Armschalen",P2.padGap,c.padGap,"mm"]]:[])].filter(x=>isFinite(x[1]));
+    $("sugPartsT").innerHTML=`<h3 style="margin:0 0 4px">Bauteile für den Vorschlag</h3><table class="t"><tr><th></th><th>Vorschlag</th><th>Aktuell</th><th>Δ</th></tr>`+PR.map(([n,v,a,u,s])=>`<tr><td>${n}</td><td>${(s?sg:f1)(v)}${u==="°"&&isFinite(v)?"°":""}</td><td>${(s?sg:f1)(a)}${u==="°"&&isFinite(a)?"°":""}</td><td>${isFinite(v)&&isFinite(a)?(Math.abs(v-a)<0.05?"±0":(v-a>0?"+":"−")+f1(Math.abs(v-a))):"–"}</td></tr>`).join("")+`</table>`; }
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
     const ca=crankAdvice(), tip=`Bauteile für den Vorschlag: Sattelhöhe ${shWithCrank(P2.saddleH)} mm, Versatz ${P2.setback} mm, Vorbau ${P2.stemLen} mm mit ${P2.stemAngle}°${S.bar==="aero"?"":`, Spacer ${P2.spacer} mm`}${isFinite(P2.padStack)?`, Spacer unter den Armpads ${P2.padStack} mm`:""}${isFinite(P2.padReach)?`, Armschale ${P2.padReach>0?"+":""}${P2.padReach} mm verschoben`:""}${isFinite(P2.extAngle)?`, Extensions-Winkel ${P2.extAngle}° (Ellbogen ${Math.round(r.forearm)}°, Richtwert ${T.elbow}°)`:""}${isFinite(P2.extLen)?`, Extensions-Länge ${P2.extLen} mm`:""}${isFinite(P2.padGap)?`, Abstand der Armschalen ${P2.padGap} mm`:""}. `+
