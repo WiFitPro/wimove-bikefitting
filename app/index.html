@@ -657,7 +657,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       </details>
       <details class="acc"><summary>Berechnet</summary><div class="res" id="results"></div></details>
       <details class="acc adminOnly" id="fitModelDetails"><summary>Bewertungsmodell Größenempfehlung</summary><div id="fitModelBox"></div></details>
-      <details class="acc"><summary>Rahmenfarbe <span class="note" id="colorName" style="margin:0 auto 0 10px;font-weight:400"></span></summary><div class="swatches" id="swatches" style="flex-wrap:wrap"></div></details>
+      <details class="acc"><summary>Rahmenfarbe <span class="note" id="colorName" style="margin:0 auto 0 10px;font-weight:400"></span></summary><div class="clothGrid" id="swatches"><label for="frameCol">Rahmen</label><input type="color" id="frameCol"></div><div class="row" style="margin-top:10px"><button class="btn ghost small" id="frameColReset">Standardfarbe</button></div></details>
       <section class="geoSec"><div class="row"></div><div id="geoImgBox"></div></section>
       <details class="acc adminOnly" id="bmDetails"><summary>Räder verwalten</summary><p class="note dbstat" style="margin-top:0"></p>
         <div class="row"><button class="btn ghost small" id="newBikeBtn">+ Rad anlegen</button></div>
@@ -817,6 +817,7 @@ const ALL=[...PARAMS,...INFO];
 const BYKEY=Object.fromEntries(ALL.map(p=>[p.key,p]));
 const KEEP=["wheel","tire"];
 const COLORS=["#1F5E8C","#2E6B4F","#C29A1E","#8E9AA2","#B3261E","#D9692B","#22272C","#F2F3F1","#1B2A4A","#5B3E8C","#1F8A8A","#7FB8A4","#C9B48A","#D0587E","#6E7F3A","#8A5A3C","#2B2F34"];
+const frameHex=()=>typeof S.color==="string"&&/^#[0-9a-f]{6}$/i.test(S.color)?S.color:(COLORS[S.color]||COLORS[0]);
 const COLOR_NAMES=["Kobaltblau","Racinggrün","Ocker","Silber","Rot","Orange","Schwarz","Weiß","Navy","Violett","Petrol","Mint","Sand","Pink","Oliv","Kupfer","Carbon"];
 
 const COMP = [
@@ -2355,10 +2356,10 @@ function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
   const minY=g.ground-(S.show.dims?135+48*cgs.length:40), maxY=Math.max(...pts.map(p=>p.y))+60;
   const svg=document.getElementById("svg");
   svg.setAttribute("viewBox",`${r1(minX)} ${r1(-maxY)} ${r1(maxX-minX)} ${r1(maxY-minY)}`);
-  svg.style.setProperty("--frame",COLORS[S.color]||COLORS[0]);   // nur das Rad, nicht die Bedienelemente
+  svg.style.setProperty("--frame",frameHex());   // nur das Rad, nicht die Bedienelemente
   svg.style.setProperty("--jersey",isFem()?"#9A4C6C":"#03A3DA"); svg.style.setProperty("--jersey2",isFem()?"#7A3854":"#0279A6");   // Trikot: Herren wimove-Hellblau, Damen beere
   try{ clothApply(svg); }catch(e){}   /* eigene Kleidungsfarben aus Person > Kleidung */
-  { const cn=document.getElementById("colorName"); if(cn) cn.textContent=COLOR_NAMES[S.color]||""; }
+  { const cn=document.getElementById("colorName"); if(cn) cn.textContent=typeof S.color==="string"?"":COLOR_NAMES[S.color]||""; try{ syncSw(); }catch(e){} }
   let s=`<style>.dl,.al{font:600 30px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--dim);paint-order:stroke;stroke:var(--paper);stroke-width:9px;stroke-linejoin:round}.al{font-size:36px}.pl{font:600 30px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--plumb);paint-order:stroke;stroke:var(--paper);stroke-width:9px;stroke-linejoin:round}</style>`;
   s+=line({x:minX+10,y:g.ground},{x:maxX-10,y:g.ground},2,"var(--rule)");
   if(showRider()) s+=riderBack(R,B,c,g);
@@ -3537,9 +3538,10 @@ $("basicClear").onclick=()=>{
   const nn=$("basicClearNote"); nn.textContent=`Personendaten geleert: Standardwerte, Standardrad${cb?` ${cb.s}`:""} und eine passende Position.`; clearTimeout(newPerson.t); newPerson.t=setTimeout(()=>{ if(nn.textContent.startsWith("Personendaten")) nn.textContent=""; },4000); };
 
 const swBox=$("swatches");
-swBox.innerHTML=COLORS.map((c,i)=>`<button class="sw" style="background:${c}" aria-label="Rahmenfarbe ${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}" data-i="${i}"></button>`).join("");
-const syncSw=()=>swBox.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===S.color));
-swBox.onclick=e=>{ const b=e.target.closest(".sw"); if(!b) return; S.color=+b.dataset.i; syncSw(); render(); save(); };
+/* Rahmenfarbe frei wählbar (wie Kleidung): S.color = Index der Standardfarbe oder eigene Farbe "#rrggbb" */
+function syncSw(){ const i=$("frameCol"); if(i&&document.activeElement!==i) i.value=frameHex().toLowerCase(); }
+$("frameCol").oninput=e=>{ S.color=e.target.value; render(); save(); };
+$("frameColReset").onclick=()=>{ S.color=colorStd(btype()); syncSw(); render(); save(); };
 let dragN=0;
 window.addEventListener("dragenter",e=>{});
 window.addEventListener("dragleave",()=>{ dragN=Math.max(0,dragN-1); if(!dragN) document.body.classList.remove("dragging"); });
