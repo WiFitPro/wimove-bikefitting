@@ -1530,7 +1530,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
         ${ns==="su"&&!barRowDef(k,bt)?`<td style="text-align:center"><input type="checkbox" data-fldon="${esc(id)}|on"${o.on&&!o.hide?" checked":""} title="bei ${esc(BTYPES[bt]||bt)} standardmäßig aus (andere Lenkerform)" aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldon="${esc(id)}|onB"${o.onB&&!o.hideB?" checked":""} title="bei ${esc(BTYPES[bt]||bt)} standardmäßig aus (andere Lenkerform)" aria-label="${esc(l)} sichtbar in WiFitBasic"></td>`:`<td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>`}${ns==="su"&&title!==XF_SUSEC[0]?`<td style="text-align:center"><input type="checkbox" data-fldlink="${esc(id)}"${suLinkRow(k)?" checked":""} aria-label="${esc(l)} unter Gekoppelte Maße"></td>`:""}
         <td>${inp(id,"l",o.l,l,220)}${fldOptCell(id,o,r)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button><br><select class="bfi" data-xfdi="${esc(k)}" aria-label="Beschreibung von ${esc(l)} als" style="max-width:220px;margin-top:4px"><option value=""${r[6]&&r[6].di?"":" selected"}>Beschreibung als Unterschrift</option><option value="1"${r[6]&&r[6].di?" selected":""}>Beschreibung als i-Button</option></select><br><select class="bfi" data-xfsec="${esc(k)}" aria-label="Abschnitt für ${esc(l)}" style="max-width:220px;margin-top:4px">${xfSections(ADM_FLD_TAB).map(x=>`<option${(r[5]||XF_OWN)===x||(!r[5]&&ADM_FLD_TAB==="setup"&&x===XF_SUSEC[1])?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
-    h+=`</tbody></table></div>`; }
+    h+=`</tbody></table></div>`+(ns==="bfm"||ns==="bfk"?`<div class="row" style="margin:8px 0 4px;align-items:center"><label for="fldOpts_${ns}" style="font-size:14px;font-weight:600">Auswahl für alle Tests</label><input class="bfi" id="fldOpts_${ns}" data-fld="${ns}:_opts|o" value="${esc((F[ns+":_opts"]||{}).o||"")}" placeholder="${esc((ns==="bfm"?MOB_OPTS:KRAFT_OPTS).slice(1).join(", "))}" title="mit Komma trennen; 1. Eintrag = unauffällig, alle weiteren = auffällig (mit Notizfeld); leer = Standard" style="flex:1;min-width:240px;max-width:520px"></div><p class="note" style="margin-top:0">Mit Komma trennen. Der erste Eintrag gilt als unauffällig, alle weiteren als auffällig (dann erscheint das Notizfeld). Leer = Standard.</p>`:""); }
   if(XF_TABS[ADM_FLD_TAB]){ const secs=xfSections(ADM_FLD_TAB);
     h+=`<div class="suh" style="font-size:14px;margin-top:22px">Feld hinzufügen</div><div class="bfg xfAddG" style="max-width:640px;margin-top:12px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
       <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
@@ -4841,6 +4841,9 @@ function migrateStatik(){ // frühere Einzelauswahl auf beide Seiten verteilen
 };
 const BF_MOB=[["slr","Straight Leg Raise (SLR) – Kniebeuger"],["thomas","Thomas-Handgriff – Hüftbeuger / Kniestrecker"],["hflex","Hüftflexion passiv – Hüftbeugefähigkeit"],["hgrot","Hüftrotation in 90° Flexion"],["hext","Hüftextension – Hüftbeuger"],["pkb","Prone Knee Bend (PKB) – Kniestrecker"],["ober","Ober-Test – Tractus iliotibialis / Hüftabduktoren"],["ktw","Knie-zur-Wand-Test – Sprunggelenk (Dorsalextension)"],["bws","BWS-Rotation / -Extension"],["hws","HWS-Extension / -Rotation"]];
 const MOB_OPTS=["–","freies BAM","leicht eingeschränkt","deutlich eingeschränkt"];
+/* gemeinsame Auswahl je Bereich, im Admin „Felder je Tab“ änderbar: 1. Eintrag = unauffällig, alle weiteren = auffällig (Notizfeld) */
+const optsOv=(ns,def)=>{ const o=fldOv(ns,"_opts"), L=o&&o.o?String(o.o).split(",").map(x=>x.trim()).filter(x=>x&&x!=="–"):[]; return L.length?["–",...L]:def; };
+const mobOpts=()=>optsOv("bfm",MOB_OPTS);
 /* Krafttests: lr = links/rechts, one = beidseitig/Rumpf; Einheit für Zeit- und Wiederholungstests */
 const BF_KRAFT=[
   ["squat","Einbeinige Kniebeuge – Kniestrecker","lr"],
@@ -4854,8 +4857,9 @@ const BF_KRAFT=[
   ["side","Seitstütz – seitliche Rumpfmuskulatur","lr","s"],
   ["sor","Biering-Sørensen – Rückenstrecker","one","s"]
 ];
-const kraftVal=(Bf,k,side,unit)=>{ const r=Bf[`k_${k}_${side}`]||"-", x=bfAbn("k_"+k,KRAFT_OPTS)?String(Bf[`k_${k}_v${side}`]||"").trim():""; return x?`${r} (${x} ${unit||"Wdh."})`:r; };
+const kraftVal=(Bf,k,side,unit)=>{ const r=Bf[`k_${k}_${side}`]||"-", x=bfAbn("k_"+k,kraftOpts())?String(Bf[`k_${k}_v${side}`]||"").trim():""; return x?`${r} (${x} ${unit||"Wdh."})`:r; };
 const KRAFT_OPTS=["–","unauffällig","leichtes Defizit","deutliches Defizit"];
+const kraftOpts=()=>optsOv("bfk",KRAFT_OPTS);
 /* ================= Testbilder (Befund): Figuren im wimove-Stil, als SVG gezeichnet ================= */
 const BF_FIG=(()=>{
 const LN="#053342", CL="#77C6E8", HR="#9FD8F1", SK="#fff", OB="#E3EBF0", OB2="#C9D6DE", W=1.6;
@@ -5171,12 +5175,12 @@ function renderBefund(){
     : statikDepOn(o)?`<span>${l}</span><input class="bfi" style="grid-column:2/4" inputmode="decimal" data-bf="s_${k}" value="${v("s_"+k)}" placeholder="mm">`:"").join("")+`</div>`;
   /* Notizfeld nur, wenn links oder rechts eine Auffälligkeit gewählt ist (eingeschränkt / Defizit) */
   const lr=(rows,opts,pre)=>`<div class="bfg"><span></span><b>Links</b><b>Rechts</b>`+rows.map(([k,l])=>`${bfLbl(pre+k,l)}${sel(pre+k+"_l",opts)}${sel(pre+k+"_r",opts)}`+(bfAbn(pre+k,opts)?`<input class="bfi bfn" data-bf="${pre}${k}_n" value="${v(pre+k+"_n")}" placeholder="Notiz zur Auffälligkeit">`:"")).join("")+`</div>`;
-  $("bfMob").innerHTML=lr(fldRows("bfm",BF_MOB,r=>r[0],1),MOB_OPTS,"m_");
+  $("bfMob").innerHTML=lr(fldRows("bfm",BF_MOB,r=>r[0],1),mobOpts(),"m_");
   { const inp=(key,unit,span)=>`<input class="bfi" inputmode="numeric" data-bf="${key}" value="${v(key)}" placeholder="${unit}"${span?' style="grid-column:2/4"':""}>`;
     $("bfKraft").innerHTML=`<div class="bfg"><span></span><b>Links</b><b>Rechts</b>`+fldRows("bfk",BF_KRAFT,r=>r[0],1).map(([k,l,mode,unit])=>{
-      let s=bfLbl("k_"+k,l)+(mode==="lr"?sel(`k_${k}_l`,KRAFT_OPTS)+sel(`k_${k}_r`,KRAFT_OPTS):`<div style="grid-column:2/4">${sel(`k_${k}_l`,KRAFT_OPTS)}</div>`);
+      let s=bfLbl("k_"+k,l)+(mode==="lr"?sel(`k_${k}_l`,kraftOpts())+sel(`k_${k}_r`,kraftOpts()):`<div style="grid-column:2/4">${sel(`k_${k}_l`,kraftOpts())}</div>`);
       /* Zahl (Wiederholungen bzw. Haltezeit) und Notiz nur bei Auffälligkeit */
-      if(bfAbn("k_"+k,KRAFT_OPTS)){ const u=unit||"Wdh.";
+      if(bfAbn("k_"+k,kraftOpts())){ const u=unit||"Wdh.";
         s+=`<span class="bfu">${u==="s"?"Haltezeit (s)":"Wiederholungen"}</span>`+(mode==="lr"?inp(`k_${k}_vl`,u)+inp(`k_${k}_vr`,u):inp(`k_${k}_vl`,u,true));
         s+=`<input class="bfi bfn" data-bf="k_${k}_n" value="${v("k_"+k+"_n")}" placeholder="Notiz zur Auffälligkeit">`; }
       return s; }).join("")+`</div>`; }
@@ -5925,12 +5929,12 @@ async function makePdf(){
       any=true; if(t==="lr") lrLine(l,Bf[`s_${k}_l`],Bf[`s_${k}_r`]); else lrLine(l,t==="num"?Bf["s_"+k]+" U/min":Bf["s_"+k],"",null); }
     if(!any) T("Keine Angaben.",9.5,false,C.mute); }
   if(pdfOn("mob")){ H2("Mobilitätstests");
-    let n=0; for(const [k,l] of BF_MOB){ const a=Bf[`m_${k}_l`], b=Bf[`m_${k}_r`]; if((a&&a!=="–")||(b&&b!=="–")){ n++; lrLine(l,a,b,MOB_OPTS,bfAbn("m_"+k,MOB_OPTS)?(Bf[`m_${k}_n`]||""):"","m_"+k); } }
+    let n=0; for(const [k,l] of BF_MOB){ const a=Bf[`m_${k}_l`], b=Bf[`m_${k}_r`]; if((a&&a!=="–")||(b&&b!=="–")){ n++; lrLine(l,a,b,mobOpts(),bfAbn("m_"+k,mobOpts())?(Bf[`m_${k}_n`]||""):"","m_"+k); } }
     if(!n) T("Keine Tests eingetragen.",9.5,false,C.mute); }
   if(pdfOn("kraft")){ H2("Muskelfunktion / Krafttests");
     let n=0; for(const [k,l,mode,unit] of BF_KRAFT){ const a=Bf[`k_${k}_l`], b=Bf[`k_${k}_r`]; if(!((a&&a!=="–")||(b&&b!=="–"))) continue; n++;
-      const note=bfAbn("k_"+k,KRAFT_OPTS)?(Bf[`k_${k}_n`]||""):"";
-      lrLine(l,kraftVal(Bf,k,"l",unit),mode==="lr"?kraftVal(Bf,k,"r",unit):"",sd=>lvl(Bf[`k_${k}_${sd}`],KRAFT_OPTS),note,"k_"+k); }
+      const note=bfAbn("k_"+k,kraftOpts())?(Bf[`k_${k}_n`]||""):"";
+      lrLine(l,kraftVal(Bf,k,"l",unit),mode==="lr"?kraftVal(Bf,k,"r",unit):"",sd=>lvl(Bf[`k_${k}_${sd}`],kraftOpts()),note,"k_"+k); }
     if(!n) T("Keine Tests eingetragen.",9.5,false,C.mute); }
 
   if(pdfOn("setup")){
