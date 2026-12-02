@@ -1420,7 +1420,7 @@ function compute(v,c){
     extD=dir(isFinite(c.extAngle)?c.extAngle:10); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
     padUp=c.padTilt&&f.u&&f.u.y>0?f.u:{x:0,y:1}; { const a={x:-padUp.y,y:padUp.x}; padRN=a.x<0?a:mul(a,-1); }   /* Spacer senkrecht oder im Lenkwinkel (entlang des Steuerrohrs), je Lenker einstellbar */
     padBase=add(add(barC,mul(padUp,padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70))),mul(padRN,padSpWOf(c)/2));   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
-    padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0)),{x:-cupDegOf(c),y:-cupDropOf(c)});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
+    padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?padReachClamp(c.padReach):0)),{x:-cupDegOf(c),y:-cupDropOf(c)});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
     pad=add(add(padRear,mul(extD,PAD_REAR)),mul(pu,7));   // Mitte der Schale (Zeichnung)
     ext0=add(add(padRear,mul(extD,cfgV("extDx"))),mul(pu,cfgV("extDy")));   /* Extensions beginnen an der Hinterkante, direkt unter der Schale */
     grip=add(add(padRear,mul(extD,4)),mul(pu,shellOf(c)+padThickOf(c)));   /* Bezugspunkt = Hinterkante auf dem Polster (Olecranon): Schale + Polster */ }
@@ -1444,6 +1444,9 @@ function triTop(g,c,W){ /* Oberkante des versenkten Triathlon-Vorbaus: hinten (R
 const padBaseOf=c=>isFinite(c&&c.padBaseH)?c.padBaseH:cfgV("padBase0");
 const shellOf=c=>isFinite(c&&c.shellThick)?c.shellThick:cfgV("shellThick");
 const padThickOf=c=>isFinite(c&&c.padThick)?c.padThick:cfgV("padThick");
+/* Verstellbereich der Armschale (Versatz): aus Admin „Felder je Tab“ → Bike Set Up bzw. Bauteile (Min/Max), sonst ±60 mm */
+const padReachRange=()=>{ let lo,hi; try{ for(const ns of ["su","c"]){ const o=fldOv(ns,"padReach"); if(lo===undefined) lo=fldNum(o,"min"); if(hi===undefined) hi=fldNum(o,"max"); } }catch(e){} lo=isFinite(lo)?lo:-60; hi=isFinite(hi)?hi:60; return hi>lo?[lo,hi]:[-60,60]; };
+const padReachClamp=v=>{ const [a,b]=padReachRange(); return Math.max(a,Math.min(b,v)); };
 const padSpWOf=c=>isFinite(c&&c.padSpW)&&c.padSpW>0?c.padSpW:cfgV("padSpW0");   // Breite der Armpad-Spacer (Vorbaulänge wird bis zur Spacermitte gemessen)
 const cupDropOf=c=>(isFinite(c&&c.cupDrop)?c.cupDrop:cfgV("cupDrop0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale sinkt mit der Neigung
 const cupDegOf=c=>(isFinite(c&&c.cupDeg)?c.cupDeg:cfgV("cupDeg0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale hinter der Spacer-Hinterkante: waagerecht bündig, je Grad Extensions-Winkel weiter nach hinten
@@ -2235,7 +2238,7 @@ function suggest(){
       sbS=(lo2+hi2)/2; shS=solveS(sbS); }
     const gI=idealGrid(cS,sbS,shS); if(gI) idealStd={...gI,sb:sbS,sh:shS,sy:Math.sqrt(shS*shS-sbS*sbS),crank:cS.crank}; }
   let best=null;
-  const pxs=aero&&personReady()?[0,-20,20,-40,40,-60,60]:[null];   /* Triathlon: Armpad-Versatz (±60 mm) mitsuchen */
+  const PXR=padReachRange(), pxs=aero&&personReady()?(()=>{ const o=[]; for(let x=Math.ceil(PXR[0]/20)*20;x<=PXR[1];x+=20) o.push(x); if(!o.includes(PXR[0])) o.push(PXR[0]); if(!o.includes(PXR[1])) o.push(PXR[1]); return o; })():[null];   /* Triathlon: Armpad-Versatz im eingestellten Verstellbereich mitsuchen */
   const SP0=aero?Math.max(0,cfgV("spacer0")):0, SP1=aero?SP0:SP_MAX;   /* Triathlon: Spacer unter dem Vorbau fix (Startwert), Höhe über die Spacer unter den Armpads */
   for(const sa of angles) for(let L=SR[0];L<=SR[1]+1e-6;L+=STEP_L) for(let sp=SP0;sp<=SP1+1e-6;sp+=STEP_S) for(const ps of pads) for(const px of pxs){
     const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps}),...(px===null?{}:{padReach:px})}), G=g.grip;
@@ -2252,7 +2255,7 @@ function suggest(){
   }
   if(aero&&best&&ideal&&best.ps!=null&&best.px!=null){ /* Triathlon: Armpad-Versatz und -Spacer fein nachsuchen (5-mm-Schritte), damit der Idealpunkt nicht am groben 20-mm-Raster vorbeigeht */
     const pMin=cfgV("padMin"), pMax=cfgV("padMax"), st=Math.max(1,cfgV("padStep")||5);
-    for(let px=Math.max(-60,best.px-15);px<=Math.min(60,best.px+15)+1e-6;px+=5) for(let ps=Math.max(pMin,best.ps-2*st);ps<=Math.min(pMax,best.ps+2*st)+1e-6;ps+=st){
+    for(let px=Math.max(PXR[0],best.px-15);px<=Math.min(PXR[1],best.px+15)+1e-6;px+=5) for(let ps=Math.max(pMin,best.ps-2*st);ps<=Math.min(pMax,best.ps+2*st)+1e-6;ps+=st){
       const g=compute(vals,{...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,padStack:ps,padReach:px}), G=g.grip, D=len(sub(G,hip)); if(!(D<T0+dt&&D>Math.abs(T0-dt))) continue;
       const a2=(T0*T0-dt*dt+D*D)/(2*D), hh=Math.sqrt(Math.max(T0*T0-a2*a2,0)), u=unit(sub(G,hip)), Sh=add(add(hip,mul(u,a2)),mul({x:-u.y,y:u.x},hh)), bk=degs(Math.atan2(Sh.y-hip.y,Sh.x-hip.x)), shA=angAt(Sh,hip,G);
       const cost=(Math.hypot(G.x-ideal.gx,G.y-ideal.gy)/5)**2+0.15*(((bk-back)/4)**2+((shA-T.shoulder)/8)**2)+(best.sa!==saRef?9+Math.abs(best.sa-saRef)*0.4:0)+0.15*((best.L-SI)/20)**2+best.sp/400+Math.abs(ps-70)/250+0.1*(px/20)**2;
@@ -2358,8 +2361,7 @@ function renderSug(){
   const P2=r.parts;
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
-    const ca=crankAdvice(), tip=`Bauteile für den Vorschlag: Sattelhöhe ${shWithCrank(P2.saddleH)} mm, Versatz ${P2.setback} mm, Vorbau ${P2.stemLen} mm mit ${P2.stemAngle}°${S.bar==="aero"?"":`, Spacer ${P2.spacer} mm`}${isFinite(P2.padStack)?`, Spacer unter den Armpads ${P2.padStack} mm`:""}${isFinite(P2.padReach)?`, Armschale ${P2.padReach>0?"+":""}${P2.padReach} mm verschoben`:""}${isFinite(P2.extAngle)?`, Extensions-Winkel ${P2.extAngle}° (Ellbogen ${Math.round(r.forearm)}°, Richtwert ${T.elbow}°)`:""}${isFinite(P2.extLen)?`, Extensions-Länge ${P2.extLen} mm`:""}${isFinite(P2.padGap)?`, Abstand der Armschalen ${P2.padGap} mm`:""}. `+
-      `${S.bar==="aero"?"Mit dem Ellbogen auf dem Armpad":`Bei Ellbogen ${T.elbow}°`} ergibt das einen Rückenwinkel von ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und einen Schulterwinkel von ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°).\n`+
+    const ca=crankAdvice(), tip=`${S.bar==="aero"?"Mit dem Ellbogen auf dem Armpad":`Bei Ellbogen ${T.elbow}°`} ergibt das einen Rückenwinkel von ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und einen Schulterwinkel von ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°).\n`+
       `Vorschlag für ${cb?`${cb.b} ${cb.m} ${cb.s}`:"–"} (Stack ${Math.round(vals.stack)} / Reach ${Math.round(vals.reach)} mm, Sitzwinkel ${(Math.round(vals.sta*10)/10).toLocaleString("de-DE")}°). Sattelhöhe und -versatz hängen nur von Körper, Kurbel, Pedal und Schuh ab; ${S.bar==="aero"?"der Rahmen bestimmt die Spacer unter den Armpads und die Lage der Armschale.":"der Rahmen bestimmt Vorbau und Spacer."}`;
     { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } }
     /* im Text bleiben nur Warnungen */
@@ -2367,7 +2369,7 @@ function renderSug(){
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen – Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
       (rs>cfgV("postFwd")||-rs>cfgV("postBack"))?`<span class="bad">Mit dem Sitzwinkel dieses Rahmens liegt der Sattel ${Math.round(Math.abs(rs))} mm ${rs<0?"hinter":"vor"} der Stützenachse – mehr als mit üblichen Stützen möglich (bis ${rs<0?cfgV("postBack"):cfgV("postFwd")} mm, Admin); ${rs<0?"Versatzstütze mit mehr Setback":"Stütze mit mehr Versatz nach vorn oder ein Rahmen mit steilerem Sitzwinkel"} nötig.</span>`:""].filter(Boolean).join("<br>"); }
 }
-const sugInfoBase=()=>{ const bt=btype(), r=stemRange(bt), f=x=>String(x).replace(".",","); if(S.bar==="aero") return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Spacer unter den Armpads ${f(cfgV("padMin"))}–${f(cfgV("padMax"))} mm in ${f(cfgV("padStep"))}-mm-Schritten, Armschale ±60 mm verschiebbar, Extensions-Winkel ${f(cfgV("extMin"))}–${f(cfgV("extMax"))}°; die Spacer unter dem Vorbau bleiben beim Startwert. Der Sattel liegt auf der Idealposition; die Armauflage weicht je nach Stack und Reach des Rads von der Idealposition ab.`; return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten ${f(r[0])}–${f(r[1])} mm in ${f(stemStep(bt))}-mm-Stufen, Spacer in ${f(spStep(bt))}-mm-Schritten bis ${f(spMax())} mm, handelsübliche Vorbauwinkel.`+SUG_INFO_REST; };
+const sugInfoBase=()=>{ const bt=btype(), r=stemRange(bt), f=x=>String(x).replace(".",","); if(S.bar==="aero") return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Spacer unter den Armpads ${f(cfgV("padMin"))}–${f(cfgV("padMax"))} mm in ${f(cfgV("padStep"))}-mm-Schritten, Armschale ${padReachRange()[0]} bis +${padReachRange()[1]} mm verschiebbar, Extensions-Winkel ${f(cfgV("extMin"))}–${f(cfgV("extMax"))}°; die Spacer unter dem Vorbau bleiben beim Startwert. Der Sattel liegt auf der Idealposition; die Armauflage weicht je nach Stack und Reach des Rads von der Idealposition ab.`; return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten ${f(r[0])}–${f(r[1])} mm in ${f(stemStep(bt))}-mm-Stufen, Spacer in ${f(spStep(bt))}-mm-Schritten bis ${f(spMax())} mm, handelsübliche Vorbauwinkel.`+SUG_INFO_REST; };
 const SUG_INFO_REST=" Der Sattel liegt auf der Idealposition; der Griff weicht je nach Stack und Reach des Rads von der Idealposition ab.";
 /* Fadenkreuz folgt „Vorschlag vergleichen mit“: Ist/Optimiert zeigt diese Position, „Aktuelle Einstellung“ zeigt den Vorschlag */
 const targetKey=()=>({none:"vor",now:"vor",ist:"ist",opt:"opt"})[S.sugCmp||"now"]||"vor";   // ohne Vergleich: Fadenkreuz zeigt den Vorschlag
@@ -2616,12 +2618,12 @@ function initControls(){
   const setGrip=(tx,ty,key)=>{
     const c=S.comp, g=compute(vals,c), u=g.u, sd=g.sd;
     if(S.bar==="aero"){ const d=g.extD; if(!d||Math.abs(d.x)<1e-6) return;
-      const r={x:tx-g.grip.x,y:ty-g.grip.y}, b=r.x/d.x, px0=isFinite(c.padReach)?Math.max(-60,Math.min(60,c.padReach)):0, ps0=isFinite(c.padStack)?c.padStack:70;
-      const px=Math.round((px0+b)*10)/10, pxC=Math.max(-60,Math.min(60,px)); if(key==="gripY"){ c.padStack=Math.round((ps0+r.y)*10)/10; }   /* Armpad Y: nur die Spacer, X bleibt */
+      const r={x:tx-g.grip.x,y:ty-g.grip.y}, b=r.x/d.x, px0=isFinite(c.padReach)?padReachClamp(c.padReach):0, ps0=isFinite(c.padStack)?c.padStack:70;
+      const px=Math.round((px0+b)*10)/10, pxC=padReachClamp(px); if(key==="gripY"){ c.padStack=Math.round((ps0+r.y)*10)/10; }   /* Armpad Y: nur die Spacer, X bleibt */
       else if(key==="gripX"){ c.padReach=pxC; }   /* Armpad X: Schale entlang der geneigten Extension verschieben – die Höhe ändert sich mit */
       else { c.padReach=pxC; c.padStack=Math.round((ps0+r.y-(pxC-px0)*d.y)*10)/10; }
       const n=document.getElementById("gripNote"); if(n){ n.hidden=false; const pMin=cfgV("padMin"), pMax=cfgV("padMax");
-        n.innerHTML=`Eingestellt über Armpad-Höhe <b>${c.padStack} mm</b> und Armschale <b>${c.padReach>0?"+":""}${c.padReach} mm</b> verschoben; Vorbau unverändert.`+(px!==pxC?` <span class="bad">Die Armschale lässt sich nur ±60 mm verschieben – Armpad X nicht ganz erreicht.</span>`:"")+(c.padStack<0?` <span class="bad">Negative Armpad-Höhe ist nicht möglich.</span>`:(isFinite(pMin)&&isFinite(pMax)&&(c.padStack<pMin||c.padStack>pMax))?` <span class="bad">Armpad-Höhe außerhalb des Verstellbereichs (${pMin}–${pMax} mm).</span>`:""); }
+        n.innerHTML=`Eingestellt über Armpad-Höhe <b>${c.padStack} mm</b> und Armschale <b>${c.padReach>0?"+":""}${c.padReach} mm</b> verschoben; Vorbau unverändert.`+(px!==pxC?` <span class="bad">Die Armschale lässt sich nur ${padReachRange()[0]} bis +${padReachRange()[1]} mm verschieben – Armpad X nicht ganz erreicht.</span>`:"")+(c.padStack<0?` <span class="bad">Negative Armpad-Höhe ist nicht möglich.</span>`:(isFinite(pMin)&&isFinite(pMax)&&(c.padStack<pMin||c.padStack>pMax))?` <span class="bad">Armpad-Höhe außerhalb des Verstellbereichs (${pMin}–${pMax} mm).</span>`:""); }
       return; }
     const K=sub(g.grip,g.barC), base=add(g.htTop,mul(u,capOf(c)+c.stemHeight/2));
     const r=sub(sub({x:tx,y:ty},base),K), det=u.x*sd.y-u.y*sd.x;
