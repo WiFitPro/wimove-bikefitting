@@ -898,7 +898,7 @@ const COLOR_T={road:16,gravel:16,tri:16,mtb:16};   /* Standard-Rahmenfarbe je Ra
 const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; if(typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)) return v; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
 const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padXMin:-60,padXMax:60,padXStep:5,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
 const CFG_BT=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","postFwd","postBack"];   // Startwerte der Bauteile: je Radart
 const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v=T[k]; return v!==undefined&&v!==null&&v!==""&&isFinite(+v)?+v:undefined; }catch(e){ return undefined; } };
@@ -949,7 +949,7 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
       <div class="suh" style="font-size:14px">Abstand der Armschalen (Vorschlag)${ib("Innenkante bis Innenkante = Schulterbreite × Anteil je Fahrstil − Breite einer Armschale")}</div>
       ${num("thumbP","Extensions-Länge: Daumenlänge","% Körpergr.",0.1,"Vorschlag Extensions-Länge = Unterarm inkl. Hand bis Griffpunkt + Daumenlänge (dieser Anteil der Körpergröße), auf 5 mm gerundet")}
       ${num("padCupW","Breite einer Armschale","mm",1)}${num("gapP_comfort","Mitte–Mitte bei comfort","% Schulterbr.",1)}${num("gapP_endurance","Mitte–Mitte bei endurance","% Schulterbr.",1)}${num("gapP_sportlich","Mitte–Mitte bei sportlich","% Schulterbr.",1)}${num("gapP_ambitioniert","Mitte–Mitte bei ambitioniert","% Schulterbr.",1)}${num("gapP_professional","Mitte–Mitte bei professional","% Schulterbr.",1)}
-      ${num("padX0","Versatz der Armpad-Hinterkante vor (+) / hinter (−) der Spacer-Hinterkante","mm",5,"0 = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; verstellbar ±60 mm, im Tab Bauteile je Fitting änderbar")}
+      ${num("padX0","Versatz der Armpad-Hinterkante vor (+) / hinter (−) der Spacer-Hinterkante","mm",5,"0 = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; im Tab Bauteile je Fitting änderbar")}${num("padXMin","Vorschlag: Versatz der Armschalen von","mm",5,"negativ = nach hinten")}${num("padXMax","Vorschlag: Versatz der Armschalen bis","mm",5)}${num("padXStep","Vorschlag: Versatz der Armschalen in Schritten von","mm",1,"z. B. 5")}
       ${num("ext0","Extensions-Winkel beim Start","°",1,"bis die Messwerte eingetragen sind; danach wählt der Vorschlag den Winkel nach dem Ellbogen-Richtwert")}
       ${num("extMin","Vorschlag: Extensions-Winkel von","°",1)}${num("extMax","Vorschlag: Extensions-Winkel bis","°",1)}
       ${num("extLen0","Extensions-Länge beim Start","mm",5,"ab Armpad; im Tab Bauteile je Fitting änderbar")}
@@ -988,7 +988,8 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
     if((Cn.sd2??D.sd2)<=(Cn.sd1??D.sd1)) err.push("„Gelb bis“ muss größer als „Grün bis“ sein.");
     if((Cn.padMax??D.padMax)<(Cn.padMin??D.padMin)) err.push("Spacer unter den Armpads: „bis“ muss mindestens so groß sein wie „von“.");
     if((Cn.padStep??D.padStep)<=0) err.push("Schrittweite der Armpad-Spacer muss größer als 0 sein.");
-    if(Math.abs(Cn.padX0??D.padX0)>60) err.push("Versatz der Armpads: höchstens ±60 mm.");
+    if(Math.abs(Cn.padX0??D.padX0)>200) err.push("Versatz der Armpads: höchstens ±200 mm.");
+    if((Cn.padXMax??D.padXMax)<(Cn.padXMin??D.padXMin)) err.push("Versatz der Armschalen: „bis“ muss mindestens so groß sein wie „von“.");
     if((Cn.extMax??D.extMax)<(Cn.extMin??D.extMin)) err.push("Extensions-Winkel „bis“ muss mindestens so groß sein wie „von“.");
     const sub=(o,bt)=>{ Cn[o]=Cn[o]||{}; delete Cn[o][bt]; return Cn[o]; }, tidy=()=>{ for(const o of ["shoe","stemA","wheel","tire","color","angles","tips","cloth"]) if(Cn[o]&&!Object.keys(Cn[o]).length) delete Cn[o]; };
     box.querySelectorAll("[data-cfgshoe]").forEach(s=>{ const o=sub("shoe",s.dataset.cfgshoe); if(s.value&&s.value!==D.shoe[s.dataset.cfgshoe]) o[s.dataset.cfgshoe]=s.value; });
@@ -1445,7 +1446,8 @@ const padBaseOf=c=>isFinite(c&&c.padBaseH)?c.padBaseH:cfgV("padBase0");
 const shellOf=c=>isFinite(c&&c.shellThick)?c.shellThick:cfgV("shellThick");
 const padThickOf=c=>isFinite(c&&c.padThick)?c.padThick:cfgV("padThick");
 /* Verstellbereich der Armschale (Versatz): aus Admin „Felder je Tab“ → Bike Set Up bzw. Bauteile (Min/Max), sonst ±60 mm */
-const padReachRange=()=>{ let lo,hi; try{ for(const ns of ["su","c"]){ const o=fldOv(ns,"padReach"); if(lo===undefined) lo=fldNum(o,"min"); if(hi===undefined) hi=fldNum(o,"max"); } }catch(e){} lo=isFinite(lo)?lo:-60; hi=isFinite(hi)?hi:60; return hi>lo?[lo,hi]:[-60,60]; };
+const padReachRange=()=>{ let lo,hi; try{ for(const ns of ["su","c"]){ const o=fldOv(ns,"padReach"); if(lo===undefined) lo=fldNum(o,"min"); if(hi===undefined) hi=fldNum(o,"max"); } }catch(e){} let a=-60,b=60; try{ a=Math.min(a,cfgV("padXMin")); b=Math.max(b,cfgV("padXMax")); }catch(e){} lo=isFinite(lo)?Math.min(lo,a):a; hi=isFinite(hi)?Math.max(hi,b):b; return hi>lo?[lo,hi]:[-60,60]; };   /* Modell: eingestellte Werte bis zum größten Bereich aus Admin (Felder je Tab bzw. Grundeinstellungen) */
+const padReachSug=()=>{ let a=cfgV("padXMin"), b=cfgV("padXMax"), st=cfgV("padXStep"); a=isFinite(a)?a:-60; b=isFinite(b)?b:60; st=isFinite(st)&&st>=1?st:5; return b>=a?[a,b,st]:[-60,60,5]; };   /* Vorschlag: Bereich und Schritte aus den Grundeinstellungen */
 const padReachClamp=v=>{ const [a,b]=padReachRange(); return Math.max(a,Math.min(b,v)); };
 const padSpWOf=c=>isFinite(c&&c.padSpW)&&c.padSpW>0?c.padSpW:cfgV("padSpW0");   // Breite der Armpad-Spacer (Vorbaulänge wird bis zur Spacermitte gemessen)
 const cupDropOf=c=>(isFinite(c&&c.cupDrop)?c.cupDrop:cfgV("cupDrop0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale sinkt mit der Neigung
@@ -2192,7 +2194,7 @@ const spMax=()=>{ try{ const v=fitmOf(btype(),"sugSpMax"); if(isFinite(v)&&v>=0)
 function suggest(){
   const B=body(), c0={...S.comp}, T=sugT();
   const back=isFinite(T.back)?T.back:styleBack();
-  const SI=stemIdeal(), bt=btype(), aero=S.bar==="aero", key=JSON.stringify([vals,c0,B,T,S.bar,bt,back,S.compSel&&S.compSel.bar,SI,personReady(),shoeSoleDef(),cleatStd()]);
+  const SI=stemIdeal(), bt=btype(), aero=S.bar==="aero", key=JSON.stringify([vals,c0,B,T,S.bar,bt,back,S.compSel&&S.compSel.bar,SI,personReady(),shoeSoleDef(),cleatStd(),padReachSug(),padReachRange(),cfgV("padMin"),cfgV("padMax"),cfgV("padStep"),cfgV("extMin"),cfgV("extMax")]);
   if(sugCache.key===key) return sugCache.val;
   const Bx={...B,backAngle:back,_back:back};
   const setup=(sb,sh,extra)=>{ const c={...c0,setback:sb,saddleH:sh,...(extra||{})}; return {c,g:compute(vals,c)}; };
@@ -2238,7 +2240,7 @@ function suggest(){
       sbS=(lo2+hi2)/2; shS=solveS(sbS); }
     const gI=idealGrid(cS,sbS,shS); if(gI) idealStd={...gI,sb:sbS,sh:shS,sy:Math.sqrt(shS*shS-sbS*sbS),crank:cS.crank}; }
   let best=null;
-  const PXR=padReachRange(), pxs=aero&&personReady()?(()=>{ const o=[]; for(let x=Math.ceil(PXR[0]/20)*20;x<=PXR[1];x+=20) o.push(x); if(!o.includes(PXR[0])) o.push(PXR[0]); if(!o.includes(PXR[1])) o.push(PXR[1]); return o; })():[null];   /* Triathlon: Armpad-Versatz im eingestellten Verstellbereich mitsuchen */
+  const PXR=padReachSug(), PXC=Math.max(20,PXR[2]), pxs=aero&&personReady()?(()=>{ const o=[]; for(let x=PXR[0];x<=PXR[1]+1e-6;x+=PXC) o.push(Math.round(x*10)/10); if(!o.includes(PXR[1])) o.push(PXR[1]); if(PXR[0]<0&&PXR[1]>0&&!o.includes(0)) o.push(0); return o; })():[null];   /* Triathlon: Armpad-Versatz im eingestellten Verstellbereich mitsuchen */
   const SP0=aero?Math.max(0,cfgV("spacer0")):0, SP1=aero?SP0:SP_MAX;   /* Triathlon: Spacer unter dem Vorbau fix (Startwert), Höhe über die Spacer unter den Armpads */
   for(const sa of angles) for(let L=SR[0];L<=SR[1]+1e-6;L+=STEP_L) for(let sp=SP0;sp<=SP1+1e-6;sp+=STEP_S) for(const ps of pads) for(const px of pxs){
     const g=compute(vals,{...base.c,stemLen:L,spacer:sp,stemAngle:sa,...(ps===null?{}:{padStack:ps}),...(px===null?{}:{padReach:px})}), G=g.grip;
@@ -2255,7 +2257,7 @@ function suggest(){
   }
   if(aero&&best&&ideal&&best.ps!=null&&best.px!=null){ /* Triathlon: Armpad-Versatz und -Spacer fein nachsuchen (5-mm-Schritte), damit der Idealpunkt nicht am groben 20-mm-Raster vorbeigeht */
     const pMin=cfgV("padMin"), pMax=cfgV("padMax"), st=Math.max(1,cfgV("padStep")||5);
-    for(let px=Math.max(PXR[0],best.px-15);px<=Math.min(PXR[1],best.px+15)+1e-6;px+=5) for(let ps=Math.max(pMin,best.ps-2*st);ps<=Math.min(pMax,best.ps+2*st)+1e-6;ps+=st){
+    for(let px=Math.max(PXR[0],best.px-PXC+PXR[2]);px<=Math.min(PXR[1],best.px+PXC-PXR[2])+1e-6;px+=PXR[2]) for(let ps=Math.max(pMin,best.ps-2*st);ps<=Math.min(pMax,best.ps+2*st)+1e-6;ps+=st){
       const g=compute(vals,{...base.c,stemLen:best.L,spacer:best.sp,stemAngle:best.sa,padStack:ps,padReach:px}), G=g.grip, D=len(sub(G,hip)); if(!(D<T0+dt&&D>Math.abs(T0-dt))) continue;
       const a2=(T0*T0-dt*dt+D*D)/(2*D), hh=Math.sqrt(Math.max(T0*T0-a2*a2,0)), u=unit(sub(G,hip)), Sh=add(add(hip,mul(u,a2)),mul({x:-u.y,y:u.x},hh)), bk=degs(Math.atan2(Sh.y-hip.y,Sh.x-hip.x)), shA=angAt(Sh,hip,G);
       const cost=(Math.hypot(G.x-ideal.gx,G.y-ideal.gy)/5)**2+0.15*(((bk-back)/4)**2+((shA-T.shoulder)/8)**2)+(best.sa!==saRef?9+Math.abs(best.sa-saRef)*0.4:0)+0.15*((best.L-SI)/20)**2+best.sp/400+Math.abs(ps-70)/250+0.1*(px/20)**2;
@@ -2369,7 +2371,7 @@ function renderSug(){
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen – Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
       (rs>cfgV("postFwd")||-rs>cfgV("postBack"))?`<span class="bad">Mit dem Sitzwinkel dieses Rahmens liegt der Sattel ${Math.round(Math.abs(rs))} mm ${rs<0?"hinter":"vor"} der Stützenachse – mehr als mit üblichen Stützen möglich (bis ${rs<0?cfgV("postBack"):cfgV("postFwd")} mm, Admin); ${rs<0?"Versatzstütze mit mehr Setback":"Stütze mit mehr Versatz nach vorn oder ein Rahmen mit steilerem Sitzwinkel"} nötig.</span>`:""].filter(Boolean).join("<br>"); }
 }
-const sugInfoBase=()=>{ const bt=btype(), r=stemRange(bt), f=x=>String(x).replace(".",","); if(S.bar==="aero") return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Spacer unter den Armpads ${f(cfgV("padMin"))}–${f(cfgV("padMax"))} mm in ${f(cfgV("padStep"))}-mm-Schritten, Armschale ${padReachRange()[0]} bis +${padReachRange()[1]} mm verschiebbar, Extensions-Winkel ${f(cfgV("extMin"))}–${f(cfgV("extMax"))}°; die Spacer unter dem Vorbau bleiben beim Startwert. Der Sattel liegt auf der Idealposition; die Armauflage weicht je nach Stack und Reach des Rads von der Idealposition ab.`; return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten ${f(r[0])}–${f(r[1])} mm in ${f(stemStep(bt))}-mm-Stufen, Spacer in ${f(spStep(bt))}-mm-Schritten bis ${f(spMax())} mm, handelsübliche Vorbauwinkel.`+SUG_INFO_REST; };
+const sugInfoBase=()=>{ const bt=btype(), r=stemRange(bt), f=x=>String(x).replace(".",","); if(S.bar==="aero") return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Spacer unter den Armpads ${f(cfgV("padMin"))}–${f(cfgV("padMax"))} mm in ${f(cfgV("padStep"))}-mm-Schritten, Armschale ${padReachSug()[0]} bis +${padReachSug()[1]} mm in ${padReachSug()[2]}-mm-Schritten verschiebbar, Extensions-Winkel ${f(cfgV("extMin"))}–${f(cfgV("extMax"))}°; die Spacer unter dem Vorbau bleiben beim Startwert. Der Sattel liegt auf der Idealposition; die Armauflage weicht je nach Stack und Reach des Rads von der Idealposition ab.`; return `Die beste Einstellung mit diesem Rahmen und den verfügbaren Teilen: Vorbauten ${f(r[0])}–${f(r[1])} mm in ${f(stemStep(bt))}-mm-Stufen, Spacer in ${f(spStep(bt))}-mm-Schritten bis ${f(spMax())} mm, handelsübliche Vorbauwinkel.`+SUG_INFO_REST; };
 const SUG_INFO_REST=" Der Sattel liegt auf der Idealposition; der Griff weicht je nach Stack und Reach des Rads von der Idealposition ab.";
 /* Fadenkreuz folgt „Vorschlag vergleichen mit“: Ist/Optimiert zeigt diese Position, „Aktuelle Einstellung“ zeigt den Vorschlag */
 const targetKey=()=>({none:"vor",now:"vor",ist:"ist",opt:"opt"})[S.sugCmp||"now"]||"vor";   // ohne Vergleich: Fadenkreuz zeigt den Vorschlag
