@@ -1983,7 +1983,7 @@ function legSVG(L,hip,B,id){
   s+=shoeSVG(L,B);
   s+=limbShape(hip,knee,0.041*h,0.025*h,0.005*h,0.004*h,0.4,"var(--skin)");
   s+=thighRelief(hip,knee,h);
-  s+=limbShapeFlat(hip,add(hip,mul(sub(knee,hip),0.76)),0.044*h,0.029*h,0.005*h,0.004*h,0.45,"var(--shorts)");   // gerader Beinabschluss
+  s+=limbShapeFlat(hip,add(hip,mul(sub(knee,hip),0.76)),0.044*h,0.0335*h,0.005*h,0.004*h,0.45,"var(--shorts)");   // gerader Beinabschluss, so breit wie der Oberschenkel an dieser Stelle (≈0,032·h), damit vorn und hinten keine Haut übersteht
   return s;
 }
 function armSVG(R,B,g){
