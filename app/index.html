@@ -4741,7 +4741,7 @@ function renderSetup(){
       if(lk){ const u=SU_ARR[k]?SU_ARR[k][1]:""; h+=`<span class="sul" title="gekoppelt: aus ${esc(lk.from)} – ändern beim Bauteil in der Bauteilliste">${esc(String(fmt(lk.val)).replace(".",","))}${esc(u)}<small>${esc(lk.from)}</small></span>`; continue; }
       const xl={crank:"crankOpts",barWidth:"barWidths",stemLen:"stemLens",spacer:"spacers",leverAngle:"leverAngles",cap:"capOpts",cleatPct:"cleatPcts"}[k];
       const pk=`${g}|${w}|${k}`;
-      const fo=fldOv("su",k), fA=fldNum(fo,"min"), fB=fldNum(fo,"max"), fS=fldNum(fo,"step"), fArr=fA!==undefined&&fB!==undefined&&fB>fA?suRng(fA,fB,fS&&fS>0?fS:1):null;   // Admin: eigene Auswahlliste je Radart
+      const fo=fldOv("su",k), d0=SU_ARR[k]?SU_ARR[k][0]:null, fA0=fldNum(fo,"min"), fB0=fldNum(fo,"max"), fS0=fldNum(fo,"step"), fA=fA0??(d0?d0[0]:undefined), fB=fB0??(d0?d0[d0.length-1]:undefined), fS=fS0??(d0&&d0.length>1?Math.round((d0[1]-d0[0])*10)/10:undefined), fArr=(fA0!==undefined||fB0!==undefined||fS0!==undefined)&&fA!==undefined&&fB!==undefined&&fB>fA?suRng(fA,fB,fS&&fS>0?fS:1):null;   // Admin: eigene Auswahlliste je Radart (fehlendes Min/Max/Schritt = Standard)
       if(g==="c"&&(fArr||SU_ARR[k]||xl&&(xl==="cleatPcts"||(L[xl]||[]).length))){   // Auswahlliste mit den Vorlagen aus der Excel, eigener Wert jederzeit möglich
         const arr=fArr?fArr:SU_ARR[k]?SU_ARR[k][0]:xl==="cleatPcts"?CLEAT_PCTS:L[xl], cv=val===""||val==null?"":num(val), unit=SU_ARR[k]?SU_ARR[k][1]:xl==="cleatPcts"?" %":"";
         if(suCust(pk)||(cv!==""&&isFinite(cv)&&!arr.includes(cv))){ h+=suFree(pk,fmt(val),"num",ph); continue; }
