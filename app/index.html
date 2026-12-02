@@ -318,6 +318,7 @@ body:not(.isAdmin) .adminOnly{display:none!important}
 .notReady{display:none!important}
 .clothGrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px;font-weight:600}
 .clothGrid input[type=color]{width:64px;height:32px;padding:2px;border:1px solid var(--rule);border-radius:6px;background:var(--field);cursor:pointer}
+.xfAddG .bfi{max-width:none!important;width:100%!important}   /* Feld hinzufügen: alle Eingaben gleich breit */
 .fldHide{display:none!important}.param .lbl small.fldD{flex-basis:100%;font-size:11px;font-weight:400;color:var(--muted)}
 body.noPro #startPro,body.noPro #basicBtn{display:none!important}
 .ulist{display:grid;gap:6px;margin-top:8px}
@@ -1479,12 +1480,18 @@ function renderXF(){ try{ placeXF(); }catch(e){} for(const tab of ["person","bik
     box.querySelectorAll("[data-xf]").forEach(el=>el.oninput=el.onchange=()=>{ S.xf=S.xf||{}; S.xf[el.dataset.xf]=el.value; save(); }); } }
 /* ===== Admin „Felder je Tab“ ===== */
 let ADM_FLD_TAB="setup";
+/* Befund-Zeile mit eigener Auswahlliste: Optionen als 8. Eintrag, damit sie im Admin bearbeitet werden können */
+const fldOptRow=r=>[r[0],r[1],"",null,undefined,undefined,undefined,Array.isArray(r[3])&&r[2]!=="numu"?r[3]:null];
+function fldOptCell(id,o,r){ const st='style="width:220px;max-width:220px;margin-top:4px"';
+  if(r[4]&&r[6]&&r[6].t==="sel") return `<br><input class="bfi" data-xfo="${esc(r[0])}" value="${esc((r[6].o||[]).join(", "))}" placeholder="Auswahl, mit Komma trennen" title="Auswahlmöglichkeiten, mit Komma trennen" aria-label="Auswahl von ${esc(r[1])}" ${st}>`;
+  if(Array.isArray(r[7])) return `<br><input class="bfi" data-fld="${esc(id)}|o" value="${esc(o.o||"")}" placeholder="${esc(r[7].filter(x=>x!=="–").join(", "))}" title="Auswahlmöglichkeiten, mit Komma trennen (leer = Standard)" aria-label="Auswahl von ${esc(r[1])}" ${st}>`;
+  return ""; }
 function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, bezeichnung, beschreibung, zahl{min,max,step,def}|null]]]
   const P=k=>PERS.find(d=>d.key===k)||{key:k,label:k}, num=(p,def)=>({min:p.min,max:p.max,step:p.step||1,def:def?p.def:undefined});
-  if(tab==="befund"){ for(const [grp,rows] of ANAM) G.push(["Anamnese – "+grp,"bfa",rows.map(r=>[r[0],r[1],"",null])]);   /* Reihenfolge wie im Tab Befund */
+  if(tab==="befund"){ for(const [grp,rows] of ANAM) G.push(["Anamnese – "+grp,"bfa",rows.map(fldOptRow)]);   /* Reihenfolge wie im Tab Befund */
     G.push(["Beschwerden","bfp",BF_PAIN.map(r=>[r[0],r[1],"",null])]);
-    G.push(["Statikbefund","bfs",BF_STATIK.map(r=>[r[0],r[1],"",null])]);
-    let seg=null; for(const r of BF_DYN){ if(r[0]==="h"){ seg=["Dynamik: "+r[1],"bfd",[]]; G.push(seg); continue; } if(!seg){ seg=["Dynamischer Befund","bfd",[]]; G.push(seg); } seg[2].push([r[0],r[1],"",null]); }
+    G.push(["Statikbefund","bfs",BF_STATIK.map(fldOptRow)]);
+    let seg=null; for(const r of BF_DYN){ if(r[0]==="h"){ seg=["Dynamik: "+r[1],"bfd",[]]; G.push(seg); continue; } if(!seg){ seg=["Dynamischer Befund","bfd",[]]; G.push(seg); } seg[2].push(fldOptRow(r)); }
     G.push(["Mobilitätstests","bfm",BF_MOB.map(r=>[r[0],r[1],"",null])]); G.push(["Muskelfunktion / Krafttests","bfk",BF_KRAFT.map(r=>[r[0],r[1],"",null])]); }
   if(tab==="setup"){ let seg=null; for(const r of SU_ROWS){ if(r[0]==="h"){ seg=[r[1],"su",[]]; G.push(seg); continue; } if(r[0]==="calc"||!seg) continue;
       const k=r[1], isNum=r[0]==="c"&&r[3]==="num", a=SU_ARR[k]; seg[2].push([k,r[2],(r[0]==="c"&&SU_DESC0[k])||"",isNum?{min:a?a[0][0]:undefined,max:a?a[0][a[0].length-1]:undefined,step:a&&a[0].length>1?Math.round((a[0][1]-a[0][0])*10)/10:undefined,list:true}:null]); } }
@@ -1510,7 +1517,7 @@ function fldStore(bt,id,patch){ const C=JSON.parse(JSON.stringify(cfgOf())); C.b
 function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=admBt(), F=fldAll(bt), G=fldRegistry(ADM_FLD_TAB);
   const TABS=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","PDF"]];
   const inp=(id,f,v,ph,w,t)=>`<input class="bfi" data-fld="${esc(id)}|${f}" value="${v===undefined||v===null?"":esc(String(v))}" placeholder="${ph===undefined||ph===null?"":esc(String(ph))}"${t?' inputmode="decimal"':""} style="width:${w}px;max-width:${w}px">`;
-  let h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste.</p>
+  let h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste. Bei Auswahlfeldern steht unter der Bezeichnung ein zweites Feld mit den Auswahlmöglichkeiten (mit Komma trennen, leer = Standard).</p>
     <div class="suh" style="font-size:14px">Tabs anzeigen</div><div class="fldTab" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td></tr>`; }).join("")}</tbody></table></div>
     <div class="suh" style="font-size:14px">Felder</div>
     <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:10px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
@@ -1520,11 +1527,11 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
     ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=ns+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]);
       h+=`<tr><td style="white-space:nowrap"><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${i?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${i<ord.length-1?"":" disabled"}>↓</button></td>
         <td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>${ns==="su"&&title!==XF_SUSEC[0]?`<td style="text-align:center"><input type="checkbox" data-fldlink="${esc(id)}"${suLinkRow(k)?" checked":""} aria-label="${esc(l)} unter Gekoppelte Maße"></td>`:""}
-        <td>${inp(id,"l",o.l,l,220)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button><br><select class="bfi" data-xfdi="${esc(k)}" aria-label="Beschreibung von ${esc(l)} als" style="max-width:220px;margin-top:4px"><option value=""${r[6]&&r[6].di?"":" selected"}>Beschreibung als Unterschrift</option><option value="1"${r[6]&&r[6].di?" selected":""}>Beschreibung als i-Button</option></select><br><select class="bfi" data-xfsec="${esc(k)}" aria-label="Abschnitt für ${esc(l)}" style="max-width:220px;margin-top:4px">${xfSections(ADM_FLD_TAB).map(x=>`<option${(r[5]||XF_OWN)===x||(!r[5]&&ADM_FLD_TAB==="setup"&&x===XF_SUSEC[1])?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
+        <td>${inp(id,"l",o.l,l,220)}${fldOptCell(id,o,r)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button><br><select class="bfi" data-xfdi="${esc(k)}" aria-label="Beschreibung von ${esc(l)} als" style="max-width:220px;margin-top:4px"><option value=""${r[6]&&r[6].di?"":" selected"}>Beschreibung als Unterschrift</option><option value="1"${r[6]&&r[6].di?" selected":""}>Beschreibung als i-Button</option></select><br><select class="bfi" data-xfsec="${esc(k)}" aria-label="Abschnitt für ${esc(l)}" style="max-width:220px;margin-top:4px">${xfSections(ADM_FLD_TAB).map(x=>`<option${(r[5]||XF_OWN)===x||(!r[5]&&ADM_FLD_TAB==="setup"&&x===XF_SUSEC[1])?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
         +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td><td>${nm.list?"":inp(id,"def",o.def,nm.def,64,1)}</td>`:"<td></td><td></td><td></td><td></td>"):"")+`</tr>`; });
     h+=`</tbody></table></div>`; }
   if(XF_TABS[ADM_FLD_TAB]){ const secs=xfSections(ADM_FLD_TAB);
-    h+=`<div class="suh" style="font-size:14px;margin-top:22px">Feld hinzufügen</div><div class="bfg" style="max-width:640px;margin-top:12px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
+    h+=`<div class="suh" style="font-size:14px;margin-top:22px">Feld hinzufügen</div><div class="bfg xfAddG" style="max-width:640px;margin-top:12px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
       <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
       <label for="xfD">Beschreibung (optional)</label><input class="bfi" id="xfD" style="grid-column:2/4">
       <label for="xfDi">Beschreibung anzeigen als</label><select class="bfi" id="xfDi" style="grid-column:2/4"><option value="">Unterschrift unter der Bezeichnung</option><option value="1">i-Button</option></select>
@@ -1536,6 +1543,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   if($("xfAdd")) $("xfAdd").onclick=()=>{ const l=$("xfL").value.trim(), t=$("xfT").value, u=$("xfU").value.trim(); if(!l){ $("xfL").focus(); return; }
     const d={id:"f"+Date.now().toString(36),tab:ADM_FLD_TAB,l,t}; if(t==="sel"){ const o=u.split(",").map(x=>x.trim()).filter(Boolean); if(!o.length){ $("xfU").focus(); return; } d.o=o; } else if(u&&t==="num") d.u=u;
     if($("xfS")) d.sec=$("xfS").value; const ds=$("xfD").value.trim(); if(ds){ d.d=ds; if($("xfDi").value) d.di=1; } xfPut(A=>[...A,d]); };
+  box.querySelectorAll("[data-xfo]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfo, L=el.value.split(",").map(x=>x.trim()).filter(Boolean); if(!L.length){ renderAdmFld(); return; } xfPut(A=>A.map(d=>d.id===id?{...d,o:L}:d)); });
   box.querySelectorAll("[data-xfdi]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfdi, v=el.value; xfPut(A=>A.map(d=>d.id===id?{...d,di:v?1:undefined}:d)); });
   box.querySelectorAll("[data-xfsec]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfsec, v=el.value; xfPut(A=>A.map(d=>d.id===id?{...d,sec:v}:d)); });
   box.querySelectorAll("[data-xfdel]").forEach(b=>b.onclick=()=>{ const id=b.dataset.xfdel; if(!confirm("Feld entfernen? Bereits eingetragene Werte bleiben in den Fittings gespeichert, werden aber nicht mehr angezeigt.")) return; xfPut(A=>A.filter(d=>d.id!==id)); });
@@ -2487,6 +2495,7 @@ function fldRows(ns,list,keyOf,lblIdx){ const F=fldAll(), out=[]; let seg=[];
   list.forEach((r,i)=>{ const k=keyOf(r); if(k==null){ flush(); out.push(r); return; }
     const o=F[ns+":"+k]; if(fldHid(o)) return; let r2=r;
     if(o&&o.l&&lblIdx!=null){ r2=r.slice(); r2[lblIdx]=o.l; }
+    if(o&&o.o&&Array.isArray(r[3])){ const L=String(o.o).split(",").map(x=>x.trim()).filter(Boolean); if(L.length){ if(r2===r) r2=r.slice(); r2[3]=r[3][0]==="–"?["–",...L.filter(x=>x!=="–")]:L; } }   /* eigene Auswahlliste aus „Felder je Tab“ */
     const od=fldNum(o,"ord"); seg.push({r:r2,o:od!==undefined?od:i,i}); });
   flush(); return out; }
 function fldRange(ns,p){ const o=fldOv(ns,p.key); return [fldNum(o,"min")??p.min,fldNum(o,"max")??p.max,fldNum(o,"step")??(p.step||1)]; }
