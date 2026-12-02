@@ -619,7 +619,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       </section>
       <details class="acc"><summary>Segmente</summary><div id="pSeg"></div><div id="pCleat"></div></details>
       <details class="acc"><summary>Haltung</summary><div id="pHalt"></div><div id="styleStdBox"></div></details>
-      <details class="acc" id="clothBox"><summary>Kleidung</summary><p class="note" style="margin-top:0">Farben der Person in der Zeichnung (auch im PDF).</p><div class="clothGrid" id="clothGrid"></div><div class="row" style="margin-top:10px"><button class="btn ghost small" id="clothReset">Standardfarben</button></div></details>
+      <details class="acc" id="clothBox"><summary>Kleidung, Haut und Haare</summary><p class="note" style="margin-top:0">Farben der Person in der Zeichnung (auch im PDF).</p><div class="clothGrid" id="clothGrid"></div><div class="row" style="margin-top:10px"><button class="btn ghost small" id="clothReset">Standardfarben</button></div></details>
       <section id="stdBox" class="adminOnly" style="border-top:0">
         <div class="row"><button class="btn ghost small" id="saveStd">Modellwerte als Standard speichern</button><button class="btn ghost small" id="resetStd" hidden>Ursprüngliche App-Werte</button></div>
         <p class="note" id="stdNote"></p>
@@ -961,7 +961,7 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
       <label>Standardschuh<small class="src edit" data-cfgtag="shoe:${abt}" style="margin-left:6px"></small></label><div class="fitmIn"><select class="bfi" data-cfgshoe="${abt}" style="min-width:150px">${shoes.map(x=>`<option value="${esc(x.name)}"${x.name===SHOE_DEF[abt]?" selected":""}>${esc(x.name)} · ${x.sole} mm</option>`).join("")}</select></div>
       <label>Standard-Vorbauwinkel${ib("Winkel, wenn kein Vorbau gewählt ist – Grundlage für Vorschlag, Größenempfehlung und neue Fittings")}</label><div class="fitmIn"><input class="bfi" type="number" step="1" data-cfgstema="${abt}" value="${stemAngleStd(abt)}" style="max-width:90px"><span class="note" style="margin:0">°</span><small class="src edit" data-cfgtag="stemA:${abt}"></small></div>
       <label>Standard-Rahmenfarbe</label><div class="fitmIn"><input type="color" class="bfi" data-cfgcolor="${abt}" value="${colHex(colorStd(abt)).toLowerCase()}" aria-label="Standard-Rahmenfarbe ${esc(BTYPES[abt])}" style="width:64px;height:32px;padding:2px"><small class="src edit" data-cfgtag="color:${abt}"></small></div>
-      <div class="suh">Standard-Kleidung – ${esc(BTYPES[abt])}</div>
+      <div class="suh">Standard-Kleidung, Haut und Haare – ${esc(BTYPES[abt])}</div>
       ${CLOTH_ADM.map(([k,l])=>`<label>${l}</label><div class="fitmIn"><input type="color" class="bfi" data-cfgcloth="${abt}|${k}" value="${(clothAdm(abt,k)||CLOTH_BASE[k]).toLowerCase()}" aria-label="Standardfarbe ${l} ${esc(BTYPES[abt])}" style="width:64px;height:32px;padding:2px"><small class="src edit" data-cfgtag="cl_${k}:${abt}"></small></div>`).join("")}
       <label>Laufradgröße</label><div class="fitmIn"><select class="bfi" data-cfgwheel="${abt}" style="min-width:150px">${WHEEL_OPTS.map(([v,l])=>`<option value="${v}"${v===wheelStd(abt)?" selected":""}>${esc(l)}</option>`).join("")}</select><small class="src edit" data-cfgtag="wheel:${abt}"></small></div>
       <label>Reifenbreite</label><div class="fitmIn"><input class="bfi" type="number" step="1" data-cfgtire="${abt}" value="${tireStd(abt)}" style="max-width:90px"><span class="note" style="margin:0">mm</span><small class="src edit" data-cfgtag="tire:${abt}"></small></div>
@@ -1288,11 +1288,11 @@ function personFrom(){
 }
 const isFem=()=>!!(S.person&&S.person.sex==="weiblich");
 /* Kleidungsfarben je Person (S.person.cloth); leer = Standardfarbe */
-const CLOTH=[["helmet","Helm"],["jersey","Trikot"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"]];
+const CLOTH=[["helmet","Helm"],["jersey","Trikot"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"],["skin","Haut"],["hair","Haare"]];
 const clothOf=()=>(S.person&&S.person.cloth)||{};
 /* Standard-Kleidung je Radart aus dem Admin (cfg.cloth[radart]); Trikot getrennt für Herren/Damen */
-const CLOTH_BASE={helmet:"#F7F8F6",jersey:"#03A3DA",jerseyW:"#9A4C6C",shorts:"#6F757C",sock:"#FFFFFF",shoe:"#F5F6F3"};
-const CLOTH_ADM=[["helmet","Helm"],["jersey","Trikot Herren"],["jerseyW","Trikot Damen"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"]];
+const CLOTH_BASE={helmet:"#F7F8F6",jersey:"#03A3DA",jerseyW:"#9A4C6C",shorts:"#6F757C",sock:"#FFFFFF",shoe:"#F5F6F3",skin:"#D6A486",hair:"#6A4430"};
+const CLOTH_ADM=[["helmet","Helm"],["jersey","Trikot Herren"],["jerseyW","Trikot Damen"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"],["skin","Haut"],["hair","Haare"]];
 const colHex=c=>typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c)?c:(COLORS[c]||COLORS[0]);
 const clothAdm=(bt,k)=>{ let o={}; try{ o=((cfgOf().cloth||{})[bt])||{}; }catch(e){} return /^#[0-9a-f]{6}$/i.test(o[k]||"")?o[k]:""; };
 const clothStdK=k=>clothAdm(btype(),k==="jersey"&&isFem()?"jerseyW":k);
@@ -1302,6 +1302,7 @@ function clothApply(svg){ const c0=clothOf(), c={}; for(const [k] of CLOTH) c[k]
   for(const [k] of CLOTH){ if(c[k]) svg.style.setProperty("--"+k,c[k]); else if(k!=="jersey") svg.style.removeProperty("--"+k); }
   if(c.jersey) svg.style.setProperty("--jersey2",clothShade(c.jersey,.78));
   if(c.shoe) svg.style.setProperty("--shoeline",clothShade(c.shoe,.7)); else svg.style.removeProperty("--shoeline");
+  if(c.skin) svg.style.setProperty("--skin2",clothShade(c.skin,.86)); else svg.style.removeProperty("--skin2");
   const g=document.getElementById("clothGrid"); if(!g) return;
   if(!g.childElementCount){ for(const [k,l] of CLOTH){ const lab=document.createElement("label"); lab.htmlFor="cloth_"+k; lab.textContent=l; const i=document.createElement("input"); i.type="color"; i.id="cloth_"+k;
       i.oninput=()=>{ S.person.cloth={...clothOf(),[k]:i.value}; render(); save(); }; g.append(lab,i); }
