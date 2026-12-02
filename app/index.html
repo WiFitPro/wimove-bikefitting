@@ -895,7 +895,7 @@ function applyBtLabels(){ const L=(S.modelStd&&S.modelStd.btLabels)||{}; for(con
 let CFG_DEF=null;
 const WHEEL_T={road:622,gravel:622,tri:622,mtb:622}, TIRE_T={road:32,gravel:45,tri:26,mtb:58};   /* Laufrad (ETRTO-Felgen-Ø) und Reifenbreite je Radart; MTB 29" = 622 */
 const COLOR_T={road:16,gravel:16,tri:16,mtb:16};   /* Standard-Rahmenfarbe je Radart (Index in COLORS; 16 = Carbon) */
-const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
+const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; if(typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)) return v; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
 const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
 function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
@@ -960,7 +960,9 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
     <div class="fitmGrid" style="margin-top:14px"><div class="suh">Schuh, Vorbau und Laufrad – ${esc(BTYPES[abt])}</div>
       <label>Standardschuh<small class="src edit" data-cfgtag="shoe:${abt}" style="margin-left:6px"></small></label><div class="fitmIn"><select class="bfi" data-cfgshoe="${abt}" style="min-width:150px">${shoes.map(x=>`<option value="${esc(x.name)}"${x.name===SHOE_DEF[abt]?" selected":""}>${esc(x.name)} · ${x.sole} mm</option>`).join("")}</select></div>
       <label>Standard-Vorbauwinkel${ib("Winkel, wenn kein Vorbau gewählt ist – Grundlage für Vorschlag, Größenempfehlung und neue Fittings")}</label><div class="fitmIn"><input class="bfi" type="number" step="1" data-cfgstema="${abt}" value="${stemAngleStd(abt)}" style="max-width:90px"><span class="note" style="margin:0">°</span><small class="src edit" data-cfgtag="stemA:${abt}"></small></div>
-      <label>Standard-Rahmenfarbe</label><div class="fitmIn"><select class="bfi" data-cfgcolor="${abt}" style="min-width:150px">${COLORS.map((c,i)=>`<option value="${i}"${i===colorStd(abt)?" selected":""}>${esc(COLOR_NAMES[i]||c)}</option>`).join("")}</select><small class="src edit" data-cfgtag="color:${abt}"></small></div>
+      <label>Standard-Rahmenfarbe</label><div class="fitmIn"><input type="color" class="bfi" data-cfgcolor="${abt}" value="${colHex(colorStd(abt)).toLowerCase()}" aria-label="Standard-Rahmenfarbe ${esc(BTYPES[abt])}" style="width:64px;height:32px;padding:2px"><small class="src edit" data-cfgtag="color:${abt}"></small></div>
+      <div class="suh">Standard-Kleidung – ${esc(BTYPES[abt])}</div>
+      ${CLOTH_ADM.map(([k,l])=>`<label>${l}</label><div class="fitmIn"><input type="color" class="bfi" data-cfgcloth="${abt}|${k}" value="${(clothAdm(abt,k)||CLOTH_BASE[k]).toLowerCase()}" aria-label="Standardfarbe ${l} ${esc(BTYPES[abt])}" style="width:64px;height:32px;padding:2px"><small class="src edit" data-cfgtag="cl_${k}:${abt}"></small></div>`).join("")}
       <label>Laufradgröße</label><div class="fitmIn"><select class="bfi" data-cfgwheel="${abt}" style="min-width:150px">${WHEEL_OPTS.map(([v,l])=>`<option value="${v}"${v===wheelStd(abt)?" selected":""}>${esc(l)}</option>`).join("")}</select><small class="src edit" data-cfgtag="wheel:${abt}"></small></div>
       <label>Reifenbreite</label><div class="fitmIn"><input class="bfi" type="number" step="1" data-cfgtire="${abt}" value="${tireStd(abt)}" style="max-width:90px"><span class="note" style="margin:0">mm</span><small class="src edit" data-cfgtag="tire:${abt}"></small></div>
       <label>Weitere Vorbauwinkel für den Vorschlag${ib("Diese Winkel darf der Vorschlag zusätzlich zum Standard-Vorbauwinkel ausprobieren, wenn kein Vorbau gewählt ist – nur wenn sie den Griff deutlich näher an die Idealposition bringen. Mit Komma trennen, z. B. −17, −6, 0, 6.")}</label><div class="fitmIn"><input class="bfi" data-cfgang="${abt}" value="${esc(STEM_ANGLES_T[abt].join(", "))}" style="width:200px;min-width:0;flex:0 1 200px"><span class="note" style="margin:0">°</span><small class="src edit" data-cfgtag="ang:${abt}"></small></div>
@@ -988,11 +990,13 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
     if((Cn.padStep??D.padStep)<=0) err.push("Schrittweite der Armpad-Spacer muss größer als 0 sein.");
     if(Math.abs(Cn.padX0??D.padX0)>60) err.push("Versatz der Armpads: höchstens ±60 mm.");
     if((Cn.extMax??D.extMax)<(Cn.extMin??D.extMin)) err.push("Extensions-Winkel „bis“ muss mindestens so groß sein wie „von“.");
-    const sub=(o,bt)=>{ Cn[o]=Cn[o]||{}; delete Cn[o][bt]; return Cn[o]; }, tidy=()=>{ for(const o of ["shoe","stemA","wheel","tire","color","angles","tips"]) if(Cn[o]&&!Object.keys(Cn[o]).length) delete Cn[o]; };
+    const sub=(o,bt)=>{ Cn[o]=Cn[o]||{}; delete Cn[o][bt]; return Cn[o]; }, tidy=()=>{ for(const o of ["shoe","stemA","wheel","tire","color","angles","tips","cloth"]) if(Cn[o]&&!Object.keys(Cn[o]).length) delete Cn[o]; };
     box.querySelectorAll("[data-cfgshoe]").forEach(s=>{ const o=sub("shoe",s.dataset.cfgshoe); if(s.value&&s.value!==D.shoe[s.dataset.cfgshoe]) o[s.dataset.cfgshoe]=s.value; });
     if(box.querySelector("[data-rng]")){ const rg={}; box.querySelectorAll('[data-rng][data-end="0"]').forEach(i=>{ const k=i.dataset.rng, j=box.querySelector(`[data-rng="${k}"][data-end="1"]`), a=num2(i.value), b=num2(j&&j.value), o=(RNG0||{})[k]; if(!o) return;
         if(!isFinite(a)||!isFinite(b)||b<=a){ err.push(`Regler-Bereich: „bis“ muss größer sein als „von“.`); return; } if(a!==o[0]||b!==o[1]) rg[k]=[a,b]; }); delete Cn.rng; if(Object.keys(rg).length) Cn.rng=rg; }
-    box.querySelectorAll("[data-cfgcolor]").forEach(i=>{ const bt=i.dataset.cfgcolor, x=+i.value, o=sub("color",bt); if(Number.isInteger(x)&&x!==D.color[bt]) o[bt]=x; });
+    box.querySelectorAll("[data-cfgcolor]").forEach(i=>{ const bt=i.dataset.cfgcolor, x=i.value, o=sub("color",bt); if(/^#[0-9a-f]{6}$/i.test(x)&&x.toLowerCase()!==colHex(D.color[bt]).toLowerCase()) o[bt]=x; });
+    { const CL={}; box.querySelectorAll("[data-cfgcloth]").forEach(i=>{ const [bt,k]=i.dataset.cfgcloth.split("|"); CL[bt]=CL[bt]||{}; if(/^#[0-9a-f]{6}$/i.test(i.value)&&i.value.toLowerCase()!==CLOTH_BASE[k].toLowerCase()) CL[bt][k]=i.value; });
+      for(const [bt,v] of Object.entries(CL)){ const o=sub("cloth",bt); if(Object.keys(v).length) o[bt]=v; } }
     box.querySelectorAll("[data-cfgwheel]").forEach(i=>{ const bt=i.dataset.cfgwheel, x=+i.value, o=sub("wheel",bt); if(isFinite(x)&&x!==D.wheel[bt]) o[bt]=x; });
     box.querySelectorAll("[data-cfgtire]").forEach(i=>{ const bt=i.dataset.cfgtire, x=num2(i.value); if(!isFinite(x)||x<18||x>80){ err.push(`Reifenbreite ${BTYPES[bt]}: Zahl zwischen 18 und 80 mm.`); return; } const o=sub("tire",bt); if(x!==D.tire[bt]) o[bt]=x; });
     box.querySelectorAll("[data-cfgstema]").forEach(i=>{ const bt=i.dataset.cfgstema, x=num2(i.value); if(!isFinite(x)||Math.abs(x)>45){ err.push(`Standard-Vorbauwinkel ${BTYPES[bt]}: Zahl zwischen −45 und 45.`); return; } const o=sub("stemA",bt); if(x!==D.stemA[bt]) o[bt]=x; });
@@ -1014,7 +1018,7 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
   /* jede Änderung sofort als Grundwert übernehmen und zentral speichern */
   const autoSave=()=>{ const {Cn,err}=collect(); if(err.length){ $("cfgNote").textContent=err.join(" "); return; } store(Cn); tags(); };
   box.addEventListener("change",e=>{ { const fi=e.target.closest(".fitmIn"), tg=fi&&fi.querySelector("[data-cfgtag]"); if(tg) CFG_ACUTE.add(tg.dataset.cfgtag); else if(e.target.dataset&&e.target.dataset.cfg) CFG_ACUTE.add(e.target.dataset.cfg); }
-    if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgstema],[data-cfgcolor],[data-rng],[data-cfgwheel],[data-cfgtire],[data-cfgang],[data-tipk]")) autoSave(); });
+    if(e.target.closest("[data-cfg],[data-cfgshoe],[data-cfgstema],[data-cfgcolor],[data-cfgcloth],[data-rng],[data-cfgwheel],[data-cfgtire],[data-cfgang],[data-tipk]")) autoSave(); });
   const showTips=()=>{ const q=($("cfgTipQ").value||"").toLowerCase(), seen=new Map();
     document.querySelectorAll(".infoBtn[data-tip]").forEach(b=>{ const t=b.dataset.tip; if(!t||b.id==="sugInfo") return; const k=tipKey(t); if(seen.has(k)) return;
       const txt=el=>{ if(!el) return ""; const c=el.cloneNode(true); c.querySelectorAll(".infoBtn,input,select,textarea,button").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim(); };   // ohne das „i“ des Buttons
@@ -1286,9 +1290,15 @@ const isFem=()=>!!(S.person&&S.person.sex==="weiblich");
 /* Kleidungsfarben je Person (S.person.cloth); leer = Standardfarbe */
 const CLOTH=[["helmet","Helm"],["jersey","Trikot"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"]];
 const clothOf=()=>(S.person&&S.person.cloth)||{};
-function clothDef(k){ if(k==="jersey") return isFem()?"#9A4C6C":"#03A3DA"; const v=getComputedStyle(document.documentElement).getPropertyValue("--"+k).trim(); return /^#[0-9a-f]{6}$/i.test(v)?v:"#888888"; }
+/* Standard-Kleidung je Radart aus dem Admin (cfg.cloth[radart]); Trikot getrennt für Herren/Damen */
+const CLOTH_BASE={helmet:"#F7F8F6",jersey:"#03A3DA",jerseyW:"#9A4C6C",shorts:"#6F757C",sock:"#FFFFFF",shoe:"#F5F6F3"};
+const CLOTH_ADM=[["helmet","Helm"],["jersey","Trikot Herren"],["jerseyW","Trikot Damen"],["shorts","Hose"],["sock","Socken"],["shoe","Schuhe"]];
+const colHex=c=>typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c)?c:(COLORS[c]||COLORS[0]);
+const clothAdm=(bt,k)=>{ let o={}; try{ o=((cfgOf().cloth||{})[bt])||{}; }catch(e){} return /^#[0-9a-f]{6}$/i.test(o[k]||"")?o[k]:""; };
+const clothStdK=k=>clothAdm(btype(),k==="jersey"&&isFem()?"jerseyW":k);
+function clothDef(k){ const a=clothStdK(k); if(a) return a; if(k==="jersey") return isFem()?"#9A4C6C":"#03A3DA"; const v=getComputedStyle(document.documentElement).getPropertyValue("--"+k).trim(); return /^#[0-9a-f]{6}$/i.test(v)?v:"#888888"; }
 function clothShade(h,f){ const n=parseInt(h.slice(1),16), c=x=>Math.max(0,Math.min(255,Math.round(x*f))).toString(16).padStart(2,"0"); return "#"+c(n>>16&255)+c(n>>8&255)+c(n&255); }
-function clothApply(svg){ const c=clothOf();
+function clothApply(svg){ const c0=clothOf(), c={}; for(const [k] of CLOTH) c[k]=c0[k]||clothStdK(k);   /* eigene Farbe der Person, sonst Standard aus dem Admin */
   for(const [k] of CLOTH){ if(c[k]) svg.style.setProperty("--"+k,c[k]); else if(k!=="jersey") svg.style.removeProperty("--"+k); }
   if(c.jersey) svg.style.setProperty("--jersey2",clothShade(c.jersey,.78));
   if(c.shoe) svg.style.setProperty("--shoeline",clothShade(c.shoe,.7)); else svg.style.removeProperty("--shoeline");
@@ -1296,7 +1306,7 @@ function clothApply(svg){ const c=clothOf();
   if(!g.childElementCount){ for(const [k,l] of CLOTH){ const lab=document.createElement("label"); lab.htmlFor="cloth_"+k; lab.textContent=l; const i=document.createElement("input"); i.type="color"; i.id="cloth_"+k;
       i.oninput=()=>{ S.person.cloth={...clothOf(),[k]:i.value}; render(); save(); }; g.append(lab,i); }
     const rb=document.getElementById("clothReset"); if(rb) rb.onclick=()=>{ delete S.person.cloth; render(); save(); }; }
-  for(const [k] of CLOTH){ const i=document.getElementById("cloth_"+k); if(i&&document.activeElement!==i) i.value=c[k]||clothDef(k); } }
+  for(const [k] of CLOTH){ const i=document.getElementById("cloth_"+k); if(i&&document.activeElement!==i) i.value=(c[k]||clothDef(k)).toLowerCase(); } }
 /* Modellwerte, die als eigener Standard gespeichert werden können (bleiben bei neuen Excel-Dateien erhalten) */
 const MODEL_KEYS=["hipStand","hipFwd","sitBack","sink","shoulderDrop","protr","kneeBack","ankleH","footAngle","armAdd"];   // Ellbogenwinkel kommt aus den Richtwerten je Fahrstil   // Hüftgelenk über Sattel folgt immer Hüftgelenk über Schritthöhe
 /* Modellwerte (Segmente/Haltung) je Radart: Änderung im Admin-Tab > gespeicherter Standard der Radart > früherer gemeinsamer Standard */
