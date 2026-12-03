@@ -1894,9 +1894,16 @@ function bikeSVG(v,g,c){
       const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, EV=padExtVec(c), EX=Math.hypot(EV.x,EV.y), H=g.padBase?((g.padBase.x-EV.x-b.x)*U.x+(g.padBase.y-EV.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
       const rB=add(add(b,mul(U,4)),mul(N,sw/2)), fB=add(add(b,mul(U,4)),mul(N,-sw/2)), rT=add(add(b,mul(U,H)),mul(N,sw/2)), fT=add(add(b,mul(U,H)),mul(N,-sw/2));
       s+=`<polygon points="${P(rB)} ${P(rT)} ${P(fT)} ${P(fB)}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
-      if(EX>0.5){ const rE=add(rT,EV), fE=add(fT,EV), dn=v=>add(v,mul(U,-9));   /* Reach-Extender: ein Stück von der Spacer-Oberkante zur verschobenen Halterung, Ecken abgerundet */
-        s+=`<polygon points="${P(dn(rT))} ${P(rT)} ${P(rE)} ${P(fE)} ${P(dn(fE))} ${P(dn(fT))}" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`; }
-      if(g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6){ const yE=x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x; if(EX>0.5){ rT.x+=EV.x; rT.y+=EV.y; fT.x+=EV.x; fT.y+=EV.y; } const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
+      const yE=g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6?(x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x):null;
+      if(EX>0.5){   /* Reach-Extender: ein durchgehendes Bauteil (konvexe Hülle) von der Spacer-Oberkante über den Extender bis unter Extension/Armschale – keine Stufen */
+        const rE=add(rT,EV), fE=add(fT,EV), TH=16, dn=v=>({x:v.x,y:v.y-TH}), pts=[rT,fT,dn(rT),dn(fT),rE,fE,dn(rE),dn(fE)];
+        if(yE) for(const q of [rE,fE]){ const y=yE(q.x); if(y>q.y) pts.push({x:q.x,y}); }
+        const hull=(()=>{ const p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y), cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), lo=[], up=[];
+          for(const q of p){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
+          for(const q of p.slice().reverse()){ while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
+          return lo.slice(0,-1).concat(up.slice(0,-1)); })();
+        s+=`<polygon points="${hull.map(P).join(" ")}" fill="${Pt}" stroke="${Pt}" stroke-width="6" stroke-linejoin="round"/>`; }
+      else if(yE){ const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
         if(Math.max(e0-rT.y,e1-fT.y)>0.5) s+=`<polygon points="${P(rT)} ${P(fT)} ${P({x:fT.x,y:Math.max(fT.y,e1)})} ${P({x:rT.x,y:Math.max(rT.y,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
     s+=aeroTopSVG(g,c);
