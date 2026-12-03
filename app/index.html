@@ -1893,13 +1893,17 @@ function bikeSVG(v,g,c){
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, EV=padExtVec(c), EX=Math.hypot(EV.x,EV.y), H=g.padBase?((g.padBase.x-EV.x-b.x)*U.x+(g.padBase.y-EV.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
       const rB=add(add(b,mul(U,4)),mul(N,sw/2)), fB=add(add(b,mul(U,4)),mul(N,-sw/2)), rT=add(add(b,mul(U,H)),mul(N,sw/2)), fT=add(add(b,mul(U,H)),mul(N,-sw/2));
-      s+=`<polygon points="${P(rB)} ${P(rT)} ${P(fT)} ${P(fB)}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
+      { let rT2=rT, fT2=fT; if(EX>0.5){ const cut=(B0,T0,y)=>add(B0,mul(sub(T0,B0),(y-B0.y)/(T0.y-B0.y||1)));   /* mit Extender: Spacer oben waagerecht abschneiden, damit keine Spitze übersteht */
+          if(rT.y>fT.y+0.5) rT2=cut(rB,rT,fT.y); else if(fT.y>rT.y+0.5) fT2=cut(fB,fT,rT.y); }
+        s+=`<polygon points="${P(rB)} ${P(rT2)} ${P(fT2)} ${P(fB)}" fill="${Pt}" stroke="${Pt}" stroke-width="3" stroke-linejoin="round"/>`;   /* breitere Spacer unter dem Armpad */
+        if(EX>0.5){ rT.x=rT2.x; rT.y=rT2.y; fT.x=fT2.x; fT.y=fT2.y; } }
       const yE=g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6?(x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x):null;
       if(EX>0.5){   /* Reach-Extender: schlanker Arm (runde Enden) von der Mitte der Spacer-Oberkante zur verschobenen Halterung; dort Sockel in Spacerbreite und Keil bis unter die Extension */
-        const cT=add(mul(add(rT,fT),0.5),mul(U,-6)), rE=add(rT,EV), fE=add(fT,EV), cE=add(mul(add(rE,fE),0.5),mul(U,-6)), TW=12;
+        const TW=12, yTop=Math.min(rT.y,fT.y), xR=Math.min(rT.x,fT.x)+TW/2, cT={x:xR,y:yTop-TW/2};   /* Arm liegt auf der ganzen (waagerechten) Spacer-Oberkante, hinten rund */
+        const cE0={x:(rT.x+fT.x)/2+EV.x,y:yTop-TW/2+EV.y}, eu=mul(EV,1/EX), hw=Math.min(sw/2,18), cE=add(cE0,mul(eu,hw-TW/2));   /* Armende so weit, dass die runde Kappe den Sockel vorn abschließt */
         s+=`<path d="M${P(cT)} L${P(cE)}" stroke="${Pt}" stroke-width="${TW}" fill="none" stroke-linecap="round"/>`;
-        { const hw=Math.min(sw/2,18), xa=cE.x-hw, xb=cE.x+hw, ya=yE?Math.max(cE.y+2,yE(xa)):cE.y+8, yb=yE?Math.max(cE.y+2,yE(xb)):cE.y+8;   /* senkrechter Sockel vom Arm bis unter die Extension */
-          s+=`<polygon points="${P({x:xa,y:cE.y-TW/2})} ${P({x:xb,y:cE.y-TW/2})} ${P({x:xb,y:yb})} ${P({x:xa,y:ya})}" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`; } }
+        { const xa=cE0.x-hw, xb=cE0.x+hw, yc=y0=>Math.max(cE0.y+2,yE?yE(y0):cE0.y+8), ya=yc(xa), yb=yc(xb), yBa=cE0.y+(xa-cE0.x)*(EV.y/(EV.x||1)), yBb=cE0.y+(xb-cE0.x)*(EV.y/(EV.x||1));   /* Sockel beginnt in der Mittellinie des Arms – keine Kante unten */
+          s+=`<polygon points="${P({x:xa,y:yBa})} ${P({x:xb,y:yBb})} ${P({x:xb,y:Math.max(yb,yBb+2)})} ${P({x:xa,y:Math.max(ya,yBa+2)})}" fill="${Pt}" stroke="${Pt}" stroke-width="3" stroke-linejoin="round"/>`; } }
       else if(yE){ const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
         if(Math.max(e0-rT.y,e1-fT.y)>0.5) s+=`<polygon points="${P(rT)} ${P(fT)} ${P({x:fT.x,y:Math.max(fT.y,e1)})} ${P({x:rT.x,y:Math.max(rT.y,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
