@@ -1760,7 +1760,7 @@ function aeroTopSVG(g,c){ if(!g.pad||!g.ext0||!g.extD) return ""; const Pt="var(
   s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
   { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
     const up=pn.y<0?mul(pn,-1):pn, rise=Math.max(0,shellOf(c)-1), L0=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y)), L=(x,y)=>L0(x,y+rise);   /* Aufbauhöhe der Schale als Sockel unter der Schale: Schale samt Polster sitzt höher, der Arm bleibt in der Schale */
-    if(rise>0.5) s+=`<path d="M${P(L0(-48,-7))} L${P(L0(34,-7))} L${P(L0(34,-6+rise))} L${P(L0(-48,-6+rise))} Z" fill="${Pt}"/>`;
+    if(rise>0.5) s+=`<path d="M${P(L0(-46,-5))} L${P(L0(32,-5))} L${P(L0(32,-6+rise))} L${P(L0(-46,-6+rise))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`;   /* Sockel mit runden Ecken */
     s+=`<path d="M${P(L(-60,18))} L${P(L(-60,-3))} Q${P(L(-60,-7))} ${P(L(-55,-7))} L${P(L(36,-7))} Q${P(L(52,-7))} ${P(L(48,18))} Q${P(L(-6,10))} ${P(L(-60,18))} Z" fill="#2B2F33"/>`
       +line(L(-50,1+Math.max(2,padThickOf(c))/2-7),L(40,1+Math.max(2,padThickOf(c))/2-7),Math.max(2,padThickOf(c)),"#4A5157")+`<path d="M${P(L(-56,14))} Q${P(L(-6,6))} ${P(L(44,14))}" stroke="#4A5157" stroke-width="3" fill="none"/>`; }   /* Polster in eingestellter Dicke */   /* Armschale: seitlich hochgezogene Wand über die ganze Länge, liegt direkt auf den Extensions */
   return s; }
@@ -1899,18 +1899,19 @@ function bikeSVG(v,g,c){
         if(EX>0.5){ rT.x=rT2.x; rT.y=rT2.y; fT.x=fT2.x; fT.y=fT2.y; } }
       const yE=g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6?(x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x):null;
       if(EX>0.5){   /* Reach-Extender: schlanker Arm (runde Enden) von der Mitte der Spacer-Oberkante zur verschobenen Halterung; dort Sockel in Spacerbreite und Keil bis unter die Extension */
-        const TW=12, yTop=Math.min(rT.y,fT.y), xR=Math.min(rT.x,fT.x)+TW/2, cT={x:xR,y:yTop-TW/2};   /* Arm liegt auf der ganzen (waagerechten) Spacer-Oberkante, hinten rund */
+        const TW=12, yTop=Math.min(rT.y,fT.y)+1.5, xAt=(B0,T0,y)=>B0.x+(T0.x-B0.x)*(y-B0.y)/((T0.y-B0.y)||1), xR=Math.max(xAt(rB,rT,yTop),xAt(rB,rT,yTop-TW))+TW/2-1.5, cT={x:xR,y:yTop-TW/2};   /* hinteres Ende des Arms nicht über die (geneigte) Spacerkante hinaus */   /* +1,5: bündig mit der abgerundeten Kontur der Spacer */   /* Arm liegt auf der ganzen (waagerechten) Spacer-Oberkante, hinten rund */
         const cE0={x:(rT.x+fT.x)/2+EV.x,y:yTop-TW/2+EV.y}, eu=mul(EV,1/EX), nv={x:-eu.y,y:eu.x}, hw=Math.min(sw/2,18);
-        const cF={x:Math.max(rT.x,fT.x)-TW/2,y:yTop-TW/2};   /* Arm startet vorn auf der Spacer-Oberkante; die Oberkante selbst ist ganz belegt – kein Spalt, wenn der Extender ansteigt */
+        const cF={x:Math.max(rT.x,fT.x)-TW/2+1.5,y:yTop-TW/2};   /* Arm startet vorn auf der Spacer-Oberkante; die Oberkante selbst ist ganz belegt – kein Spalt, wenn der Extender ansteigt */
         s+=`<path d="M${P(cT)} L${P(cF)} L${P(cE0)}" stroke="${Pt}" stroke-width="${TW}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
         { /* Halterung am Armende: konvexe Hülle aus dem Armende (± halbe Armstärke) und der Extension darüber – lückenlos bei jedem Extender-Winkel */
-          const A1=sub(cE0,mul(eu,hw)), A2=add(cE0,mul(eu,hw*0.6)), pts=[add(A1,mul(nv,TW/2)),sub(A1,mul(nv,TW/2)),add(A2,mul(nv,TW/2)),sub(A2,mul(nv,TW/2))];
+          const A1=sub(cE0,mul(eu,hw)), A2=add(cE0,mul(eu,hw*0.6)), hT=TW/2-3, pts=[add(A1,mul(nv,hT)),sub(A1,mul(nv,hT)),add(A2,mul(nv,hT)),sub(A2,mul(nv,hT))];   /* gleich stark wie der Arm (Kontur 3 mm eingerechnet) */
           if(yE) for(const x of [A1.x-2,A2.x+2,cE0.x]){ const y=yE(x); pts.push({x,y}); }
-          for(const q of [g.padBase,g.ext0]) if(q&&len(sub(q,cE0))<70) pts.push(q);   /* bis unter die Hinterkante der Armschale reichen (Spacer im Lenkwinkel, steiler Extender) */
+          for(const q of [g.padBase,g.ext0]) if(q&&len(sub(q,cE0))<70) pts.push(q);
+          if(g.pad&&g.extD){ const pd=g.extD, pn={x:-pd.y,y:pd.x}, upv=pn.y<0?mul(pn,-1):pn; for(const t of [-48,-20]){ const q=add(add(g.pad,mul(pd,t)),mul(upv,-7)); if(len(sub(q,cE0))<80) pts.push(q); } }   /* Unterkante von Extension und Schalensockel einbeziehen: kein Absatz unter der Schale */   /* bis unter die Hinterkante der Armschale reichen (Spacer im Lenkwinkel, steiler Extender) */
           const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y), lo=[], up=[];
           for(const q of p){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
           for(const q of p.slice().reverse()){ while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
-          s+=`<polygon points="${lo.slice(0,-1).concat(up.slice(0,-1)).map(P).join(" ")}" fill="${Pt}" stroke="${Pt}" stroke-width="3" stroke-linejoin="round"/>`; } }
+          s+=`<polygon points="${lo.slice(0,-1).concat(up.slice(0,-1)).map(P).join(" ")}" fill="${Pt}" stroke="${Pt}" stroke-width="6" stroke-linejoin="round"/>`; } }   /* runde Ecken, gleich stark wie der Arm */
       else if(yE){ const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
         if(Math.max(e0-rT.y,e1-fT.y)>0.5) s+=`<polygon points="${P(rT)} ${P(fT)} ${P({x:fT.x,y:Math.max(fT.y,e1)})} ${P({x:rT.x,y:Math.max(rT.y,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
