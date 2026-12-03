@@ -901,9 +901,9 @@ const COLOR_T={road:16,gravel:16,tri:16,mtb:16};   /* Standard-Rahmenfarbe je Ra
 const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; if(typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)) return v; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
 const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padXMin:-60,padXMax:60,padXStep:5,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,saddleH0:760,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padXMin:-60,padXMax:60,padXStep:5,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
-const CFG_BT=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","postFwd","postBack"];   // Startwerte der Bauteile: je Radart
+const CFG_BT=["saddleH0","crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","postFwd","postBack"];   // Startwerte der Bauteile: je Radart
 const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v=T[k]; return v!==undefined&&v!==null&&v!==""&&isFinite(+v)?+v:undefined; }catch(e){ return undefined; } };
 function cfgV(k,bt){ if(CFG_BT.includes(k)){ const t=cfgBT(k,bt); if(t!==undefined) return t; if(k==="postFwd"&&(bt||btype())==="tri") return 70; }   /* Triathlon: moderne Stützen erlauben bis +70 mm */ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
@@ -915,7 +915,7 @@ function applyRng(){ const L=rngList(); if(!RNG0){ RNG0={}; for(const [,p] of L)
   for(const [,p] of L){ const o=RNG0[p.key], r=R[p.key]; const a=r&&isFinite(+r[0])?+r[0]:o[0], b=r&&isFinite(+r[1])?+r[1]:o[1]; if(b>a){ p.min=a; p.max=b; } else { p.min=o[0]; p.max=o[1]; } } }
 function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e){}
   for(const k of ["barReach","leverReach","pedalStack","sole"]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(k); }
-  for(const [k,ck] of [["spacer","spacer0"],["cap","cap0"],["stemLen","stemLen0"],["stemHeight","stemH0"],["pad","hose0"]]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(ck); }
+  for(const [k,ck] of [["saddleH","saddleH0"],["spacer","spacer0"],["cap","cap0"],["stemLen","stemLen0"],["stemHeight","stemH0"],["pad","hose0"]]){ const p=COMP.find(x=>x.key===k); if(p) p.def=cfgV(ck); }
   { const p=COMP.find(x=>x.key==="extAngle"); if(p) p.def=cfgV("ext0"); const q=COMP.find(x=>x.key==="padStack"); if(q) q.def=cfgV("pad0"); for(const [k,ck] of [["padBaseH","padBase0"],["shellThick","shellThick"],["padThick","padThick"],["padSpW","padSpW0"],["cupDeg","cupDeg0"],["cupDrop","cupDrop0"]]){ const p3=COMP.find(x=>x.key===k); if(p3) p3.def=cfgV(ck); } const q2=COMP.find(x=>x.key==="padReach"); if(q2) q2.def=Math.max(-60,Math.min(60,cfgV("padX0"))); const r2=COMP.find(x=>x.key==="extLen"); if(r2) r2.def=cfgV("extLen0"); }
   for(const bt of Object.keys(D.shoe)) SHOE_DEF[bt]=(C.shoe&&C.shoe[bt])||D.shoe[bt];
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
@@ -937,7 +937,7 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
     `:`<div class="fitmGrid"><div class="suh">Startwerte der Bauteile – ${esc(BTYPES[abt])}${ib("Je Radart eigene Werte. Die Radart wählst du oben im Admin-Tab.")}</div>
       ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
       ${num("spacer0","Spacer unter dem Vorbau beim Start","mm",5,"Rennrad; Gravel/MTB nach Sitzposition (Bewertungsmodell → Vorlieben je Sitzposition), Triathlon 0")}${num("cap0","Steuersatzkappe","mm",1)}${num("postFwd","Sattelstütze: Sattel vor der Stützenachse bis","mm",5,"so weit kann der Sattel mit den üblichen Stützen dieser Radart vor der Sitzrohr-Achse sitzen (Triathlon: nach vorn versetzte Stütze, meist bis +70 mm) – darüber erscheint ein Hinweis")}${num("postBack","Sattelstütze: Sattel hinter der Stützenachse bis","mm",5,"so weit kann der Sattel mit den üblichen Stützen hinter der Sitzrohr-Achse sitzen (Versatzstütze) – darüber erscheint ein Hinweis")}
-      ${num("stemLen0","Vorbaulänge beim Start","mm",5,"Rennrad; andere Radarten nach Sitzposition")}${num("stemH0","Vorbauhöhe (Klemmung) ohne gewählten Vorbau","mm",1)}${num("hose0","Polsterdicke Hose","mm",1)}
+      ${num("saddleH0","Sattelhöhe beim Start","mm",5,"Tretlager bis Sattel; gilt, bis die Person erfasst ist")}${num("stemLen0","Vorbaulänge beim Start","mm",5,"Rennrad; andere Radarten nach Sitzposition")}${num("stemH0","Vorbauhöhe (Klemmung) ohne gewählten Vorbau","mm",1)}${num("hose0","Polsterdicke Hose","mm",1)}
       ${abt==="tri"?"":num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)+num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
       ${abt==="tri"?`      <div class="suh">Armpads und Extensions</div>
@@ -972,12 +972,12 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
     </div>
 `}
     <p class="note" id="cfgNote"></p>`;
-  const store=Cn=>{ const oldCol=colorStd(btype()), KS=["crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","pad0","padX0","padThick","shellThick","padBase0","padSpW0","cupDeg0","cupDrop0","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
+  const store=Cn=>{ const oldCol=colorStd(btype()), KS=["saddleH0","crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","pad0","padX0","padThick","shellThick","padBase0","padSpW0","cupDeg0","cupDrop0","ext0","extLen0"], old={}; for(const k of KS) old[k]=cfgV(k); const oldA={...(cfgOf().stemA||{})};
     S.modelStd=S.modelStd||{}; if(Object.keys(Cn).length) S.modelStd.cfg=Cn; else delete S.modelStd.cfg; S.modelStdAt=Date.now(); applyCfg();
     /* geänderte Grundwerte sofort im aktuellen Fitting zeigen (nur wo kein Teil ausgewählt bzw. noch nichts eingetragen ist) */
     const ch=k=>cfgV(k)!==old[k], c=S.comp, sel=S.compSel||{};
     if(ch("barReach")&&!sel.bar) c.barReach=cfgV("barReach"); if(ch("leverReach")&&!sel.lever) c.leverReach=cfgV("leverReach"); if(ch("pedalStack")&&!sel.pedal) c.pedalStack=cfgV("pedalStack");
-    if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("cap0")) c.cap=cfgV("cap0"); if(ch("hose0")) c.pad=cfgV("hose0"); if(ch("stemH0")&&!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
+    if(ch("crank0")&&!personReady()&&!sel.crank) c.crank=cfgV("crank0"); if(ch("saddleH0")&&!personReady()){ c.saddleH=cfgV("saddleH0"); const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; } if(ch("pad0")) c.padStack=cfgV("pad0"); if(ch("cap0")) c.cap=cfgV("cap0"); if(ch("hose0")) c.pad=cfgV("hose0"); if(ch("stemH0")&&!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
     if(!personReady()){ if(ch("spacer0")) c.spacer=cfgV("spacer0"); if(ch("stemLen0")) c.stemLen=cfgV("stemLen0"); } if(ch("padThick")){ c.padThick=cfgV("padThick"); sugCache.key=""; } if(ch("shellThick")){ c.shellThick=cfgV("shellThick"); sugCache.key=""; } for(const [ck,k,pf] of [["padSpW0","padSpW","padSpW"],["cupDeg0","cupDeg","cupDeg"],["cupDrop0","cupDrop","cupDrop"]]) if(ch(ck)){ const bb=FIT&&FIT.lists&&(FIT.lists.bars||[]).find(x=>x.name===(S.compSel||{}).bar); if(!(bb&&isFinite(bb[pf]))) c[k]=cfgV(ck); sugCache.key=""; } if(ch("padBase0")){ const bb=FIT&&FIT.lists&&(FIT.lists.bars||[]).find(x=>x.name===(S.compSel||{}).bar); if(!(bb&&isFinite(bb.padH))) c.padBaseH=cfgV("padBase0"); sugCache.key=""; } if(ch("padX0")) c.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); if(ch("ext0")) c.extAngle=cfgV("ext0"); if(ch("extLen0")) c.extLen=cfgV("extLen0");
     { const bt=btype(), nA=stemAngleStd(bt), integ=(()=>{ try{ const b=FIT.lists.bars.find(x=>x.name===sel.bar); return !!(b&&isFinite(b.angle)); }catch(e){ return false; } })(); if((oldA[bt]??STEM_ANGLE_T[bt])!==nA&&!sel.stem&&!integ) c.stemAngle=nA; }
     if(colorStd(btype())!==oldCol){ S.color=colorStd(btype()); try{ syncSw(); }catch(e){} }   /* Standard-Rahmenfarbe der aktuellen Radart live */
@@ -1416,8 +1416,8 @@ function compute(v,c){
     const hd=dir(20+c.leverAngle), hn={x:-hd.y,y:hd.x};
     sti=add(barC,{x:c.barReach,y:-10});
     grip=add(add(sti,mul(hd,c.leverReach)),mul(hn,15));
-    const p0=add(add(sti,mul(hd,c.leverReach+6)),mul(hn,-10));
-    lev={p0, c1:add(p0,{x:16,y:-58}), p2:add(p0,{x:-4,y:-116})}; }
+    const p0=add(add(sti,mul(hd,c.leverReach+30)),mul(hn,-8));   /* Hebel hängt vorn unter dem Hood-Horn, kürzer */
+    lev={p0, c1:add(p0,{x:10,y:-44}), p2:add(p0,{x:2,y:-86})}; }
   else if(S.bar==="aero"){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
     /* Armpad: Nullposition = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; Höhe = Lenkermitte bis Unterseite der Schale */
@@ -1490,18 +1490,21 @@ function placeXF(){ const want=new Set();
     if(row&&row.dataset.sig===sig&&row.parentNode===tg.par){ const el=row.querySelector("[data-xf]"); if(el&&document.activeElement!==el&&el.value!==xfVal(d)) el.value=xfVal(d); continue; }
     if(row) row.remove(); row=document.createElement("div"); row.className="param xfRow"; row.dataset.xfrow=d.id; row.dataset.sig=sig;
     const v=xfVal(d), full=d.t==="text"||d.t==="area"?' style="grid-column:1/-1"':"";
-    row.innerHTML=`<label class="lbl" for="xfi_${d.id}"${full}>${esc(d.l)}${xfUnit(d)}${xfDesc(d)}</label>`+(d.t==="sel"?`<select class="bfi" id="xfi_${d.id}" data-xf="${d.id}"><option value="">–</option>${(d.o||[]).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`
+    row.innerHTML=`<label class="lbl" for="xfi_${d.id}"${full}>${esc(d.l)}${xfUnit(d)}${xfDesc(d)}</label>`+(xfIsSel(d)?`<select class="bfi" id="xfi_${d.id}" data-xf="${d.id}"><option value="">–</option>${xfOpts(d).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`
       :d.t==="area"?`<textarea class="bfi" rows="3" id="xfi_${d.id}" data-xf="${d.id}"${full}>${esc(v)}</textarea>`:d.t==="num"?`<input type="number" id="xfi_${d.id}" data-xf="${d.id}" value="${esc(v)}">`:`<input class="bfi" id="xfi_${d.id}" data-xf="${d.id}" value="${esc(v)}"${full}>`);
     tg.par.insertBefore(row,tg.before);
     row.querySelector("[data-xf]").oninput=row.querySelector("[data-xf]").onchange=e=>{ S.xf=S.xf||{}; S.xf[d.id]=e.target.value; save(); }; }
   document.querySelectorAll("[data-xfrow]").forEach(r=>{ if(!want.has(r.dataset.xfrow)) r.remove(); }); }
 const xfDefs=bt=>{ try{ const a=((cfgOf().byT||{})[bt||btype()]||{}).xf; return Array.isArray(a)?a:[]; }catch(e){ return []; } };
 const xfTab=tab=>fldRows("xf",xfDefs().filter(d=>d.tab===tab).map(d=>[d.id,d.l,d]),r=>r[0],1).map(r=>({...r[2],l:r[1]}));
-const xfUnit=d=>d.t==="num"&&d.u?" ("+d.u+")":"";
+const xfUnit=d=>(d.t==="num"||d.t==="rng")&&d.u?" ("+d.u+")":"";
+/* Auswahlmöglichkeiten: feste Liste oder Bereich von–bis in Schritten */
+const xfOpts=d=>{ if(d.t!=="rng") return d.o||[]; const a=+d.min, b=+d.max, st=+d.st; if(!(isFinite(a)&&isFinite(b)&&st>0)) return []; const dec=Math.max(0,...[a,st].map(x=>(String(x).split(".")[1]||"").length)), out=[]; for(let v=a,i=0;v<=b+st*1e-6&&i<501;v=a+(++i)*st) out.push(v.toFixed(dec).replace(".",",")); return out; };
+const xfIsSel=d=>d.t==="sel"||d.t==="rng";
 const xfDesc=d=>{ const t=fldDesc("xf",d.id,d.d||""); if(!t) return ""; return d.di?`<button type="button" class="infoBtn" data-tip="${esc(t)}" aria-label="Info: ${esc(t)}">i</button>`:`<small style="display:block;font-size:11px;font-weight:400;color:var(--muted)">${esc(t)}</small>`; };   // Beschreibung als Unterschrift oder i-Button
 const xfVal=(d)=>{ const v=d.tab==="befund"?bf()["x_"+d.id]:(S.xf||{})[d.id]; return v===undefined||v===null?"":String(v); };
 function xfInput(d,attr,v){ const st=' style="grid-column:2/4"';
-  if(d.t==="sel") return `<select class="bfi" ${attr}${st}><option value="">–</option>${(d.o||[]).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
+  if(xfIsSel(d)) return `<select class="bfi" ${attr}${st}><option value="">–</option>${xfOpts(d).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
   if(d.t==="area") return `<textarea class="bfi" rows="3" ${attr}${st}>${esc(v)}</textarea>`;
   return `<input class="bfi" ${attr} value="${esc(v)}"${d.t==="num"?' inputmode="decimal"':""}${st}>`; }
 /* Person, Rad, Bauteile, Sitzposition: eigener Kasten „Weitere Angaben“ am Ende des Tabs */
@@ -1551,7 +1554,12 @@ function fldRegistry(tab){ const G=[];   // Gruppen: [Titel, ns, [[schlüssel, b
     G.push(["Tabelle Zielposition","sug",[["sx","Sattel X (hinter Tretlager)"],["sy","Sattel Y (über Tretlager)"],["sh","Sattelhöhe"],["gx","Griff / Armauflage X (vor Tretlager)"],["gy","Griff / Armauflage Y (über Tretlager)"],["drop","Sattelüberhöhung"],["dist","Abstand Sattel–Griff / Armauflage"],["knee","Knie gestreckt"],["kops","Knielot (3 Uhr)"],["hip","Hüfte geschlossen"],["back","Rücken"],["shoulder","Schulter"],["elbow","Ellbogen"]].map(([k,l])=>[k,l,"",null])]);
     G.push(["Tabelle Bauteile","sugp",[["bw","Lenkerbreite"],["crank","Kurbellänge (nach Schrittlänge)"],["stemLen","Vorbaulänge"],["stemAngle","Vorbauwinkel"],["spacer","Spacer (nicht Triathlon)"],["padStack","Spacer unter den Armpads (Triathlon)"],["padReach","Versatz der Armschalen (Triathlon)"],["ext","Extensions-Winkel (Triathlon)"],["extLen","Extensions-Länge ab Armpad (Triathlon)"],["gap","Abstand der Armschalen (Triathlon)"]].map(([k,l])=>[k,l,"",null])]); }
   if(tab==="pdf") G.push(["PDF-Inhalte","pdf",PDF_SECS.map(r=>[r[0],r[1],"",null])]);
-  if(XF_TABS[tab]){ const D=xfDefs(ADM_ALL?btype():admBt()).filter(d=>d.tab===tab); if(D.length) G.push(["Eigene Felder","xf",D.map(d=>[d.id,d.l,d.d||"",null,true,d.sec||"",d])]); }
+  if(XF_TABS[tab]){ /* eigene Felder dort einsortieren, wo sie stehen (gewählter Abschnitt); nur ohne passenden Abschnitt in eine eigene Gruppe */
+    const D=xfDefs(ADM_ALL?btype():admBt()).filter(d=>d.tab===tab), rest=[];
+    for(const d of D){ const row=[d.id,d.l,d.d||"",null,true,d.sec||"",d,null,"xf"], sec=d.sec||(tab==="setup"?XF_SUSEC[1]:XF_OWN);
+      let gr=sec===XF_OWN?null:G.find(x=>x[0]===sec)||(tab==="befund"&&sec==="Dynamischer Befund"?[...G].reverse().find(x=>/^Dynami/.test(x[0])):null)||(tab==="bike"&&sec==="Rahmenwerte"?G[0]:null);
+      if(gr) gr[2].push(row); else rest.push(row); }
+    if(rest.length) G.push([XF_OWN,"xf",rest]); }
   return G; }
 /* „geändert“ sofort an der Zeile zeigen, ohne die Tabelle neu aufzubauen */
 function fldMarkRow(id){ try{ const box=document.getElementById("admFldBox"); if(!box) return; const q=CSS.escape(id+"|");
@@ -1564,35 +1572,48 @@ function fldStore(bt,id,patch){ if(id&&id!=="_"){ FLD_ACUTE.add(bt+"|"+id); fldM
   S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; S.modelStdAt=Date.now(); applyCfg(); save();
   try{ syncComp(); syncFrame(); syncPerson(); if(syncFitSaddle) syncFitSaddle(); if(syncFitGrip) syncFitGrip(); gripUI(); }catch(e){} try{ renderSetup(); }catch(e){} try{ renderBefund(); }catch(e){} try{ renderPdfTab(); }catch(e){} try{ render(); }catch(e){}
   factorySave().then(ok=>{ const n=$("fldNote"), pre=window.FLD_NOTE_PRE||""; window.FLD_NOTE_PRE=""; if(n) n.textContent=pre+(ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich."); }); }
+/* Nachbar-Kategorie für eigene Felder: nächste Gruppe in Richtung dir, in die ein eigenes Feld passt */
+function xfSecOk(G,t){ const secs=xfSections(ADM_FLD_TAB); return t===XF_OWN||secs.includes(t)||(ADM_FLD_TAB==="befund"&&/^Dynami/.test(t))||(ADM_FLD_TAB==="bike"&&secs.includes("Rahmenwerte")&&G.indexOf(G.find(x=>x[0]===t))===0); }   // passt ein eigenes Feld in diese Kategorie?
+function xfNbr(G,title,dir){ const ok=t=>xfSecOk(G,t);
+  for(let gi=G.findIndex(x=>x[0]===title)+dir; gi>=0&&gi<G.length; gi+=dir) if(ok(G[gi][0])) return G[gi]; return null; }
 function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=admBt(), F=fldAll(bt), G=fldRegistry(ADM_FLD_TAB);
   const TABS=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","PDF"]];
+  const PRO_ONLY=[], noPB=false;   // Pro/Basic-Häkchen bei allen Tabs und Feldern (auch Befund und Bike Set Up)
   const inp=(id,f,v,ph,w,t)=>`<input class="bfi" data-fld="${esc(id)}|${f}" value="${v===undefined||v===null?"":esc(String(v))}" placeholder="${ph===undefined||ph===null?"":esc(String(ph))}"${t?' inputmode="decimal"':""} style="width:${w}px;max-width:${w}px">`;
   let h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). „Eingabebereich %“ legt je Tab fest, wie breit der rechte Bereich ist (20–80 %, der Rest ist die Zeichnung). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste. Die Häkchen Pro/Basic zeigen, was bei dieser Radart angezeigt wird; Maße einer anderen Lenkerform (z. B. Armpads beim Rennrad) sind standardmäßig aus und lassen sich hier einschalten. Bei Auswahlfeldern steht unter der Bezeichnung ein zweites Feld mit den Auswahlmöglichkeiten (mit Komma trennen, leer = Standard).</p>
-    <div class="suh" style="font-size:14px">Tabs anzeigen</div><div class="fldTab" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th><th title="Anteil des rechten Bereichs (Eingaben) an der Fensterbreite; der Rest ist die Zeichnung">Eingabebereich %</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}${fldChg(bt,"tab:"+k)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td><td><input class="bfi" data-fld="tab:${k}|split" value="${o.split===undefined||o.split===null?"":esc(String(o.split))}" placeholder="${Math.round((TAB_SPLIT[k]||0.4)*100)}" inputmode="decimal" aria-label="Eingabebereich in Prozent bei Tab ${esc(l)}" style="width:64px;max-width:64px"></td></tr>`; }).join("")}</tbody></table></div>
+    <div class="suh" style="font-size:14px">Tabs anzeigen</div><div class="fldTab" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th><th title="Anteil des rechten Bereichs (Eingaben) an der Fensterbreite; der Rest ist die Zeichnung">Eingabebereich %</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}${fldChg(bt,"tab:"+k)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${PRO_ONLY.includes(k)?'<span class="note" title="nur in WiFitPro">–</span>':document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td><td><input class="bfi" data-fld="tab:${k}|split" value="${o.split===undefined||o.split===null?"":esc(String(o.split))}" placeholder="${Math.round((TAB_SPLIT[k]||0.4)*100)}" inputmode="decimal" aria-label="Eingabebereich in Prozent bei Tab ${esc(l)}" style="width:64px;max-width:64px"></td></tr>`; }).join("")}</tbody></table></div>
     <div class="suh" style="font-size:14px">Felder</div>
     <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:10px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
   for(const [title,ns,rows] of G){ if(!rows.length) continue;
-    const ord=rows.map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {r,o:od!==undefined?od:i,i}; }).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.r);
-    h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th><th title="sichtbar in WiFitPro">Pro</th><th title="sichtbar in WiFitBasic">Basic</th>${ns==="su"&&title!==XF_SUSEC[0]?'<th title="im aufklappbaren Bereich „Gekoppelte Maße“">Gekoppelt</th>':""}<th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3])?"<th>Min</th><th>Max</th><th>Schritt</th>"+(ns==="su"?"":"<th>Start</th>"):""}</tr></thead><tbody>`;
-    ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=ns+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]);
-      h+=`<tr><td style="white-space:nowrap"><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${i?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${i<ord.length-1?"":" disabled"}>↓</button></td>
-        ${fldBarOff(ns,k,bt)?`<td style="text-align:center"><input type="checkbox" data-fldon="${esc(id)}|on"${o.on&&!o.hide?" checked":""} title="bei ${esc(BTYPES[bt]||bt)} standardmäßig aus (andere Lenkerform)" aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldon="${esc(id)}|onB"${o.onB&&!o.hideB?" checked":""} title="bei ${esc(BTYPES[bt]||bt)} standardmäßig aus (andere Lenkerform)" aria-label="${esc(l)} sichtbar in WiFitBasic"></td>`:`<td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>`}${ns==="su"&&title!==XF_SUSEC[0]?`<td style="text-align:center"><input type="checkbox" data-fldlink="${esc(id)}"${suLinkRow(k)?" checked":""} aria-label="${esc(l)} unter Gekoppelte Maße"></td>`:""}
-        <td>${inp(id,"l",o.l,l,220)}${fldChg(bt,id)}${fldOptCell(id,o,r)}${r[4]?` <button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button><br><select class="bfi" data-xfdi="${esc(k)}" aria-label="Beschreibung von ${esc(l)} als" style="max-width:220px;margin-top:4px"><option value=""${r[6]&&r[6].di?"":" selected"}>Beschreibung als Unterschrift</option><option value="1"${r[6]&&r[6].di?" selected":""}>Beschreibung als i-Button</option></select><br><select class="bfi" data-xfsec="${esc(k)}" aria-label="Abschnitt für ${esc(l)}" style="max-width:220px;margin-top:4px">${xfSections(ADM_FLD_TAB).map(x=>`<option${(r[5]||XF_OWN)===x||(!r[5]&&ADM_FLD_TAB==="setup"&&x===XF_SUSEC[1])?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
-        +(hasNum?(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td>${nm.list?"":`<td>${inp(id,"def",o.def,nm.def,64,1)}</td>`}`:"<td></td><td></td><td></td>"+(ns==="su"?"":"<td></td>")):"")+`</tr>`; });
+    const ord=rows.map((r,i)=>{ const o=F[(r[8]||ns)+":"+r[0]], od=fldNum(o,"ord"); return {r,o:od!==undefined?od:i,i}; }).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.r);
+    h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th></th>${noPB?'<th title="Feld anzeigen (Tab gibt es nur in WiFitPro)">Anzeigen</th>':'<th title="sichtbar in WiFitPro">Pro</th><th title="sichtbar in WiFitBasic">Basic</th>'}${ns==="su"&&title!==XF_SUSEC[0]?'<th title="im aufklappbaren Bereich „Gekoppelte Maße“">Gekoppelt</th>':""}<th>Bezeichnung</th><th>Beschreibung</th>${rows.some(r=>r[3]||(r[6]&&r[6].t==="rng"))?"<th>Min</th><th>Max</th><th>Schritt</th>"+(ns==="su"?"":"<th>Start</th>"):""}</tr></thead><tbody>`;
+    ord.forEach((r,i)=>{ const [k,l,d,nm]=r, id=(r[8]||ns)+":"+k, o=F[id]||{}, hasNum=rows.some(x=>x[3]||(x[6]&&x[6].t==="rng")), rng=r[4]&&r[6]&&r[6].t==="rng"?r[6]:null;
+      const upOk=i>0||(r[4]&&xfNbr(G,title,-1)), dnOk=i<ord.length-1||(r[4]&&xfNbr(G,title,1));   // eigene Felder wandern mit den Pfeilen auch in die Nachbar-Kategorie
+      h+=`<tr style="vertical-align:top" data-dnd-id="${esc(id)}" data-dnd-grp="${esc(title)}" data-dnd-xf="${r[4]?1:""}"><td style="white-space:nowrap"><span class="dndGrip" draggable="true" title="Ziehen zum Verschieben" aria-hidden="true" style="cursor:grab;padding:0 6px 0 2px;color:var(--muted);user-select:none;font-size:16px;letter-spacing:-3px">⋮⋮</span><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|-1|${esc(title)}" aria-label="${esc(l)} nach oben"${upOk?"":" disabled"}>↑</button><button type="button" class="btn ghost small" data-fldmv="${esc(id)}|1|${esc(title)}" aria-label="${esc(l)} nach unten"${dnOk?"":" disabled"}>↓</button>${r[4]?`<button type="button" class="btn ghost small" data-xfdel="${esc(k)}" aria-label="${esc(l)} entfernen" title="Feld entfernen">✕</button>`:""}</td>
+        ${noPB?`<td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} anzeigen"></td>`:fldBarOff(ns,k,bt)?`<td style="text-align:center"><input type="checkbox" data-fldon="${esc(id)}|on"${o.on&&!o.hide?" checked":""} title="bei ${esc(BTYPES[bt]||bt)} standardmäßig aus (andere Lenkerform)" aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldon="${esc(id)}|onB"${o.onB&&!o.hideB?" checked":""} title="bei ${esc(BTYPES[bt]||bt)} standardmäßig aus (andere Lenkerform)" aria-label="${esc(l)} sichtbar in WiFitBasic"></td>`:`<td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hide"${o.hide?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitPro"></td><td style="text-align:center"><input type="checkbox" data-fldvis="${esc(id)}|hideB"${o.hideB?"":" checked"} aria-label="${esc(l)} sichtbar in WiFitBasic"></td>`}${ns==="su"&&title!==XF_SUSEC[0]?r[4]?"<td></td>":`<td style="text-align:center"><input type="checkbox" data-fldlink="${esc(id)}"${suLinkRow(k)?" checked":""} aria-label="${esc(l)} unter Gekoppelte Maße"></td>`:""}
+        <td>${inp(id,"l",o.l,l,220)}${fldChg(bt,id)}${fldOptCell(id,o,r)}${r[4]?`<br><select class="bfi" data-xfdi="${esc(k)}" aria-label="Beschreibung von ${esc(l)} als" style="max-width:220px;margin-top:4px"><option value=""${r[6]&&r[6].di?"":" selected"}>Beschreibung als Unterschrift</option><option value="1"${r[6]&&r[6].di?" selected":""}>Beschreibung als i-Button</option></select>`:""}</td><td>${inp(id,"d",o.d,d,220)}</td>`
+        +(hasNum?rng?["min","max","st"].map(f=>`<td><input class="bfi" data-xfr="${esc(k)}|${f}" value="${esc(String(rng[f]).replace(".",","))}" inputmode="decimal" aria-label="${esc(l)} ${f==="min"?"von":f==="max"?"bis":"Schritt"}" style="width:${f==="st"?56:64}px;max-width:${f==="st"?56:64}px"></td>`).join("")+(ns==="su"?"":"<td></td>"):(nm?`<td>${inp(id,"min",o.min,nm.min,64,1)}</td><td>${inp(id,"max",o.max,nm.max,64,1)}</td><td>${inp(id,"step",o.step,nm.step,56,1)}</td>${nm.list?"":`<td>${inp(id,"def",o.def,nm.def,64,1)}</td>`}`:"<td></td><td></td><td></td>"+(ns==="su"?"":"<td></td>")):"")+`</tr>`; });
     h+=`</tbody></table></div>`+(ns==="bfm"||ns==="bfk"?`<div class="row" style="margin:8px 0 4px;align-items:center"><label for="fldOpts_${ns}" style="font-size:14px;font-weight:600">Auswahl für alle Tests</label><input class="bfi" id="fldOpts_${ns}" data-fld="${ns}:_opts|o" value="${esc((F[ns+":_opts"]||{}).o||"")}" placeholder="${esc((ns==="bfm"?MOB_OPTS:KRAFT_OPTS).slice(1).join(", "))}" title="mit Komma trennen; 1. Eintrag = unauffällig, alle weiteren = auffällig (mit Notizfeld); leer = Standard" style="flex:1;min-width:240px;max-width:520px"></div><p class="note" style="margin-top:0">Mit Komma trennen. Der erste Eintrag gilt als unauffällig, alle weiteren als auffällig (dann erscheint das Notizfeld). Leer = Standard.</p>`:""); }
   if(XF_TABS[ADM_FLD_TAB]){ const secs=xfSections(ADM_FLD_TAB);
     h+=`<div class="suh" style="font-size:14px;margin-top:22px">Feld hinzufügen</div><div class="bfg xfAddG" style="max-width:640px;margin-top:12px"><label for="xfL">Bezeichnung</label><input class="bfi" id="xfL" style="grid-column:2/4">
-      <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
+      <label for="xfT">Art</label><select class="bfi" id="xfT" style="grid-column:2/4"><option value="num">Zahl</option><option value="text">Text</option><option value="sel">Auswahl</option><option value="rng">Auswahlbereich (von – bis in Schritten)</option>${ADM_FLD_TAB==="setup"?"":'<option value="area">Notiz (mehrzeilig)</option>'}</select>
       <label for="xfD">Beschreibung (optional)</label><input class="bfi" id="xfD" style="grid-column:2/4">
       <label for="xfDi">Beschreibung anzeigen als</label><select class="bfi" id="xfDi" style="grid-column:2/4"><option value="">Unterschrift unter der Bezeichnung</option><option value="1">i-Button</option></select>
       <label for="xfU">Einheit bzw. Auswahl (mit Komma trennen)</label><input class="bfi" id="xfU" placeholder="z. B. mm  –  oder: ja, nein" style="grid-column:2/4">
+      <label for="xfMin" id="xfRngL" hidden>Bereich: von / bis / Schritt</label><div id="xfRngB" style="grid-column:2/4;display:flex;gap:8px" hidden><input class="bfi" id="xfMin" inputmode="decimal" placeholder="von" aria-label="von" style="width:33%!important"><input class="bfi" id="xfMax" inputmode="decimal" placeholder="bis" aria-label="bis" style="width:33%!important"><input class="bfi" id="xfStep" inputmode="decimal" placeholder="Schritt" aria-label="Schritt" style="width:33%!important"></div>
       ${secs.length?`<label for="xfS">Abschnitt</label><select class="bfi" id="xfS" style="grid-column:2/4">${secs.map((x,i)=>`<option${i===secs.length-1&&ADM_FLD_TAB==="setup"?" selected":""}>${esc(x)}</option>`).join("")}</select>`:""}
       <span></span><div style="grid-column:2/4"><button type="button" class="btn small" id="xfAdd">Feld hinzufügen</button></div></div>`; }
   h+=`<div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" id="fldCopy">Änderungen von „${esc(BTYPES[bt]||bt)}“ für alle Radarten übernehmen</button></div><p class="note" id="fldNote"></p>`; box.innerHTML=h;
   const xfPut=fn=>{ const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const A=Array.isArray(C.byT[bt].xf)?C.byT[bt].xf:[]; const N=fn(A); FLD_XF_ACUTE.add(bt); if(N.length) C.byT[bt].xf=N; else delete C.byT[bt].xf; S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; fldStore(bt,"_",{}); renderAdmFld(); };
   if($("xfAdd")) $("xfAdd").onclick=()=>{ const l=$("xfL").value.trim(), t=$("xfT").value, u=$("xfU").value.trim(); if(!l){ $("xfL").focus(); return; }
-    const d={id:"f"+Date.now().toString(36),tab:ADM_FLD_TAB,l,t}; if(t==="sel"){ const o=u.split(",").map(x=>x.trim()).filter(Boolean); if(!o.length){ $("xfU").focus(); return; } d.o=o; } else if(u&&t==="num") d.u=u;
+    const d={id:"f"+Date.now().toString(36),tab:ADM_FLD_TAB,l,t};
+    if(t==="rng"){ const n=id_=>{ const v=parseFloat(String($(id_).value).replace(",",".")); return isFinite(v)?v:NaN; }, a=n("xfMin"), b=n("xfMax"), st=n("xfStep");
+      if(!isFinite(a)){ $("xfMin").focus(); return; } if(!isFinite(b)||b<=a){ $("xfMax").focus(); return; } if(!isFinite(st)||st<=0||(b-a)/st>500){ $("xfStep").focus(); return; } d.min=a; d.max=b; d.st=st; if(u) d.u=u; }
+    else if(t==="sel"){ const o=u.split(",").map(x=>x.trim()).filter(Boolean); if(!o.length){ $("xfU").focus(); return; } d.o=o; } else if(u&&t==="num") d.u=u;
     if($("xfS")) d.sec=$("xfS").value; const ds=$("xfD").value.trim(); if(ds){ d.d=ds; if($("xfDi").value) d.di=1; } xfPut(A=>[...A,d]); };
+  if($("xfT")){ const sync=()=>{ const r=$("xfT").value==="rng"; $("xfRngL").hidden=!r; $("xfRngB").hidden=!r; $("xfRngB").style.display=r?"flex":"none"; }; $("xfT").onchange=sync; sync(); }
+  box.querySelectorAll("[data-xfr]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.xfr.split("|"), v=parseFloat(el.value.replace(",",".")), d0=xfDefs(bt).find(x=>x.id===id); if(!d0||!isFinite(v)){ renderAdmFld(); return; }   /* Auswahlbereich in den Spalten Min/Max/Schritt */
+    const n={...d0,[f]:v}; if(!(n.max>n.min&&n.st>0&&(n.max-n.min)/n.st<=500)){ renderAdmFld(); return; } xfPut(A=>A.map(d=>d.id===id?n:d)); });
   box.querySelectorAll("[data-xfo]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfo, L=el.value.split(",").map(x=>x.trim()).filter(Boolean); if(!L.length){ renderAdmFld(); return; } xfPut(A=>A.map(d=>d.id===id?{...d,o:L}:d)); });
   box.querySelectorAll("[data-xfdi]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfdi, v=el.value; xfPut(A=>A.map(d=>d.id===id?{...d,di:v?1:undefined}:d)); });
   box.querySelectorAll("[data-xfsec]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfsec, v=el.value; xfPut(A=>A.map(d=>d.id===id?{...d,sec:v}:d)); });
@@ -1606,9 +1627,30 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   box.querySelectorAll("[data-fldlink]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldlink,{link:el.checked?1:0}); });
   box.querySelectorAll("[data-fldshow]").forEach(el=>el.onchange=()=>{ fldStore(bt,el.dataset.fldshow,{showB:el.checked}); });
   box.querySelectorAll("[data-fldvis]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fldvis.split("|"); fldStore(bt,id,{[f]:!el.checked}); });
+  { /* Drag & Drop: Zeilen am Griff ⋮⋮ ziehen; innerhalb der Kategorie umsortieren, eigene Felder auch in eine andere Kategorie */
+    let drag=null; const rowsAll=()=>box.querySelectorAll("tr[data-dnd-id]"), clr=()=>rowsAll().forEach(x=>{ for(const td of x.children){ td.style.borderTop=""; td.style.borderBottom=""; } });   // Markierung über die Zellen (Zeilen-Schatten zeigen Safari/Chrome nicht)
+    box.querySelectorAll(".dndGrip").forEach(gp=>{ const tr=gp.closest("tr"); gp.onmousedown=()=>{ tr.draggable=true; }; gp.onmouseup=()=>{ tr.draggable=false; }; });
+    rowsAll().forEach(tr=>{
+      tr.ondragstart=e=>{ drag=tr; tr.style.opacity=".5"; try{ e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",tr.dataset.dndId); e.dataTransfer.setDragImage(tr,20,tr.offsetHeight/2); }catch(_){} };   // Griff ist ziehbar, gezeigt wird die ganze Zeile
+      tr.ondragend=()=>{ tr.style.opacity=""; tr.draggable=false; clr(); drag=null; };
+      tr.ondragover=e=>{ if(!drag||drag===tr) return; const same=drag.dataset.dndGrp===tr.dataset.dndGrp; if(!same&&!(drag.dataset.dndXf&&xfSecOk(G,tr.dataset.dndGrp))) return;
+        e.preventDefault(); const rc=tr.getBoundingClientRect(), after=e.clientY>rc.top+rc.height/2; clr(); for(const td of tr.children){ if(after) td.style.borderBottom="3px solid var(--dim)"; else td.style.borderTop="3px solid var(--dim)"; } tr.dataset.dndAfter=after?"1":""; };
+      tr.ondrop=e=>{ e.preventDefault(); if(!drag||drag===tr) return; const id=drag.dataset.dndId, tg=tr.dataset.dndGrp, same=drag.dataset.dndGrp===tg;
+        if(!same&&!(drag.dataset.dndXf&&xfSecOk(G,tg))) return;
+        const keys=[...tr.parentNode.querySelectorAll("tr[data-dnd-id]")].map(x=>x.dataset.dndId).filter(k=>k!==id); keys.splice(keys.indexOf(tr.dataset.dndId)+(tr.dataset.dndAfter?1:0),0,id);
+        const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const FF=C.byT[bt].fld=C.byT[bt].fld||{};
+        keys.forEach((k,n)=>{ FF[k]={...(FF[k]||{}),ord:n}; FLD_ACUTE.add(bt+"|"+k); });
+        if(!same){ const sec=/^Dynami/.test(tg)&&ADM_FLD_TAB==="befund"?"Dynamischer Befund":tg, xid=id.slice(3); C.byT[bt].xf=(C.byT[bt].xf||[]).map(d=>d.id===xid?{...d,sec}:d); FLD_XF_ACUTE.add(bt); }
+        S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; drag=null; fldStore(bt,id,{}); renderAdmFld(); }; }); }
   box.querySelectorAll("[data-fldmv]").forEach(b=>b.onclick=()=>{ const [id,dirS,title]=b.dataset.fldmv.split("|"), gr=G.find(x=>x[0]===title); if(!gr) return; const ns=gr[1];
-    const ord=gr[2].map((r,i)=>{ const o=F[ns+":"+r[0]], od=fldNum(o,"ord"); return {k:ns+":"+r[0],o:od!==undefined?od:i,i}; }).sort((a,c)=>a.o-c.o||a.i-c.i).map(x=>x.k);
-    const i=ord.indexOf(id), j=i+(+dirS); if(i<0||j<0||j>=ord.length) return; [ord[i],ord[j]]=[ord[j],ord[i]];
+    const ord=gr[2].map((r,i)=>{ const kk=(r[8]||ns)+":"+r[0], o=F[kk], od=fldNum(o,"ord"); return {k:kk,o:od!==undefined?od:i,i}; }).sort((a,c)=>a.o-c.o||a.i-c.i).map(x=>x.k);
+    const i=ord.indexOf(id), j=i+(+dirS);
+    if(i>=0&&(j<0||j>=ord.length)&&id.startsWith("xf:")){ /* eigenes Feld am Rand: in die vorige bzw. nächste Kategorie verschieben (dort ans Ende bzw. an den Anfang) */
+      const tg=xfNbr(G,title,+dirS); if(!tg) return; const xid=id.slice(3), sec=/^Dynami/.test(tg[0])&&ADM_FLD_TAB==="befund"?"Dynamischer Befund":tg[0];
+      const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const FF=C.byT[bt].fld=C.byT[bt].fld||{};
+      FF[id]={...(FF[id]||{}),ord:(+dirS)<0?9999:-1}; C.byT[bt].xf=(C.byT[bt].xf||[]).map(d=>d.id===xid?{...d,sec}:d); FLD_XF_ACUTE.add(bt); FLD_ACUTE.add(bt+"|"+id);
+      S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; fldStore(bt,id,{}); renderAdmFld(); return; }
+    if(i<0||j<0||j>=ord.length) return; [ord[i],ord[j]]=[ord[j],ord[i]];
     /* alle Positionen der Gruppe neu schreiben, damit die Reihenfolge eindeutig ist */
     const C=JSON.parse(JSON.stringify(cfgOf())); C.byT=C.byT||{}; C.byT[bt]=C.byT[bt]||{}; const FF=C.byT[bt].fld=C.byT[bt].fld||{};
     ord.forEach((k,n)=>{ FF[k]={...(FF[k]||{}),ord:n}; FLD_ACUTE.add(bt+"|"+k); });
@@ -1701,52 +1743,182 @@ function wheel(c,g,spin,deep=0,tan=false){   // deep: Felgenhöhe in mm (Triathl
     s+=line(add(c,{x:Math.cos(a)*26,y:Math.sin(a)*26}),add(c,{x:Math.cos(b)*(g.rimR-rd),y:Math.sin(b)*(g.rimR-rd)}),1.5,"var(--spoke)");}
   return s+(deep?circ(c,g.rimR-deep/2,"#2B2F33",deep)+circ(c,g.rimR-deep+2,"#3E4449",3):circ(c,g.rimR-17,"#2B2F33",32))+circ(c,g.rimR-3,ALU,2)+circ(c,g.R-(g.R-g.rimR)/2,"var(--rubber)",g.R-g.rimR)
     +(deep&&tan?circ(c,g.rimR+4,"#C9A97A",6,"none",`opacity=".9"`):"")   // helle Reifenflanke am Hochprofilrad
-    +circ(c,g.R-6,"#3E4449",2,"none",`opacity=".7"`)+circ(c,26,"var(--parts)",10,"var(--paper)")+circ(c,9,ALU,0,ALU);
+    +circ(c,g.R-6,"#3E4449",2,"none",`opacity=".7"`)+circ(c,26,"var(--parts)",10,"var(--paper)")+circ(c,9,ALU,0,ALU)
+    +wheelGloss(c,g,deep);
+}
+/* Glanz am Rahmen: Licht von oben links – heller Streifen und feine Glanzlinie auf der Lichtseite, leichter Schatten gegenüber */
+function frameGloss(T){
+  const Lg={x:-0.6,y:0.8}; let s="";
+  for(const [a,b,w,cq] of T){ if(!a||!b||!(w>0)) continue; const L=len(sub(b,a)); if(L<w*1.4) continue;
+    if(cq){ /* gebogenes Rohr (quadratische Kurve a–cq–b, z. B. Gabel): Reflexe folgen der Kurve */
+      const Q=t=>add(add(mul(a,(1-t)*(1-t)),mul(cq,2*t*(1-t))),mul(b,t*t)), D=t=>unit(add(mul(sub(cq,a),2*(1-t)),mul(sub(b,cq),2*t)));
+      const um=D(0.5), nm0={x:-um.y,y:um.x}, sg=nm0.x*Lg.x+nm0.y*Lg.y>0?1:-1, t0=Math.min(0.2,w*0.55/L), t1=1-t0, N=24;
+      const pl=(off,sw,col,op)=>{ let d=""; for(let i=0;i<=N;i++){ const t=t0+(t1-t0)*i/N, u=D(t), n={x:-u.y*sg,y:u.x*sg}; d+=(i?" L":"M")+P(add(Q(t),mul(n,off))); }
+        return `<path d="${d}" stroke="${col}" stroke-width="${r1(sw)}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`; };
+      s+=pl(w*0.2,w*0.34,"#fff",.08)+pl(w*0.27,w*0.14,"#fff",.14)+pl(w*0.3,Math.max(1.2,w*0.05),"#fff",.32)+pl(-w*0.3,w*0.28,"#000",.12); continue; }
+    const u=unit(sub(b,a));
+    const n0={x:-u.y,y:u.x}, n=n0.x*Lg.x+n0.y*Lg.y>0?n0:mul(n0,-1), cut=Math.min(w*0.55,L*0.2), A=add(a,mul(u,cut)), B=sub(b,mul(u,cut));
+    const ln=(off,sw,col,op)=>line(add(A,mul(n,off)),add(B,mul(n,off)),sw,col,`opacity="${op}"`);
+    s+=ln(w*0.2,w*0.34,"#fff",.08)+ln(w*0.27,w*0.14,"#fff",.14)+ln(w*0.3,Math.max(1.2,w*0.05),"#fff",.32)+ln(-w*0.3,w*0.28,"#000",.12); }
+  return s;
+}
+/* Glanz: Licht von oben links – weiche Reflexe auf Reifen, Felge und Nabe, schwacher Gegenreflex unten rechts */
+function wheelGloss(c,g,deep){
+  const arc=(r,a0,a1,w,op,col="#fff")=>{ const R0=a0*Math.PI/180, R1=a1*Math.PI/180, p0=add(c,{x:Math.cos(R0)*r,y:Math.sin(R0)*r}), p1=add(c,{x:Math.cos(R1)*r,y:Math.sin(R1)*r});
+    return `<path d="M${P(p0)} A${r1(r)} ${r1(r)} 0 0 0 ${P(p1)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${op}"/>`; };
+  const tw=g.R-g.rimR, tm=g.R-tw/2, rh=deep||32, rm=g.rimR-rh/2;
+  let s=arc(tm,95,175,tw*0.55,.07)+arc(tm+tw*0.12,108,160,tw*0.22,.16)+arc(tm+tw*0.18,120,148,2,.35);   // Reifen
+  s+=arc(rm,100,170,rh*0.6,.08)+arc(rm+rh*0.15,112,158,rh*0.2,.18)+arc(g.rimR-3,115,150,1.6,.5);       // Felge
+  s+=arc(tm,290,335,tw*0.3,.06)+arc(rm,295,330,rh*0.25,.06);                                             // Gegenreflex
+  s+=arc(22,110,165,3,.35);                                                                               // Nabe
+  return s;
 }
 function crankArm(c,cd,col){
   const a=rad(cd), p={x:Math.sin(a)*c.crank,y:Math.cos(a)*c.crank};
-  return line({x:0,y:0},p,22,col)+line(add(p,{x:-45,y:0}),add(p,{x:45,y:0}),14,col);
+  return line({x:0,y:0},p,36,col)+frameGloss([[{x:0,y:0},p,36]])+line(add(p,{x:-45,y:0}),add(p,{x:45,y:0}),14,col)+frameGloss([[add(p,{x:-40,y:0}),add(p,{x:40,y:0}),14]]);   // breitere Kurbel mit Glanz
 }
+/* Glanz auf runden Teilen (Kettenblatt, Kassette, Röllchen): Bogenreflexe oben links, schwacher Schatten unten rechts */
+function glossArc(c,r,a0,a1,w,op,col="#fff"){ const R0=a0*Math.PI/180, R1=a1*Math.PI/180, p0=add(c,{x:Math.cos(R0)*r,y:Math.sin(R0)*r}), p1=add(c,{x:Math.cos(R1)*r,y:Math.sin(R1)*r});
+  return `<path d="M${P(p0)} A${r1(r)} ${r1(r)} 0 0 0 ${P(p1)}" stroke="${col}" stroke-width="${r1(w)}" fill="none" stroke-linecap="round" opacity="${op}"/>`; }
+function ringGloss(c,r,w,k=1){ return glossArc(c,r,100,170,w*0.6,.08*k)+glossArc(c,r+w*0.15,112,158,w*0.22,.18*k)+glossArc(c,r+w*0.25,118,150,Math.max(1.2,w*0.06),.45*k)+glossArc(c,r,290,335,w*0.4,.12*k,"#000"); }
 /* ---- Antrieb und Details wie am echten Rennrad: Kettenblatt, Kette, Kassette, Schaltwerk, Scheibenbremsen, Flasche ---- */
-const CHAIN="#3E4449", ROTOR="#A9B1B7", ALU="#7C858C";
-function rotor(c,toward){   // 160-mm-Bremsscheibe mit Sattel
-  let s=circ(c,80,ROTOR,9)+circ(c,72,ROTOR,2,"none",`stroke-dasharray="7 9"`);
-  for(let i=0;i<6;i++){ const a=i*Math.PI/3+0.3; s+=line(add(c,{x:Math.cos(a)*24,y:Math.sin(a)*24}),add(c,{x:Math.cos(a+0.35)*70,y:Math.sin(a+0.35)*70}),5,ROTOR); }
+const CHAIN="#C6CCD1", CHAIN_E="#6F787F", ROTOR="#A9B1B7", ALU="#7C858C";
+function rotor(c,toward,R=80){   // Bremsscheibe (Radius R: 80 = 160 mm, MTB größer)
+  const k=R/80; let s=circ(c,R,ROTOR,9*k)+circ(c,R-8*k,ROTOR,2,"none",`stroke-dasharray="7 9"`);
+  for(let i=0;i<6;i++){ const a=i*Math.PI/3+0.3; s+=line(add(c,{x:Math.cos(a)*24,y:Math.sin(a)*24}),add(c,{x:Math.cos(a+0.35)*(R-10*k),y:Math.sin(a+0.35)*(R-10*k)}),5,ROTOR); }
   return s;
 }
 /* Bremssattel am Scheibenrand, Richtung toward um deg gedreht (gegen den Uhrzeigersinn = nach hinten/oben) */
-function caliper(c,toward,deg,k=1,rad=80){   // k: Größe, rad: Abstand von der Achse
+/* Sattelstütze mit waagerechter Oberkante: Seitenkanten von a (vorn) und b (hinten) in Richtung d bis zur Höhe topY, Ecken mit Radius r gerundet */
+function postFlatTop(a,b,d,topY,r,fill){
+  const hit=p=>add(p,mul(d,(topY-p.y)/(Math.abs(d.y)>1e-6?d.y:1e-6))), F=hit(a), R=hit(b), h=unit(sub(R,F));
+  return `<path d="M${P(a)} L${P(sub(F,mul(d,r)))} Q${P(F)} ${P(add(F,mul(h,r)))} L${P(sub(R,mul(h,r)))} Q${P(R)} ${P(sub(R,mul(d,r)))} L${P(b)} Z" fill="${fill}"/>`;
+}
+function caliper(c,toward,deg,k=1,rad=80,mt=null){   // mt(p): Befestigungspunkt am Rohr (z. B. nächster Punkt der gebogenen Gabel)   // k: Größe, rad: Abstand von der Achse
   const u0=unit(sub(toward,c)), a=deg*Math.PI/180, u={x:u0.x*Math.cos(a)-u0.y*Math.sin(a),y:u0.x*Math.sin(a)+u0.y*Math.cos(a)};
-  const p=add(c,mul(u,rad)), n={x:-u.y,y:u.x};
-  return limbShape(add(p,mul(n,-26*k)),add(p,mul(n,26*k)),13*k,13*k,"band",0,0,"var(--parts)")+line(add(p,mul(u,-6*k)),add(p,mul(u,6*k)),4*k,"#000",`opacity=".25"`);
+  const p=add(c,mul(u,rad));
+  const SIL="#C9CED2", SILL="#E2E6E9", SILE="#8E979E", DK="#2B3035"; k*=0.88;   // Sattel etwas kleiner
+  /* Befestigungskante E liegt am Rohr (Gabel bzw. Kettenstrebe), T entlang des Rohrs; der Sattel ragt von dort nach außen (O) */
+  let E, T, s="";
+  if(mt){ const m=mt(p); E=m.e; T=m.t; }
+  else { const Lp=add(c,mul(u0,rad*Math.cos(a))), ov=unit(sub(p,Lp)); E=add(Lp,mul(ov,8)); T=u0; }
+  const O=unit(sub(p,E)), Tn=(T.x*O.y-T.y*O.x)>0?T:mul(T,-1);   // Ausrichtung wie Vorlage, gespiegelt: Befestigung zum Rohr, Spitze nach außen unten
+  const L=(o,v)=>add(add(E,mul(O,o*k)),mul(Tn,v*k));
+  if(mt){ s+=line(L(-3,-30),L(-3,30),10*k,DK)+circ(L(-3,-22),2.8*k,"#15181B",1,"#6F787F")+circ(L(-3,20),2.8*k,"#15181B",1,"#6F787F"); }   // Adapterplatte entlang der Gabel
+  /* Flat-Mount-Sattel nach Vorlage: Dreiecksform, Befestigungsaugen zum Rohr, runder Kolbendeckel, zwei dunkle Belagfenster */
+  s+=line(L(-8,27),L(-2,31),7*k,SILE)+line(L(-8,27),L(-2,31),5*k,SILL);   // Leitungsanschluss oben
+  s+=line(L(-6,17),L(5,17),10*k,SILE)+line(L(-6,17),L(5,17),8*k,SIL)+line(L(-6,-25),L(5,-25),10*k,SILE)+line(L(-6,-25),L(5,-25),8*k,SIL);   // Befestigungsaugen
+  s+=smooth([L(0,26),L(18,27),L(40,6),L(49,-6),L(53,-13),L(52,-21),L(45,-25),L(31,-24),L(17,-28),L(5,-26),L(0,-17),L(-1,5)],SIL,`stroke="${SILE}" stroke-width="${r1(1.3*k)}" stroke-linejoin="round"`);   // Körper
+  /* Spiegelung wie am Rahmen: weicher heller Streifen entlang der Oberkante, feine Glanzlinie, leichter Schatten unten */
+  s+=line(L(5,20),L(36,0),7*k,"#fff",`opacity=".16"`)+line(L(3,23),L(39,1),2.6*k,"#fff",`opacity=".28"`)+line(L(10,-21),L(44,-21),5*k,"#000",`opacity=".12"`)+line(L(2,-15),L(2,12),3*k,"#fff",`opacity=".22"`);
+  s+=`<path d="M${P(L(8,21))} L${P(L(22,22))} L${P(L(14,10))} Z" fill="${DK}" stroke="${DK}" stroke-width="${r1(2*k)}" stroke-linejoin="round"/>`+circ(L(13,17),2.6*k,"#15181B",0.8,"#3A4046");   // oberes Fenster
+  s+=`<path d="M${P(L(38,-6))} L${P(L(46,-9))} L${P(L(46,-17))} L${P(L(39,-17))} Z" fill="${DK}" stroke="${DK}" stroke-width="${r1(2*k)}" stroke-linejoin="round"/>`+circ(L(42.5,-12.5),2.6*k,"#15181B",0.8,"#3A4046");   // unteres Fenster
+  s+=`<path d="M${P(L(26,14))} L${P(L(34,12))} L${P(L(29,5))} Z" fill="#B3BAC0"/>`;   // Aussparungen
+  s+=circ(L(21,-11),12*k,SILE,1.2*k,SILL)+circ(L(21,-11),9*k,"none",0.8*k,SIL)+line(L(15,-4),L(26,-17),1.6*k,"#fff",`opacity=".5"`)+glossArc(L(21,-11),9.5*k,100,170,3*k,.55)+glossArc(L(21,-11),9.5*k,290,330,2.5*k,.15,"#000");   // Kolbendeckel mit Glanz
+  s+=circ(L(36,9),2.4*k,SILE,1,"#E4E7EA")+line(L(4,22),L(36,1),1.6*k,"#fff",`opacity=".45"`);   // Schraube, Glanzkante
+  return s;
 }
+/* Antrieb je Radart: Kettenblatt-Radius (Zahnspitzen) und Radius des größten Ritzels. Gravel und MTB: 1-fach, kleineres Blatt, größere Kassette */
+const DRV={road:{ring:100,cas:62,x1:false},tri:{ring:100,cas:62,x1:false},gravel:{ring:84,cas:82,x1:true},mtb:{ring:70,cas:98,x1:true}};
+const drv=()=>DRV[btype()]||DRV.road;
 function bikeRear(g){   // hinter dem Rahmen: Kassette und Schaltwerk
-  const a=g.rAxle; let s="";
-  for(let r=62;r>=26;r-=6) s+=circ(a,r,"#2B2F33",4,r===62?"#3A3F44":"none");
-  s+=circ(a,62,ALU,2);
+  const a=g.rAxle, C=drv().cas; let s="";
+  /* helle, silberne Kassette: Ritzel als abgestufte Scheiben, außen angedeutete Zähne */
+  s+=circ(a,C+3,"#AEB5BB",4,"none",`stroke-dasharray="3 2.2"`);
+  let i=0; for(let r=C;r>=24;r-=6,i++) s+=circ(a,r,"#8E979E",1.2,i%2?"#B7BEC4":"#CDD2D6");
+  s+=circ(a,16,"#6F787F",1.5,"#9AA2A8")+circ(a,7,"none",0,"#5A6268");
+  s+=ringGloss(a,C*0.62,C*0.7,1.6);   // Glanz auf der Kassette
   return s;
 }
+const RPUL=18;   // Radius der Schaltröllchen (Kettenmitte)
 function derailleur(g){
-  const a=g.rAxle, up=add(a,{x:8,y:-66}), lo=add(a,{x:-4,y:-128});
-  let s=limbShape(add(a,{x:16,y:-8}),add(a,{x:20,y:-44}),11,13,"band",0,0,"var(--parts)");   // Schaltwerkskörper
-  s+=limbShape(up,lo,15,15,"band",0,0,"var(--parts)");                                       // Käfig
-  s+=circ(up,13,ALU,4,"#2B2F33")+circ(lo,13,ALU,4,"#2B2F33");                                // Schaltröllchen
-  return {s,up,lo};
+  const a=g.rAxle, C=drv().cas, up=add(a,{x:10,y:-(C+9)}), lo=add(a,{x:-4,y:-(C+80)});
+  /* Aufbau wie am echten Schaltwerk: Schaltauge vom Ausfallende nach hinten unten, silberne Parallelogramm-Schwinge nach hinten,
+     Akku/Gehäuse hinten, dunkler Schaltwerkkörper vorn hinunter zum Käfig */
+  const SIL="#C9CED2", SILE="#7E878E", DK="#23282D";
+  const H=add(a,{x:-26,y:-18}), K=add(a,{x:-44,y:-54}), Cp=add(up,{x:-4,y:6});
+  /* außen liegende Teile (über Kette und Kassette): Schaltauge, Akku, Schwinge, Körper */
+  let t=limbShape(a,H,11,8,"band",0,0,"#1E2226")+circ(a,11,"#1E2226",0,"#1E2226")+circ(a,5,"#6F787F",1.2,"#9AA2A8");   // Schaltauge schwarz, direkt von der Steckachse nach hinten unten; Achsende sichtbar
+  { /* Schaltwerkkörper: große, oben gerundete Form vom Akku über die Schwinge bis vor das obere Röllchen */
+    const A_=(x,y)=>add(a,{x,y}), U_=(x,y)=>add(up,{x,y});
+    const K_=(x,y)=>add(K,{x,y});   /* Oberkante vom oberen Gelenk im Bogen bis vor das obere Röllchen, Unterkante vom unteren Gelenk zum Käfig */
+    /* läuft ohne Absatz in die Käfigabdeckung über: Ober-/Unterkante treffen genau deren Kanten am oberen Röllchen */
+    const cu=unit(sub(lo,up)), n0={x:-cu.y,y:cu.x}, nR=n0.x>0?n0:mul(n0,-1), hw=RPUL-4, Rr=add(up,mul(nR,hw)), Ll=add(up,mul(nR,-hw));
+    const Rr2=add(Rr,mul(cu,10)), Ll2=add(Ll,mul(cu,10));
+    /* ein Gehäuse: vom Akku oben unter dem oberen Gelenk durch, im Bogen nach vorn bis zur Käfigabdeckung; unten unter der Schwinge zurück zum Akku */
+    /* ohne Kontur: Kanten treffen genau die Akku-Ecken und laufen tangential in die Kanten der Käfigabdeckung */
+    const d=`M${P(A_(-76,-37))} L${P(A_(-56,-34))} Q${P(A_(-44,-31))} ${P(A_(-36,-25))} L${P(A_(-22,-26))} C${P(U_(-10,36))} ${P(add(Rr,mul(cu,-30)))} ${P(Rr)} L${P(Rr2)} L${P(Ll2)} L${P(Ll)} C${P(add(Ll,mul(cu,-14)))} ${P(A_(-22,-62))} ${P(A_(-35,-63))} L${P(A_(-53,-67))} L${P(A_(-73,-70))} Z`;
+    t+=`<path d="${d}" fill="${DK}"/>`;
+    t+=frameGloss([[A_(-14,-42),add(up,add(mul(cu,-4),mul(nR,1))),16,U_(-7,18)]]);   // Reflex weiter innen, mit Abstand zur Oberkante   // Reflex folgt dem Bogen des Gehäuses
+    t+=`<path d="M${P(A_(-76,-37))} L${P(A_(-56,-34))} L${P(A_(-53,-67))} L${P(A_(-73,-70))} Z" fill="#2B3035" stroke="#2B3035" stroke-width="6" stroke-linejoin="round"/>`;   // Akku hinten, Teil des Gehäuses
+    t+=frameGloss([[A_(-66,-37),A_(-63,-69),20]]); }
+  t+=line(H,K,16,SILE)+line(H,K,13,SIL)+line(add(H,{x:-2,y:-5}),add(K,{x:3,y:6}),1.8,SILE);     // silberne Schwinge mit Fuge
+  t+=circ(H,8,SILE,1.5,SIL)+circ(H,3,"none",0,SILE)+circ(K,10,SILE,1.5,SIL)+circ(K,3.5,"none",0,SILE);   // Gelenke
+  t+=frameGloss([[H,K,15]]);   // Körper ist ein Teil mit einer Spiegelung
+  let s=limbShape(up,lo,RPUL+2,RPUL+2,"band",0,0,"var(--parts)");                           // Käfig (hintere Platte, unter der Kette)
+  s+=frameGloss([[up,lo,2*RPUL+4]]);
+  s+=circ(up,RPUL,ALU,4,"#2B2F33")+circ(lo,RPUL,ALU,4,"#2B2F33");                                // Schaltröllchen
+  return {s,up,lo,top:t};
 }
+/* Kettenverlauf: Obertrum Kassette → Blatt oben, vorn ums Blatt, Untertrum → unteres Röllchen (hinten herum) → oberes Röllchen (vorn herum) → Kassette.
+   Hinterer Teil liegt unter der Sitzstrebe, vorderer Teil über dem Kettenblatt; Stoßstellen mit geraden Enden, damit keine Kante entsteht */
+function chainGeo(g,rd){
+  const a=g.rAxle, r=drv().ring-3, cy=Math.round(drv().cas*44/62);
+  const topC=add(a,{x:0,y:cy}), topR={x:0,y:r}, botR={x:0,y:-r}, loIn=add(rd.lo,{x:4,y:-13});
+  const cut=(p,q)=>add(p,mul(unit(sub(q,p)),r*0.55+20));   // Stoßstelle kurz vor dem Blatt
+  return {a,r,cy,topC,topR,botR,loIn,jT:cut(topR,topC),jB:cut(botR,loIn)};
+}
+const chainPath=(d)=>`<path d="${d}" stroke="${CHAIN_E}" stroke-width="12" fill="none" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" stroke="${CHAIN}" stroke-width="8" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="8 3"/>`;
 function chainSVG(g,rd){
-  const a=g.rAxle, R=100, w=10, ex=`stroke-dasharray="8 3"`;
-  /* Obertrum: Kettenblatt oben zum größten Ritzel oben, Untertrum über die Schaltröllchen */
-  const topR={x:0,y:R}, topC=add(a,{x:0,y:44});
-  let s=line(topR,topC,w,CHAIN,ex);
-  s+=line({x:-6,y:-R},add(rd.lo,{x:4,y:-13}),w,CHAIN,ex);
-  s+=`<path d="M${P(add(rd.lo,{x:4,y:-13}))} A13 13 0 0 1 ${P(add(rd.lo,{x:-13,y:0}))} L${P(add(rd.up,{x:-13,y:0}))} A13 13 0 0 1 ${P(add(rd.up,{x:2,y:13}))} L${P(add(a,{x:-4,y:-44}))}" stroke="${CHAIN}" stroke-width="${w}" fill="none" stroke-linecap="round" ${ex}/>`;
+  const k=chainGeo(g,rd), up=rd.up, lo=rd.lo;
+  /* ein Zug: Untertrum → Schaltwerk → Ritzel unten, hinten um die Kassette herum → Ritzel oben → Obertrum */
+  const cy=k.cy, A_=k.a, RP=RPUL;
+  /* Tangente zwischen zwei Kreisen; dir +1 = gegen, -1 = im Uhrzeigersinn umlaufen. Liefert Ablauf- und Auflaufpunkt */
+  const tang=(c1,r1,d1,c2,r2,d2)=>{ const D=sub(c2,c1), L=len(D), kk=d1===d2?r1-r2:r1+r2, th=Math.acos(Math.max(-1,Math.min(1,kk/L))), b=Math.atan2(D.y,D.x);
+    for(const sg of [1,-1]){ const n={x:Math.cos(b+sg*th),y:Math.sin(b+sg*th)}, t1=add(c1,mul(n,r1)), t2=add(c2,mul(n,d1===d2?r2:-r2)), v={x:-n.y*d1,y:n.x*d1}, d=sub(t2,t1);
+      if(d.x*v.x+d.y*v.y>0) return [t1,t2]; } return [c1,c2]; };
+  /* Bogen auf Kreis c von p nach q in Laufrichtung dir */
+  const arcTo=(c,r,p,q,dir)=>{ let a1=Math.atan2(p.y-c.y,p.x-c.x), a2=Math.atan2(q.y-c.y,q.x-c.x), dA=(a2-a1)*dir; while(dA<0) dA+=2*Math.PI; while(dA>=2*Math.PI) dA-=2*Math.PI;
+    return ` A${r} ${r} 0 ${dA>Math.PI?1:0} ${dir>0?0:1} ${P(q)}`; };
+  const loIn=add(lo,{x:0,y:-RP});
+  const [l1,u1]=tang(lo,RP,-1,up,RP,1);      // unteres Röllchen hinten herum → oberes Röllchen vorn herum
+  const [u2,c1]=tang(up,RP,1,A_,cy,-1);      // oberes Röllchen → Ritzel unten, glatt ohne Knick
+  const cL=add(A_,{x:-cy,y:0});
+  let s=chainPath(`M${P(k.jB)} L${P(loIn)}${arcTo(lo,RP,loIn,l1,-1)} L${P(u1)}${arcTo(up,RP,u1,u2,1)} L${P(c1)}${arcTo(A_,cy,c1,cL,-1)}${arcTo(A_,cy,cL,k.topC,-1)} L${P(k.jT)}`);
+  s+=rd.top||"";   // Schaltwerk außen: über der Kette
+  /* vordere Käfigabdeckung des Schaltwerks über der Kette */
+  const cu=unit(sub(lo,up)), cn={x:-cu.y,y:cu.x};
+  s+=limbShape(add(up,mul(cu,-2)),lo,RPUL-4,RPUL-4,"band",0,0,"#23282D");   // unten rund um das Röllchen, keine Spitze
+  s+=frameGloss([[up,lo,2*(RPUL-4)]]);   // Glanz auf der Käfigabdeckung
+  s+=circ(up,4.5,"none",0,ALU)+circ(lo,4.5,"none",0,ALU);   // Röllchenschrauben
   return s;
+}
+/* Kette vorn um das Kettenblatt, über den Zähnen gezeichnet, nahtlos an Ober- und Untertrum */
+function chainWrap(g,rd){
+  const k=chainGeo(g,rd), r=k.r;
+  return chainPath(`M${P(k.jT)} L${P(k.topR)} A${r} ${r} 0 0 1 ${P({x:r,y:0})} A${r} ${r} 0 0 1 ${P(k.botR)} L${P(k.jB)}`);
 }
 function chainringSVG(aero){
   const o={x:0,y:0};
-  if(aero) return circ(o,101,CHAIN,5,"none",`stroke-dasharray="4 3"`)+circ(o,95,"var(--parts)",0,"var(--parts)")+circ(o,88,"#3E4449",2,"none",`opacity=".8"`)+circ(o,60,"#3E4449",1.5,"none",`opacity=".6"`)+circ(o,30,"#3E4449",2,"none",`opacity=".7"`);   // geschlossenes Aero-Kettenblatt (Scheibe)
-  let s=circ(o,101,CHAIN,5,"none",`stroke-dasharray="4 3"`)+circ(o,96,"var(--parts)",9,"none")+circ(o,80,"var(--parts)",6,"none");
-  for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.5; s+=line({x:Math.cos(a)*22,y:Math.sin(a)*22},{x:Math.cos(a)*92,y:Math.sin(a)*92},16,"var(--parts)"); }
+  if(aero) return circ(o,95,"var(--parts)",0,"var(--parts)")+circ(o,88,"#3E4449",2,"none",`opacity=".8"`)+circ(o,60,"#3E4449",1.5,"none",`opacity=".6"`)+circ(o,30,"#3E4449",2,"none",`opacity=".7"`)+ringGloss(o,62,66,1.2);   // geschlossenes Aero-Kettenblatt (Scheibe)
+  if(btype()==="road"){   /* Rennrad: Kettenblatt mit Zähnen, silbernem Außenring, dunklem Innenteil und vier geschwungenen Armen */
+    const SIL="#C3C9CE", SILE="#8E979E", DK="#23282D", HUB="#15181B", pol=(r,a)=>({x:Math.cos(a)*r,y:Math.sin(a)*r});
+    let t=""; const N=50; for(let i=0;i<N;i++){ const a=i*2*Math.PI/N, d=Math.PI/N; t+=(i?" L":"M")+P(pol(93,a-d*0.55))+" L"+P(pol(100,a-d*0.22))+" L"+P(pol(100,a+d*0.22))+" L"+P(pol(93,a+d*0.55)); }
+    let r=`<path d="${t} Z" fill="${SIL}" stroke="${SILE}" stroke-width="0.8" stroke-linejoin="round"/>`;
+    r+=circ(o,83,SILE,1,DK)+circ(o,70,SIL,3.5,"none");   // dunkles Innenteil, kleines Blatt als heller Ring
+    for(let i=0;i<16;i++){ const p=pol(76.5,i*Math.PI/8+0.2); r+=circ(p,3.6,"none",0,"var(--paper)"); }   // Fenster im großen Blatt
+    for(let i=0;i<10;i++){ const p=pol(55,i*Math.PI/5+0.1); r+=circ(p,6.5,"none",0,"var(--paper)"); }    // Fenster im kleinen Blatt
+    for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.5, p0=pol(30,a), p1=pol(58,a+0.22), p2=pol(84,a+0.46);   // Arme enden vor den Zähnen
+      const d=`M${P(p0)} Q${P(p1)} ${P(p2)}`;
+      r+=`<path d="${d}" stroke="${SILE}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${SIL}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${DK}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>`; }
+    r+=circ(o,34,"#3A4046",1.5,HUB)+circ(o,16,"#3A4046",2,"#2B3035");   // Spider in der Mitte
+    for(let i=0;i<8;i++){ const p=pol(16,i*Math.PI/4); r+=circ(p,3,"none",0,HUB); }
+    r+=ringGloss(o,91,14,1.2)+ringGloss(o,26,16,1.2);   // Glanz auf Außenring und Spider
+    return r; }
+  const k=drv().ring/100;   /* Gravel/MTB: 1-fach-Blatt, kleiner – kein zweiter Ring */
+  let s=circ(o,96*k,"var(--parts)",9,"none")+(drv().x1?"":circ(o,80,"var(--parts)",6,"none"));
+  for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.5; s+=line({x:Math.cos(a)*22,y:Math.sin(a)*22},{x:Math.cos(a)*86*k,y:Math.sin(a)*86*k},16,"var(--parts)"); }
+  s+=ringGloss(o,96*k,9,1.3);   // Glanz am Kettenblatt
   return s;
 }
 function bottleSVG(g){
@@ -1760,7 +1932,7 @@ function bottleSVG(g){
 /* Extensions und Armschalen (Triathlon) – auch über der Person gezeichnet, damit sie sichtbar bleiben */
 function aeroTopSVG(g,c){ if(!g.pad||!g.ext0||!g.extD) return ""; const Pt="var(--parts)"; let s="";
     const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-thumbLen()-eo-34*Math.cos(40*Math.PI/180)));   /* Zeichnung: Daumenanteil abgezogen, damit die Extension wie bisher am Handende liegt */   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen bis zur Spitze (inkl. Endbogen): bei Länge = Unterarm bis Griffpunkt liegt der Bogen in der Hand */
-  s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir(extAngTot(c)+40),34)),15,Pt);
+  s+=line(g.ext0,e1,15,Pt)+frameGloss([[g.ext0,e1,15]])+line(e1,add(e1,mul(dir(extAngTot(c)+40),34)),15,Pt);
   { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
     const up=pn.y<0?mul(pn,-1):pn, rise=Math.max(0,shellOf(c)-1), L0=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y)), L=(x,y)=>L0(x,y+rise);   /* Aufbauhöhe der Schale als Sockel unter der Schale: Schale samt Polster sitzt höher, der Arm bleibt in der Schale */
     if(rise>0.5) s+=`<path d="M${P(L0(-46,-5))} L${P(L0(32,-5))} L${P(L0(32,-6+rise))} L${P(L0(-46,-6+rise))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`;   /* Sockel mit runden Ecken */
@@ -1771,26 +1943,59 @@ function bikeSVG(v,g,c){
   const F="var(--frame)",Pt="var(--parts)"; let s=""; const tri=btype()==="tri";
   const bt0=btype(), dR=tri?85:bt0==="road"?50:0, dF=tri?75:bt0==="road"?50:0;   // Felgenhöhe: Triathlon Hochprofil, Rennrad 50 mm
   s+=wheel(g.rAxle,g,0.2,dR,tri)+wheel(g.fAxle,g,0.05,dF,tri);
-  s+=rotor(g.rAxle,{x:0,y:0})+rotor(g.fAxle,g.crown)+bikeRear(g);
+  const mtbB=btype()==="mtb";   // MTB: 200-mm-Scheibe vorn, 180 mm hinten, größere Sättel
+  s+=rotor(g.rAxle,{x:0,y:0},mtbB?90:80)+rotor(g.fAxle,g.crown,mtbB?100:80);
+  /* hinterer Bremssattel: vor der Scheibe (sie läuft durch ihn), aber hinter Kassette und allen Streben – alle Radarten */
+  s+=(mtbB?caliper(g.rAxle,{x:0,y:0},14,1.1,84):caliper(g.rAxle,{x:0,y:0},12,0.82,76))+bikeRear(g);
   const rd=derailleur(g);
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
   const bt=btype(), W=bt==="tri"?{dt:68,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
-  const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
+  g.stX=bt==="road"?40-W.st:0; g.stW=W.st+g.stX;   /* Rennrad: Sitzrohr nach innen auf 40 mm verbreitert; Sattelstütze gleich breit */
+  const ttR=bt==="mtb"?sub(g.ttRear,mul(unit(g.stTop),80)):g.ttRear;   /* Fully: Oberrohr setzt tiefer am Sitzrohr an, Sitzrohr ragt darüber hinaus */
+  const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):bt==="mtb"&&g.ssTop?(()=>{ /* Fully: Sitzstreben laufen am Sitzrohr vorbei bis zum hinteren Dämpferauge vor dem Sitzrohr */
+    const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), tR=ttR.x*u0.x+ttR.y*u0.y; return add(mul(u0,tR-W.tt/2-35),mul(fr,W.st/2+12)); })():g.ssTop;   // Triathlon: tief angesetzte Sitzstreben
   { const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1); g.dtIn=tri?mul(n,6):{x:0,y:0}; }   /* Triathlon: Unterrohr nach innen versetzt – mehr Abstand zum Vorderrad */
   const stTube=()=>{ /* Sitzrohr: gebogen, wenn der Reifen sonst durch das Rohr ginge (z. B. 32"-Laufräder) */
     const u0=unit(g.stTop), tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, tU=tn.y<0?mul(tn,-1):tn, Qt=add(g.ttRear,mul(tU,W.tt/2)), den=u0.x*tu.y-u0.y*tu.x;
     const kC=Math.abs(den)>1e-6?(Qt.x*tu.y-Qt.y*tu.x)/den:len(g.stTop), Cst=kC>0&&kC<len(g.stTop)?mul(u0,kC):g.stTop;   /* Sitzrohr endet auf Höhe der Oberrohr-Oberkante – dort beginnt die Sattelstütze */
     { const f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1); const ixL=(p,r)=>{ const d=r.x*tu.y-r.y*tu.x; if(Math.abs(d)<1e-9) return p; const k=((Qt.x-p.x)*tu.y-(Qt.y-p.y)*tu.x)/d; return add(p,mul(r,k)); };
-      const eF=add(Cst,mul(fr,W.st/2)), eR=add(Cst,mul(fr,-W.st/2)); g.stCut={f:ixL(eF,u0),r:ixL(eR,u0),eF,eR};   /* Unterkante der Stütze parallel zum Oberrohr */ }
+      const eF=add(Cst,mul(fr,W.st/2+(g.stX||0))), eR=add(Cst,mul(fr,-W.st/2)); g.stCut={f:ixL(eF,u0),r:ixL(eR,u0),eF,eR};   /* Unterkante der Stütze parallel zum Oberrohr */ }
     const A={x:0,y:0}, B=Cst, u=unit(B), L=len(B), t0=Math.max(0,Math.min(L,(g.rAxle.x*u.x+g.rAxle.y*u.y))), C=mul(u,t0), dv=sub(C,g.rAxle), dist=len(dv), need=g.R+W.st/2+8;
     const cap=`<polygon points="${P(g.stCut.eF)} ${P(g.stCut.f)} ${P(g.stCut.r)} ${P(g.stCut.eR)}" fill="${F}"/>`;
     if(dist>=need||t0<=0||t0>=L) return cap+line(A,B,W.st,F).replace('stroke-linecap="round"','stroke-linecap="butt"');
     const push=mul(unit(dv),2.6*(need-dist)), Q=add(C,push), Q2=sub(B,mul(u,L*0.3));   /* oben in Rohrrichtung auslaufend: Sattelstütze sitzt bündig */
     return cap+`<path d="M${P(A)} C${P(Q)} ${P(Q2)} ${P(B)}" stroke="${F}" stroke-width="${W.st}" fill="none" stroke-linecap="butt"/>`; };
-  s+=caliper(g.fAxle,g.crown,27)+caliper(g.rAxle,{x:0,y:0},12,0.82,76);   /* Bremssättel hinter den Rahmenrohren (vorn an der Gabel, hinten an der Kettenstrebe) */
-  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":stTube())+(tri?line(g.ttRear,g.ttFront,W.tt,F):line(g.ttRear,g.ttFront,W.tt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'))+(tri?"":line(g.htBot,g.htTop,W.ht,F).replace('stroke-linecap="round"','stroke-linecap="butt"'));   /* oben gerade: kein Steuerrohr-Rund neben dem Vorbau */   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
+  const forkMt=p=>{ /* nächster Punkt auf der gebogenen Gabel (Krone → Achse), etwas ins Rohr hinein */
+    const A=g.crown, Cq=add(g.crown,mul(g.d,g.t*0.72)), B=g.fAxle; let best=B, bd=1e9, bt_=1;
+    for(let i=0;i<=60;i++){ const t=i/60, q=add(add(mul(A,(1-t)*(1-t)),mul(Cq,2*t*(1-t))),mul(B,t*t)), d=len(sub(q,p)); if(d<bd){ bd=d; best=q; bt_=t; } }
+    const tg=unit(add(mul(sub(Cq,A),2*(1-bt_)),mul(sub(B,Cq),2*bt_)));   // Gabelrichtung an dieser Stelle
+    return {e:add(best,mul(unit(sub(p,best)),W.fk/2-3)),t:tg}; };   // e: Hinterkante der Gabel
+  s+=bt==="mtb"?(()=>{ /* MTB: Sattel vorn hinten am Tauchrohr der Federgabel (Richtung Gabelbein statt Lenkachse), hinten auf der Kettenstrebe aufliegend */
+      const D=unit(g.d), Lg=(g.fAxle.x-g.htBot.x)*D.x+(g.fAxle.y-g.htBot.y)*D.y, T0=add(g.htBot,mul(D,14)), T1=sub(g.fAxle,mul(D,Lg-14)), Tp=add(T0,mul(sub(T1,T0),0.45));
+      /* 4-Kolben-Sattel hinter dem Gabelbein auf Achshöhe am Scheibenrand, mit Post-Mount-Adapter zum Tauchrohr und Leitung nach oben */
+      const lu=unit(sub(g.fAxle,Tp)), a0=Math.atan2(-lu.y,-lu.x)+0.62, rr={x:Math.cos(a0),y:Math.sin(a0)}, tt={x:-rr.y,y:rr.x}, t=tt.y>0?tt:mul(tt,-1), C=add(g.fAxle,mul(rr,100));
+      const Q_=(x,y)=>add(add(C,mul(rr,x)),mul(t,y)), DK="#23282D";
+      const pj=(C.x-g.fAxle.x)*-lu.x+(C.y-g.fAxle.y)*-lu.y, Lc=sub(g.fAxle,mul(lu,pj));   // Punkt am Gabelbein auf Höhe des Sattels
+      let o=`<path d="M${P(Q_(-10,20))} L${P(sub(Lc,mul(lu,18)))} L${P(sub(Lc,mul(lu,-18)))} L${P(Q_(-10,-18))} Z" fill="#2B3035" stroke="#2B3035" stroke-width="6" stroke-linejoin="round"/>`;   // kleiner Adapter
+      o+=`<path d="M${P(Q_(-12,-34))} L${P(Q_(10,-34))} Q${P(Q_(20,-34))} ${P(Q_(20,-24))} L${P(Q_(20,26))} Q${P(Q_(20,36))} ${P(Q_(10,36))} L${P(Q_(-12,36))} Q${P(Q_(-20,36))} ${P(Q_(-20,28))} L${P(Q_(-20,-26))} Q${P(Q_(-20,-34))} ${P(Q_(-12,-34))} Z" fill="${DK}"/>`;   // Sattelkörper
+      o+=frameGloss([[Q_(0,-30),Q_(0,32),36]]);
+      for(const [x,y] of [[10,-24],[10,24],[-10,-24],[-10,24],[10,0]]) o+=circ(Q_(x,y),3.2,"#15181B",1,"#6F787F");   // Schrauben
+      o+=circ(Q_(-4,44),6,"#15181B",1,"#3A4046")+line(Q_(-4,48),sub(g.fAxle,mul(lu,260)),4,"#1E2226");   // Leitungsanschluss und Leitung
+      return o; })():(()=>{ /* direkt hinten an der (gebogenen) Gabel anliegend: Richtung zum Gabelpunkt in 80 mm Abstand, um halbe Gabelbreite + Sattel nach hinten gedreht */
+      const A=g.crown, Cq=add(g.crown,mul(g.d,g.t*0.72)), B=g.fAxle; let F=A;
+      for(let i=60;i>=0;i--){ const t=i/60, q=add(add(mul(A,(1-t)*(1-t)),mul(Cq,2*t*(1-t))),mul(B,t*t)); if(len(sub(q,B))>=80){ F=q; break; } }
+      const dg=Math.asin(Math.min(0.9,(W.fk/2+13)/80))*180/Math.PI;
+      return caliper(g.fAxle,F,dg,1,80,forkMt); })();   /* Bremssättel hinter den Rahmenrohren (vorn an der Gabel, hinten an der Kettenstrebe) */
+  if(bt==="road"){ /* Rennrad: Unter- und Sitzrohr nach innen (ins Rahmendreieck) breiter, Außenkante bleibt */
+    const XD=50-W.dt, XS=g.stX;   // Unterrohr 50 mm, Sitzrohr 40 mm
+    { const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), o=mul(n,XD);
+      s+=line(o,add(g.dtFront,o),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'); }
+    { const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), o=mul(fr,XS), tR=g.ttRear.x*u0.x+g.ttRear.y*u0.y, e=mul(u0,Math.max(0,tR-W.tt/2));
+      const t0=g.rAxle.x*u0.x+g.rAxle.y*u0.y, C=mul(u0,t0), curved=t0>0&&t0<len(g.stTop)&&len(sub(C,g.rAxle))<g.R+W.st/2+8;
+      if(!curved) s+=line(o,add(e,o),W.st,F).replace('stroke-linecap="round"','stroke-linecap="butt"'); } }
+  s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":stTube())+(tri?line(g.ttRear,g.ttFront,W.tt,F):line(ttR,g.ttFront,W.tt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'))+(tri?"":line(g.htBot,g.htTop,W.ht,F).replace('stroke-linecap="round"','stroke-linecap="butt"'));   /* oben gerade: kein Steuerrohr-Rund neben dem Vorbau */   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(!tri&&g.ttFront&&g.ttRear){ /* Oberrohr läuft ohne Absatz in die Oberkante des Steuerrohrs */
-    const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0, cT=add(g.htTop,mul(hb,W.ht/2));
+    const tu=unit(sub(g.ttFront,ttR)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0, cT=add(g.htTop,mul(hb,W.ht/2));
     const back=add(add(g.ttFront,mul(tu,-60)),mul(nU,W.tt/2));
     if((cT.x-g.ttFront.x)*nU.x+(cT.y-g.ttFront.y)*nU.y>W.tt/2) s+=`<polygon points="${P(back)} ${P(cT)} ${P(g.htTop)} ${P(g.ttFront)}" fill="${F}"/>`; }
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
@@ -1812,15 +2017,61 @@ function bikeSVG(v,g,c){
       const p1=add(add(J,mul(tu,170)),mul(tup,W.tt/2)), rw=t=>-(26-6*t), tJ=Math.min(1,(len(J)+W.tt/2)/L), p2=cR, p3=pt(0.64,-rw(0.64)), p5=add(add(J,mul(tu,150)),mul(tup,-W.tt/2));   /* hinten genau auf der Sitzrohrkante: kein Absatz */
       s+=`<path d="M${P(p1)} L${P(p2)} L${P(pt(0.64,rw(0.64)))} L${P(p3)} Q${P(add(J,add(mul(tu,40),mul(tup,-W.tt))))} ${P(p5)} Z" fill="${F}"/>`; } }   /* nur nach vorn ausgeformt, keine Beule nach hinten */
   if(bt==="tri") s+=line({x:0,y:0},mul(g.dtFront,Math.max(0.5,1-(W.ht/2+40)/len(g.dtFront))),W.dt*0.38,"#000",`opacity=".10" transform="translate(${r1(g.dtIn.x)},${r1(W.dt*0.28-g.dtIn.y)})"`);   // Kamm-Hinterkante der Aero-Profile
-  s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
-  s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F);   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
+  if(bt==="mtb"){ /* Federgabel: Krone unter dem Steuerrohr, silberne Standrohre, dunkle Tauchrohre bis zur Achse – Beine parallel zur Lenkachse */
+    /* Beine laufen direkt von der Krone unter dem Steuerrohr zur Achse – kein seitlicher Versatz, wenige Übergänge */
+    /* wie in echt leicht nach vorn versetzt: Oberkante der Beine halb zwischen Lenkachse und der Parallelen durch die Achse */
+    const D=unit(g.d), Lg=(g.fAxle.x-g.htBot.x)*D.x+(g.fAxle.y-g.htBot.y)*D.y, T0=add(g.htBot,mul(D,14)), T1=sub(g.fAxle,mul(D,Lg-14));
+    const Tp=add(T0,mul(sub(T1,T0),0.45)), lu=unit(sub(g.fAxle,Tp)), Ll=len(sub(g.fAxle,Tp)), mid=add(Tp,mul(lu,Ll*0.4));
+    s+=line(Tp,add(mid,mul(lu,12)),32,"#C9CED2").replace('stroke-linecap="round"','stroke-linecap="butt"')+frameGloss([[Tp,mid,32]]);   // silbernes Standrohr
+    s+=limbShape(mid,g.fAxle,23,19,"band",0,0,"#23282D")+frameGloss([[mid,g.fAxle,42]]);   // Tauchrohr, nach unten schlanker
+    { /* Krone: beginnt genau an der Unterkante des Steuerrohrs (überdeckt es nicht), läuft mit runden Flanken in das Standrohr */
+      const pf=v=>{ const n={x:-v.y,y:v.x}; return n.x>0?n:mul(n,-1); }, hF=pf(D), lF=pf(lu), hb=g.htBot;
+      /* Krone als abgerundeter Block in Beinrichtung; oben schließt sie bündig an die Steuerrohr-Unterkante an */
+      /* Krone als abgerundeter Block in Beinrichtung; oben schließt sie bündig an die Steuerrohr-Unterkante an */
+      const C0=add(Tp,mul(lu,6)), hw=22, hh=16, rr=9, Q_=(x,y)=>add(add(C0,mul(lF,x)),mul(lu,y));
+      const A1=add(hb,mul(hF,W.ht/2)), A2=add(hb,mul(hF,-W.ht/2));
+      s+=`<path d="M${P(A2)} L${P(A1)} L${P(Q_(hw,-hh+rr))} L${P(Q_(-hw,-hh+rr))} Z" fill="#23282D"/>`;   // Übergang Steuerrohr → Krone
+      s+=`<path d="M${P(Q_(-hw+rr,-hh))} L${P(Q_(hw-rr,-hh))} Q${P(Q_(hw,-hh))} ${P(Q_(hw,-hh+rr))} L${P(Q_(hw,hh-rr))} Q${P(Q_(hw,hh))} ${P(Q_(hw-rr,hh))} L${P(Q_(-hw+rr,hh))} Q${P(Q_(-hw,hh))} ${P(Q_(-hw,hh-rr))} L${P(Q_(-hw,-hh+rr))} Q${P(Q_(-hw,-hh))} ${P(Q_(-hw+rr,-hh))} Z" fill="#23282D"/>`;
+      s+=frameGloss([[Q_(0,-hh),Q_(0,hh),2*hw]]); }   // Krone
+    s+=circ(g.fAxle,9,"#6F787F",1.2,"#9AA2A8")+circ(g.rAxle,14,F,0,F); }
+  else { s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
+  s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F); }   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
+  const frameGl=()=>{ /* Glanz am Rahmen: Rohre als [Anfang, Ende, Breite]; Mittellinie bei verbreiterten Rohren mitversetzt */
+    const T=[[{x:0,y:0},g.rAxle,18],[ttR,g.ttFront,W.tt]];
+    if(tri){ T.push([g.dtIn,add(g.dtFront,g.dtIn),W.dt]);
+      T.push([g.crown,g.fAxle,W.fk,add(g.crown,mul(g.d,g.t*0.72))]);   // Gabel
+      if(g.stCut){ const L=len(g.stTop), su=unit(g.stTop); T.push([mul(su,0.3*L),mul(add(g.stCut.f,g.stCut.r),0.5),44]); } }   // Aero-Sitzrohr
+    else { const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), xd=bt==="road"?50-W.dt:0, o=mul(n,xd/2);
+      T.push([o,add(g.dtFront,o),W.dt+xd]);
+      const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), os=mul(fr,(g.stX||0)/2), tR=g.ttRear.x*u0.x+g.ttRear.y*u0.y;
+      T.push([os,add(mul(u0,tR-W.tt/2),os),g.stW||W.st]);
+      T.push([g.htBot,g.htTop,W.ht]); if(bt!=="mtb") T.push([g.crown,g.fAxle,W.fk,add(g.crown,mul(g.d,g.t*0.72))]); }   // Gabel: Reflexe entlang der Biegung
+    return frameGloss(T); };
+  if(!tri) s+=frameGl();
+  if(bt==="mtb"&&g.ssTop){ /* Fully (XC): Dämpfer liegend unter dem Oberrohr, vorn am Oberrohr befestigt, hinten an den durchlaufenden Sitzstreben; Flex-Lager vor der Hinterachse */
+    const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), tu=unit(sub(g.ttFront,ttR)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn;
+    /* Dämpfer parallel zum Oberrohr; vorderes Auge weit vorn, große Aufnahme vom Oberrohr hinunter zum Auge */
+    const pF=295, Ser=ssTop, Sf=add(Ser,mul(tu,pF-((Ser.x-ttR.x)*tu.x+(Ser.y-ttR.y)*tu.y))), cu=tu, L=len(sub(Sf,Ser)), at=t=>add(Ser,mul(cu,L*t));
+    { const T_=o=>add(add(ttR,mul(tu,pF+o)),mul(nU,-(W.tt/2-3)));
+      s+=`<path d="M${P(T_(-28))} L${P(T_(22))} L${P(add(Sf,mul(tu,11)))} L${P(add(Sf,mul(tu,-11)))} Z" fill="${F}" stroke="${F}" stroke-width="8" stroke-linejoin="round"/>`;   // Aufnahme am Oberrohr
+      s+=frameGloss([[mul(add(T_(-4),Sf),0.5),Sf,22]]); }
+    /* durchgehender Dämpfer wie am echten Luftdämpfer: kurzes Kolbenstück am Auge, schlanker Körper, abgesetzte Luftkammer – ohne Lücke */
+    const bt_=s_=>s_.replace('stroke-linecap="round"','stroke-linecap="butt"');
+    s+=bt_(line(at(0.03),at(0.14),14,"#C9CED2"));   // kurzes Kolbenstück am hinteren Auge
+    s+=bt_(line(at(0.12),at(0.5),28,"#2B3035"))+frameGloss([[at(0.12),at(0.5),28]]);   // Dämpferkörper
+    s+=bt_(line(at(0.48),at(0.9),38,"#23282D"))+line(at(0.89),at(0.9),38,"#23282D")+bt_(line(at(0.48),at(0.52),40,"#15181B"))+frameGloss([[at(0.52),at(0.9),38]]);   // Luftkammer, abgesetzt
+    const piv=p=>circ(p,9.5,"#2B3035",1.5,"#3A4046")+circ(p,3.6,"none",0,"#9AA2A8");
+    s+=piv(Sf);
+    const Mp=add(mul(u0,70),mul(fr,-(W.st/2+6))), Hp=add(g.rAxle,mul(unit(mul(g.rAxle,-1)),48));
+    s+=piv(Mp)+piv(Hp); g.shPiv=piv(Ser); }
   if(tri){ /* ausgeprägter Tretlagerbereich (wie bei Cube Aerium): Unterrohr läuft breit in das Tretlager aus, Kettenstreben setzen hoch und kräftig an */
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), o=g.dtIn, h=W.dt/2;
     const P1=add(o,add(mul(d,0.42*Ld),mul(n,h))), P2=add(o,add(mul(d,0.42*Ld),mul(n,-h))), P3=add(o,mul(n,-h)), c2=add(mul(d,-40),mul(n,-70)), P4=add(mul(d,-70),mul(n,-34));   /* Unterseite läuft gerade bis zum Tretlager */
     const cs=unit(g.rAxle), cn0={x:-cs.y,y:cs.x}, cn=cn0.y>0?cn0:mul(cn0,-1), P5=add(mul(cs,60),mul(cn,9)), P6=add(mul(cs,60),mul(cn,-9))   /* endet am Tretlager: Kettenstrebe in normaler Form */;
     const su=unit(g.stTop), sn0={x:-su.y,y:su.x}, sf=sn0.x>0?sn0:mul(sn0,-1), S=add(mul(su,165),mul(sf,22)), c3=add(o,add(mul(d,0.2*Ld),mul(n,h+38)));   /* setzt höher am Sitzrohr an */
-    s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} C${P(add(S,mul(su,-70)))} ${P(add(P1,mul(d,-90)))} ${P(P1)} Z" fill="${F}"/>`; }   /* runder Übergang: am Sitzrohr und am Unterrohr tangential */
+    s+=`<path d="M${P(P1)} L${P(P2)} L${P(P3)} Q${P(c2)} ${P(P4)} L${P(P6)} L${P(P5)} L${P(add(mul(su,80),mul(sf,-10)))} L${P(S)} C${P(add(S,mul(su,-70)))} ${P(add(P1,mul(d,-90)))} ${P(P1)} Z" fill="${F}"/>`; }
+  if(tri) s+=frameGl();   /* Triathlon: Glanz erst nach dem breiten Tretlagerbereich, damit er nicht abgeschnitten wirkt */   /* runder Übergang: am Sitzrohr und am Unterrohr tangential */
   if(tri&&g.ttFront&&g.ttRear){ /* Staufach: schließt bündig an die Oberkante des versenkten Vorbaus an, hinten abgeschrägt */
     const tu=unit(sub(g.ttFront,g.ttRear)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0;
     const colTop=triTop(g,c,W).Rt, ttTop=t=>add(add(g.ttFront,mul(tu,t)),mul(nU,W.tt/2-2));
@@ -1834,8 +2085,8 @@ function bikeSVG(v,g,c){
     const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront), a=add(mul(d,0.5*Ld),mul(n,W.dt/2-4+6)), b2=add(mul(d,0.8*Ld),mul(n,W.dt/2-4+6));   /* Flasche oberhalb des breiten Tretlagerbereichs */
     s+=`<path d="M${P(a)} L${P(b2)} Q${P(add(b2,mul(n,30)))} ${P(add(b2,add(mul(n,44),mul(d,-34))))} L${P(add(a,add(mul(n,48),mul(d,18))))} Q${P(add(a,mul(n,36)))} ${P(a)} Z" fill="#2B2F33"/>`
       +line(add(b2,add(mul(n,26),mul(d,-16))),add(b2,add(mul(n,40),mul(d,-30))),9,"#1B1E21")+line(add(a,add(mul(n,24),mul(d,30))),add(b2,add(mul(n,24),mul(d,-40))),3,"#4A5157",`opacity=".6"`); }
-  s+=rd.s+chainSVG(g,rd)+line(g.rAxle,ssTop,tri?20:W.ss,F)+chainringSVG(tri);   /* Sitzstrebe liegt außen: die Kette läuft darunter durch */   // ohne Trinkflasche
-  { const st=unit(g.stTop), fd=add(mul(st,150),{x:14,y:0}); s+=limbShape(fd,add(fd,mul(st,-34)),9,7,"band",0,0,"var(--parts)"); }   // Umwerfer
+  s+=rd.s+chainSVG(g,rd)+line(g.rAxle,ssTop,tri?20:W.ss,F)+frameGloss([[g.rAxle,ssTop,tri?20:W.ss]])+(bt==="mtb"?(g.shPiv||""):"")+chainringSVG(tri)+chainWrap(g,rd);   /* Sitzstrebe liegt außen: die Kette läuft darunter durch */   // ohne Trinkflasche
+  if(!drv().x1){ const st=unit(g.stTop), fd=add(mul(st,150),{x:14,y:0}); s+=limbShape(fd,add(fd,mul(st,-34)),9,7,"band",0,0,"var(--parts)"); }   // Umwerfer
   { /* Spacer und Vorbauklemmung enden bündig oben am Vorbau, kein Gabelschaft darüber */
     const bl=(a,b,w)=>`<line x1="${r1(a.x)}" y1="${r1(-a.y)}" x2="${r1(b.x)}" y2="${r1(-b.y)}" stroke="${Pt}" stroke-width="${w}" stroke-linecap="butt"/>`;
     const spTop=add(g.htTop,mul(g.u,capOf(c)+c.spacer));
@@ -1853,6 +2104,7 @@ function bikeSVG(v,g,c){
       let Fs=cross(F0,g.u,bB,g.sd); if((Fs.x-F0.x)*g.u.x+(Fs.y-F0.y)*g.u.y<0) Fs=F0;   // Vorbau-Unterkante trifft die Vorderkante des Steuerrohrs
       
       s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`;   /* Vorbau und Klemmung in Teilefarbe */
+      { const tu=unit(sub(bT,Rt)), n0={x:-tu.y,y:tu.x}, dn=n0.y<0?n0:mul(n0,-1); s+=frameGloss([[add(Rt,mul(dn,9)),add(bT,mul(dn,9)),18]]); }   // Glanz am Triathlon-Vorbau
  }
     const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
     if(triS){}
@@ -1869,29 +2121,41 @@ function bikeSVG(v,g,c){
     if(!tall&&!triS){ /* Vorbau: Oberkante bündig mit der Klemmung, Unterkante fast parallel – nur ein kleiner Keil unter dem Vorbau */
       const nT=g.sd.x<=0?{x:g.sd.y,y:-g.sd.x}:{x:-g.sd.y,y:g.sd.x}, nU=nT.y<0?mul(nT,-1):nT, sE=S.bar==="drop"?sub(g.barC,mul(g.sd,31)):g.barC;
       const T0=add(g.stemC,mul(nU,c.stemHeight/2)), B0=add(g.stemC,mul(nU,-Math.min(c.stemHeight/2,9))), T1=add(sE,mul(nU,11)), B1=add(sE,mul(nU,-11));
-      s+=`<polygon points="${P(T0)} ${P(T1)} ${P(B1)} ${P(B0)}" fill="${Pt}"/><circle cx="${r1(sE.x)}" cy="${r1(-sE.y)}" r="11" fill="${Pt}"/>`; }   // hinten so hoch wie die Klemmung – kein Absatz darüber   // Vorbau ohne runde Kappe an der Klemmung
+      s+=`<polygon points="${P(T0)} ${P(T1)} ${P(B1)} ${P(B0)}" fill="${Pt}"/><circle cx="${r1(sE.x)}" cy="${r1(-sE.y)}" r="11" fill="${Pt}"/>`; s+=frameGloss([[mul(add(T0,B0),0.5),mul(add(T1,B1),0.5),len(sub(T0,B0))]]); }   // hinten so hoch wie die Klemmung – kein Absatz darüber   // Vorbau ohne runde Kappe an der Klemmung
   }
   const b=g.barC;
   if(S.bar==="drop"){
     const R=c.barReach, q=(dx,dy)=>P({x:b.x+dx,y:b.y+dy});
     /* Kompakter Rennlenker: schlanker Bogen nach vorn, gleichmäßig nach unten, Unterlenker flach nach hinten auslaufend */
-    s+=`<path d="M${q(Math.min(20,R-30),0)} L${q(R-28,0)} C${q(R+4,0)} ${q(R+20,-16)} ${q(R+20,-48)} C${q(R+20,-90)} ${q(R+2,-114)} ${q(R-32,-118)} C${q(R-60,-121)} ${q(R-82,-121)} ${q(R-96,-123)}" stroke="${Pt}" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<path d="M${q(Math.min(20,R-30),0)} L${q(R-40,0)} C${q(R-6,0)} ${q(R+20,-18)} ${q(R+20,-44)} C${q(R+20,-66)} ${q(R+8,-88)} ${q(R-18,-104)} C${q(R-44,-118)} ${q(R-74,-123)} ${q(R-96,-123)}" stroke="${Pt}" stroke-width="21" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(R>70) s+=frameGloss([[{x:b.x+10,y:b.y},{x:b.x+R-36,y:b.y},21]]);   // Glanz am Oberlenker
     { /* Schalt-/Bremsgriff: Hood von der Klemmung nach vorn-oben, Griffpunkt (Reach) liegt im hinteren Teil,
          vorn die Hood-Spitze, darunter der Bremshebel vor dem Lenkerbogen */
       const hd=dir(20+c.leverAngle), hn={x:-hd.y,y:hd.x}, Lr=c.leverReach;
       const hp=(a,b)=>add(add(g.sti,mul(hd,a)),mul(hn,b));
-      const lv0=g.lev.p0;
-      s+=`<path d="M${P(lv0)} Q${P(g.lev.c1)} ${P(g.lev.p2)}" stroke="${Pt}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+      const lv0=g.lev.p0, lv2=g.lev.p2;
+      /* Bremshebel: schlanke Klinge, unten leicht nach vorn auslaufend; dahinter der Schaltpaddel */
+      /* Hebel und Schaltpaddel als eine Kontur: oben schmal, nach unten breiter, hinten ausgestellt, unten nach vorn auslaufend */
+      { const L_=(x,y)=>add(lv0,{x,y});
+        s+=smooth([L_(6,4),L_(9,-30),L_(8,-62),L_(10,-80),L_(17,-88),L_(14,-95),L_(5,-92),L_(-3,-86),L_(-8,-78),L_(-8,-40),L_(-8,-10),L_(-8,4)],Pt);   // Bremshebel (breiter)
+        /* Schaltpaddel dahinter: oben schmal am Hebel entlang, ab der Mitte nach hinten abgesetzt; deutliche Fuge zum Bremshebel */
+        s+=smooth([L_(-11,2),L_(-11,-24),L_(-13,-36),L_(-16,-44),L_(-16,-68),L_(-12,-79),L_(-5,-82),L_(-3,-68),L_(-4,-42),L_(-5,-22),L_(-5,2)],Pt,`stroke="#0B0D0F" stroke-width="2.2" stroke-opacity=".6" stroke-linejoin="round"`);
+        s+=`<path d="M${P(L_(-8,-6))} L${P(L_(-8,-24))} Q${P(L_(-10,-36))} ${P(L_(-13,-46))} L${P(L_(-13,-68))}" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".12"/>`; }   // leichter Glanz auf dem Paddel
       /* Rundungen: Vorbau geht im Bogen in den Oberlenker über, Oberlenker im Bogen in den Hood */
       const b0=g.barC;
       s+=`<path d="M${P(sub(b0,mul(g.sd,34)))} Q${P(b0)} ${P(add(b0,{x:34,y:0}))}" stroke="${Pt}" stroke-width="22" fill="none" stroke-linecap="butt"/>`;
       s+=`<path d="M${P(add(b0,{x:Lr>0?c.barReach-40:0,y:0}))} Q${P(add(b0,{x:c.barReach-2,y:2}))} ${P(hp(Lr*0.35,3))}" stroke="${Pt}" stroke-width="21" fill="none" stroke-linecap="round"/>`;
-      s+=smooth([hp(-2,4),hp(-12,9),hp(Lr*0.2,13),hp(Lr*0.55,16),hp(Lr+8,15),hp(Lr+20,30),hp(Lr+31,28),hp(Lr+30,6),hp(Lr+20,-12),hp(Lr*0.5,-17)],Pt);
+      /* Übergang Oberlenker → Hood oben ohne Mulde: Keil von der Lenkeroberkante zur Hood-Oberseite */
+      { const xa=Math.max(20,c.barReach-50), A0=add(b0,{x:xa,y:10.5}), A1=add(b0,{x:xa,y:-6}), B0=hp(Lr*0.45,15), B1=hp(Lr*0.45,0), M=add(A0,mul(sub(B0,A0),0.55));
+        s+=`<path d="M${P(A0)} Q${P({x:M.x,y:Math.min(M.y,A0.y+(B0.y-A0.y)*0.35)})} ${P(B0)} L${P(B1)} L${P(A1)} Z" fill="${Pt}"/>`; }
+      /* Hood: langer, runder Griffkörper mit leichter Mulde, vorn ein hoher, runder Horn; unten vorn sitzt der Hebel */
+      s+=smooth([hp(-2,4),hp(-12,9),hp(Lr*0.25,14),hp(Lr*0.65,15),hp(Lr+4,16),hp(Lr+12,26),hp(Lr+16,38),hp(Lr+23,43),add(hp(Lr+38,43),{x:5,y:-5}),add(hp(Lr+45,39),{x:7,y:-7}),add(hp(Lr+43,20),{x:4,y:-2}),hp(Lr+39,2),hp(Lr+28,-12),hp(Lr*0.5,-16)],Pt);   // Horn: steil hinten, oben flach, vorn mit kleiner Nase
+      for(let i=0;i<4;i++){ const t=Lr*0.2+i*Lr*0.17; s+=`<path d="M${P(hp(t,-8))} L${P(hp(t+9,8))}" stroke="#000" stroke-width="1.6" stroke-linecap="round" opacity=".14"/>`; }   // Griffstruktur
     }
   } else if(S.bar==="aero"&&g.pad){
     /* Aerolenker: Basislenker (Bullhorn) nach vorn, Pad-Stütze, Armschale, Extension mit leichtem Ski-Bend */
     { const fw=g.sd&&g.sd.x>0?g.sd:{x:1,y:0}, up0={x:-fw.y,y:fw.x}, up=up0.y>0?up0:mul(up0,-1), B=(x,y)=>add(add(b,mul(fw,x)),mul(up,y));   /* Basislenker im Winkel des Vorbaus */
-      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-9))} ${P(B(148,-7))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
+      s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-9))} ${P(B(148,-7))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))+frameGloss([[B(0,1),B(140,-1),15]])
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, EV=padExtVec(c), EX=Math.hypot(EV.x,EV.y), H=g.padBase?((g.padBase.x-EV.x-b.x)*U.x+(g.padBase.y-EV.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
@@ -1923,7 +2187,7 @@ function bikeSVG(v,g,c){
   } else { const rs=isFinite(c.barRise)?c.barRise:0;   // Flat-/Riserbar, Rise hebt den Griff an
     s+=(Math.abs(rs)>2?`<path d="M${P(b)} Q${P(add(b,{x:-6,y:rs*0.9}))} ${P(add(b,{x:-30,y:6+rs}))}" stroke="${Pt}" stroke-width="26" fill="none" stroke-linecap="round"/>`:"")
       +line(add(b,{x:-12,y:4+rs}),{x:b.x-45,y:b.y+8+rs},32,Pt)+circ(b,16,Pt,0,Pt); }
-  { const pu=unit(sub(g.postTop,g.stTop)), pn0={x:-pu.y,y:pu.x}, pn=pn0.x>0?pn0:mul(pn0,-1), hw=(tri?40:26)/2, k=!!g.stCut;   /* Triathlon: Stütze beginnt an der Oberkante des Oberrohrs */
+  { const pu=unit(sub(g.postTop,g.stTop)), pn0={x:-pu.y,y:pu.x}, pn=pn0.x>0?pn0:mul(pn0,-1), hw=(tri?40:(g.stW||26))/2, sh=tri?0:(g.stX||0)/2, k=!!g.stCut;   /* Stütze so breit wie das Sitzrohr, beim Rennrad mit dem verbreiterten Rohr nach vorn versetzt */   /* Triathlon: Stütze beginnt an der Oberkante des Oberrohrs */
     const b1=k?g.stCut.f:add(g.stTop,mul(pn,hw)), b2=k?g.stCut.r:add(g.stTop,mul(pn,-hw));
     const fw=tri?16:0;   /* Triathlon: Aero-Stütze über die ganze Länge nach vorn breiter; unten sitzt die Verbreiterung auf dem Oberrohr */
     const tuF=unit(sub(g.ttFront,g.ttRear)), b1w=fw?add(b1,mul(tuF,fw/Math.max(0.3,Math.abs(tuF.x*pn.x+tuF.y*pn.y)))):b1;
@@ -1935,11 +2199,34 @@ function bikeSVG(v,g,c){
         const hx=Math.max(fT.x+12,g.seat.x+18), hh=18, fe=add(b1w,mul(uF,(yT-hh-22-b1w.y)/(Math.abs(uF.y)>1e-6?uF.y:1)));
         s+=`<path d="M${P(b1w)} L${P(fe)} Q${P({x:fe.x+4,y:yT-hh})} ${P({x:fe.x+22,y:yT-hh})} L${P({x:hx-rr,y:yT-hh})} Q${P({x:hx,y:yT-hh})} ${P({x:hx,y:yT-hh+rr})} L${P({x:hx,y:yT-rr})} Q${P({x:hx,y:yT})} ${P({x:hx-rr,y:yT})} L${P(sub(rT,mul(uX,rr)))} Q${P(rT)} ${P(sub(rT,mul(uR,rr)))} L${P(b2)} Z" fill="${Pt}"/>`; }
       else s+=`<path d="M${P(b1w)} L${P(sub(fT,mul(uF,rr)))} Q${P(fT)} ${P(add(fT,mul(uX,rr)))} L${P(sub(rT,mul(uX,rr)))} Q${P(rT)} ${P(sub(rT,mul(uR,rr)))} L${P(b2)} Z" fill="${Pt}"/>`; }
-    else s+=`<polygon points="${P(b1)} ${P(add(g.postTop,mul(pn,hw)))} ${P(add(g.postTop,mul(pn,-hw)))} ${P(b2)}" fill="${Pt}"/>`+circ(g.postTop,hw,Pt,0,Pt); }   /* oben ein durchgehender, abgerundeter Abschluss */   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
+    else if(btype()==="mtb"){ /* Vario-Stütze (Dropper): unteres Rohr in Teilefarbe, dunkle Manschette, schlankes silbernes Standrohr bis zur Klemmung */
+      const LL=Math.min(55,Math.max(20,len(sub(g.postTop,mul(add(b1,b2),0.5)))*0.35)), c1=add(b1,mul(pu,LL)), c2=add(b2,mul(pu,LL)), Cc=mul(add(c1,c2),0.5);
+      s+=`<polygon points="${P(b1)} ${P(c1)} ${P(c2)} ${P(b2)}" fill="${Pt}"/>`+frameGloss([[mul(add(b1,b2),0.5),Cc,2*hw]]);
+      s+=line(Cc,g.postTop,2*hw*0.72,"#C9CED2").replace('stroke-linecap="round"','stroke-linecap="butt"')+frameGloss([[add(Cc,mul(pu,8)),g.postTop,2*hw*0.72]]);   // Standrohr: endet gerade in der Manschette
+      s+=line(add(Cc,mul(pu,-3)),add(Cc,mul(pu,7)),2*hw+5,"#15181B").replace('stroke-linecap="round"','stroke-linecap="butt"');   // Manschette
+      { const w2=hw*0.9, A1=add(add(g.postTop,mul(pu,-8)),mul(pn,w2)), A2=add(add(g.postTop,mul(pu,-8)),mul(pn,-w2)); s+=postFlatTop(A1,A2,pu,g.postTop.y+4,5,Pt); } }   // Kopf oben waagerecht, vorn/hinten gerundet   // Kopf
+    else { const pT=add(g.postTop,mul(pn,sh)), dF=unit(sub(add(pT,mul(pn,hw)),b1)); s+=postFlatTop(b1,b2,dF,pT.y+4,6,Pt); }   // oben waagerecht, vorn und hinten gerundet
+    if(btype()!=="mtb") s+=frameGloss([[mul(add(fw?b1w:b1,b2),0.5),add(g.postTop,mul(pn,sh+fw/2)),2*hw+fw]]); }   // Glanz an der Sattelstütze   /* oben ein durchgehender, abgerundeter Abschluss */   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
-  if(!(tri&&g.railShift>8)) s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt);   /* Triathlon mit Versatz: Kopf ist Teil der Stütze */
+  if(tri){ if(!(g.railShift>8)) s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt); }
+  else { /* Sattelklemmung: Block auf der Stütze, Schale unter den Streben, Deckplatte darüber, Klemmschraube */
+    const cx=g.postTop.x+(g.stX||0)/2*0.95, rY=x=>sp.y-3+(-31+4*Math.max(0,Math.min(1,(x-sp.x+36)/86))), ry=rY(cx), yb=g.postTop.y+2, yt=Math.max(yb+6,ry-3);
+    const R_=(x0,y0,x1,y1,rr,f)=>`<rect x="${r1(Math.min(x0,x1))}" y="${r1(-Math.max(y0,y1))}" width="${r1(Math.abs(x1-x0))}" height="${r1(Math.abs(y1-y0))}" rx="${rr}" fill="${f}"/>`;
+    s+=R_(cx-22,yb,cx+22,yt,4,Pt);   // Klemmkopf (breit genug für beide Schrauben)
+    const bx=[cx-17,cx+17];   // zwei Klemmschrauben: hinten und vorn
+    s+=R_(cx-26,ry-7,cx+26,ry-2,2.5,"#1E2226")+bx.map(x=>line({x,y:ry-2},{x,y:Math.max(yb+3,ry-12)},2.4,"#6F787F")).join("");   // untere Schale, Schrauben
+    g.clampTop=R_(cx-26,ry+2,cx+26,ry+6.5,2.5,"#1E2226")+bx.map(x=>line({x,y:ry+2},{x,y:ry-2},2.4,"#6F787F")+circ({x,y:ry+8},3,"#6F787F",1,"#9AA2A8")).join("");   // obere Klemmplatte gleich lang, über den Streben
+    s+=`<path d="M${P({x:cx-19,y:yt-2})} L${P({x:cx-19,y:yb+3})}" stroke="#fff" stroke-width="2" opacity=".18" stroke-linecap="round"/>`; }   // Glanz   // Stützenkopf bis an die Streben   /* Triathlon mit Versatz: Kopf ist Teil der Stütze */
   if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
-  else s+=`<path d="M${q(-130,4)} Q${q(-138,-26)} ${q(-94,-24)} L${q(93,-12)} Q${q(140,-8)} ${q(134,2)} L${q(28,4)} Q${q(-62,14)} ${q(-130,4)} Z" fill="${Pt}"/>`;
+  else { /* Sattel nach Vorlage (Kurznase): hinten hohe Schale mit kleiner Kante, Polster mit Absatz in der Mitte, runde dicke Nase; Streben darunter */
+    const q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy-3}), Q2=(dx,dy)=>({x:sp.x+dx,y:sp.y+dy-3});   // Sattel 3 mm tiefer gezeichnet
+    s+=`<path d="M${q(-76,-29)} Q${q(-60,-32)} ${q(-36,-31)} L${q(50,-27)} Q${q(58,-26)} ${q(63,-18)} L${q(80,-6.5)}" stroke="#6B6358" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      +`<path d="M${q(-70,-31.5)} L${q(48,-26.5)}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".25"/>`+line(Q2(60,-22),Q2(72,-12),6,"#1E2226")+(g.clampTop||"");   // Streben mit Glanz, dunkles Endstück vorn
+    s+=smooth([Q2(-99,9.5),Q2(-90,10.5),Q2(-70,10),Q2(-29,8.3),Q2(2,7.2),Q2(9,7),Q2(33,7.6),Q2(88,8),Q2(122,5.5),Q2(131,1),Q2(126,-3.5),Q2(103,-6.5),Q2(81,-8),Q2(43,-14.4),Q2(7,-19),Q2(-24,-26),Q2(-48,-32),Q2(-68,-34),Q2(-79,-31),Q2(-87,-23),Q2(-93,-3),Q2(-97,7)],Pt);   // hintere Kante flacher ansteigend   // Schale und Polster
+    s+=`<path d="M${q(4,6.6)} Q${q(6,-5)} ${q(9,-17)}" stroke="#000" stroke-width="1.4" fill="none" opacity=".3"/>`;   // Absatz im Polster
+    s+=`<path d="M${q(-86,8.2)} Q${q(-30,7.6)} ${q(2,6.2)} L${q(33,6.4)} Q${q(100,7)} ${q(122,3)}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".08"/>`
+      +`<path d="M${q(-84,8.8)} Q${q(-30,8)} ${q(2,6.7)} L${q(33,7)} Q${q(100,7.5)} ${q(120,3.8)}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".32"/>`
+      +`<path d="M${q(-80,-28)} Q${q(-30,-23)} ${q(40,-11)}" stroke="#000" stroke-width="6" fill="none" stroke-linecap="round" opacity=".14"/>`; }   // Spiegelung oben, Schatten unten   /* Sattel hinten gekürzt */
   return s;
 }
 /* ---- Person: Formen liegen nur über den Gelenkpunkten, die Maße bleiben unverändert ---- */
@@ -3390,6 +3677,12 @@ function setBtype(bt){
   if(old!==bt){   // Cockpit auf die Radart einstellen: Vorbau und Spacer nach Sitzposition, MTB mit Riserbar
     S.comp.cleat=cleatStd(bt); if(S.compBase) S.compBase.cleat=S.comp.cleat; if(S.color===colorStd(old)) S.color=colorStd(bt);   /* Standard-Rahmenfarbe der Radart, sofern nicht selbst gewählt */   // Cleatposition-Standard der neuen Radart
     const keepA=S.comp.stemAngle; typeCompDef(S.comp); if(S.compSel.stem||S.compSel.bar) S.comp.stemAngle=keepA;
+    { /* Startwerte der neuen Radart übernehmen statt Werte der alten (z. B. Triathlon → Rennrad/Gravel: Vorbauhöhe nicht 0) */
+      const c=S.comp; c.cap=cfgV("cap0"); if(!S.compSel.stem&&!S.compSel.bar) c.stemHeight=cfgV("stemH0");
+      if(!personReady()){ c.saddleH=cfgV("saddleH0"); const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; }   // Sattelhöhe beim Start der Radart
+      if(bt==="road"){ c.spacer=cfgV("spacer0"); c.stemLen=cfgV("stemLen0"); }
+      if(S.edits) for(const k of ["spacer","cap","stemLen","stemHeight"]) delete S.edits[k];
+      if(S.compBase) for(const k of ["spacer","cap","stemLen"]) S.compBase[k]=c[k]; }
     for(const k of ["padStack","padReach","extAngle","extLen","padBaseH","shellThick","padThick","padGap","padSpW","cupDeg","cupDrop"]) if(!isFinite(S.comp[k])){ const d=COMP.find(x=>x.key===k); S.comp[k]=d.def; }
     S.cmp=EMPTY_CMP(); S.cmpX=[]; cmpRowsN=0; }
   applyShoeDef(bt);
@@ -3586,7 +3879,7 @@ window.addEventListener("beforeunload",e=>{
     try{ for(const [k,[,keys]] of Object.entries(MANUAL)) if(!S.compSel[k]) for(const key of keys){ const d=COMP.find(x=>x.key===key); if(d) S.comp[key]=d.def; } syncComp(); render(); }catch(e){}   /* PDF: Voreinstellung des Kontos (Standard: nichts ausgewählt) */
     S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
     const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.shellThick=cfgV("shellThick"); S.comp.padThick=cfgV("padThick"); S.comp.padBaseH=cfgV("padBase0"); S.comp.padSpW=cfgV("padSpW0"); S.comp.cupDeg=cfgV("cupDeg0"); S.comp.cupDrop=cfgV("cupDrop0"); S.comp.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); S.comp.extLen=cfgV("extLen0"); S.crankManual=false;
-    { /* Startwerte der Bauteile der gewählten Radart (Admin → Seite der Radart) */ const c=S.comp, sel=S.compSel||{}; c.spacer=cfgV("spacer0"); c.cap=cfgV("cap0"); c.stemLen=cfgV("stemLen0"); c.pad=cfgV("hose0"); if(!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
+    { /* Startwerte der Bauteile der gewählten Radart (Admin → Seite der Radart) */ const c=S.comp, sel=S.compSel||{}; c.spacer=cfgV("spacer0"); c.cap=cfgV("cap0"); c.stemLen=cfgV("stemLen0"); c.pad=cfgV("hose0"); c.saddleH=cfgV("saddleH0");   // Sattelhöhe beim Start (Admin) if(!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
       for(const k of ["spacer","cap","stemLen","pad","stemHeight","crank"]) if(S.edits) delete S.edits[k]; S.color=colorStd(btype()); try{ syncSw(); }catch(e){} { const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; }   /* Sattel mittig nach dem Sitzwinkel des Rads */ if(S.compBase) for(const k of ["spacer","cap","stemLen"]) S.compBase[k]=c[k]; } try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
   const scr=$("startScr"), done=()=>{ startFresh(); scr.hidden=true; $("startTypes").hidden=true; scr.querySelector(".startBtns:not(.types)").hidden=false; $("startQ").textContent="Welches Fitting möchtest du machen?"; showTab(S.basic?"person":"befund"); try{ $("basicBtn").focus(); }catch(e){} };   /* WiFitPro startet bei Befund, Basic bei Person (je 30/70) */
   /* zweiter Schritt: Radart wählen (Rennrad/Gravel, Triathlonrad, Mountainbike) */
@@ -4607,7 +4900,7 @@ const suStemAngleFixed=()=>{ try{ const U=ensureSetup(), L=FIT.lists||{}; return
 const suPartHas=k=>{ const rules=SU_LINK[k]; if(!rules||k==="stemHeight") return true; try{ const U=ensureSetup(), L=FIT.lists||{}; return ["ci","co"].some(w=>rules.some(([nk,lk,f])=>{ const n=(U[w]||{})[nk]; const p=n&&(L[lk]||[]).find(x=>x.name===n); return !!(p&&isFinite(p[f])); })); }catch(e){ return false; } };
 const suLinkRow=k=>{ const o=fldOv("su",k); return o&&o.link!==undefined?!!+o.link:!!SU_LINK[k]; };
 const suKey=r=>r[0]==="h"||r[0]==="calc"?null:r[1];
-const suRows=()=>{ const X=xfTab("setup"), base=SU_ROWS.slice(); if(X.length){ for(const d of X){ const row=["c","x_"+d.id,d.l+xfUnit(d),d.t==="sel"?"xsel":d.t==="num"?"num":"text",d];
+const suRows=()=>{ const X=xfTab("setup"), base=SU_ROWS.slice(); if(X.length){ for(const d of X){ const row=["c","x_"+d.id,d.l+xfUnit(d),xfIsSel(d)?"xsel":d.t==="num"?"num":"text",d];
       const hi=base.findIndex(r=>r[0]==="h"&&r[1]===(d.sec||XF_SUSEC[1])); let at=base.length; if(hi>=0){ at=base.findIndex((r,i)=>i>hi&&(r[0]==="h"||r[0]==="calc")); if(at<0) at=base.length; } base.splice(at,0,row); } }
   return fldRows("su",base,suKey,null); };   /* eigene Felder (Admin) am Ende ihres Abschnitts */
 const SU_ROWS=[
@@ -4777,7 +5070,7 @@ function renderSetup(){
         h+=`<select data-su="${pk}" data-t="num"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+unit+")":"–"}</option>${arr.map(x=>`<option value="${x}"${x===cv?" selected":""}>${String(x).replace(".",",")}${unit}</option>`).join("")}<option value="__custom">Eigener Wert …</option></select>`;
         continue;
       }
-      if(typ==="xsel"){ const d=r[4]||{}; h+=`<select data-su="${g}|${w}|${k}" data-t="text"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+")":"–"}</option>${(d.o||[]).map(x=>`<option${String(val??"")===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`; continue; }
+      if(typ==="xsel"){ const d=r[4]||{}; h+=`<select data-su="${g}|${w}|${k}" data-t="text"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+")":"–"}</option>${xfOpts(d).map(x=>`<option${String(val??"")===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`; continue; }
       if(typ==="num"||typ==="text"){
         const dl=SU_COMMON[k]?` list="dl_${k}"`:"";
         h+=`<input type="text" inputmode="decimal"${dl} data-su="${g}|${w}|${k}" data-t="${typ}" value="${esc(fmt(val))}" placeholder="${esc(ph)}">`;
