@@ -771,6 +771,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h3 id="admPageH" style="margin:16px 0 0;font-size:18px"></h3><div class="row" data-admpg="bt" style="margin-top:8px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
       <details class="acc" id="admCfg" ontoggle="if(this.open)try{renderCfg()}catch(e){}"><summary id="admCfgSum">Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" data-admpg="bt" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
+      <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
       <details class="acc" data-admpg="bt" id="admStyle"><summary>Richtwerte je Fahrstil</summary><div id="admStyleBox"></div></details>
       <details class="acc" data-admpg="bt" id="admSeg"><summary>Personenmodell: Segmente und Haltung</summary><p class="note info" style="margin-top:0">Grundwerte des Körpermodells für diese Radart, getrennt für Männer und Frauen (z. B. Einsinken im Sattel, Sitzpunkt). Gelten für jede Person, solange bei ihr nichts anderes eingestellt ist (Feinwerte einer einzelnen Person: Tab Person → Segmente).</p><div id="admSegBox"></div><div id="admHaltBox"></div><div id="admCleatBox"></div></details>
@@ -6632,6 +6633,51 @@ async function libLoad(){
   }catch(e){}
   libReady=true; libSync();   // im Browser neuere, noch nicht zentral gespeicherte Änderungen nachholen
 }
+/* Admin-Einstellungen als Datei übertragen (Web-App ↔ Artefakt) */
+async function admExport(){
+  const o={kind:"wifitpro-admin",v:1,at:Date.now(),factory:{vals:JSON.parse(JSON.stringify(S.modelStd||{})),at:S.modelStdAt||null},
+    library:{data:JSON.parse(JSON.stringify(Object.fromEntries(LIB_KEYS.map(k=>[k,S[k]||null]))))}};
+  const blob=new Blob([JSON.stringify(o)],{type:"application/json"});
+  const name=`WiFitPro_Admin_${new Date().toISOString().slice(0,10)}.json`;
+  let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(e){}
+  const n=$("admXferNote");
+  try{ if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+    n.textContent=`Exportiert: ${name}`; }
+  catch(e){ n.textContent=e&&e.code==="declined"?"Export abgebrochen.":"Export konnte nicht gespeichert werden."; }
+}
+let admImpData=null;
+function admImportRead(file){
+  const r=new FileReader(), n=$("admXferNote");
+  r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||o.kind!=="wifitpro-admin"||!o.factory||!o.factory.vals||typeof o.factory.vals!=="object") throw 0;
+      admImpData=o; const d=new Date(o.at||0);
+      $("admImpTxt").textContent=`Datei vom ${isFinite(d)?d.toLocaleString("de-DE"):"unbekannt"}. Alle Admin-Einstellungen hier durch diese Datei ersetzen?`;
+      $("admImpAsk").hidden=false; n.textContent=""; }
+    catch(e){ admImpData=null; $("admImpAsk").hidden=true; n.textContent="Die Datei ist kein Export der Admin-Einstellungen."; } };
+  r.readAsText(file);
+}
+async function admImportApply(){
+  const o=admImpData; admImpData=null; $("admImpAsk").hidden=true; if(!o) return;
+  const n=$("admXferNote"), now=Date.now();
+  S.modelStd={...o.factory.vals}; S.modelStdAt=now;
+  if(isFinite(S.modelStd.cleat)){ S.comp.cleat=S.modelStd.cleat; if(S.compBase) S.compBase.cleat=S.modelStd.cleat; }
+  const L=(o.library&&o.library.data)||{};
+  for(const k of LIB_KEYS) S[k]=L[k]||(k==="partDel"||k==="bikeDel"||k==="customBikes"?[]:{});
+  S.libAt=now; S.libHash=libJSON();
+  try{ reloadData(); renderOwnBikes(); }catch(e){}
+  try{ applyStyleStd(); renderStyleStd(); }catch(e){}
+  try{ applyBtLabels(); applyCfg(); renderCfg(); }catch(e){}
+  try{ renderAdmFld(); }catch(e){}
+  sugCache.key=""; try{ syncPerson(); syncComp(); }catch(e){} render(); save();
+  let ok1=true, ok2=true;
+  if(FACT_DB){ ok1=await factorySave(); try{ await libWrite(); ok2=S.libSynced===libJSON(); }catch(e){ ok2=false; } }
+  n.textContent=!FACT_DB?"Importiert – nur in diesem Browser gespeichert (zentraler Speicher nicht verbunden)."
+    :ok1&&ok2?"✓ Importiert und zentral gespeichert.":"Importiert, aber nicht alles zentral gespeichert – nur Admins dürfen zentral speichern.";
+}
+(()=>{ const b=$("admExp"); if(!b) return; b.onclick=admExport;
+  $("admImpBtn").onclick=()=>{ $("admImpFile").value=""; $("admImpFile").click(); };
+  $("admImpFile").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) admImportRead(f); };
+  $("admImpOk").onclick=admImportApply; $("admImpNo").onclick=()=>{ admImpData=null; $("admImpAsk").hidden=true; $("admXferNote").textContent="Import abgebrochen."; };
+})();
 async function factorySave(){
   if(!FACT_DB) return false;
   try{ await FACT_DB.doc("settings/factory").set({vals:{...S.modelStd},at:S.modelStdAt}); return true; }catch(e){ return false; }
