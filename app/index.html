@@ -1420,7 +1420,7 @@ function compute(v,c){
   else if(S.bar==="aero"){
     /* Aerolenker: Armpad über dem Basislenker, Ellbogen liegt hinten auf dem Pad (Griffpunkt = Armauflage), Extensions unter dem Pad nach vorn */
     /* Armpad: Nullposition = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; Höhe = Lenkermitte bis Unterseite der Schale */
-    extD=dir(isFinite(c.extAngle)?c.extAngle:10); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
+    extD=dir(extAngTot(c)); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
     padUp=c.padTilt&&f.u&&f.u.y>0?f.u:{x:0,y:1}; { const a={x:-padUp.y,y:padUp.x}; padRN=a.x<0?a:mul(a,-1); }   /* Spacer senkrecht oder im Lenkwinkel (entlang des Steuerrohrs), je Lenker einstellbar */
     padBase=add(add(add(barC,mul(padUp,padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70))),mul(padRN,padSpWOf(c)/2)),padExtVec(c));   /* Reach-Extender: ganze Halterung verschoben (Länge und Winkel) */   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
     padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?padReachClamp(c.padReach):0)),{x:-cupDegOf(c),y:-cupDropOf(c)});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
@@ -1454,6 +1454,8 @@ const padReachClamp=v=>{ const [a,b]=padReachRange(); return Math.max(a,Math.min
 /* Reach-Varianten eines Cockpits („0, 20, 40“) */
 const padExtList=s=>String(s??"").split(/[,;\s]+/).map(x=>num(x)).filter(x=>isFinite(x)).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b);
 const padExtOfBar=w=>{ try{ const U=FIT.setup; if(!U) return []; const n=(w==="opt"&&clean(U.co.barName))?clean(U.co.barName):clean(U.ci.barName); const b=n&&FIT.lists.bars.find(x=>x.name===n); return b?padExtList(b.padExtV):[]; }catch(e){ return []; } };
+/* Winkel der Extensions zur Waagerechten: eingestellter Extensions-Winkel + Winkel des Reach-Extenders (die Extensions sitzen auf dem Extender) */
+const extAngTot=c=>(isFinite(c&&c.extAngle)?c.extAngle:10)+(isFinite(c&&c.padExt)&&Math.abs(c.padExt)>0.5&&isFinite(c.padExtA)?c.padExtA:0);
 const padExtVec=c=>{ const L=isFinite(c.padExt)?c.padExt:0, a=(isFinite(c.padExtA)?c.padExtA:0)*Math.PI/180; return {x:L*Math.cos(a),y:L*Math.sin(a)}; };
 const padSpWOf=c=>isFinite(c&&c.padSpW)&&c.padSpW>0?c.padSpW:cfgV("padSpW0");   // Breite der Armpad-Spacer (Vorbaulänge wird bis zur Spacermitte gemessen)
 const cupDropOf=c=>(isFinite(c&&c.cupDrop)?c.cupDrop:cfgV("cupDrop0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale sinkt mit der Neigung
@@ -1659,7 +1661,7 @@ function riderPose(g,c,B,cd){
   let arm, armL;
   if(aero){
     const dG=len(sub(g.grip,sh0)), el=dG>L1?add(sh0,mul(unit(sub(g.grip,sh0)),L1)):g.grip;
-    const fd=g.extD||dir(isFinite(c.extAngle)?c.extAngle:10);
+    const fd=g.extD||dir(extAngTot(c));
     const e0=g.ext0||add(g.grip,{x:5,y:-68}), handOn=L=>{ const w=sub(e0,el), bq=w.x*fd.x+w.y*fd.y, disc=bq*bq-(w.x*w.x+w.y*w.y-L*L);
       return disc<0?add(el,mul(fd,L)):add(e0,mul(fd,-bq+Math.sqrt(disc))); };   // Hand greift die Extension im Abstand Unterarm
     arm={mid:el,end:handOn(L2),over:Math.max(0,dG-L1)}; armL={mid:el,end:handOn(B.L?B.L.forearm:L2),over:0};
@@ -1757,7 +1759,7 @@ function bottleSVG(g){
 /* Extensions und Armschalen (Triathlon) – auch über der Person gezeichnet, damit sie sichtbar bleiben */
 function aeroTopSVG(g,c){ if(!g.pad||!g.ext0||!g.extD) return ""; const Pt="var(--parts)"; let s="";
     const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-thumbLen()-eo-34*Math.cos(40*Math.PI/180)));   /* Zeichnung: Daumenanteil abgezogen, damit die Extension wie bisher am Handende liegt */   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen bis zur Spitze (inkl. Endbogen): bei Länge = Unterarm bis Griffpunkt liegt der Bogen in der Hand */
-  s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir((isFinite(c.extAngle)?c.extAngle:10)+40),34)),15,Pt);
+  s+=line(g.ext0,e1,15,Pt)+line(e1,add(e1,mul(dir(extAngTot(c)+40),34)),15,Pt);
   { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
     const up=pn.y<0?mul(pn,-1):pn, rise=Math.max(0,shellOf(c)-1), L0=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y)), L=(x,y)=>L0(x,y+rise);   /* Aufbauhöhe der Schale als Sockel unter der Schale: Schale samt Polster sitzt höher, der Arm bleibt in der Schale */
     if(rise>0.5) s+=`<path d="M${P(L0(-46,-5))} L${P(L0(32,-5))} L${P(L0(32,-6+rise))} L${P(L0(-46,-6+rise))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`;   /* Sockel mit runden Ecken */
@@ -1892,7 +1894,7 @@ function bikeSVG(v,g,c){
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
       const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, EV=padExtVec(c), EX=Math.hypot(EV.x,EV.y), H=g.padBase?((g.padBase.x-EV.x-b.x)*U.x+(g.padBase.y-EV.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
-      const rB=add(add(b,mul(U,4)),mul(N,sw/2)), fB=add(add(b,mul(U,4)),mul(N,-sw/2)), rT=add(add(b,mul(U,H)),mul(N,sw/2)), fT=add(add(b,mul(U,H)),mul(N,-sw/2));
+      const rB=add(add(b,mul(U,-3)),mul(N,sw/2)), fB=add(add(b,mul(U,-3)),mul(N,-sw/2)),   /* unten im Lenker verborgen: keine runde Kerbe am Übergang */ rT=add(add(b,mul(U,H)),mul(N,sw/2)), fT=add(add(b,mul(U,H)),mul(N,-sw/2));
       { let rT2=rT, fT2=fT; if(EX>0.5){ const cut=(B0,T0,y)=>add(B0,mul(sub(T0,B0),(y-B0.y)/(T0.y-B0.y||1)));   /* mit Extender: Spacer oben waagerecht abschneiden, damit keine Spitze übersteht */
           if(rT.y>fT.y+0.5) rT2=cut(rB,rT,fT.y); else if(fT.y>rT.y+0.5) fT2=cut(fB,fT,rT.y); }
         s+=`<polygon points="${P(rB)} ${P(rT2)} ${P(fT2)} ${P(fB)}" fill="${Pt}" stroke="${Pt}" stroke-width="3" stroke-linejoin="round"/>`;   /* breitere Spacer unter dem Armpad */
@@ -1907,6 +1909,7 @@ function bikeSVG(v,g,c){
           const A1=sub(cE0,mul(eu,hw)), A2=add(cE0,mul(eu,hw*0.6)), hT=TW/2-3, pts=[add(A1,mul(nv,hT)),sub(A1,mul(nv,hT)),add(A2,mul(nv,hT)),sub(A2,mul(nv,hT))];   /* gleich stark wie der Arm (Kontur 3 mm eingerechnet) */
           if(yE) for(const x of [A1.x-2,A2.x+2,cE0.x]){ const y=yE(x); pts.push({x,y}); }
           for(const q of [g.padBase,g.ext0]) if(q&&len(sub(q,cE0))<70) pts.push(q);
+          if(g.ext0&&g.extD&&len(sub(g.ext0,cE0))<80){ const en={x:-g.extD.y,y:g.extD.x}; for(const [a,bq] of [[0,7.5],[0,-7.5],[-7.5,0],[-5.3,5.3],[-5.3,-5.3]]) pts.push(add(add(g.ext0,mul(g.extD,a)),mul(en,bq))); }   /* runde Hinterkante der Extension einschließen: keine Beule unten */
           if(g.pad&&g.extD){ const pd=g.extD, pn={x:-pd.y,y:pd.x}, upv=pn.y<0?mul(pn,-1):pn; for(const t of [-48,-20]){ const q=add(add(g.pad,mul(pd,t)),mul(upv,-7)); if(len(sub(q,cE0))<80) pts.push(q); } }   /* Unterkante von Extension und Schalensockel einbeziehen: kein Absatz unter der Schale */   /* bis unter die Hinterkante der Armschale reichen (Spacer im Lenkwinkel, steiler Extender) */
           const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y), lo=[], up=[];
           for(const q of p){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
