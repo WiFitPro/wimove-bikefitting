@@ -847,6 +847,7 @@ const COMP = [
   {key:"shellThick", label:"Aufbauhöhe der Armschale", info:"Unterseite bis Oberseite der Schale, auf der das Polster liegt", g:"Cockpit", min:0,max:40,step:0.5,def:1, bars:["aero"]},
   {key:"padThick", label:"Polsterdicke der Armpads", info:"auf dem Polster liegt das Olecranon – Bezugspunkt der Armpad-Position", g:"Cockpit", min:0,max:40,step:1,def:15, bars:["aero"]},
   {key:"padExt", label:"Reach-Extender der Armschalen", info:"Zusätzlicher waagerechter Versatz der ganzen Armpad-Halterung nach vorn (+) bzw. hinten (−), z. B. Reach-Varianten oder Reach-Extender des Cockpits", g:"Cockpit", min:-40,max:100,step:5,def:0, bars:["aero"]},
+  {key:"padExtA", label:"Winkel des Reach-Extenders", info:"0° = waagerecht, + steigt nach vorn an, − fällt nach vorn ab", g:"Cockpit", min:-30,max:45,step:1,def:0, bars:["aero"]},
   {key:"padReach", label:"Versatz der Armschalen zur Spacer-Hinterkante", info:"+ nach vorn, − nach hinten entlang der Extension (0 = bündig mit der Spacer-Hinterkante, ohne Neigung)", g:"Cockpit", min:-60,max:60,step:5,def:0, bars:["aero"]},
   {key:"extAngle", label:"Extensions-Winkel (Anstieg nach vorn)", g:"Cockpit", unit:"°", min:-5,max:45,step:1,def:10, bars:["aero"]},
   {key:"extLen", label:"Extensions-Länge ab Armpad", info:"gemessen ab der hinteren Kante der Armschale, an der der Ellbogen liegt, bis zum Ende der Extension", g:"Cockpit", min:200,max:450,step:5,def:340, bars:["aero"]},
@@ -1050,7 +1051,7 @@ const STEM_ANGLES_T={road:[-6,-17,-10,-12,-8,-4,0,6,10],gravel:[-6,0,6,-10,10,-1
 const STEM_ANGLE_T={road:-6,gravel:-6,tri:-6,mtb:0};   // Standard-Vorbauwinkel je Radart
 const KOPS_T={road:0,gravel:0,tri:50,mtb:0};          // Knielot-Ziel: Triathlon sitzt weiter vorn
 const PAD_STACKS=[20,30,40,50,60,70,80,90,100,110,120,130,140,150,160], PAD_REAR=60, PAD_SPW=30;   // PAD_REAR: Hinterkante der Armschale hinter ihrer Mitte, PAD_SPW: Breite der Spacer (mm)      // Armpad-Höhen im Vorschlag (Triathlon)
-const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],padExt:["aero"],padGap:["aero"],padBaseH:["aero"],shellThick:["aero"],padThick:["aero"],padSpW:["aero"],cupDeg:["aero"],cupDrop:["aero"],extAngle:["aero"],extLen:["aero"]};
+const BAR_ROWS={barReach:["drop"],leverName:["drop"],leverReach:["drop"],leverAngle:["drop"],barRise:["flat"],padStack:["aero"],padReach:["aero"],padExt:["aero"],padExtA:["aero"],padGap:["aero"],padBaseH:["aero"],shellThick:["aero"],padThick:["aero"],padSpW:["aero"],cupDeg:["aero"],cupDrop:["aero"],extAngle:["aero"],extLen:["aero"]};
 const barRowOn=k=>{ try{ const o=fldOv("su",k); if(o&&(S.basic?o.onB:o.on)) return true; }catch(e){} return !BAR_ROWS[k]||BAR_ROWS[k].includes(S.bar); };   /* Admin kann Maße einer anderen Lenkerform für die Radart einschalten */
 const barRowDef=(k,bt)=>!BAR_ROWS[k]||BAR_ROWS[k].includes(barForType(bt));   /* Standard je Radart (Lenkerform der Radart) */
 /* Tab Bauteile: Felder mit p.bars nur bei passender Lenkerform; im Admin je Radart einschaltbar */
@@ -1256,7 +1257,7 @@ function compsFrom(which){
   const c=typeCompDef(Object.fromEntries(COMP.filter(p=>!p.virt).map(p=>[p.key,p.def]))), names={};
   const U=FIT.setup;
   if(U){
-    for(const k in U.ci){
+    for(const k of new Set([...Object.keys(U.ci),...Object.keys(U.co||{})])){   /* auch Werte, die nur in der optimierten Spalte stehen */
       const iv=U.ci[k], ov=U.co[k];
       if(k.endsWith("Name")){ const v=which==="opt"&&clean(ov)?clean(ov):clean(iv); if(v) names[k]=v; continue; }
       let x=num(iv);
@@ -1421,7 +1422,7 @@ function compute(v,c){
     /* Armpad: Nullposition = Hinterkante der Armschale bündig mit der Hinterkante der Spacer; Höhe = Lenkermitte bis Unterseite der Schale */
     extD=dir(isFinite(c.extAngle)?c.extAngle:10); const pn0={x:-extD.y,y:extD.x}, pu=pn0.y<0?mul(pn0,-1):pn0;
     padUp=c.padTilt&&f.u&&f.u.y>0?f.u:{x:0,y:1}; { const a={x:-padUp.y,y:padUp.x}; padRN=a.x<0?a:mul(a,-1); }   /* Spacer senkrecht oder im Lenkwinkel (entlang des Steuerrohrs), je Lenker einstellbar */
-    padBase=add(add(add(barC,mul(padUp,padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70))),mul(padRN,padSpWOf(c)/2)),{x:isFinite(c.padExt)?c.padExt:0,y:0});   /* Reach-Extender: ganze Halterung waagerecht verschoben */   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
+    padBase=add(add(add(barC,mul(padUp,padBaseOf(c)+(isFinite(c.padStack)?c.padStack:70))),mul(padRN,padSpWOf(c)/2)),padExtVec(c));   /* Reach-Extender: ganze Halterung verschoben (Länge und Winkel) */   // Oberkante der Spacer, hintere Kante (Vorbaulänge bis Spacermitte; Grundhöhe der Halterung + Spacer)
     padRear=add(add(padBase,mul(extD,isFinite(c.padReach)?padReachClamp(c.padReach):0)),{x:-cupDegOf(c),y:-cupDropOf(c)});   /* Versatz entlang des Extensions-Winkels; Schale steht über die Spacer-Hinterkante nach hinten über (Neigung der Aufnahme) */
     pad=add(add(padRear,mul(extD,PAD_REAR)),mul(pu,7));   // Mitte der Schale (Zeichnung)
     ext0=add(add(padRear,mul(extD,cfgV("extDx"))),mul(pu,cfgV("extDy")));   /* Extensions beginnen an der Hinterkante, direkt unter der Schale */
@@ -1453,6 +1454,7 @@ const padReachClamp=v=>{ const [a,b]=padReachRange(); return Math.max(a,Math.min
 /* Reach-Varianten eines Cockpits („0, 20, 40“) */
 const padExtList=s=>String(s??"").split(/[,;\s]+/).map(x=>num(x)).filter(x=>isFinite(x)).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b);
 const padExtOfBar=w=>{ try{ const U=FIT.setup; if(!U) return []; const n=(w==="opt"&&clean(U.co.barName))?clean(U.co.barName):clean(U.ci.barName); const b=n&&FIT.lists.bars.find(x=>x.name===n); return b?padExtList(b.padExtV):[]; }catch(e){ return []; } };
+const padExtVec=c=>{ const L=isFinite(c.padExt)?c.padExt:0, a=(isFinite(c.padExtA)?c.padExtA:0)*Math.PI/180; return {x:L*Math.cos(a),y:L*Math.sin(a)}; };
 const padSpWOf=c=>isFinite(c&&c.padSpW)&&c.padSpW>0?c.padSpW:cfgV("padSpW0");   // Breite der Armpad-Spacer (Vorbaulänge wird bis zur Spacermitte gemessen)
 const cupDropOf=c=>(isFinite(c&&c.cupDrop)?c.cupDrop:cfgV("cupDrop0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale sinkt mit der Neigung
 const cupDegOf=c=>(isFinite(c&&c.cupDeg)?c.cupDeg:cfgV("cupDeg0"))*(isFinite(c&&c.extAngle)?c.extAngle:0);   // Armschale hinter der Spacer-Hinterkante: waagerecht bündig, je Grad Extensions-Winkel weiter nach hinten
@@ -1889,12 +1891,12 @@ function bikeSVG(v,g,c){
       s+=`<path d="M${P(B(-10,9))} L${P(B(150,5))} Q${P(B(166,3))} ${P(B(166,-5))} Q${P(B(164,-9))} ${P(B(148,-7))} L${P(B(-10,-7))} Z" fill="${Pt}"/>`+(btype()==="tri"?"":circ(b,15,Pt,0,Pt))
         +`<path d="M${P(B(152,-6))} Q${P(B(150,-18))} ${P(B(112,-36))}" stroke="${Pt}" stroke-width="9" fill="none" stroke-linecap="round"/>`+circ(B(153,-4),7,Pt,0,Pt); }   /* Bremshebel schräg nach hinten unten */
     { /* Pad-Stütze (Spacerturm) bleibt senkrecht über der Lenkermitte; das Armpad verschiebt sich auf seiner Schiene */
-      const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, EX=isFinite(c.padExt)?c.padExt:0, H=g.padBase?((g.padBase.x-EX-b.x)*U.x+(g.padBase.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
+      const sw=padSpWOf(c), U=g.padUp||{x:0,y:1}, N=g.padRN||{x:-1,y:0}, EV=padExtVec(c), EX=Math.hypot(EV.x,EV.y), H=g.padBase?((g.padBase.x-EV.x-b.x)*U.x+(g.padBase.y-EV.y-b.y)*U.y):(g.pad.y-14-b.y);   /* Spacerturm senkrecht oder im Lenkwinkel */
       const rB=add(add(b,mul(U,4)),mul(N,sw/2)), fB=add(add(b,mul(U,4)),mul(N,-sw/2)), rT=add(add(b,mul(U,H)),mul(N,sw/2)), fT=add(add(b,mul(U,H)),mul(N,-sw/2));
       s+=`<polygon points="${P(rB)} ${P(rT)} ${P(fT)} ${P(fB)}" fill="${Pt}"/>`;   /* breitere Spacer unter dem Armpad */
-      if(Math.abs(EX)>0.5){ const x0=Math.min(rT.x,rT.x+EX), x1=Math.max(fT.x,fT.x+EX), yT=Math.min(rT.y,fT.y);   /* Reach-Extender: Platte oben auf den Spacern */
-        s+=`<polygon points="${P({x:x0,y:yT})} ${P({x:x1,y:yT})} ${P({x:x1,y:yT-9})} ${P({x:x0,y:yT-9})}" fill="${Pt}"/>`; }
-      if(g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6){ const yE=x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x; if(Math.abs(EX)>0.5){ rT.x+=EX; fT.x+=EX; } const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
+      if(EX>0.5){ const rE=add(rT,EV), fE=add(fT,EV), dn=v=>add(v,mul(U,-9));   /* Reach-Extender: ein Stück von der Spacer-Oberkante zur verschobenen Halterung, Ecken abgerundet */
+        s+=`<polygon points="${P(dn(rT))} ${P(rT)} ${P(rE)} ${P(fE)} ${P(dn(fE))} ${P(dn(fT))}" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`; }
+      if(g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6){ const yE=x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x; if(EX>0.5){ rT.x+=EV.x; rT.y+=EV.y; fT.x+=EV.x; fT.y+=EV.y; } const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
         if(Math.max(e0-rT.y,e1-fT.y)>0.5) s+=`<polygon points="${P(rT)} ${P(fT)} ${P({x:fT.x,y:Math.max(fT.y,e1)})} ${P({x:rT.x,y:Math.max(rT.y,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
     s+=aeroTopSVG(g,c);
@@ -3640,7 +3642,7 @@ function mergeCustomParts(){
   for(const t of Object.keys(C)) if(Array.isArray(C[t])) C[t].sort(cmp);
 }
 /* ================= Teileverwaltung ================= */
-const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["padTilt","Spacer im Lenk\u00ADwinkel (1 = ja)"],["padExtV","Reach-Varian\u00ADten (mm, Komma)"],["cupDeg","Schale je Grad (mm/°)"],["cupDrop","Schale runter je Grad (mm/°)"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
+const PM_TYPES=[["bars","Lenker / Cockpits",[["reach","Reach"],["angle","Winkel Cockpit"],["height","Höhe Cockpit"],["stemLen","Vorbau fest"],["padH","Grund\u00ADhöhe Armpads"],["padSpW","Spacer\u00ADbreite Armpads"],["padTilt","Spacer im Lenk\u00ADwinkel (1 = ja)"],["padExtV","Reach-Varian\u00ADten (mm, Komma)"],["padExtA","Extender-Winkel °"],["cupDeg","Schale je Grad (mm/°)"],["cupDrop","Schale runter je Grad (mm/°)"],["barW","Breite Lenker / Basebar"]]],["stems","Vorbauten",[["angle","Winkel"],["height","Höhe"]]],
   ["levers","Schalt-/Bremsgriffe",[["reach","Reach"]]],["pedals","Pedale",[["stack","Stack Height"]]],["shoes","Schuhe",[["sole","Sohlendicke"]]],["saddles","Sättel",[]]];
 let pmType="bars", pmQuery="", pmBrand=null;   // pmBrand null = Marke des gewählten Rads
 function renderPartsManager(){
@@ -4480,7 +4482,7 @@ function openAddPart(pk,boxId="suAddBox",onDone=null,tOverride=null){
     <label class="f" for="pa_name">Bezeichnung</label><input class="bfi" id="pa_name" placeholder="z. B. Hersteller und Modell">
     ${t==="bars"?`<label class="f" for="pa_kind">Lenkerart</label><div class="seg" id="pa_kindSeg" role="group" aria-label="Lenkerart" style="display:flex;gap:6px;flex-wrap:wrap">${BAR_KINDS.map(([k,l])=>`<button type="button" class="btn ghost small" data-pakind="${k}" aria-pressed="${k===S.bar}">${l}</button>`).join("")}</div><input type="hidden" id="pa_kind" value="${S.bar||""}">`:""}
     ${F.fields.map(([k,l])=>`<label class="f" for="pa_${k}"${t==="bars"&&k==="reach"?' data-pareach="1"':""}>${l}</label><input class="bfi" id="pa_${k}" inputmode="decimal"${t==="bars"&&k==="reach"?' data-pareach="1"':""}>`).join("")}
-    ${t==="bars"?`<label class="f" for="pa_padH" data-papad="1">Grundhöhe der Armpad-Halterung (mm, Lenkermitte bis Auflage der Spacer)</label><input class="bfi" id="pa_padH" inputmode="decimal" data-papad="1"><label class="f" for="pa_padSpW" data-papad="1">Breite der Armpad-Spacer (mm)</label><input class="bfi" id="pa_padSpW" inputmode="decimal" data-papad="1" placeholder="leer = Standard aus dem Admin"><label class="f" for="pa_padExtV" data-papad="1">Reach-Extender / Reach-Varianten der Armschalen (mm, mit Komma)</label><input class="bfi" id="pa_padExtV" data-papad="1" placeholder="z. B. 0, 20, 40 – leer = keine Varianten"><label class="toggle" style="margin-top:8px;white-space:normal" data-papad="1"><input type="checkbox" id="pa_padTilt"> Spacer verlaufen im Lenkwinkel (entlang des Steuerrohrs statt senkrecht)</label>`:""}
+    ${t==="bars"?`<label class="f" for="pa_padH" data-papad="1">Grundhöhe der Armpad-Halterung (mm, Lenkermitte bis Auflage der Spacer)</label><input class="bfi" id="pa_padH" inputmode="decimal" data-papad="1"><label class="f" for="pa_padSpW" data-papad="1">Breite der Armpad-Spacer (mm)</label><input class="bfi" id="pa_padSpW" inputmode="decimal" data-papad="1" placeholder="leer = Standard aus dem Admin"><label class="f" for="pa_padExtV" data-papad="1">Reach-Extender / Reach-Varianten der Armschalen (mm, mit Komma)</label><input class="bfi" id="pa_padExtV" data-papad="1" placeholder="z. B. 0, 20, 40 – leer = keine Varianten"><label class="f" for="pa_padExtA" data-papad="1">Winkel des Reach-Extenders (°, 0 = waagerecht, + steigt nach vorn)</label><input class="bfi" id="pa_padExtA" inputmode="decimal" data-papad="1" placeholder="leer = 0°"><label class="toggle" style="margin-top:8px;white-space:normal" data-papad="1"><input type="checkbox" id="pa_padTilt"> Spacer verlaufen im Lenkwinkel (entlang des Steuerrohrs statt senkrecht)</label>`:""}
     ${F.integ?`<label class="toggle" style="margin-top:10px"><input type="checkbox" id="pa_integ"> Integriertes Cockpit (Lenker mit Vorbau)</label>
       <div id="pa_integbox" hidden><label class="f" for="pa_angle">Vorbauwinkel (°)</label><input class="bfi" id="pa_angle" inputmode="decimal"><label class="f" for="pa_height">Vorbauhöhe / Klemmung (mm)</label><input class="bfi" id="pa_height" inputmode="decimal"><label class="toggle" style="margin-top:8px;white-space:normal"><input type="checkbox" id="pa_top"> Lenker sitzt oben am Cockpit (z. B. Doppeldecker / Hover Bar)</label><label class="f" for="pa_stemlen">Vorbaulänge, falls fest vorgegeben (mm)</label><input class="bfi" id="pa_stemlen" inputmode="decimal" placeholder="leer = Vorschlag wählt die Länge"></div>`:""}
     <div class="row" style="margin-top:10px"><button class="btn small" id="pa_save">Speichern und auswählen</button><button class="btn ghost small" id="pa_cancel">Abbrechen</button></div>
@@ -4502,7 +4504,7 @@ function savePart(){
     if(t!=="saddles"){
       part={name};
       const kind=t==="bars"&&$("pa_kind")?$("pa_kind").value:""; if(kind) part.kind=kind;
-      if(kind==="aero"){ const ph=num($("pa_padH")&&$("pa_padH").value); if(isFinite(ph)) part.padH=ph; const pw=num($("pa_padSpW")&&$("pa_padSpW").value); if(isFinite(pw)&&pw>0) part.padSpW=pw; if($("pa_padTilt")&&$("pa_padTilt").checked) part.padTilt=1; const ev=padExtList($("pa_padExtV")&&$("pa_padExtV").value); if(ev.length) part.padExtV=ev.join(", "); }
+      if(kind==="aero"){ const ph=num($("pa_padH")&&$("pa_padH").value); if(isFinite(ph)) part.padH=ph; const pw=num($("pa_padSpW")&&$("pa_padSpW").value); if(isFinite(pw)&&pw>0) part.padSpW=pw; if($("pa_padTilt")&&$("pa_padTilt").checked) part.padTilt=1; const ev=padExtList($("pa_padExtV")&&$("pa_padExtV").value); if(ev.length) part.padExtV=ev.join(", "); const ea=num($("pa_padExtA")&&$("pa_padExtA").value); if(isFinite(ea)) part.padExtA=ea; }
       for(const [k,l] of F.fields){ const x=num($("pa_"+k).value); if(t==="bars"&&k==="reach"&&kind&&kind!=="drop"){ if(isFinite(x)) part[k]=x; continue; } if(!isFinite(x)){ err.textContent=`Bitte „${l}“ als Zahl eingeben.`; return; } part[k]=x; }
       if(F.integ&&$("pa_integ").checked){ const a=num($("pa_angle").value), hh=num($("pa_height").value);
         if(!isFinite(a)||!isFinite(hh)){ err.textContent="Bitte Vorbauwinkel und -höhe des integrierten Cockpits eingeben."; return; }
@@ -4578,7 +4580,7 @@ function renderPainPicker(){
 /* ================= Bike Set Up direkt in der App ================= */
 const validPos=p=>!!p&&["gx","gy","sx","sy"].every(k=>typeof p[k]==="number"&&Number.isFinite(p[k]))&&p.sy>0;   // leere Felder (gespeichert als null) gelten nicht als Position
 const suLab=(k,l)=>fldLabel("su",k,k==="barWidth"&&S.bar==="aero"?"Lenkerbreite Basebar":l);   // Triathlon: Breite des Basislenkers; Admin-Bezeichnung je Radart
-const SU_DESC0={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padExt:"waagerecht, + nach vorn – z. B. Reach-Variante der Armpad-Halterung",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",padReach:"+ nach vorn, − nach hinten (0 = bündig mit der Spacer-Hinterkante, ohne Neigung)",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
+const SU_DESC0={barReach:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff",leverReach:"Beginn Schalt-/Bremsgriff bis Griffpunkt",padGap:"gemessen zwischen den Innenkanten der Armschalen",padExt:"+ nach vorn – z. B. Reach-Variante der Armpad-Halterung",padExtA:"0° = waagerecht, + steigt nach vorn an",padBaseH:"Lenkermitte bis Auflage der Spacer",padStack:"nur die Spacer zwischen Halterung und Armschale",padReach:"+ nach vorn, − nach hinten (0 = bündig mit der Spacer-Hinterkante, ohne Neigung)",extLen:"ab der Armschalen-Kante am Ellbogen bis zum Ende"};
 const suStemFixed=()=>{ try{ const U=ensureSetup(), L=FIT.lists||{}; return ["ci","co"].some(w=>{ const n=U[w]&&U[w].barName; const bar=n&&(L.bars||[]).find(x=>x.name===n); return !!(bar&&isFinite(bar.stemLen)); }); }catch(e){ return false; } };
 const suStemAngleFixed=()=>{ try{ const U=ensureSetup(), L=FIT.lists||{}; return ["ci","co"].some(w=>{ const u=U[w]||{}, bar=u.barName&&(L.bars||[]).find(x=>x.name===u.barName), st=u.stemName&&(L.stems||[]).find(x=>x.name===u.stemName); return !!((bar&&isFinite(bar.angle))||(st&&isFinite(st.angle))); }); }catch(e){ return false; } };   // Vorbauwinkel beim Cockpit oder Vorbau hinterlegt
 /* gekoppelt nur, wenn das gewählte Teil (Ist oder optimiert) den Wert wirklich mitbringt – sonst normales Einstellfeld */
@@ -4599,12 +4601,12 @@ const SU_ROWS=[
   ["c","stemAngle","Vorbauwinkel","num"],["c","stemHeight","Vorbauhöhe","num"],["c","cap","Steuersatzkappe","num"],["c","spacer","Spacer","num"],
   ["c","shoeName","Schuhe","shoes"],["c","sole","Sohlendicke","num"],
   ["c","leverName","Schalt-/Bremsgriffe","levers"],["c","leverReach","Schalt-/Bremsgriff-Reach","num"],["c","leverAngle","Bremsgriffwinkel","num"],
-  ["c","barRise","Lenker-Rise","num"],["c","padBaseH","Grundhöhe der Armpad-Halterung","num"],["c","padSpW","Breite der Armpad-Spacer","num"],["c","padReach","Versatz der Armschalen zur Spacer-Hinterkante","num"],["c","padExt","Reach-Extender der Armschalen","num"],["c","cupDeg","Armschale nach hinten je Grad Extensions-Winkel (mm/°)","num"],["c","cupDrop","Armschale nach unten je Grad Extensions-Winkel (mm/°)","num"],["c","padStack","Spacer unter den Armpads","num"],["c","shellThick","Aufbauhöhe der Armschale","num"],["c","padThick","Polsterdicke der Armpads","num"],["c","padGap","Abstand der Armschalen","num"],["c","extAngle","Extensions-Winkel","num"],["c","extLen","Extensions-Länge","num"],
+  ["c","barRise","Lenker-Rise","num"],["c","padBaseH","Grundhöhe der Armpad-Halterung","num"],["c","padSpW","Breite der Armpad-Spacer","num"],["c","padReach","Versatz der Armschalen zur Spacer-Hinterkante","num"],["c","padExt","Reach-Extender der Armschalen","num"],["c","padExtA","Winkel des Reach-Extenders","num"],["c","cupDeg","Armschale nach hinten je Grad Extensions-Winkel (mm/°)","num"],["c","cupDrop","Armschale nach unten je Grad Extensions-Winkel (mm/°)","num"],["c","padStack","Spacer unter den Armpads","num"],["c","shellThick","Aufbauhöhe der Armschale","num"],["c","padThick","Polsterdicke der Armpads","num"],["c","padGap","Abstand der Armschalen","num"],["c","extAngle","Extensions-Winkel","num"],["c","extLen","Extensions-Länge","num"],
   ["c","cleatPct","Cleatposition (% Fußlänge ab Ferse)","num"]
 ];
 const CLEAT_PCTS=Array.from({length:21},(_,i)=>60+i);   // Auswahl 60–80 %
 const suRng=(a,b,st)=>Array.from({length:Math.round((b-a)/st)+1},(_,i)=>Math.round((a+i*st)*10)/10);
-const SU_ARR={stemAngle:[suRng(-25,25,1),"°"],stemHeight:[suRng(0,60,1)," mm"],padReach:[suRng(-60,60,5)," mm"],padExt:[suRng(-40,100,5)," mm"],padSpW:[suRng(20,80,5)," mm"],cupDeg:[suRng(0,4,0.1)," mm/°"],cupDrop:[suRng(0,4,0.1)," mm/°"],padBaseH:[suRng(0,150,5)," mm"],padStack:[suRng(0,200,5)," mm"],shellThick:[suRng(0,20,1)," mm"],padThick:[suRng(0,30,1)," mm"],padGap:[suRng(0,300,5)," mm"],extAngle:[suRng(-10,40,1),"°"],extLen:[suRng(200,450,5)," mm"]};   // Triathlon: Auswahllisten, eigener Wert möglich
+const SU_ARR={stemAngle:[suRng(-25,25,1),"°"],stemHeight:[suRng(0,60,1)," mm"],padReach:[suRng(-60,60,5)," mm"],padExt:[suRng(-40,100,5)," mm"],padExtA:[suRng(-30,45,1),"°"],padSpW:[suRng(20,80,5)," mm"],cupDeg:[suRng(0,4,0.1)," mm/°"],cupDrop:[suRng(0,4,0.1)," mm/°"],padBaseH:[suRng(0,150,5)," mm"],padStack:[suRng(0,200,5)," mm"],shellThick:[suRng(0,20,1)," mm"],padThick:[suRng(0,30,1)," mm"],padGap:[suRng(0,300,5)," mm"],extAngle:[suRng(-10,40,1),"°"],extLen:[suRng(200,450,5)," mm"]};   // Triathlon: Auswahllisten, eigener Wert möglich
 /* Cleats: Längsposition im Modell plus Einstellung je Seite (dokumentiert) */
 const CLEAT_SIDE=[];   // nur die Cleatposition in % (keine Einzelwerte je Seite)
 const CLEAT_KEYS=["cleatPct",...CLEAT_SIDE.flatMap(([k])=>["cleat"+k+"R","cleat"+k+"L"])];
