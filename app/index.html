@@ -1901,7 +1901,8 @@ function bikeSVG(v,g,c){
       if(EX>0.5){   /* Reach-Extender: schlanker Arm (runde Enden) von der Mitte der Spacer-Oberkante zur verschobenen Halterung; dort Sockel in Spacerbreite und Keil bis unter die Extension */
         const TW=12, yTop=Math.min(rT.y,fT.y), xR=Math.min(rT.x,fT.x)+TW/2, cT={x:xR,y:yTop-TW/2};   /* Arm liegt auf der ganzen (waagerechten) Spacer-Oberkante, hinten rund */
         const cE0={x:(rT.x+fT.x)/2+EV.x,y:yTop-TW/2+EV.y}, eu=mul(EV,1/EX), nv={x:-eu.y,y:eu.x}, hw=Math.min(sw/2,18);
-        s+=`<path d="M${P(cT)} L${P(cE0)}" stroke="${Pt}" stroke-width="${TW}" fill="none" stroke-linecap="round"/>`;
+        const cF={x:Math.max(rT.x,fT.x)-TW/2,y:yTop-TW/2};   /* Arm startet vorn auf der Spacer-Oberkante; die Oberkante selbst ist ganz belegt – kein Spalt, wenn der Extender ansteigt */
+        s+=`<path d="M${P(cT)} L${P(cF)} L${P(cE0)}" stroke="${Pt}" stroke-width="${TW}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
         { /* Halterung am Armende: konvexe Hülle aus dem Armende (± halbe Armstärke) und der Extension darüber – lückenlos bei jedem Extender-Winkel */
           const A1=sub(cE0,mul(eu,hw)), A2=add(cE0,mul(eu,hw*0.6)), pts=[add(A1,mul(nv,TW/2)),sub(A1,mul(nv,TW/2)),add(A2,mul(nv,TW/2)),sub(A2,mul(nv,TW/2))];
           if(yE) for(const x of [A1.x-2,A2.x+2,cE0.x]){ const y=yE(x); pts.push({x,y}); }
