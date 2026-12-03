@@ -1905,6 +1905,7 @@ function bikeSVG(v,g,c){
         { /* Halterung am Armende: konvexe Hülle aus dem Armende (± halbe Armstärke) und der Extension darüber – lückenlos bei jedem Extender-Winkel */
           const A1=sub(cE0,mul(eu,hw)), A2=add(cE0,mul(eu,hw*0.6)), pts=[add(A1,mul(nv,TW/2)),sub(A1,mul(nv,TW/2)),add(A2,mul(nv,TW/2)),sub(A2,mul(nv,TW/2))];
           if(yE) for(const x of [A1.x-2,A2.x+2,cE0.x]){ const y=yE(x); pts.push({x,y}); }
+          for(const q of [g.padBase,g.ext0]) if(q&&len(sub(q,cE0))<70) pts.push(q);   /* bis unter die Hinterkante der Armschale reichen (Spacer im Lenkwinkel, steiler Extender) */
           const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y), lo=[], up=[];
           for(const q of p){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
           for(const q of p.slice().reverse()){ while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
