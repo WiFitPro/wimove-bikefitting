@@ -1900,10 +1900,15 @@ function bikeSVG(v,g,c){
       const yE=g.ext0&&g.extD&&Math.abs(g.extD.x)>1e-6?(x=>g.ext0.y+(x-g.ext0.x)*g.extD.y/g.extD.x):null;
       if(EX>0.5){   /* Reach-Extender: schlanker Arm (runde Enden) von der Mitte der Spacer-Oberkante zur verschobenen Halterung; dort Sockel in Spacerbreite und Keil bis unter die Extension */
         const TW=12, yTop=Math.min(rT.y,fT.y), xR=Math.min(rT.x,fT.x)+TW/2, cT={x:xR,y:yTop-TW/2};   /* Arm liegt auf der ganzen (waagerechten) Spacer-Oberkante, hinten rund */
-        const cE0={x:(rT.x+fT.x)/2+EV.x,y:yTop-TW/2+EV.y}, eu=mul(EV,1/EX), hw=Math.min(sw/2,18), cE=add(cE0,mul(eu,hw-TW/2));   /* Armende so weit, dass die runde Kappe den Sockel vorn abschließt */
-        s+=`<path d="M${P(cT)} L${P(cE)}" stroke="${Pt}" stroke-width="${TW}" fill="none" stroke-linecap="round"/>`;
-        { const xa=cE0.x-hw, xb=cE0.x+hw, yc=y0=>Math.max(cE0.y+2,yE?yE(y0):cE0.y+8), ya=yc(xa), yb=yc(xb), yBa=cE0.y+(xa-cE0.x)*(EV.y/(EV.x||1)), yBb=cE0.y+(xb-cE0.x)*(EV.y/(EV.x||1));   /* Sockel beginnt in der Mittellinie des Arms – keine Kante unten */
-          s+=`<polygon points="${P({x:xa,y:yBa})} ${P({x:xb,y:yBb})} ${P({x:xb,y:Math.max(yb,yBb+2)})} ${P({x:xa,y:Math.max(ya,yBa+2)})}" fill="${Pt}" stroke="${Pt}" stroke-width="3" stroke-linejoin="round"/>`; } }
+        const cE0={x:(rT.x+fT.x)/2+EV.x,y:yTop-TW/2+EV.y}, eu=mul(EV,1/EX), nv={x:-eu.y,y:eu.x}, hw=Math.min(sw/2,18);
+        s+=`<path d="M${P(cT)} L${P(cE0)}" stroke="${Pt}" stroke-width="${TW}" fill="none" stroke-linecap="round"/>`;
+        { /* Halterung am Armende: konvexe Hülle aus dem Armende (± halbe Armstärke) und der Extension darüber – lückenlos bei jedem Extender-Winkel */
+          const A1=sub(cE0,mul(eu,hw)), A2=add(cE0,mul(eu,hw*0.6)), pts=[add(A1,mul(nv,TW/2)),sub(A1,mul(nv,TW/2)),add(A2,mul(nv,TW/2)),sub(A2,mul(nv,TW/2))];
+          if(yE) for(const x of [A1.x-2,A2.x+2,cE0.x]){ const y=yE(x); pts.push({x,y}); }
+          const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y), lo=[], up=[];
+          for(const q of p){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
+          for(const q of p.slice().reverse()){ while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
+          s+=`<polygon points="${lo.slice(0,-1).concat(up.slice(0,-1)).map(P).join(" ")}" fill="${Pt}" stroke="${Pt}" stroke-width="3" stroke-linejoin="round"/>`; } }
       else if(yE){ const e0=yE(rT.x), e1=yE(fT.x);   /* Keil oben auf den Spacern bis unter Extension/Armschale: Verbindung bleibt auch bei breiten Spacern */
         if(Math.max(e0-rT.y,e1-fT.y)>0.5) s+=`<polygon points="${P(rT)} ${P(fT)} ${P({x:fT.x,y:Math.max(fT.y,e1)})} ${P({x:rT.x,y:Math.max(rT.y,e0)})}" fill="${Pt}"/>`; }
       if(g.padRear&&g.padBase&&len(sub(g.padRear,g.padBase))>2){ const d=g.extD, a=g.padRear.x<g.padBase.x?g.padRear:g.padBase, e=add(g.padRear.x<g.padBase.x?g.padBase:g.padRear,mul(d,40)); s+=line(add(a,{x:4,y:-4}),add(e,{x:0,y:-4}),8,Pt); } }   /* Schiene im Extensions-Winkel, wenn das Armpad versetzt ist */
