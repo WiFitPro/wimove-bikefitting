@@ -1855,8 +1855,8 @@ function derailleur(g){
   t+=line(H,K,16,SILE)+line(H,K,13,SIL)+line(add(H,{x:-2,y:-5}),add(K,{x:3,y:6}),1.8,SILE);     // silberne Schwinge mit Fuge
   t+=circ(H,8,SILE,1.5,SIL)+circ(H,3,"none",0,SILE)+circ(K,10,SILE,1.5,SIL)+circ(K,3.5,"none",0,SILE);   // Gelenke
   t+=frameGloss([[H,K,15]]);   // Körper ist ein Teil mit einer Spiegelung
-  let s=limbShape(up,lo,RPUL+2,RPUL+2,"band",0,0,"var(--parts)");                           // Käfig (hintere Platte, unter der Kette)
-  s+=frameGloss([[up,lo,2*RPUL+4]]);
+  let s=limbShape(up,lo,RPUL-1,RPUL-1,"band",0,0,"var(--parts)");   // hintere Käfigplatte schmaler                           // Käfig (hintere Platte, unter der Kette)
+  s+=frameGloss([[up,lo,2*(RPUL-1)]]);
   s+=circ(up,RPUL,ALU,4,"#2B2F33")+circ(lo,RPUL,ALU,4,"#2B2F33");                                // Schaltröllchen
   return {s,up,lo,top:t};
 }
@@ -2208,7 +2208,11 @@ function bikeSVG(v,g,c){
     else { const pT=add(g.postTop,mul(pn,sh)), dF=unit(sub(add(pT,mul(pn,hw)),b1)); s+=postFlatTop(b1,b2,dF,pT.y+4,6,Pt); }   // oben waagerecht, vorn und hinten gerundet
     if(btype()!=="mtb") s+=frameGloss([[mul(add(fw?b1w:b1,b2),0.5),add(g.postTop,mul(pn,sh+fw/2)),2*hw+fw]]); }   // Glanz an der Sattelstütze   /* oben ein durchgehender, abgerundeter Abschluss */   /* Sattelstütze in Teilefarbe, unten gerade am Sitzrohr */
   const sp=g.seat, q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy});
-  if(tri){ if(!(g.railShift>8)) s+=line(g.postTop,{x:sp.x,y:sp.y-38},10,Pt); }
+  if(tri){ /* Triathlon: Klemmung wie bei den anderen Rädern – untere Schale liegt auf dem Kopf der Aero-Stütze (21 mm unter dem Sitzpunkt), obere Platte über den Streben */
+    const cx=g.railShift>8?sp.x:g.postTop.x, ry=sp.y-15, bx=[cx-17,cx+17];
+    const R_=(x0,y0,x1,y1,rr,f)=>`<rect x="${r1(Math.min(x0,x1))}" y="${r1(-Math.max(y0,y1))}" width="${r1(Math.abs(x1-x0))}" height="${r1(Math.abs(y1-y0))}" rx="${rr}" fill="${f}"/>`;
+    s+=R_(cx-26,ry-6,cx+26,ry-2.5,2,"#1E2226")+bx.map(x=>line({x,y:ry-2.5},{x,y:ry-6},2.2,"#6F787F")).join("");
+    g.clampTop=R_(cx-26,ry+2.5,cx+26,ry+6,2,"#1E2226")+bx.map(x=>line({x,y:ry+2.5},{x,y:ry-2.5},2.2,"#6F787F")+circ({x,y:ry+6.5},2.6,"#6F787F",1,"#9AA2A8")).join(""); }
   else { /* Sattelklemmung: Block auf der Stütze, Schale unter den Streben, Deckplatte darüber, Klemmschraube */
     const cx=g.postTop.x+(g.stX||0)/2*0.95, rY=x=>sp.y-3+(-31+4*Math.max(0,Math.min(1,(x-sp.x+36)/86))), ry=rY(cx), yb=g.postTop.y+2, yt=Math.max(yb+6,ry-3);
     const R_=(x0,y0,x1,y1,rr,f)=>`<rect x="${r1(Math.min(x0,x1))}" y="${r1(-Math.max(y0,y1))}" width="${r1(Math.abs(x1-x0))}" height="${r1(Math.abs(y1-y0))}" rx="${rr}" fill="${f}"/>`;
@@ -2217,7 +2221,14 @@ function bikeSVG(v,g,c){
     s+=R_(cx-26,ry-7,cx+26,ry-2,2.5,"#1E2226")+bx.map(x=>line({x,y:ry-2},{x,y:Math.max(yb+3,ry-12)},2.4,"#6F787F")).join("");   // untere Schale, Schrauben
     g.clampTop=R_(cx-26,ry+2,cx+26,ry+6.5,2.5,"#1E2226")+bx.map(x=>line({x,y:ry+2},{x,y:ry-2},2.4,"#6F787F")+circ({x,y:ry+8},3,"#6F787F",1,"#9AA2A8")).join("");   // obere Klemmplatte gleich lang, über den Streben
     s+=`<path d="M${P({x:cx-19,y:yt-2})} L${P({x:cx-19,y:yb+3})}" stroke="#fff" stroke-width="2" opacity=".18" stroke-linecap="round"/>`; }   // Glanz   // Stützenkopf bis an die Streben   /* Triathlon mit Versatz: Kopf ist Teil der Stütze */
-  if(tri) s+=`<path d="M${q(-108,4)} Q${q(-114,-24)} ${q(-80,-22)} L${q(84,-16)} Q${q(112,-15)} ${q(110,-2)} L${q(104,6)} Q${q(10,12)} ${q(-108,4)} Z" fill="${Pt}"/>`;   /* Triathlon-Sattel: kurz, breite Nase */
+  if(tri){ /* Triathlon-Sattel nach Vorlage: flache, dünne Schale, stumpfe dicke Nase; Streben darunter, Klemmplatte darüber */
+    const Q2=(dx,dy)=>({x:sp.x+dx,y:sp.y+dy});
+    s+=`<path d="M${q(-72,-10)} Q${q(-62,-15)} ${q(-50,-15)} L${q(52,-15)} Q${q(60,-15)} ${q(66,-11)} L${q(78,-8.5)}" stroke="#6B6358" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      +`<path d="M${q(-60,-14.4)} L${q(50,-14.4)}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".25"/>`+line(Q2(60,-13),Q2(75,-9),5,"#1E2226")+(g.clampTop||"");   // Streben, dunkles Endstück, obere Klemmplatte
+    s+=smooth([Q2(-98,7),Q2(-92,10),Q2(-55,11),Q2(0,10.5),Q2(60,9.5),Q2(104,8),Q2(112,3),Q2(113,-6),Q2(108,-13),Q2(92,-14),Q2(74,-10),Q2(40,-8),Q2(0,-8),Q2(-40,-9),Q2(-67,-11),Q2(-87,-10),Q2(-97,-4)],Pt);   // Schale: hinten kürzer, Polster dicker
+    s+=`<path d="M${q(-88,8.5)} L${q(-55,9.4)} L${q(0,9)} L${q(60,8)} L${q(102,6.5)}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".08"/>`
+      +`<path d="M${q(-86,9.2)} L${q(-55,10)} L${q(0,9.6)} L${q(60,8.6)} L${q(100,7.2)}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".32"/>`
+      +`<path d="M${q(-75,-8.5)} L${q(-40,-7)} L${q(40,-6)}" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round" opacity=".14"/>`; }   // Spiegelung oben, Schatten unten
   else { /* Sattel nach Vorlage (Kurznase): hinten hohe Schale mit kleiner Kante, Polster mit Absatz in der Mitte, runde dicke Nase; Streben darunter */
     const q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy-3}), Q2=(dx,dy)=>({x:sp.x+dx,y:sp.y+dy-3});   // Sattel 3 mm tiefer gezeichnet
     s+=`<path d="M${q(-76,-29)} Q${q(-60,-32)} ${q(-36,-31)} L${q(50,-27)} Q${q(58,-26)} ${q(63,-18)} L${q(80,-6.5)}" stroke="#6B6358" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
