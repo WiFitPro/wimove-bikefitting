@@ -887,7 +887,7 @@ const PERS = [
   {key:"footAngle", label:"Fußwinkel unten (Ferse höher als Ballen; im Rückhub +12°, im Druck −12°)", g:"Haltung", unit:"°", min:0,max:40,step:0.5, f:()=>25}
 ];
 /* Standardwerte je Fahrstil: Rückenwinkel und Schulterwinkel (Zielwerte), Richtwertbereiche jeweils darum herum */
-const STYLE_STD={comfort:{back:48,shoulder:77,elbow:165},endurance:{back:46.5,shoulder:78.5,elbow:162},sportlich:{back:45,blend:0.18,shoulder:80,elbow:160},ambitioniert:{back:43.5,shoulder:81.5,elbow:157},professional:{back:42,shoulder:83,elbow:155}};
+const STYLE_STD={comfort:{back:48,shoulder:77,elbow:165},endurance:{back:46.5,shoulder:78.5,elbow:162},sportlich:{back:45,shoulder:80,elbow:160},ambitioniert:{back:43.5,shoulder:81.5,elbow:157},professional:{back:42,shoulder:83,elbow:155}};
 /* ================= Radart: Rennrad/Gravel, Triathlonrad, Mountainbike ================= */
 const BTYPES={road:"Rennrad",gravel:"Gravel",tri:"Triathlonrad",mtb:"Mountainbike"}, BTYPES_DEF={...BTYPES};
 /* Namen der Radkategorien: im Admin-Tab änderbar, zentral gespeichert (settings/factory → btLabels) */
@@ -2310,7 +2310,7 @@ function armRelief(sh,elbow,wrist,h){   // Bizeps/Trizeps unter dem Ärmel, Unte
   return { upper:relLine([a(0.8,-0.012),a(0.9,-0.016),a(0.98,-0.012)],"var(--skin2)",0.006*h,0.37),
            fore:smooth([f(0.04,0.002),f(0.2,0.008),f(0.45,0.006),f(0.62,0.0),f(0.35,-0.004),f(0.12,-0.004)],"var(--skin2)",`opacity="0.44"`)
                 +relLine([f(0.06,0.003),f(0.28,0.009),f(0.55,0.002)],"var(--skin2)",0.0022*h,0.65)
-                +relLine([f(0.1,0.013),f(0.25,0.016),f(0.42,0.012)],"#fff",0.006*h,0.22) };
+                +relLine([f(0.08,0.013),f(0.28,0.0148),f(0.52,0.0118),f(0.75,0.0082),f(0.94,0.0058)],"#fff",0.006*h,0.22) };   // Glanz über den ganzen Unterarm
 }
 const SHOE_K=0.93;   // Schuh: Darstellungsgröße (Faktor), Maße und Berechnung unverändert
 function shoeSVG(L,B){
@@ -2382,7 +2382,7 @@ function legSVG(L,hip,B,id){
   return s;
 }
 const XTIP_IN=6;   // Aufliegerende: Abstand zur Faustkontur (Vorlagenpixel der Hand)
-const TRI_EDGE={handTop:[[380,8],[400,3],[420,2],[440,3],[460,3],[480,4],[500,5],[520,6],[540,7],[560,9],[575,11],[590,18],[602,28],[612,40],[622,54],[630,66]],rStep:7,band:3.2,hIn:9,hGap:18,topCut:1,fistM:[475.7,66.6],fistW:[495.2,61.2],faAng:13.73,bend:[412,208],pxmm:1.56,barDir:[280,93],back:45,blend:0.18,backB:150,backLift:7,botUp:2,padIn:90,padDrop:6,top:[[155,190],[185,188],[210,185],[240,175],[270,163],[300,152],[330,140],[350,128],[370,115],[390,107]],bot:[[165,280],[190,270],[220,258],[250,245],[280,235],[305,228],[330,221],[348,218]]};   // Vorgabe-Kontur (Pixel der Skizze), Bezug: Knick und Spitze des Aufliegers
+const TRI_EDGE={handTop:[[380,8],[400,3],[420,2],[440,3],[460,3],[480,4],[500,5],[520,6],[540,7],[560,9],[575,11],[590,18],[602,28],[612,40],[622,54],[630,66]],rStep:7,band:3.2,glossIn:7,hIn:9,hGap:18,topCut:1,fistM:[475.7,66.6],fistW:[495.2,61.2],faAng:13.73,bend:[412,208],pxmm:1.56,barDir:[280,93],back:45,blend:0.18,backB:150,backLift:7,botUp:2,padIn:90,padDrop:6,top:[[155,190],[185,188],[210,185],[240,175],[270,163],[300,152],[330,140],[350,128],[370,115],[390,107]],bot:[[165,280],[190,270],[220,258],[250,245],[280,235],[305,228],[330,221],[348,218]]};   // Vorgabe-Kontur (Pixel der Skizze), Bezug: Knick und Spitze des Aufliegers
 const TRIHAND={len:150,tilt:20,rot:20,tix:380,tiy:62,topBack:0.08,slope:-12,off:40,bw:0.8,edRot:-8,lift:0.001,heel:95,hix:330,hiy:330,wUp:8,fDown:5,topDown:7,hbx:200,hby:390,hbs:0};   // Triathlon-Hand: Abstand Handgelenk→Faustvorderseite (mm), Neigung, Drehung
 const UPPERARM_W=0.88, HANDWRIST_BACK=10;   // HANDWRIST_BACK: Handgelenk (und Unterarmende) in mm Richtung Ellbogen
 function armSVG(R,B,g){
@@ -2449,8 +2449,8 @@ function armSVG(R,B,g){
       else topSvg=`<path d="M${P(A0)} L${P(H1)} L${P(H2)} L${P(C0)} Z" fill="var(--skin)"/>`; s+=topSvg; }
     const hcid="hcl"+(armSVG.n=(armSVG.n||0)+1);
     /* Knick am Handgelenk: weiche Schattenfalte quer über das Gelenk (oben am stärksten), dahinter leichter Glanz auf dem Handrücken (Vorlagenpixel) */
-    const wristCrease=()=>{ const id=hcid+"w", W=WRIST_CREASE;
-      return `<g mask="url(#${hcid}vm)"><g transform="translate(${r1(Wm.x)} ${r1(Wm.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${scx.toFixed(5)} ${sc.toFixed(5)}) translate(${-HV.wr[0]} ${-HV.wr[1]})"><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${W.blur}"/></filter><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${W.a[0]}" y1="${W.a[1]}" x2="${W.b[0]}" y2="${W.b[1]}"><stop offset="0" stop-color="#5A2E18" stop-opacity="${W.op}"/><stop offset=".55" stop-color="#5A2E18" stop-opacity="${W.op*0.55}"/><stop offset="1" stop-color="#5A2E18" stop-opacity="0"/></linearGradient><path d="M${W.a} Q${W.c} ${W.b}" stroke="url(#${id}g)" stroke-width="${W.w}" fill="none" stroke-linecap="round" filter="url(#${id})"/><path d="M${W.a[0]+W.hl} ${W.a[1]+6} Q${W.c[0]+W.hl} ${W.c[1]} ${W.b[0]+W.hl} ${W.b[1]-30}" stroke="#fff" stroke-opacity=".22" stroke-width="${W.w*0.7}" fill="none" stroke-linecap="round" filter="url(#${id})"/></g></g>`; };
+    const wristCrease=()=>{ const id=hcid+"w", W=aeroH?{...WRIST_CREASE,op:WRIST_CREASE.op*0.45}:WRIST_CREASE;   // Triathlon: Handgelenkfalte schwächer
+      return `<g mask="url(#${hcid}vm)"><g transform="translate(${r1(Wm.x)} ${r1(Wm.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${scx.toFixed(5)} ${sc.toFixed(5)}) translate(${-HV.wr[0]} ${-HV.wr[1]})"><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${W.blur}"/></filter><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${W.a[0]}" y1="${W.a[1]}" x2="${W.b[0]}" y2="${W.b[1]}"><stop offset="0" stop-color="#5A2E18" stop-opacity="${W.op}"/><stop offset=".55" stop-color="#5A2E18" stop-opacity="${W.op*0.55}"/><stop offset="1" stop-color="#5A2E18" stop-opacity="0"/></linearGradient><path d="M${W.a} Q${W.c} ${W.b}" stroke="url(#${id}g)" stroke-width="${W.w}" fill="none" stroke-linecap="round" filter="url(#${id})"/></g></g>`; };
     /* Handrücken: Strukturen weicher (hautfarbener Schleier, Finger bleiben), weißer Glanz wie am Körper */
     const handBack=()=>{ const ca=Math.cos(ang), sa=Math.sin(ang), T=(ix,iy)=>{ const dx=(ix-HV.wr[0])*scx, dy=(iy-HV.wr[1])*sc; return {x:Wm.x+dx*ca-dy*sa, y:-(Wm.y+dx*sa+dy*ca)}; };
       const c=T(190,235), rr=125*sc, gid=hcid+"b";
@@ -2500,6 +2500,10 @@ function armSVG(R,B,g){
       { /* Hautstreifen innen entlang der Oberkante: deckt den dunklen Handrand, wo die gerundete Linie darüber liegt */
         const W_=TRI_EDGE.band, inn=topS.map((q,i)=>{ const a=topS[Math.max(0,i-1)], b=topS[Math.min(topS.length-1,i+1)], d=unit(sub(b,a)); return add(q,mul({x:d.y,y:-d.x},W_/2+0.35)); });
         aeroBand=`<path d="M${inn.map(P).join(" L")}" stroke="var(--skin)" stroke-width="${W_}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`; }
+      { /* Glanz über den ganzen Unterarm, parallel zur Oberkante (Ellbogen bis Handgelenk) */
+        const wp=(wristF.x-R.elbow.x)*fu.x+(wristF.y-R.elbow.y)*fu.y, gp=topS.filter(q=>{ const t=(q.x-R.elbow.x)*fu.x+(q.y-R.elbow.y)*fu.y; return t>wp*0.06&&t<wp*0.97; });
+        if(gp.length>3){ const gi=gp.map((q,i)=>{ const a=gp[Math.max(0,i-1)], b=gp[Math.min(gp.length-1,i+1)], d=unit(sub(b,a)); return add(q,mul({x:d.y,y:-d.x},TRI_EDGE.glossIn)); });
+          aeroBand+=`<path d="M${gi.map(P).join(" L")}" stroke="#fff" stroke-width="${r1(0.006*h)}" fill="none" stroke-linecap="round" opacity=".22"/>`; } }
       aeroLine=`<path d="M${topS.map(P).join(" L")}" stroke="#6B5A50" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M${[Bb,...bot].map(P).join(" L")}" stroke="#6B5A50" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;   // eigene Kontur (unabhängig vom Konturfilter, auch in Safari)
       aeroClip=[aeroClip,cid]; armSVG.aeroClipD=reg.map(P).join(" L"); }
     return CF((aeroH?(aeroClip?aeroClip[0]:""):waist[0])+`<g${aeroH?(aeroClip?` clip-path="url(#${aeroClip[1]})"`:""):` mask="url(#${waist[1]})"`}>`+s+`<linearGradient id="${hcid}g" gradientUnits="userSpaceOnUse" x1="${HANDADJ.cut}" y1="0" x2="${HANDADJ.cut+HANDADJ.fade}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="${hcid}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="800"><rect x="-100" y="-100" width="1000" height="800" fill="url(#${hcid}g)"/></mask><use href="#hv-h" class="hand" mask="url(#${hcid})" transform="translate(${r1(Wm.x)} ${r1(Wm.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${scx.toFixed(5)} ${sc.toFixed(5)}) translate(${-HV.wr[0]} ${-HV.wr[1]})"/>`+handBack()+wristCrease()+aeroBand+`</g>`+aeroLine); }   // Arm und Hand in einer Gruppe: gemeinsame dunkle Randschattierung wie am Bein, kein Absatz am Handgelenk   // Hand unter dem Unterarm: Handgelenkkante liegt verdeckt
@@ -2539,13 +2543,13 @@ function torsoSVG(R,B){
   const jer=fem
     ? smooth([qd(q(0.04,0.0592),3,0),qd(q(0.11,0.0675),1.5,0),q(0.25,0.0685),q(0.42,0.062),q(0.72,0.058),q(0.93,0.042),q(1.04,0.013),q(1.02,-0.024),q(0.92,-0.04),q(0.82,-0.064),q(0.69,-0.063),q(0.56,-0.043),qd(q(0.4,-0.032),-1,-2.5),qd(q(0.28,-0.022),-2,-5),qd(q(0.2,-0.002),-2,-5),qd(q(0.12,0.022),-0.5,-3),qd(q(0.06,0.044),2.5,-1)],"var(--jersey)")
     : smooth([q(0.05,0.052),q(0.13,0.064),q(0.25,0.067),q(0.42,0.068),q(0.72,0.065),q(0.93,0.049),q(1.05,0.016),q(1.03,-0.028),q(0.9,-0.05),q(0.72,-0.057),q(0.5,-0.046),q(0.33,-0.039),q(0.26,-0.035),q(0.19,-0.006),q(0.13,0.022),q(0.07,0.042)],"var(--jersey)");
-  s+=jer;
+  s+=jer; let jd="", cid="";
   { /* Bund am unteren Trikotrand wie am Ärmel, etwas heller */
-    const jd=(jer.match(/ d="([^"]+)"/)||[])[1]||"", cid="jb"+(torsoSVG.n=(torsoSVG.n||0)+1);
+    jd=(jer.match(/ d="([^"]+)"/)||[])[1]||""; cid="jb"+(torsoSVG.n=(torsoSVG.n||0)+1);
     const hp=(fem?[[0.31,-0.04,-1.5,-3.5],[0.26,-0.022,-2,-5],[0.19,-0.002,-2,-5],[0.11,0.022,-0.5,-3],[0.05,0.042,2.5,-1],[0.03,0.052,3,-0.5],[0.05,0.07,3,0]]:[[0.3,-0.045],[0.26,-0.031],[0.2,-0.006],[0.14,0.022],[0.08,0.044],[0.05,0.056],[0.07,0.072]]).map(([t,o,dx=0,dy=0])=>qd(q(t,o),dx,dy));
     s+=`<clipPath id="${cid}"><path d="${jd}"/></clipPath><path d="M${hp.map(P).join(" L")}" stroke="var(--jersey2)" stroke-width="${r1((fem?0.032:0.022)*h)}" fill="none" stroke-linejoin="round" opacity=".6" clip-path="url(#${cid})"/>`; }   // Saum vorn höher (nicht im Oberschenkel), hinten tiefer
   /* Körperstrukturen unter dem Trikot: Schulterblatt, Rückenstrecker, Latissimus, Brust, Bauchfalte */
-  const st=(pts,col,w,op)=>relLine(pts.map(([t,o])=>q(t,o)),col,w*h,op);
+  const st=(pts,col,w,op)=>`<g clip-path="url(#${cid})">`+relLine(pts.map(([t,o])=>q(t,o)),col,w*h,op)+`</g>`;   // Strukturen/Glanz nur innerhalb des Trikots
   s+=st([[0.6,0.044],[0.74,0.03],[0.88,0.042]],"#000",0.006,.14);
   s+=st([[0.6,0.056],[0.75,0.061],[0.9,0.05]],"#fff",0.009,.12);
   s+=st([[0.2,0.054],[0.35,0.062],[0.52,0.06]],"#fff",0.008,.1);
@@ -2572,7 +2576,7 @@ const HANDADJ={fwd:10,back:0.014,fx:82,fy:52,rot:40,scale:0.6615,dx:15,wh:92,int
 const FACEFIX={
   w:`<path d="M476 214 L494 211 L506 212 L514 215 L523 220 L531 226 L533 229 L524 229.5 L512 229 L503 228 L499 224 L490 222 L476 220Z" fill="var(--skin)"/><path d="M458 236 Q462 230 474 230.5 L490 231.5 L486 240 Q478 250 466 254 L462 250 Z" fill="#1c1d20"/><path d="M466 240 Q470 234 480 234 L484 235 Q480 243 471 249 Z" fill="#45484d"/><path d="M450 229 Q500 227.6 547 233.6" stroke="#1c1d20" stroke-width="9.5" fill="none" stroke-linecap="round"/><path d="M456 225.4 Q500 224 542 229.4" stroke="#5f636a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M522 348.6 Q505 349.6 492 347.6 Q488.5 346.6 486 341.5" stroke="#3A2214" stroke-width="2" fill="none" stroke-linecap="round"/>`,
   m:`<path d="M378 378.2 Q358 379.4 342 375.8 Q337.5 374.6 334.5 368.5" stroke="#3A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/>`};
-const HEADVEC_ON=true, HEADADJ={triUp:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:20};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
+const HEADVEC_ON=true, HEADADJ={triUp:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:20};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
 let HV_DEFS=null;
 /* Vektorkonturen der Vorlagen glätten: Pixeltreppen der Nachzeichnung entfernen (Douglas-Peucker) und Ecken leicht runden → Kopf so glatt wie der Körper */
 function hvSmooth(d,eps=0.5,rad=1.5){ if(/C/.test(d)) return d; try{   // Comic-Köpfe: bereits glatte Bézierkurven
@@ -2621,7 +2625,7 @@ function headSVG(R,B){
   const fem=isFem();
   let s="";
   if(HEADVEC_ON){ const k=fem?"w":"m", HV=HEADVEC[k], tl=rad(R.headTilt||0), qq=(x,y)=>add(c,rot({x:x*r,y:y*r},tl));
-    const bk=HEADADJ.back+(fem?HEADADJ.wBack:0), dY=HEADADJ.dropY+(fem?HEADADJ.wDrop:0)-(btype()==="tri"?HEADADJ.triUp:0), e=qq(-0.045-bk,0.03-HEADADJ.down), n=qq((fem?1.1:1.13)-bk,(fem?-0.21:-0.23)-HEADADJ.down), E={x:e.x,y:-e.y+dY}, N={x:n.x,y:-n.y+dY}, IE=HV.ear, IN=HV.nose;
+    const bk=HEADADJ.back+(fem?HEADADJ.wBack:0), dY=HEADADJ.dropY+(fem?HEADADJ.wDrop:0)-(btype()==="tri"?(fem?HEADADJ.triUpW:HEADADJ.triUp):0), e=qq(-0.045-bk,0.03-HEADADJ.down), n=qq((fem?1.1:1.13)-bk,(fem?-0.21:-0.23)-HEADADJ.down), dX=(btype()==="tri"&&fem)?-HEADADJ.triLeftW:0, E={x:e.x+dX,y:-e.y+dY}, N={x:n.x+dX,y:-n.y+dY}, IE=HV.ear, IN=HV.nose;
     const ang=Math.atan2(N.y-E.y,N.x-E.x)-Math.atan2(IN[1]-IE[1],IN[0]-IE[0])+rad(HEADADJ.rot), sc=Math.hypot(N.x-E.x,N.y-E.y)/Math.hypot(IN[0]-IE[0],IN[1]-IE[1])*HEADADJ.scale;
     const G=(u,v)=>{ const dx=IN[0]-IE[0], dy=IN[1]-IE[1]; return [IE[0]+u*dx+v*dy, IE[1]+u*dy-v*dx]; }, GP=pts=>pts.map(([u,v])=>G(u,v).map(x=>x.toFixed(1)).join(" ")), gl=(a,b,c,w,op)=>{ const [A,B2,C2]=GP([a,b,c]); return `<path d="M${A} Q${B2} ${C2}" stroke="#fff" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${op}"/>`; };
     const blob=(u,v,rx,ry,rot,op,id2)=>{ const [x,y]=G(u,v); return `<radialGradient id="${id2}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id2})"/>`; }, gid2="hg"+(headSVG.g=(headSVG.g||0)+1);
@@ -2835,7 +2839,7 @@ function riderFront(R,B,g){
       /* weicher Schatten des Kragens auf dem Hals: fließender Übergang Hals → Trikot */
       const SD=`<filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(0.012*h)}"/><feGaussianBlur stdDeviation="${r1(0.006*h)}"/></filter>`;
       kb+=SD+M("N",`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`)+M("S",`<g filter="url(#${id}s)">${sh(near,"#fff")}</g>`)
-        +`<g mask="url(#${id}N)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#3A2418" opacity=".1" mask="url(#${id}S)"/></g>`; } }
+        +`<g clip-path="url(#${id}h)"><g mask="url(#${id}N)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#3A2418" opacity=".1" mask="url(#${id}S)"/></g></g>`; } }   // Halsschatten nur am Hals, nicht über den Rücken
   if(!COMIC_ON) return CF(legSVG(R.near,R.hip,B,"ln")+(HEADVEC_ON?hd+ts:ts+hd))+as+kb;
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
   const asS=armSVG(R,B,g).split('<g filter="url(#comicF)">').join('<g filter="url(#comicSA)">');   // Arm: schwächerer weißer Randglanz (Schulterrückseite)
