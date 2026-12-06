@@ -1267,6 +1267,11 @@ function compsFrom(which){
     }
     const pos=validPos(U.pos[which])?U.pos[which]:(validPos(U.pos.ist)?U.pos.ist:null);
     if(pos){ c.setback=pos.sx; c.saddleH=Math.round(Math.hypot(pos.sx,pos.sy)*10)/10; }
+    else { /* nur ein Teil der Position eingetragen: Sattel X / Y trotzdem übernehmen */
+      const pw=U.pos[which]||{}, pi=U.pos.ist||{}, ok=v=>isFinite(v)&&v!==0, sx=ok(pw.sx)?pw.sx:ok(pi.sx)?pi.sx:NaN, sy=ok(pw.sy)?pw.sy:ok(pi.sy)?pi.sy:NaN;
+      if(isFinite(sx)&&isFinite(sy)){ c.setback=sx; c.saddleH=Math.round(Math.hypot(sx,sy)*10)/10; }
+      else if(isFinite(sx)){ const yy=Math.sqrt(Math.max(0,c.saddleH*c.saddleH-c.setback*c.setback)); c.setback=sx; if(isFinite(yy)&&yy>0) c.saddleH=Math.round(Math.hypot(sx,yy)*10)/10; }   // Sattelhöhe über Tretlager (Y) bleibt
+      else if(isFinite(sy)){ c.saddleH=Math.round(Math.hypot(c.setback,sy)*10)/10; } }
   }
   c.cleat=cleatStd();   // Cleatposition: Standard der Radart oder 72 %, nicht aus der Excel
   if(U) for(const k of CLEAT_KEYS){   // Cleats aus „Bike Set Up“: leere optimierte Werte übernehmen den Ist-Wert, 0 ist ein echter Wert
@@ -2125,7 +2130,7 @@ function bikeSVG(v,g,c){
       s+=`<polygon points="${P(Rb)} ${P(F0)} ${P(Fs)} ${P(bB)} ${P(bT)} ${P(Rt)}" fill="${Pt}" stroke="${Pt}" stroke-width="1.2" stroke-linejoin="round"/>`;   /* Vorbau und Klemmung in Teilefarbe */
       { const tu=unit(sub(bT,Rt)), n0={x:-tu.y,y:tu.x}, dn=n0.y<0?n0:mul(n0,-1); s+=frameGloss([[add(Rt,mul(dn,9)),add(bT,mul(dn,9)),18]]); }   // Glanz am Triathlon-Vorbau
  }
-    const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>42);   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
+    const tall=!triS&&(c.barTop&&g.armC||c.stemHeight>60);   // normale Klemmhöhen (30–60 mm, auch integrierte Cockpits wie Baldiso 45 mm): flache Klemmung ohne Säule darüber   // hohe Klemmung (z. B. integriertes Cockpit): Säule + schlanker Arm statt großem Keil
     if(triS){}
     else if(tall){ /* hohe Klemmung als Säule am Gabelschaft; Arm aus der Mitte (Hover Bar: oben) mit normaler Vorbaustärke */
       const w={x:g.u.y,y:-g.u.x}, top=add(spTop,mul(g.u,c.stemHeight)), b1=add(spTop,mul(w,CW)), b2=add(spTop,mul(w,-CW));
