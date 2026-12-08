@@ -23,6 +23,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
 [hidden]:not([hidden=until-found i]){display:none!important}   /* wie in der Claude-Ansicht: hidden blendet immer aus */
+.infoBtn.infoL{margin:0 6px 0 0}   /* Info-Symbol links vor dem Wert */
 :root{
   --paper:#EAF1F5; --panel:#F7FAFC; --ink:#18222B; --muted:#5B6873; --rule:#CBD8E0;   /* Hausfarben wimove/Wildrad */
   --dim:#A8325F; --parts:#2A3138; --rubber:#2B2F33; --spoke:#8B969D; --ghost:#6E7C86;
@@ -2635,6 +2636,11 @@ function hvSmooth(d,eps=0.5,rad=1.5){ if(/C/.test(d)) return d; try{   // Comic-
     out.push(s+"Z"); }
   return out.join("");
 }catch(e){ return d; } }
+/* Glanzmasken ohne Filter: Kopie des Kopfes mit festen Graustufen (Safari rendert gefilterte Masken nur grob → Kopf wirkte verpixelt) */
+function hvMaskG(k,v){ const hx=c=>{ c=String(c||""); if(/^#[0-9a-f]{3}$/i.test(c)) c="#"+[...c.slice(1)].map(x=>x+x).join(""); return /^#[0-9a-f]{6}$/i.test(c)?parseInt(c.slice(5,7),16)/255:0; };
+  const g=x=>{ const t=Math.max(0,Math.min(1,12*x-10.2)), h=Math.round(t*255).toString(16).padStart(2,"0"); return "#"+h+h+h; };   // wie zuvor der Farbfilter: nur sehr helle Flächen (Helmweiß)
+  const pa=(d,f,ex)=>`<path d="${d}" fill="${f}" fill-rule="evenodd"${ex||""}/>`;
+  return `<g id="hv-${k}-mA">${v.L.map(L=>pa(L[1],"#fff")).join("")}</g><g id="hv-${k}-mH">${v.L.map(L=>pa(L[1],g(hx(L[0])))+(L[3]?pa(L[1],g(hx(L[3])),` clip-path="url(#hv${k}c)"`):"")).join("")}</g>`; }
 function hvDefs(svg){ if(!HEADVEC_ON||!svg) return; try{
   if(!HV_DEFS){ const t=document.createElementNS("http://www.w3.org/2000/svg","svg");
     { const P_=(v,[c,d,sk])=>`<path d="${d}" fill="${c}"${sk?` class="${sk===2?"hvh":"hvs"}" data-o="${c}"`:""} fill-rule="evenodd"${(v.gapW&&c==="#140A06")?` stroke="#140A06" stroke-width="${v.gapW}" stroke-linejoin="round"`:""}/>`;
@@ -2644,7 +2650,7 @@ function hvDefs(svg){ if(!HEADVEC_ON||!svg) return; try{
       const all=v.L.map(([c,d])=>`<path d="${d}" fill="#fff" fill-rule="evenodd"/>`).join("");
       return `<filter id="hv${k}e" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="erode" radius="${v.edgeIn||5}"/></filter><mask id="hv${k}m" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2000"><g filter="url(#hv${k}e)">${all}</g></mask>`
         +v.L.map(L=>L[0]==="#140A06"?`<g mask="url(#hv${k}m)">${P_(v,L)}</g>`:P_(v,L)).join(""); };
-    t.innerHTML=`<defs id="hvDefs">${Object.entries(HEADVEC).map(([k,v])=>[k,{...v,L:v.L.map(L=>{const c=[...L]; c[1]=hvSmooth(L[1]); return c;})}]).map(([k,v])=>`<g id="hv-${k}">${grp(k,v)}</g>`).join("")}<image id="mtbHandImg" href="data:image/webp;base64,${MTBHAND.img}" width="${MTBHAND.w}" height="${MTBHAND.h}"/></defs>`; } HV_DEFS=t.firstChild; }
+    t.innerHTML=`<defs id="hvDefs">${Object.entries(HEADVEC).map(([k,v])=>[k,{...v,L:v.L.map(L=>{const c=[...L]; c[1]=hvSmooth(L[1]); return c;})}]).map(([k,v])=>`<g id="hv-${k}">${grp(k,v)}</g>`+(v.gapW?"":hvMaskG(k,v))).join("")}<image id="mtbHandImg" href="data:image/webp;base64,${MTBHAND.img}" width="${MTBHAND.w}" height="${MTBHAND.h}"/></defs>`; } HV_DEFS=t.firstChild; }
   if(HV_DEFS.parentNode!==svg) svg.insertBefore(HV_DEFS,svg.firstChild); hvSkin(svg); }catch(e){} }
 /* Hautfarbe des Kopfes: Hautflächen (Gesicht, Ohr, Hals) werden im Verhältnis eingestellte Hautfarbe : Hauptton der Vorlage umgefärbt – Schattierungen bleiben erhalten */
 let HV_SKIN="";
@@ -2655,7 +2661,8 @@ function hvSkin(svg){ if(!HV_DEFS) return; const hx=c=>{ c=(c||"").trim(); if(/^
   for(const [k,v] of Object.entries(HEADVEC)){ const R0=hx(((part===1&&v.refIdx!=null)?v.L[v.refIdx]:v.L.find(l=>l[2]===part)||[])[0]); if(!R0) continue; const f=T.map((x,i)=>x/R0[i]);   // Hauptton der Vorlage → eingestellte Haut- bzw. Haarfarbe
     HV_DEFS.querySelectorAll(`#hv-${k} .${cls}`).forEach(el=>{ const o=hx(el.getAttribute("data-o")); if(!o) return;
       el.setAttribute("fill","#"+o.map((x,i)=>Math.max(0,Math.min(255,Math.round(x*f[i]))).toString(16).padStart(2,"0")).join("")); }); } } }
-function headSVG(R,B){
+let HEADCRISP="";
+function headSVG(R,B){ HEADCRISP="";
   const h=B.height, r=R.hr, c=R.head, tl=rad(R.headTilt||0), q=(x,y)=>add(c,rot({x:x*r,y:y*r},tl));
   const top=R.chest||R.sh, nb=add(top,mul(unit(sub(c,top)),0.01*h));
   const fem=isFem();
@@ -2667,7 +2674,10 @@ function headSVG(R,B){
     const blob=(u,v,rx,ry,rot,op,id2)=>{ const [x,y]=G(u,v); return `<radialGradient id="${id2}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id2})"/>`; }, gid2="hg"+(headSVG.g=(headSVG.g||0)+1);
     /* Glanz wie am Körper: Helm – breiter weicher Streifen und feine Glanzlinie über der Kuppe, Lichtpunkt vorn; Gesicht – weiche Lichtflecken auf Stirn, Wangenknochen und Hals statt Linien */
     const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.5,gid2+"o")+blob(0.07,0.02,9,6,-30,.3,gid2+"p")+blob(0.1,-0.7,40,22,-60,.2,gid2+"c");   // Glanz wie am Körper: nur Helmkuppe
-    return `<g filter="url(#comicK)"><g id="kopf" class="kopf" data-layer="kopf" transform="translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})"><use href="#hv-${k}"/>${FACEFIX[k]||""}<filter id="${gid2}w"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><g filter="url(#${gid2}w)"><use href="#hv-${k}"/></g></mask><g mask="url(#${gid2}k)">${gloss}</g><filter id="${gid2}hw" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 12 0 -10.2  0 0 12 0 -10.2  0 0 12 0 -10.2  0 0 0 1 0"/></filter><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><g filter="url(#${gid2}hw)"><use href="#hv-${k}"/></g></mask><g mask="url(#${gid2}hm)">${glossH}</g></g></g>`; }   // Helmglanz nur auf den weißen Helmflächen   // Glanz nur innerhalb von Kopf und Helm   // Comic-Stil: flächige Farben, Kontur über den Filter
+    const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`<use href="#hv-${k}"/>${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
+    { /* scharfe Kopie des Kopfes ohne Filter darüber (Safari rechnet gefilterte Ebenen grob → feine Details wie Riemen, Brille, Ohr wirkten verpixelt); unten am Hals abgeschnitten, damit sie nicht über das Trikot reicht */
+      HEADCRISP=`<g transform="${TR}">${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`; }
+    return `<g filter="url(#comicK)"><g id="kopf" class="kopf" data-layer="kopf" transform="${TR}">${INNER}</g></g>`; }   // Helmglanz nur auf den weißen Helmflächen   // Glanz nur innerhalb von Kopf und Helm   // Comic-Stil: flächige Farben, Kontur über den Filter
   /* Tiefe: Haare oben heller, unten dunkler (Verlauf über jede Haarfläche); Gesicht vorn-oben im Licht, hinten-unten im Schatten */
   const hid="hd"+(headSVG.m=(headSVG.m||0)+1), ht=q(0.1,0.8), hb=q(-0.5,-1.05), ft=q(1.0,0.5), fbk=q(-0.45,-0.75);
   s+=`<linearGradient id="${hid}" gradientUnits="userSpaceOnUse" x1="${r1(ht.x)}" y1="${r1(-ht.y)}" x2="${r1(hb.x)}" y2="${r1(-hb.y)}"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>`;
@@ -2850,11 +2860,11 @@ function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 function riderFront(R,B,g){
   R=aeroLift(R,g);
-  let hd=headSVG(R,B);
+  let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="";
   if(HEADVEC_ON){ /* Hals endet am Oberkörper: Halsteil vor der Brust unterhalb des Kragens ausblenden (keine freie Spitze vor dem Trikot) */
     const top=R.chest||R.sh, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip)), h=B.height, Q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h)), cid="nkc"+(riderFront.n=(riderFront.n||0)+1);
     const pts=[Q(0.94,-1.5),Q(4,-1.5),Q(4,1.5),Q(-3,1.5),Q(-3,-0.04),Q(0.94,-0.04)];
-    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${hd}</g>`; }
+    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   let kb="";
   const [sfm,sfa,sfs]=shFrontMask(R,B);   // Schultervorderseite (vor dem Kragenbund berechnet)
@@ -2866,6 +2876,7 @@ function riderFront(R,B,g){
       const DL=`<filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(NECKBAND.w*h)}"/></filter>`;
       const V=`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`, dilV=`<g filter="url(#${id}d)">${V}</g>`;
       const M=(n,c)=>`<mask id="${id}${n}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000">${c}</mask>`;
+      hdCm=M("X",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${sh(near,"#000")}`); hdCr=`<g mask="url(#${id}X)">${hdCr}</g>`;   // scharfe Kopfkopie mit Kinn und Hals, aber nicht über dem Trikot
       kb=WH+BK+DL+M("v",dilV)+M("B",dilV+`<g filter="url(#${id}b)">${hd}</g><g mask="url(#${id}v)">${sh(near,"#fff")}</g>`)+M("A",sh(near.concat(far),"#fff"))
       { const C=R.chest||R.sh, cu=unit(sub(R.head,C)); let nb={x:-cu.y,y:cu.x}; if(nb.x>0) nb=mul(nb,-1);   // nb: zum Rücken
         const o=add(C,mul(nb,NECKBAND.back*h)), far_=5000, pts=[add(o,mul(cu,far_)),add(o,mul(cu,-far_)),add(add(o,mul(cu,-far_)),mul(nb,-far_)),add(add(o,mul(cu,far_)),mul(nb,-far_))];
@@ -2879,7 +2890,7 @@ function riderFront(R,B,g){
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
   const asS=armSVG(R,B,g).split('<g filter="url(#comicF)">').join('<g filter="url(#comicSA)">');   // Arm: schwächerer weißer Randglanz (Schulterrückseite)
   /* Schultervorderseite unter dem Kinn: Kontur leicht nach innen gewölbt („(“-Form) statt nach vorn ausgebeult */
-  return `${sfm}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${kb}</g>`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
+  return `${sfm}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?hdCm+hdCr+kb:""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
 }
 function arcBetween(c,a,b,r,text,col="var(--dim)"){
   const a1=degs(Math.atan2(a.y-c.y,a.x-c.x)), a2=degs(Math.atan2(b.y-c.y,b.x-c.x));
@@ -5595,6 +5606,12 @@ function renderSetup(){
       setTimeout(renderSetup,0);
       /* Änderungen im Bike Set Up sofort in Bauteile, Sattelposition und Rad übernehmen */
       loadComps(path[1]=="opt"?"opt":"ist");
+      /* Griffposition X/Y eingetragen: Griff in der Darstellung genau dorthin stellen (über Vorbaulänge und Spacer) und diese Werte ins Set-up übernehmen */
+      if(path[0]==="pos"&&(path[2]==="gx"||path[2]==="gy")){ const w=path[1], p=ensureSetup().pos[w]||{}, ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
+        if(ok(p.gx)&&ok(p.gy)&&setGripFn&&vals&&vals.stack){ setGripFn(p.gx,p.gy);
+          if(S.compBase){ S.compBase.stemLen=S.comp.stemLen; S.compBase.spacer=S.comp.spacer; S.compBase.padReach=S.comp.padReach; S.compBase.padStack=S.comp.padStack; }
+          if(S.bar!=="aero"){ for(const k of ["stemLen","spacer"]) if(!suLinked(w,k)&&isFinite(S.comp[k])) suSet(["c",w,k],S.comp[k]); }
+          syncComp(); render(); save(); setTimeout(renderSetup,0); } }
       $("suNote").textContent="Geändert. Mit „Ist-Zustand laden“ bzw. „Optimierte Position laden“ wird das Set-up ins Modell übernommen.";
     };
   });
