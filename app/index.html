@@ -7559,7 +7559,7 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
 </script>
 <style>
 .selSheet{position:fixed;inset:0;z-index:10000;background:rgba(24,34,43,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
-.selSheet .box{background:var(--panel,#F7FAFC);color:var(--ink,#18222B);width:100%;max-width:560px;max-height:min(70vh,520px);border-radius:0 0 14px 14px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.selSheet .box{background:var(--panel,#F7FAFC);color:var(--ink,#18222B);width:100%;max-width:560px;max-height:min(100%,520px);border-radius:0 0 14px 14px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 .selSheet .hd{display:flex;gap:8px;align-items:center;padding:12px 12px 8px}
 .selSheet input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--rule,#CBD8E0);border-radius:10px;background:var(--field,#fff);color:inherit}
 .selSheet .x{font-size:15px;border:0;background:none;color:var(--dim,#A8325F);padding:8px 4px;font-weight:600}
@@ -7584,7 +7584,10 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
     wrap.innerHTML='<div class="box" role="dialog" aria-modal="true"><div class="hd"><input type="search" placeholder="Suchen …" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="x">Schließen</button></div><ul></ul></div>';
     const inp=wrap.querySelector("input"), ul=wrap.querySelector("ul");
     const items=[]; for(const el of sel.children){ if(el.tagName==="OPTGROUP"){ items.push({g:el.label}); for(const o of el.children) items.push({o}); } else if(el.tagName==="OPTION") items.push({o:el}); }
-    const close=()=>{ wrap.remove(); document.removeEventListener("keydown",esc,true); };
+    /* sichtbaren Bereich folgen: auf dem iPhone schiebt die Tastatur die Seite, eine feste Liste oben verschwände unter der Adressleiste */
+    const vv=window.visualViewport, fit=()=>{ if(!vv) return; wrap.style.top=vv.offsetTop+"px"; wrap.style.left=vv.offsetLeft+"px"; wrap.style.width=vv.width+"px"; wrap.style.height=vv.height+"px"; wrap.style.right="auto"; wrap.style.bottom="auto"; };
+    if(vv){ vv.addEventListener("resize",fit); vv.addEventListener("scroll",fit); }
+    const close=()=>{ wrap.remove(); document.removeEventListener("keydown",esc,true); if(vv){ vv.removeEventListener("resize",fit); vv.removeEventListener("scroll",fit); } };
     const esc=e=>{ if(e.key==="Escape"){ e.preventDefault(); close(); } };
     function draw(){
       const q=norm(inp.value).split(/\s+/).filter(Boolean); ul.textContent=""; let n=0, pend=null;
@@ -7604,7 +7607,7 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
     wrap.querySelector(".x").addEventListener("click",close);
     wrap.addEventListener("click",e=>{ if(e.target===wrap) close(); });
     document.addEventListener("keydown",esc,true);
-    draw(); document.body.appendChild(wrap); inp.focus();
+    draw(); fit(); document.body.appendChild(wrap); try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); } fit(); setTimeout(fit,300);
     const on=ul.querySelector("li.on"); if(on) on.scrollIntoView({block:"center"});
   }
   let t0=null;
