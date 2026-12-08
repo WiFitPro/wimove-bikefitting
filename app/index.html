@@ -7576,7 +7576,8 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
   let coarse=false; try{ coarse=matchMedia("(pointer:coarse)").matches; }catch(e){}
   if(!coarse) return;
   const MIN=8, norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss");
-  const want=s=>s&&!s.disabled&&!s.multiple&&s.options.length>=MIN&&!s.hasAttribute("data-nosearch");
+  const numOnly=s=>s.getAttribute("data-t")==="num"||[...s.options].every(o=>{ const t=o.textContent.trim(); return !t||/^[–—-]$/.test(t)||/…|\.\.\.|manuell|eigene/i.test(t)||/^[+\-−±]?\s*\d+([.,]\d+)?\s*(mm|cm|°|%|")?$/.test(t); });   // reine Zahlenlisten (Kurbel-, Vorbaulänge …): normale Auswahl
+  const want=s=>s&&!s.disabled&&!s.multiple&&s.options.length>=MIN&&!s.hasAttribute("data-nosearch")&&!numOnly(s);
   function open(sel){
     if(document.querySelector(".selSheet")) return;
     const wrap=document.createElement("div"); wrap.className="selSheet";
