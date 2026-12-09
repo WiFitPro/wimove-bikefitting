@@ -856,7 +856,7 @@ const COMP = [
   {key:"padGap", label:"Abstand der Armschalen", info:"gemessen zwischen den Innenkanten der Armschalen; Vorschlag nach Schulterbreite und Fahrstil", g:"Cockpit", min:0,max:300,step:5,def:150, bars:["aero"]},
   {key:"crank", label:"Kurbellänge", g:"Antrieb", min:150,max:180,step:2.5,def:172.5},
   {key:"pedalStack", label:"Pedal-Stackhöhe", g:"Antrieb", min:5,max:25,step:0.1,def:16},
-  {key:"sole", label:"Sohlendicke", g:"Antrieb", min:4,max:25,step:1,def:11},
+  {key:"sole", label:"Sohlendicke", g:"Antrieb", min:4,max:25,step:1,def:12},
   {key:"cleat", label:"Cleatposition (% Fußlänge ab Ferse)", g:"Antrieb", unit:"%", min:45,max:80,step:1,def:72}
 ];
 const PERS = [
@@ -1254,7 +1254,7 @@ function buildFit(d){
 /* Bauteilwerte aus „Bike Set Up“ (Optimierte Spalte fällt auf Ist zurück, wenn leer) */
 /* In der optimierten Spalte bedeutet 0 „wie Ist“ (Excel-Konvention) – außer bei Maßen, für die 0 ein echter Wert ist */
 const ZERO_OK=new Set(["leverAngle","spacer","stemAngle","barRise","padReach","extAngle"]);
-const optSame=(k,v)=>(v===0||v==="0")&&!ZERO_OK.has(k)&&!(typeof SU_ARR!=="undefined"&&SU_ARR[k]&&SU_ARR[k][0].includes(0))&&!["headsetCap","stemHeight","cleat"].includes(k);   /* 0 ist ein echter Wert, wo die Auswahlliste 0 enthält (z. B. je Grad, Spacer, Grundhöhe) */
+const optSame=(k,v)=>(v===0||v==="0")&&!ZERO_OK.has(k)&&!/^x_/.test(k)&&!(typeof SU_ARR!=="undefined"&&SU_ARR[k]&&SU_ARR[k][0].includes(0))&&!["headsetCap","stemHeight","cleat"].includes(k);   /* 0 ist ein echter Wert, wo die Auswahlliste 0 enthält (z. B. je Grad, Spacer, Grundhöhe) */
 function compsFrom(which){
   const c=typeCompDef(Object.fromEntries(COMP.filter(p=>!p.virt).map(p=>[p.key,p.def]))), names={};
   const U=FIT.setup;
@@ -1287,6 +1287,9 @@ function compsFrom(which){
   const lev=f(L.levers,names.leverName); if(lev){ sel.lever=lev.name; c.leverReach=lev.reach; }
   const ped=f(L.pedals,names.pedalName); if(ped){ sel.pedal=ped.name; c.pedalStack=ped.stack; }
   const sh=f(L.shoes,names.shoeName); if(sh){ sel.shoe=sh.name; c.sole=sh.sole; }
+  else { /* kein Schuh im Set-up: Standardschuh der Radart (Admin) samt Sohlendicke, sofern keine eigene Sohlendicke eingetragen ist */
+    const sv=x=>{ const v=x&&x.sole; return v!==""&&v!=null&&isFinite(+v)&&+v>0; };
+    if(!(U&&(sv(which==="opt"?U.co:U.ci)||(which==="opt"&&sv(U.ci))))) try{ const n=SHOE_DEF[btype()]; if(f(L.shoes||[],n)) sel.shoe=n; c.sole=shoeSoleDef(); }catch(e){} }
   return {c,sel};
 }
 function personFrom(){
@@ -5606,13 +5609,24 @@ function renderSetup(){
       setTimeout(renderSetup,0);
       /* Änderungen im Bike Set Up sofort in Bauteile, Sattelposition und Rad übernehmen */
       loadComps(path[1]=="opt"?"opt":"ist");
-      /* Griffposition X/Y eingetragen: Griff in der Darstellung genau dorthin stellen (über Vorbaulänge und Spacer) und diese Werte ins Set-up übernehmen */
-      if(path[0]==="pos"&&(path[2]==="gx"||path[2]==="gy")){ const w=path[1], p=ensureSetup().pos[w]||{}, ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
-        if(ok(p.gx)&&ok(p.gy)&&setGripFn&&vals&&vals.stack){ setGripFn(p.gx,p.gy);
-          if(S.compBase){ S.compBase.stemLen=S.comp.stemLen; S.compBase.spacer=S.comp.spacer; S.compBase.padReach=S.comp.padReach; S.compBase.padStack=S.comp.padStack; }
-          if(S.bar!=="aero"){ for(const k of ["stemLen","spacer"]) if(!suLinked(w,k)&&isFinite(S.comp[k])) suSet(["c",w,k],S.comp[k]); }
-          syncComp(); render(); save(); setTimeout(renderSetup,0); } }
-      $("suNote").textContent="Geändert. Mit „Ist-Zustand laden“ bzw. „Optimierte Position laden“ wird das Set-up ins Modell übernommen.";
+      /* Griffposition X/Y eingetragen: sind Vorbaulänge/Spacer im Set-up leer, Griff dorthin stellen und die Werte eintragen;
+         sind Bauteile eingetragen, bleiben sie unverändert – dann nur Hinweis, welche Vorbaulänge und Spacer die Griffposition bräuchte */
+      let gripHint="";
+      if(path[0]==="pos"&&(path[2]==="gx"||path[2]==="gy")){ const w=path[1], U=ensureSetup(), p=U.pos[w]||{}, ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
+        if(ok(p.gx)&&ok(p.gy)&&setGripFn&&vals&&vals.stack){
+          const has=k=>{ const f=x=>{ const v=x&&x[k]; return v!==""&&v!=null&&!(typeof v==="number"&&!isFinite(v)); }; return suLinked(w,k)||f(w==="opt"?U.co:U.ci)||(w==="opt"&&f(U.ci)); };
+          if(S.bar!=="aero"&&(has("stemLen")||has("spacer"))){
+            const keep=S.comp, gn=document.getElementById("gripNote"), gh=gn&&gn.hidden, gi=gn&&gn.innerHTML;
+            S.comp={...keep}; try{ setGripFn(p.gx,p.gy); } catch(e){} const need=S.comp; S.comp=keep; if(gn){ gn.hidden=gh; gn.innerHTML=gi; }
+            const f1=v=>(Math.round(v*10)/10).toLocaleString("de-DE"), dif=[];
+            if(isFinite(need.stemLen)&&Math.abs(need.stemLen-keep.stemLen)>=1) dif.push(`Vorbau ${f1(need.stemLen)} mm (ausgewählt ${f1(keep.stemLen)} mm)`);
+            if(isFinite(need.spacer)&&Math.abs(need.spacer-keep.spacer)>=1) dif.push(`Spacer ${f1(need.spacer)} mm (ausgewählt ${f1(keep.spacer)} mm)`);
+            if(dif.length) gripHint=` Hinweis: Für Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)} wären ${dif.join(" und ")} nötig – die Auswahl im Set-up weicht davon ab und bleibt unverändert.`;
+          } else { setGripFn(p.gx,p.gy);
+            if(S.compBase){ S.compBase.stemLen=S.comp.stemLen; S.compBase.spacer=S.comp.spacer; S.compBase.padReach=S.comp.padReach; S.compBase.padStack=S.comp.padStack; }
+            if(S.bar!=="aero"){ for(const k of ["stemLen","spacer"]) if(!suLinked(w,k)&&isFinite(S.comp[k])) suSet(["c",w,k],S.comp[k]); }
+            syncComp(); render(); save(); setTimeout(renderSetup,0); } } }
+      $("suNote").textContent="Geändert. Mit „Ist-Zustand laden“ bzw. „Optimierte Position laden“ wird das Set-up ins Modell übernommen."+gripHint;
     };
   });
 }
