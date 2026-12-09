@@ -2333,15 +2333,15 @@ const SHOE_K=0.93;   // Schuh: Darstellungsgröße (Faktor), Maße und Berechnun
 function shoeSVG(L,B){
   const h=B.height, F=B.foot, q=(x,y)=>add(add(L.heel,mul(L.f,x)),mul(L.up,y));
   /* Rennradschuh: runde Fersenkappe, gewölbte Zehenbox, Spann steigt zum Knöchel, leicht aufgebogene Sohle */
-  const A=B.ankleH, yl=x=>(A*1.06-5)+(x+2)/(F*0.36+2)*(A*0.9-(A*1.06-5));   // gerade Oberkante von der Fersenkappe zum Spann (keine Mulde am Einstieg)
-  let s=smooth([q(-2,2),q(F*0.35,-1),q(F*0.74,0),q(F+5,3),q(F+13,10),q(F+16,25),q(F+4,40),q(F-12,48),q(F*0.8,57),q(F*0.64,65.5),q(F*0.53,A*0.82),q(F*0.45,A*0.9),q(F*0.36,A*0.9),q(F*0.22,yl(F*0.22)+0.6),q(F*0.06,yl(F*0.06)+0.6),q(-2,A*1.06-5),q(-10,A*1.03-5),q(-14,61),q(-18,32),q(-14,10)],"var(--shoe)",`stroke="var(--shoeline)" stroke-width="3" stroke-linejoin="round"`);
+  const A=B.ankleH;
+  let s=smooth([q(-2,2),q(F*0.35,-1),q(F*0.74,0),q(F+5,3),q(F+13,10),q(F+16,25),q(F+4,40),q(F-12,48),q(F*0.8,57),q(F*0.64,57+(A*0.9-57)*0.4857+1),q(F*0.53,57+(A*0.9-57)*0.7714+1),q(F*0.45,A*0.9),q(F*0.36,A*0.9),q(F*0.22,A*0.84),q(F*0.06,A*0.88),q(-2,A*1.06-5),q(-10,A*1.03-5),q(-14,61),q(-18,32),q(-14,10)],"var(--shoe)",`stroke="var(--shoeline)" stroke-width="3" stroke-linejoin="round"`);
   /* Rennradschuh nach Vorlage, eigene Gestaltung ohne Schriftzüge/Logos: Fersenschale, Innenfutter am Einstieg, zwei Drehverschlüsse mit Seilführung,
      Lochmuster im Vorfuß, dunkle Carbonsohle mit Fersenpad, Glanz */
   const SL="var(--shoeline)";
   s+=smooth([q(-17,30),q(-12,52),q(-2,56),q(F*0.1,52),q(F*0.17,40),q(F*0.21,22),q(F*0.2,8),q(-12,7)],"#000",`opacity=".07"`);   // Fersenschale
   s+=`<path d="M${P(q(-9,55))} Q${P(q(F*0.12,53))} ${P(q(F*0.18,38))} Q${P(q(F*0.22,22))} ${P(q(F*0.2,7))}" stroke="${SL}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;   // Kante der Fersenschale
   s+=`<path d="M${P(q(-15,34))} Q${P(q(-12,50))} ${P(q(-3,54))}" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>`;   // Glanz Ferse
-  s+=`<path d="M${P(q(F*0.07,yl(F*0.07)-3))} Q${P(q(F*0.2,yl(F*0.2)-4))} ${P(q(F*0.31,yl(F*0.31)-2.5))} Q${P(q(F*0.37,A*0.87))} ${P(q(F*0.41,A*0.88))} L${P(q(F*0.42,A*0.89))} Q${P(q(F*0.33,yl(F*0.33)-.5))} ${P(q(F*0.22,yl(F*0.22)-.8))} L${P(q(F*0.07,yl(F*0.07)-1))} Z" fill="#DDE2E6"/>`;   // Innenfutter am Einstieg
+  s+=`<path d="M${P(q(F*0.07,A*0.86))} Q${P(q(F*0.2,A*0.81))} ${P(q(F*0.31,A*0.85))} Q${P(q(F*0.37,A*0.87))} ${P(q(F*0.41,A*0.88))} L${P(q(F*0.42,A*0.89))} Q${P(q(F*0.33,A*0.87))} ${P(q(F*0.22,A*0.83))} L${P(q(F*0.07,A*0.87))} Z" fill="#DDE2E6"/>`;   // Innenfutter am Einstieg
   s+=`<path d="M${P(q(F*0.43,A*0.79))} Q${P(q(F*0.6,A*0.69))} ${P(q(F*0.82,53))} Q${P(q(F*0.95,47))} ${P(q(F+4,40))}" stroke="${SL}" stroke-width="1.6" fill="none" opacity=".55"/>`;   // Zungenkante
   /* Lochmuster im Vorfuß (runde Löcher, versetzte Reihen) */
   { const top=x=>x<F*0.62?72:x<F*0.8?72-(x-F*0.62)/(F*0.18)*10:x<F-12?62-(x-F*0.8)/(F*0.2-12)*12:50-(x-F+12)/16*10;
