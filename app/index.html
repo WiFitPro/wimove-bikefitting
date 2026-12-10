@@ -2871,10 +2871,13 @@ function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   if(kk<=0.02) return ["","",""];
   const sc=p=>add(P0,mul(sub(p,P0),kk));
   const Js=sc(J), rJ=Math.min(45*k,0.6*len(sub(Js,P0))), Ja=add(Js,mul(td,rJ)), Jb=add(Js,mul(unit(sub(sc(C1),Js)),rJ));   /* Vorderkante der Schulter unter dem Kinn gerundet statt spitz */
-  const d=`M${P(sc(J3))} L${P(Ja)} Q${P(Js)} ${P(Jb)} C${P(sc(C1))} ${P(sc(C2))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`;
+  /* Kopf tief/nah an der Schulter (J kaum über der Arm-Vorderkante oder Kante zum Kopf gedreht): ein durchgehender Bogen von der Arm-Vorderkante zum Hals statt Knick */
+  const flat=td!==td0||len(sub(J,P0))<70*k, J3s=sc(J3), L3=len(sub(J3s,P0));
+  const d=flat?`M${P(J3s)} C${P(sub(J3s,mul(td,L3*0.45)))} ${P(sub(P0,mul(u,L3*0.5)))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`
+    :`M${P(sc(J3))} L${P(Ja)} Q${P(Js)} ${P(Jb)} C${P(sc(C1))} ${P(sc(C2))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`;
 if(SFX==="off") return ["","",""];
   if(SFX==="clip"){ /* Schulterkappe (Kreis um das Schultergelenk) bleibt immer erhalten: bei gestrecktem Arm schnitt die Einbuchtung sonst eine Kante in die Schulter */
-    const [J_,C1_,C2_]=[sc(J),sc(C1),sc(C2)], sp=[sc(J3),J_]; for(let i=1;i<=16;i++){ const t=i/16, a=(1-t)**3, b=3*(1-t)**2*t, c=3*(1-t)*t*t, e=t**3; sp.push({x:a*J_.x+b*C1_.x+c*C2_.x+e*P0.x,y:a*J_.y+b*C1_.y+c*C2_.y+e*P0.y}); } sp.push(sc(P2),sc(Far));
+    const [J_,C1_,C2_]=flat?[J3s,sub(J3s,mul(td,L3*0.45)),sub(P0,mul(u,L3*0.5))]:[sc(J),sc(C1),sc(C2)], sp=[sc(J3),J_]; for(let i=1;i<=16;i++){ const t=i/16, a=(1-t)**3, b=3*(1-t)**2*t, c=3*(1-t)*t*t, e=t**3; sp.push({x:a*J_.x+b*C1_.x+c*C2_.x+e*P0.x,y:a*J_.y+b*C1_.y+c*C2_.y+e*P0.y}); } sp.push(sc(P2),sc(Far));
     let A=0; for(let i=0;i<sp.length;i++){ const p=sp[i], q=sp[(i+1)%sp.length]; A+=p.x*(-q.y)-q.x*(-p.y); }   // Umlaufsinn in Bildkoordinaten
     const pos=A<0, rc=ra*1.02, S0=R.sh, rect=pos?"M-5000 -5000 H5000 V5000 H-5000 Z":"M-5000 -5000 V5000 H5000 V-5000 Z", sw=pos?1:0;
     const disc=`M${r1(S0.x+rc)},${r1(-S0.y)} A${r1(rc)} ${r1(rc)} 0 1 ${sw} ${r1(S0.x-rc)},${r1(-S0.y)} A${r1(rc)} ${r1(rc)} 0 1 ${sw} ${r1(S0.x+rc)},${r1(-S0.y)} Z`;
