@@ -2849,6 +2849,9 @@ function armSoft(R,B,g){ const a=armSVG(R,B,g); if(!COMIC_ON) return a;
   return plain+`<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${r1(S0.x)}" y1="${r1(S0.y)}" x2="${r1(E0.x)}" y2="${r1(E0.y)}"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".55" stop-color="#fff" stop-opacity=".2"/><stop offset=".9" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#${id}g)"/></mask><g mask="url(#${id})">${a}</g>`; }
 const SHFRONT={m:{J:[39.3,-53.1],t0:0.32,depth:4},w:{J:[34.1,-50.3],t0:0.32,depth:4}};   // Schultervorderseite: Start auf der Arm-Vorderkante (Anteil Schulter→Ärmelende), Länge der Einbuchtung (mm), Tiefe (mm)   // Schultervorderseite: Start unter dem Kinn, tiefste Stelle, Ende (mm entlang Rumpf / quer, −=vorn)
 const SHFRONT_ARM_MAX=93;   // Schulterwinkel (°), bis zu dem die Schultervorderseite eingezogen wird
+/* Safari: Masken innerhalb gefilterter Ebenen werden dort ungenau gerechnet (Schulter wirkte abgeschnitten/zerrissen).
+   Schultervorderseite daher als Clip-Pfad statt Maske. Testschalter per Adresse: ?sfx=mask|off  ?kb=0  ?crisp=0 */
+const RQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams("")}})(), SFX=RQ.get("sfx")||"clip", KB_ON=RQ.get("kb")!=="0", CRISP_ON=RQ.get("crisp")!=="0";
 function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   /* Schultervorderseite: Kontur läuft von der Vorderkante des Oberarms (tangential, daher nie eine Stufe) leicht nach innen gewölbt zum Hals */
   const SF=SHFRONT[isFem()?"w":"m"], ha=B.height*(isFem()?0.88:1), cuffEnd=add(R.sh,mul(sub(R.elbow,R.sh),0.8)), L=len(sub(cuffEnd,R.sh)), u=unit(sub(cuffEnd,R.sh));
@@ -2860,6 +2863,8 @@ function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   const dd=len(sub(J,P0)), C1=add(add(J,mul(sub(P0,J),0.3)),mul(tn,SF.depth*k)), C2=sub(P0,mul(u,dd*0.45));
   const td=unit(sub(J,C1)), J3=add(J,mul(td,150*k)), Far=add(J3,mul(tn,-220*k)), P2=add(add(P0,mul(f,40*k)),mul(u,10*k));   // oberhalb von J weiter entlang der Kurve (Kopf/Hals sind nicht beschnitten)
   const d=`M${P(J3)} L${P(J)} C${P(C1)} ${P(C2)} ${P(P0)} L${P(P2)} L${P(Far)} Z`;
+if(SFX==="off") return ["","",""];
+  if(SFX==="clip") return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="M-5000 -5000 H5000 V5000 H-5000 Z ${d}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`];
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 function riderFront(R,B,g){
   R=aeroLift(R,g);
@@ -2893,7 +2898,7 @@ function riderFront(R,B,g){
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
   const asS=armSVG(R,B,g).split('<g filter="url(#comicF)">').join('<g filter="url(#comicSA)">');   // Arm: schwächerer weißer Randglanz (Schulterrückseite)
   /* Schultervorderseite unter dem Kinn: Kontur leicht nach innen gewölbt („(“-Form) statt nach vorn ausgebeult */
-  return `${sfm}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?hdCm+hdCr+kb:""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
+  return `${sfm}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?(CRISP_ON?hdCm+hdCr:"")+(KB_ON?kb:""):""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
 }
 function arcBetween(c,a,b,r,text,col="var(--dim)"){
   const a1=degs(Math.atan2(a.y-c.y,a.x-c.x)), a2=degs(Math.atan2(b.y-c.y,b.x-c.x));
