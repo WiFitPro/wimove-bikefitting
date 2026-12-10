@@ -2622,7 +2622,7 @@ const FACEFIX={
   m:`<path d="M378 378.2 Q358 379.4 342 375.8 Q337.5 374.6 334.5 368.5" stroke="#3A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/>`};
 const HEADVEC_ON=true, HEADADJ={triUp:5,mtbRight:15,mtbDown:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:20};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
 /* Strichreste der Vorlage am Gesichtsrand (Profil Nase–Kinn, Kieferlinie) entfernen: sonst doppelte schwarze Linie neben der Kontur */
-const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[378,270],[425,270],[425,455],[258,455],[258,330],[330,300],[378,282]]}}};
+const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[400,284],[445,284],[445,485],[259,485],[259,425],[330,402],[396,330]]}}};
 let HV_DEFS=null;
 /* Vektorkonturen der Vorlagen glätten: Pixeltreppen der Nachzeichnung entfernen (Douglas-Peucker) und Ecken leicht runden → Kopf so glatt wie der Körper */
 function hvSmooth(d,eps=0.5,rad=1.5){ if(/C/.test(d)) return d; try{   // Comic-Köpfe: bereits glatte Bézierkurven
