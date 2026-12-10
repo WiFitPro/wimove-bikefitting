@@ -2022,7 +2022,10 @@ function bikeSVG(v,g,c){
       s+=line(o,add(g.dtFront,o),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'); }
     { const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), o=mul(fr,XS), tR=g.ttRear.x*u0.x+g.ttRear.y*u0.y, e=mul(u0,Math.max(0,tR-W.tt/2));
       const t0=g.rAxle.x*u0.x+g.rAxle.y*u0.y, C=mul(u0,t0), curved=t0>0&&t0<len(g.stTop)&&len(sub(C,g.rAxle))<g.R+W.st/2+8;
-      if(!curved) s+=line(o,add(e,o),W.st,F).replace('stroke-linecap="round"','stroke-linecap="butt"'); } }
+      if(!curved) s+=line(o,add(e,o),W.st,F).replace('stroke-linecap="round"','stroke-linecap="butt"');
+      else { /* gebogenes Sitzrohr (Reifen nah am Rohr): Verbreiterung folgt derselben Biegung, damit das Rohr so breit bleibt wie die Sattelstütze */
+        const dv=sub(C,g.rAxle), push=mul(unit(dv),2.6*(g.R+W.st/2+8-len(dv))), Q=add(C,push), Q2=sub(e,mul(u0,len(e)*0.3));
+        s+=`<path d="M${P(o)} C${P(add(Q,o))} ${P(add(Q2,o))} ${P(add(e,o))}" stroke="${F}" stroke-width="${W.st}" fill="none" stroke-linecap="butt"/>`; } } }
   s+=line({x:0,y:0},g.rAxle,18,F)+line(g.rAxle,ssTop,tri?20:W.ss,F)+(tri?line(g.dtIn,add(g.dtFront,g.dtIn),W.dt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'):line({x:0,y:0},g.dtFront,W.dt,F))+(tri?"":stTube())+(tri?line(g.ttRear,g.ttFront,W.tt,F):line(ttR,g.ttFront,W.tt,F).replace('stroke-linecap="round"','stroke-linecap="butt"'))+(tri?"":line(g.htBot,g.htTop,W.ht,F).replace('stroke-linecap="round"','stroke-linecap="butt"'));   /* oben gerade: kein Steuerrohr-Rund neben dem Vorbau */   /* Triathlon: Steuerrohr nur als Profil-Fläche, keine Rundung über dem Vorbau */
   if(!tri&&g.ttFront&&g.ttRear){ /* Oberrohr läuft ohne Absatz in die Oberkante des Steuerrohrs */
     const tu=unit(sub(g.ttFront,ttR)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn, hn0={x:-g.d.y,y:g.d.x}, hb=hn0.x>0?mul(hn0,-1):hn0, cT=add(g.htTop,mul(hb,W.ht/2));
