@@ -2684,7 +2684,8 @@ function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
     const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`<use href="#hv-${k}"/>${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
     { /* scharfe Kopie des Kopfes ohne Filter darüber (Safari rechnet gefilterte Ebenen grob → feine Details wie Riemen, Brille, Ohr wirkten verpixelt); unten am Hals abgeschnitten, damit sie nicht über das Trikot reicht */
       headSVG.last={TR,GP};
-      HEADCRISP=`<g transform="${TR}"><use href="#hv-${k}-ol" stroke-width="${(5.9/sc).toFixed(2)}"/>${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`;   /* eigener scharfer Umriss (Kinn, Nase): der gefilterte Umriss darunter ist in Safari grob bzw. wird verdeckt */ }
+      headSVG.last.ol=`<g transform="${TR}"><use href="#hv-${k}-ol" stroke-width="${(5.9/sc).toFixed(2)}"/></g>`;   /* scharfer Umriss liegt hinter dem Körper: Fugen der scharfen Kopie zeigen den Kopf darunter, keine dunklen Linien */
+      HEADCRISP=`<g transform="${TR}">${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`;   /* eigener scharfer Umriss (Kinn, Nase): der gefilterte Umriss darunter ist in Safari grob bzw. wird verdeckt */ }
     return `<g filter="url(#comicK)"><g id="kopf" class="kopf" data-layer="kopf" transform="${TR}">${INNER}</g></g>`; }   // Helmglanz nur auf den weißen Helmflächen   // Glanz nur innerhalb von Kopf und Helm   // Comic-Stil: flächige Farben, Kontur über den Filter
   /* Tiefe: Haare oben heller, unten dunkler (Verlauf über jede Haarfläche); Gesicht vorn-oben im Licht, hinten-unten im Schatten */
   const hid="hd"+(headSVG.m=(headSVG.m||0)+1), ht=q(0.1,0.8), hb=q(-0.5,-1.05), ft=q(1.0,0.5), fbk=q(-0.45,-0.75);
@@ -2886,12 +2887,12 @@ if(SFX==="off") return ["","",""];
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 function riderFront(R,B,g){
   R=aeroLift(R,g);
-  let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="";
+  let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="", olG=(headSVG.last&&headSVG.last.ol)||"";
   if(HEADVEC_ON){ /* Hals endet am Oberkörper: Halsteil vor der Brust unterhalb des Kragens ausblenden (keine freie Spitze vor dem Trikot) */
     const top=R.chest||R.sh, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip)), h=B.height, Q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h)), cid="nkc"+(riderFront.n=(riderFront.n||0)+1);
     const pts=[Q(0.94,-1.5),Q(4,-1.5),Q(4,1.5),Q(-3,1.5),Q(-3,-0.04),Q(0.94,-0.04)];
     const HL=headSVG.last, hpoly=HL?`<polygon transform="${HL.TR}" points="${HL.GP([[-1.2,0.9],[1.7,0.9],[1.7,-0.78],[0.44,-0.78],[0.3,-0.56],[-1.2,-0.56]]).join(" ")}"/>`:"";   /* Kopf samt Kinn nie abschneiden, nur den Hals */
-    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/>${hpoly}</clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; }
+    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/>${hpoly}</clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   let kb="";
   const [sfm,sfa,sfs]=shFrontMask(R,B);   // Schultervorderseite (vor dem Kragenbund berechnet)
@@ -2917,7 +2918,7 @@ function riderFront(R,B,g){
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
   const asS=armSVG(R,B,g).split('<g filter="url(#comicF)">').join('<g filter="url(#comicSA)">');   // Arm: schwächerer weißer Randglanz (Schulterrückseite)
   /* Schultervorderseite unter dem Kinn: Kontur leicht nach innen gewölbt („(“-Form) statt nach vorn ausgebeult */
-  return `${sfm}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?(CRISP_ON?hdCm+hdCr:"")+(KB_ON?kb:""):""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
+  return `${sfm}${HEADVEC_ON&&CRISP_ON?olG:""}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?(CRISP_ON?hdCm+hdCr:"")+(KB_ON?kb:""):""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
 }
 function arcBetween(c,a,b,r,text,col="var(--dim)"){
   const a1=degs(Math.atan2(a.y-c.y,a.x-c.x)), a2=degs(Math.atan2(b.y-c.y,b.x-c.x));
