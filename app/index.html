@@ -2622,7 +2622,7 @@ const FACEFIX={
   m:`<path d="M378 378.2 Q358 379.4 342 375.8 Q337.5 374.6 334.5 368.5" stroke="#3A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/>`};
 const HEADVEC_ON=true, HEADADJ={triUp:5,mtbRight:15,mtbDown:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:20};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
 /* Strichreste der Vorlage am Gesichtsrand (Profil Nase–Kinn, Kieferlinie) entfernen: sonst doppelte schwarze Linie neben der Kontur */
-const HV_LINEFIX={w:{8:{drop:[1],cut:[[410,390],[500,400],[500,424],[410,418]]}}};
+const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[378,270],[425,270],[425,455],[258,455],[258,330],[330,300],[378,282]]}}};
 let HV_DEFS=null;
 /* Vektorkonturen der Vorlagen glätten: Pixeltreppen der Nachzeichnung entfernen (Douglas-Peucker) und Ecken leicht runden → Kopf so glatt wie der Körper */
 function hvSmooth(d,eps=0.5,rad=1.5){ if(/C/.test(d)) return d; try{   // Comic-Köpfe: bereits glatte Bézierkurven
@@ -2654,7 +2654,7 @@ function hvDefs(svg){ if(!HEADVEC_ON||!svg) return; try{
   if(!HV_DEFS){ const t=document.createElementNS("http://www.w3.org/2000/svg","svg");
     { const P_=(v,[c,d,sk])=>`<path d="${d}" fill="${c}"${sk?` class="${sk===2?"hvh":"hvs"}" data-o="${c}"`:""} fill-rule="evenodd"${(v.gapW&&c==="#140A06")?` stroke="#140A06" stroke-width="${v.gapW}" stroke-linejoin="round"`:""}/>`;
     const grp=(k,v)=>{ if(!v.gapW) return (v.ventY!=null?`<clipPath id="hv${k}c"><rect x="-500" y="-500" width="3000" height="${v.ventY+500}"/></clipPath>`:"")
-        +v.L.map(L=>(L.cut?`<clipPath id="hv${k}x"><path clip-rule="evenodd" d="M-2000 -2000 H4000 V4000 H-2000 Z M${L.cut.map(q=>q.join(" ")).join(" L")} Z"/></clipPath><g clip-path="url(#hv${k}x)">${P_(v,L)}</g>`:P_(v,L))+(L[3]?`<path d="${L[1]}" fill="${L[3]}" fill-rule="evenodd" clip-path="url(#hv${k}c)"/>`:"")).join("");   // Helmöffnungen: oberhalb ventY grau statt schwarz
+        +v.L.map(L=>(L.cut?`<clipPath id="hv${k}x"><path clip-rule="evenodd" d="M-2000 -2000 H4000 V4000 H-2000 Z ${(Array.isArray(L.cut[0][0])?L.cut:[L.cut]).map(c=>"M"+c.map(q=>q.join(" ")).join(" L")+" Z").join(" ")}"/></clipPath><g clip-path="url(#hv${k}x)">${P_(v,L)}</g>`:P_(v,L))+(L[3]?`<path d="${L[1]}" fill="${L[3]}" fill-rule="evenodd" clip-path="url(#hv${k}c)"/>`:"")).join("");   // Helmöffnungen: oberhalb ventY grau statt schwarz
       /* Hand: dunkle Linien nur innen (Fingerfugen), äußerer Umriss schmaler – Maske = Handfläche nach innen geschrumpft */
       const all=v.L.map(([c,d])=>`<path d="${d}" fill="#fff" fill-rule="evenodd"/>`).join("");
       return `<filter id="hv${k}e" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="erode" radius="${v.edgeIn||5}"/></filter><mask id="hv${k}m" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2000"><g filter="url(#hv${k}e)">${all}</g></mask>`
