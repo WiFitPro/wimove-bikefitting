@@ -1979,7 +1979,8 @@ function bikeSVG(v,g,c){
   s+=(mtbB?caliper(g.rAxle,{x:0,y:0},14,1.1,84):caliper(g.rAxle,{x:0,y:0},12,0.82,76))+bikeRear(g);
   const rd=derailleur(g);
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
-  const bt=btype(), W=bt==="tri"?{dt:68,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?31:bt==="gravel"?33:24,ss:15};
+  const bt=btype(), W=bt==="tri"?{dt:68,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?35:bt==="gravel"?37:24,ss:15};
+  const fkC=(bt==="road"||bt==="gravel")?mul(add(g.crown,g.fAxle),0.5):add(g.crown,mul(g.d,g.t*0.72));   /* Rennrad/Gravel: gerade Gabel (Kontrollpunkt mittig), sonst gebogen */
   g.stX=bt==="road"?40-W.st:0; g.stW=W.st+g.stX;   /* Rennrad: Sitzrohr nach innen auf 40 mm verbreitert; Sattelstütze gleich breit */
   const ttR=bt==="mtb"?sub(g.ttRear,mul(unit(g.stTop),80)):g.ttRear;   /* Fully: Oberrohr setzt tiefer am Sitzrohr an, Sitzrohr ragt darüber hinaus */
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):bt==="mtb"&&g.ssTop?(()=>{ /* Fully: Sitzstreben laufen am Sitzrohr vorbei bis zum hinteren Dämpferauge vor dem Sitzrohr */
@@ -1996,7 +1997,7 @@ function bikeSVG(v,g,c){
     const push=mul(unit(dv),2.6*(need-dist)), Q=add(C,push), Q2=sub(B,mul(u,L*0.3));   /* oben in Rohrrichtung auslaufend: Sattelstütze sitzt bündig */
     return cap+`<path d="M${P(A)} C${P(Q)} ${P(Q2)} ${P(B)}" stroke="${F}" stroke-width="${W.st}" fill="none" stroke-linecap="butt"/>`; };
   const forkMt=p=>{ /* nächster Punkt auf der gebogenen Gabel (Krone → Achse), etwas ins Rohr hinein */
-    const A=g.crown, Cq=add(g.crown,mul(g.d,g.t*0.72)), B=g.fAxle; let best=B, bd=1e9, bt_=1;
+    const A=g.crown, Cq=fkC, B=g.fAxle; let best=B, bd=1e9, bt_=1;
     for(let i=0;i<=60;i++){ const t=i/60, q=add(add(mul(A,(1-t)*(1-t)),mul(Cq,2*t*(1-t))),mul(B,t*t)), d=len(sub(q,p)); if(d<bd){ bd=d; best=q; bt_=t; } }
     const tg=unit(add(mul(sub(Cq,A),2*(1-bt_)),mul(sub(B,Cq),2*bt_)));   // Gabelrichtung an dieser Stelle
     return {e:add(best,mul(unit(sub(p,best)),W.fk/2-3)),t:tg}; };   // e: Hinterkante der Gabel
@@ -2012,7 +2013,7 @@ function bikeSVG(v,g,c){
       for(const [x,y] of [[10,-24],[10,24],[-10,-24],[-10,24],[10,0]]) o+=circ(Q_(x,y),3.2,"#15181B",1,"#6F787F");   // Schrauben
       o+=circ(Q_(-4,44),6,"#15181B",1,"#3A4046")+line(Q_(-4,48),sub(g.fAxle,mul(lu,260)),4,"#1E2226");   // Leitungsanschluss und Leitung
       return o; })():(()=>{ /* direkt hinten an der (gebogenen) Gabel anliegend: Richtung zum Gabelpunkt in 80 mm Abstand, um halbe Gabelbreite + Sattel nach hinten gedreht */
-      const A=g.crown, Cq=add(g.crown,mul(g.d,g.t*0.72)), B=g.fAxle; let F=A;
+      const A=g.crown, Cq=fkC, B=g.fAxle; let F=A;
       for(let i=60;i>=0;i--){ const t=i/60, q=add(add(mul(A,(1-t)*(1-t)),mul(Cq,2*t*(1-t))),mul(B,t*t)); if(len(sub(q,B))>=80){ F=q; break; } }
       const dg=Math.asin(Math.min(0.9,(W.fk/2+13)/80))*180/Math.PI;
       return caliper(g.fAxle,F,dg,1,80,forkMt); })();   /* Bremssättel hinter den Rahmenrohren (vorn an der Gabel, hinten an der Kettenstrebe) */
@@ -2067,19 +2068,19 @@ function bikeSVG(v,g,c){
       s+=`<path d="M${P(Q_(-hw+rr,-hh))} L${P(Q_(hw-rr,-hh))} Q${P(Q_(hw,-hh))} ${P(Q_(hw,-hh+rr))} L${P(Q_(hw,hh-rr))} Q${P(Q_(hw,hh))} ${P(Q_(hw-rr,hh))} L${P(Q_(-hw+rr,hh))} Q${P(Q_(-hw,hh))} ${P(Q_(-hw,hh-rr))} L${P(Q_(-hw,-hh+rr))} Q${P(Q_(-hw,-hh))} ${P(Q_(-hw+rr,-hh))} Z" fill="#23282D"/>`;
       s+=frameGloss([[Q_(0,-hh),Q_(0,hh),2*hw]]); }   // Krone
     s+=circ(g.fAxle,9,"#6F787F",1.2,"#9AA2A8")+circ(g.rAxle,14,F,0,F); }
-  else { s+=`<path d="M${P(g.crown)} Q${P(add(g.crown,mul(g.d,g.t*0.72)))} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
+  else { s+=`<path d="M${P(g.crown)} Q${P(fkC)} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
   s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F); }   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
   const frameGl=()=>{ /* Glanz am Rahmen: Rohre als [Anfang, Ende, Breite]; Mittellinie bei verbreiterten Rohren mitversetzt */
     const T=[[{x:0,y:0},g.rAxle,18],[ttR,g.ttFront,W.tt]];
     if(tri){ T.push([g.dtIn,add(g.dtFront,g.dtIn),W.dt]);
-      T.push([g.crown,g.fAxle,W.fk,add(g.crown,mul(g.d,g.t*0.72))]);   // Gabel
+      T.push([g.crown,g.fAxle,W.fk,fkC]);   // Gabel
       if(g.stCut){ const L=len(g.stTop), su=unit(g.stTop); T.push([mul(su,0.3*L),mul(add(g.stCut.f,g.stCut.r),0.5),44]); } }   // Aero-Sitzrohr
     else { const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), xd=bt==="road"?50-W.dt:0, o=mul(n,xd/2);
       T.push([o,add(g.dtFront,o),W.dt+xd]);
       const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), os=mul(fr,(g.stX||0)/2), tR=g.ttRear.x*u0.x+g.ttRear.y*u0.y;
       T.push([os,add(mul(u0,tR-W.tt/2),os),g.stW||W.st]);
-      T.push([g.htBot,g.htTop,W.ht]); if(bt!=="mtb") T.push([g.crown,g.fAxle,W.fk,add(g.crown,mul(g.d,g.t*0.72))]); }   // Gabel: Reflexe entlang der Biegung
+      T.push([g.htBot,g.htTop,W.ht]); if(bt!=="mtb") T.push([g.crown,g.fAxle,W.fk,fkC]); }   // Gabel: Reflexe entlang der Biegung
     return frameGloss(T); };
   if(!tri) s+=frameGl();
   if(bt==="mtb"&&g.ssTop){ /* Fully (XC): Dämpfer liegend unter dem Oberrohr, vorn am Oberrohr befestigt, hinten an den durchlaufenden Sitzstreben; Flex-Lager vor der Hinterachse */
