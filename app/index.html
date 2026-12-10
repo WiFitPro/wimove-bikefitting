@@ -2069,7 +2069,7 @@ function bikeSVG(v,g,c){
       s+=frameGloss([[Q_(0,-hh),Q_(0,hh),2*hw]]); }   // Krone
     s+=circ(g.fAxle,9,"#6F787F",1.2,"#9AA2A8")+circ(g.rAxle,14,F,0,F); }
   else { s+=`<path d="M${P(g.crown)} Q${P(fkC)} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
-  s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul(g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F); }   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
+  s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul((bt==="road"||bt==="gravel")?unit(sub(g.fAxle,g.crown)):g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F); }   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
   const frameGl=()=>{ /* Glanz am Rahmen: Rohre als [Anfang, Ende, Breite]; Mittellinie bei verbreiterten Rohren mitversetzt */
     const T=[[{x:0,y:0},g.rAxle,18],[ttR,g.ttFront,W.tt]];
