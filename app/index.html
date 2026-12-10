@@ -2682,7 +2682,7 @@ function headSVG(R,B){ HEADCRISP="";
     const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.5,gid2+"o")+blob(0.07,0.02,9,6,-30,.3,gid2+"p")+blob(0.1,-0.7,40,22,-60,.2,gid2+"c");   // Glanz wie am Körper: nur Helmkuppe
     const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`<use href="#hv-${k}"/>${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
     { /* scharfe Kopie des Kopfes ohne Filter darüber (Safari rechnet gefilterte Ebenen grob → feine Details wie Riemen, Brille, Ohr wirkten verpixelt); unten am Hals abgeschnitten, damit sie nicht über das Trikot reicht */
-      HEADCRISP=`<g transform="${TR}"><use href="#hv-${k}-ol" stroke-width="${(3.4/sc).toFixed(2)}"/>${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`;   /* eigener scharfer Umriss (Kinn, Nase): der gefilterte Umriss darunter ist in Safari grob bzw. wird verdeckt */ }
+      HEADCRISP=`<g transform="${TR}"><use href="#hv-${k}-ol" stroke-width="${(5.9/sc).toFixed(2)}"/>${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`;   /* eigener scharfer Umriss (Kinn, Nase): der gefilterte Umriss darunter ist in Safari grob bzw. wird verdeckt */ }
     return `<g filter="url(#comicK)"><g id="kopf" class="kopf" data-layer="kopf" transform="${TR}">${INNER}</g></g>`; }   // Helmglanz nur auf den weißen Helmflächen   // Glanz nur innerhalb von Kopf und Helm   // Comic-Stil: flächige Farben, Kontur über den Filter
   /* Tiefe: Haare oben heller, unten dunkler (Verlauf über jede Haarfläche); Gesicht vorn-oben im Licht, hinten-unten im Schatten */
   const hid="hd"+(headSVG.m=(headSVG.m||0)+1), ht=q(0.1,0.8), hb=q(-0.5,-1.05), ft=q(1.0,0.5), fbk=q(-0.45,-0.75);
@@ -2863,13 +2863,14 @@ function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   const k=B.height/1705, P0=E(SF.t0), id="sfm"+(shFrontMask.n=(shFrontMask.n||0)+1);
   const top=R.chest||R.sh, tu=unit(sub(top,R.hip)), tn={x:-tu.y,y:tu.x}, J=add(top,add(mul(tu,SF.J[0]*k),mul(tn,SF.J[1]*k)));
   /* „(“-Kurve vom Hals (J) zur Arm-Vorderkante (P0); in P0 tangential zur Kante → keine Stufe, egal wie der Arm steht */
-  const dd=len(sub(J,P0)), C1=add(add(J,mul(sub(P0,J),0.3)),mul(tn,SF.depth*k)), C2=sub(P0,mul(u,dd*0.45));
+  const dd=len(sub(J,P0)), C1=add(add(J,mul(sub(P0,J),0.3)),mul(tn,SF.depth*k)), C2=sub(P0,mul(u,dd*1.0));
   const td0=unit(sub(J,C1)), hdr=unit(sub(R.head,J)), td=td0.x>=hdr.x?td0:hdr, J3=add(J,mul(td,150*k)), Far=add(J3,mul(tn,-220*k)), P2=add(add(P0,mul(f,40*k)),mul(u,10*k));   // oberhalb von J weiter entlang der Kurve (Kopf/Hals sind nicht beschnitten)
   /* Arm weit nach vorn gestreckt (Schulterwinkel über ~82°): Einbuchtung schrumpft zur Arm-Vorderkante hin und entfällt ab ~92°, sonst bleibt ein Spalt zwischen Hals und Schulter */
   const sa=Math.acos(Math.max(-1,Math.min(1,(()=>{ const a=unit(sub(R.hip,R.sh)), b=unit(sub(R.elbow,R.sh)); return a.x*b.x+a.y*b.y; })())))*180/Math.PI, kk=Math.max(0,Math.min(1,(92-sa)/10));
   if(kk<=0.02) return ["","",""];
   const sc=p=>add(P0,mul(sub(p,P0),kk));
-  const d=`M${P(sc(J3))} L${P(sc(J))} C${P(sc(C1))} ${P(sc(C2))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`;
+  const Js=sc(J), rJ=Math.min(45*k,0.6*len(sub(Js,P0))), Ja=add(Js,mul(td,rJ)), Jb=add(Js,mul(unit(sub(sc(C1),Js)),rJ));   /* Vorderkante der Schulter unter dem Kinn gerundet statt spitz */
+  const d=`M${P(sc(J3))} L${P(Ja)} Q${P(Js)} ${P(Jb)} C${P(sc(C1))} ${P(sc(C2))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`;
 if(SFX==="off") return ["","",""];
   if(SFX==="clip"){ /* Schulterkappe (Kreis um das Schultergelenk) bleibt immer erhalten: bei gestrecktem Arm schnitt die Einbuchtung sonst eine Kante in die Schulter */
     const [J_,C1_,C2_]=[sc(J),sc(C1),sc(C2)], sp=[sc(J3),J_]; for(let i=1;i<=16;i++){ const t=i/16, a=(1-t)**3, b=3*(1-t)**2*t, c=3*(1-t)*t*t, e=t**3; sp.push({x:a*J_.x+b*C1_.x+c*C2_.x+e*P0.x,y:a*J_.y+b*C1_.y+c*C2_.y+e*P0.y}); } sp.push(sc(P2),sc(Far));
