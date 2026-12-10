@@ -2865,9 +2865,18 @@ function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   /* „(“-Kurve vom Hals (J) zur Arm-Vorderkante (P0); in P0 tangential zur Kante → keine Stufe, egal wie der Arm steht */
   const dd=len(sub(J,P0)), C1=add(add(J,mul(sub(P0,J),0.3)),mul(tn,SF.depth*k)), C2=sub(P0,mul(u,dd*0.45));
   const td=unit(sub(J,C1)), J3=add(J,mul(td,150*k)), Far=add(J3,mul(tn,-220*k)), P2=add(add(P0,mul(f,40*k)),mul(u,10*k));   // oberhalb von J weiter entlang der Kurve (Kopf/Hals sind nicht beschnitten)
-  const d=`M${P(J3)} L${P(J)} C${P(C1)} ${P(C2)} ${P(P0)} L${P(P2)} L${P(Far)} Z`;
+  /* Arm weit nach vorn gestreckt (Schulterwinkel über ~82°): Einbuchtung schrumpft zur Arm-Vorderkante hin und entfällt ab ~92°, sonst bleibt ein Spalt zwischen Hals und Schulter */
+  const sa=Math.acos(Math.max(-1,Math.min(1,(()=>{ const a=unit(sub(R.hip,R.sh)), b=unit(sub(R.elbow,R.sh)); return a.x*b.x+a.y*b.y; })())))*180/Math.PI, kk=Math.max(0,Math.min(1,(92-sa)/10));
+  if(kk<=0.02) return ["","",""];
+  const sc=p=>add(P0,mul(sub(p,P0),kk));
+  const d=`M${P(sc(J3))} L${P(sc(J))} C${P(sc(C1))} ${P(sc(C2))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`;
 if(SFX==="off") return ["","",""];
-  if(SFX==="clip") return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="M-5000 -5000 H5000 V5000 H-5000 Z ${d}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`];
+  if(SFX==="clip"){ /* Schulterkappe (Kreis um das Schultergelenk) bleibt immer erhalten: bei gestrecktem Arm schnitt die Einbuchtung sonst eine Kante in die Schulter */
+    const [J_,C1_,C2_]=[sc(J),sc(C1),sc(C2)], sp=[sc(J3),J_]; for(let i=1;i<=16;i++){ const t=i/16, a=(1-t)**3, b=3*(1-t)**2*t, c=3*(1-t)*t*t, e=t**3; sp.push({x:a*J_.x+b*C1_.x+c*C2_.x+e*P0.x,y:a*J_.y+b*C1_.y+c*C2_.y+e*P0.y}); } sp.push(sc(P2),sc(Far));
+    let A=0; for(let i=0;i<sp.length;i++){ const p=sp[i], q=sp[(i+1)%sp.length]; A+=p.x*(-q.y)-q.x*(-p.y); }   // Umlaufsinn in Bildkoordinaten
+    const pos=A<0, rc=ra*1.02, S0=R.sh, rect=pos?"M-5000 -5000 H5000 V5000 H-5000 Z":"M-5000 -5000 V5000 H5000 V-5000 Z", sw=pos?1:0;
+    const disc=`M${r1(S0.x+rc)},${r1(-S0.y)} A${r1(rc)} ${r1(rc)} 0 1 ${sw} ${r1(S0.x-rc)},${r1(-S0.y)} A${r1(rc)} ${r1(rc)} 0 1 ${sw} ${r1(S0.x+rc)},${r1(-S0.y)} Z`;
+    return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="nonzero" d="${rect} ${d} ${disc}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`]; }
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 function riderFront(R,B,g){
   R=aeroLift(R,g);
