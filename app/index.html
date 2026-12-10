@@ -2875,6 +2875,7 @@ function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   const Js=sc(J), rJ=Math.min(45*k,0.6*len(sub(Js,P0))), Ja=add(Js,mul(td,rJ)), Jb=add(Js,mul(unit(sub(sc(C1),Js)),rJ));   /* Vorderkante der Schulter unter dem Kinn gerundet statt spitz */
   /* Kopf tief/nah an der Schulter (J kaum über der Arm-Vorderkante oder Kante zum Kopf gedreht): ein durchgehender Bogen von der Arm-Vorderkante zum Hals statt Knick */
   const flat=td!==td0||len(sub(J,P0))<70*k, J3s=sc(J3), L3=len(sub(J3s,P0));
+  if(flat) return ["","",""];   /* Kopf tief/nah an der Schulter: keine Einbuchtung – Trikot läuft rund bis an den Hals (sonst Ecke am Kragen) */
   const d=flat?`M${P(J3s)} C${P(sub(J3s,mul(td,L3*0.45)))} ${P(sub(P0,mul(u,L3*0.5)))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`
     :`M${P(sc(J3))} L${P(Ja)} Q${P(Js)} ${P(Jb)} C${P(sc(C1))} ${P(sc(C2))} ${P(P0)} L${P(sc(P2))} L${P(sc(Far))} Z`;
 if(SFX==="off") return ["","",""];
