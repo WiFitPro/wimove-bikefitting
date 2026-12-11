@@ -2670,7 +2670,8 @@ function hvSkin(svg){ if(!HV_DEFS) return; const hx=c=>{ c=(c||"").trim(); if(/^
   for(const [k,v] of Object.entries(HEADVEC)){ const R0=hx(((part===1&&v.refIdx!=null)?v.L[v.refIdx]:v.L.find(l=>l[2]===part)||[])[0]); if(!R0) continue; const f=T.map((x,i)=>x/R0[i]);   // Hauptton der Vorlage → eingestellte Haut- bzw. Haarfarbe
     HV_DEFS.querySelectorAll(`#hv-${k} .${cls}`).forEach(el=>{ const o=hx(el.getAttribute("data-o")); if(!o) return;
       el.setAttribute("fill","#"+o.map((x,i)=>Math.max(0,Math.min(255,Math.round(x*f[i]))).toString(16).padStart(2,"0")).join("")); }); } } }
-let HEADCRISP="";
+const NAPEFIX={w:`<path d="M110 385 L170 352 L270 347 L270 470 L110 470Z" fill="var(--skin)"/>`};   // Nacken der Fahrerin bis zum Kragen auffüllen (keine Lücke zwischen Haaransatz und Trikot)
+let HEADCRISP="", HEADTR="", HEADK="m", HEADMAP=null;
 function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
   const h=B.height, r=R.hr, c=R.head, tl=rad(R.headTilt||0), q=(x,y)=>add(c,rot({x:x*r,y:y*r},tl));
   const top=R.chest||R.sh, nb=add(top,mul(unit(sub(c,top)),0.01*h));
@@ -2683,11 +2684,12 @@ function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
     const blob=(u,v,rx,ry,rot,op,id2)=>{ const [x,y]=G(u,v); return `<radialGradient id="${id2}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id2})"/>`; }, gid2="hg"+(headSVG.g=(headSVG.g||0)+1);
     /* Glanz wie am Körper: Helm – breiter weicher Streifen und feine Glanzlinie über der Kuppe, Lichtpunkt vorn; Gesicht – weiche Lichtflecken auf Stirn, Wangenknochen und Hals statt Linien */
     const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.5,gid2+"o")+blob(0.07,0.02,9,6,-30,.3,gid2+"p")+blob(0.1,-0.7,40,22,-60,.2,gid2+"c");   // Glanz wie am Körper: nur Helmkuppe
-    const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`<use href="#hv-${k}"/>${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
+    const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`${NAPEFIX[k]||""}<use href="#hv-${k}"/>${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
     { /* scharfe Kopie des Kopfes ohne Filter darüber (Safari rechnet gefilterte Ebenen grob → feine Details wie Riemen, Brille, Ohr wirkten verpixelt); unten am Hals abgeschnitten, damit sie nicht über das Trikot reicht */
+      { const ca=Math.cos(ang), sa=Math.sin(ang); HEADMAP=(x,y)=>{ const X=(x-IE[0])*sc, Y=(y-IE[1])*sc; return {x:E.x+X*ca-Y*sa, y:-(E.y+X*sa+Y*ca)}; }; }   // Vorlagenpunkt → Modellkoordinaten
       headSVG.last={TR,GP};
       headSVG.last.ol=`<g transform="${TR}"><use href="#hv-${k}-ol" stroke-width="${(5.9/sc).toFixed(2)}"/></g>`;   /* scharfer Umriss liegt hinter dem Körper: Fugen der scharfen Kopie zeigen den Kopf darunter, keine dunklen Linien */
-      HEADCRISP=`<g transform="${TR}">${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`;   /* eigener scharfer Umriss (Kinn, Nase): der gefilterte Umriss darunter ist in Safari grob bzw. wird verdeckt */ }
+      HEADTR=TR; HEADK=k; HEADCRISP=`<g transform="${TR}">${INNER.replace(/<mask[^]*?<\/mask>/g,"")}</g>`; }
     return `<g filter="url(#comicK)"><g id="kopf" class="kopf" data-layer="kopf" transform="${TR}">${INNER}</g></g>`; }   // Helmglanz nur auf den weißen Helmflächen   // Glanz nur innerhalb von Kopf und Helm   // Comic-Stil: flächige Farben, Kontur über den Filter
   /* Tiefe: Haare oben heller, unten dunkler (Verlauf über jede Haarfläche); Gesicht vorn-oben im Licht, hinten-unten im Schatten */
   const hid="hd"+(headSVG.m=(headSVG.m||0)+1), ht=q(0.1,0.8), hb=q(-0.5,-1.05), ft=q(1.0,0.5), fbk=q(-0.45,-0.75);
@@ -2888,14 +2890,16 @@ if(SFX==="off") return ["","",""];
     const disc=`M${r1(S0.x+rc)},${r1(-S0.y)} A${r1(rc)} ${r1(rc)} 0 1 ${sw} ${r1(S0.x-rc)},${r1(-S0.y)} A${r1(rc)} ${r1(rc)} 0 1 ${sw} ${r1(S0.x+rc)},${r1(-S0.y)} Z`;
     return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="nonzero" d="${rect} ${d} ${disc}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`]; }
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
+let NECKL="";
+const NECKCUT={m:{o0:-0.036,jaw:[285,460]},w:{o0:-0.032,jaw:[415,430]}};   // Kehle: o0 = Halsansatz vorn am Trikot (Anteil Körpergröße vor der Rumpfachse), jaw = Kieferwinkel in der Kopfvorlage
 function riderFront(R,B,g){
   R=aeroLift(R,g);
-  let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="", olG=(headSVG.last&&headSVG.last.ol)||"";
+  let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="", olG=(headSVG.last&&headSVG.last.ol)||""; NECKL="";
   if(HEADVEC_ON){ /* Hals endet am Oberkörper: Halsteil vor der Brust unterhalb des Kragens ausblenden (keine freie Spitze vor dem Trikot) */
     const top=R.chest||R.sh, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip)), h=B.height, Q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h)), cid="nkc"+(riderFront.n=(riderFront.n||0)+1);
-    const pts=[Q(0.94,-1.5),Q(4,-1.5),Q(4,1.5),Q(-3,1.5),Q(-3,-0.04),Q(0.94,-0.04)];
-    const HL=headSVG.last, hpoly=HL?`<polygon transform="${HL.TR}" points="${HL.GP([[-1.2,0.9],[1.7,0.9],[1.7,-0.78],[0.44,-0.78],[0.3,-0.56],[-1.2,-0.56]]).join(" ")}"/>`:"";   /* Kopf samt Kinn nie abschneiden, nur den Hals */
-    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/>${hpoly}</clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
+    const NC=NECKCUT[isFem()?"w":"m"], Jw=HEADMAP?HEADMAP(NC.jaw[0],NC.jaw[1]):Q(1.19,NC.o0), Ex=HEADMAP?HEADMAP(NC.jaw[0]-150,NC.jaw[1]+3000):Q(1.25,-1.5), Ex2=HEADMAP?HEADMAP(NC.jaw[0]-15,NC.jaw[1]+300):Ex, pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),Ex,Jw,Q(1,NC.o0),Q(-3,NC.o0)];   // Kehle als glatte Linie bis zum Trikot (statt frei hängender Halsunterkante)
+    NECKL=`<mask id="${cid}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></mask><path d="M${P(Q(0.9,NC.o0))} L${P(Q(1,NC.o0))} L${P(Jw)} L${P(Ex2)}" stroke="#24160F" stroke-width="${r1(0.0032*B.height)}" fill="none" stroke-linecap="round" stroke-linejoin="round" mask="url(#${cid}s)"/>`;
+    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   let kb="";
   const [sfm,sfa,sfs]=shFrontMask(R,B);   // Schultervorderseite (vor dem Kragenbund berechnet)
@@ -2907,7 +2911,7 @@ function riderFront(R,B,g){
       const DL=`<filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(NECKBAND.w*h)}"/></filter>`;
       const V=`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`, dilV=`<g filter="url(#${id}d)">${V}</g>`;
       const M=(n,c)=>`<mask id="${id}${n}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000">${c}</mask>`;
-      hdCm=M("X",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${sh(near,"#000")}`); hdCr=`<g mask="url(#${id}X)">${hdCr}</g>`;   // scharfe Kopfkopie mit Kinn und Hals, aber nicht über dem Trikot
+      hdCm=M("X",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${sh(near,"#000")}`); hdCr=`<g mask="url(#${id}X)">${hdCr}</g>`; NECKL=`<g mask="url(#${id}X)">${NECKL}</g>`;   // scharfe Kopfkopie mit Kinn und Hals, aber nicht über dem Trikot
       kb=WH+BK+DL+M("v",dilV)+M("B",dilV+`<g filter="url(#${id}b)">${hd}</g><g mask="url(#${id}v)">${sh(near,"#fff")}</g>`)+M("A",sh(near.concat(far),"#fff"))
       { const C=R.chest||R.sh, cu=unit(sub(R.head,C)); let nb={x:-cu.y,y:cu.x}; if(nb.x>0) nb=mul(nb,-1);   // nb: zum Rücken
         const o=add(C,mul(nb,NECKBAND.back*h)), far_=5000, pts=[add(o,mul(cu,far_)),add(o,mul(cu,-far_)),add(add(o,mul(cu,-far_)),mul(nb,-far_)),add(add(o,mul(cu,far_)),mul(nb,-far_))];
@@ -2921,7 +2925,7 @@ function riderFront(R,B,g){
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
   const asS=armSVG(R,B,g).split('<g filter="url(#comicF)">').join('<g filter="url(#comicSA)">');   // Arm: schwächerer weißer Randglanz (Schulterrückseite)
   /* Schultervorderseite unter dem Kinn: Kontur leicht nach innen gewölbt („(“-Form) statt nach vorn ausgebeult */
-  return `${sfm}${HEADVEC_ON&&CRISP_ON?olG:""}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?(CRISP_ON?hdCm+hdCr:"")+(KB_ON?kb:""):""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
+  return `${sfm}${HEADVEC_ON&&CRISP_ON?olG:""}<g filter="url(#comicO)">${HEADVEC_ON?hd:""}<g filter="url(#comicS)">${HEADVEC_ON?`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>`:`<g${sfa}>${legSVG(R.near,R.hip,B,"ln")+ts}</g>${hd}`}</g><g${sfa}>${asS}</g>${HEADVEC_ON?"":kb}</g>${HEADVEC_ON?(CRISP_ON?hdCm+hdCr:"")+NECKL+(KB_ON?kb:""):""}`;   // Kopf/Hals nicht beschnitten (keine Kanten am Hals)   // Bein, Kopf und Rumpf als eine Silhouette: Kontur nur außen, keine Übergänge   // Kopf mit Hals liegt hinter dem Trikot
 }
 function arcBetween(c,a,b,r,text,col="var(--dim)"){
   const a1=degs(Math.atan2(a.y-c.y,a.x-c.x)), a2=degs(Math.atan2(b.y-c.y,b.x-c.x));
