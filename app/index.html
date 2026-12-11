@@ -2860,7 +2860,7 @@ function armSoft(R,B,g){ const a=armSVG(R,B,g); if(!COMIC_ON) return a;
 const SHFRONT={m:{J:[39.3,-53.1],t0:0.32,depth:4},w:{J:[34.1,-50.3],t0:0.32,depth:4}};   // Schultervorderseite: Start auf der Arm-Vorderkante (Anteil Schulter→Ärmelende), Länge der Einbuchtung (mm), Tiefe (mm)   // Schultervorderseite: Start unter dem Kinn, tiefste Stelle, Ende (mm entlang Rumpf / quer, −=vorn)
 const SHFRONT_ARM_MAX=93;   // Schulterwinkel (°), bis zu dem die Schultervorderseite eingezogen wird
 /* Safari: Masken innerhalb gefilterter Ebenen werden dort ungenau gerechnet (Schulter wirkte abgeschnitten/zerrissen) – Schultervorderseite daher als Clip-Pfad statt Maske */
-const SFX="clip", KB_ON=true, CRISP_ON=true;
+const SFX="off", KB_ON=true, CRISP_ON=true;   // Einbuchtung der Schultervorderseite aus: erzeugte je nach Haltung Spitzen/Kerben am Kragen – Schulter bleibt rund
 function shFrontMask(R,B){ if(!COMIC_ON) return ["",""];
   /* Schultervorderseite: Kontur läuft von der Vorderkante des Oberarms (tangential, daher nie eine Stufe) leicht nach innen gewölbt zum Hals */
   const SF=SHFRONT[isFem()?"w":"m"], ha=B.height*(isFem()?0.88:1), cuffEnd=add(R.sh,mul(sub(R.elbow,R.sh),0.8)), L=len(sub(cuffEnd,R.sh)), u=unit(sub(cuffEnd,R.sh));
