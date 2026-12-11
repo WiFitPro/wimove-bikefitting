@@ -4696,7 +4696,7 @@ const GEO_F=[["reach","Reach"],["stack","Stack"],["steuerwinkel","Steuerwinkel",
 const GEO_RANGE={reach:[300,560],stack:[440,720],steuerwinkel:[60,80],sitzwinkel:[66,84],oberrohr:[440,720],steuerrohr:[40,260],sitzrohr:[300,650],kettenstrebe:[370,480],radstand:[900,1320],tretlageroffset:[20,130]};
 /* Zeilenbeschriftungen (deutsch/englisch) → Feld; Winkel vor Längen prüfen */
 const GEO_ALIAS=[
-  ["grosse",/^(rahmen)?gr(ö|o|oe)(ß|ss|s)e|^.{0,2}ahmen ?gr(ö|o|oe)(ß|ss|s)e|^size|^frame ?size/i],
+  ["grosse",/^(rahmen)?gr(ö|o|oe)(ß|ss|s)e|^.{0,2}ahmen ?gr|^.{0,3}gr.{1,3}e ?\/ ?setup|setup$|^size|^frame ?size/i],
   ["steuerwinkel",/head ?(tube)? ?angle|\bht\.? ?angle|steuer(rohr)?[ -]?winkel|l?enk(kopf)?winkel|\bhta\b/i],
   ["sitzwinkel",/seat ?(tube)? ?angle|\bst\.? ?angle|s?itz(rohr)?[ -]?winkel|\bsta\b/i],
   ["frontcenter",/front ?cent(er|re)|vorderbau/i],
@@ -4717,9 +4717,13 @@ function geoParseText(txt){
   const L=String(txt).split(/\n/).map(raw=>raw.replace(/[|\[\]{}]/g," ").replace(/\s+/g," ").trim().replace(/^[A-Z]\.?\s+(?=[A-Za-zÄÖÜ]{2})/,"")).filter(Boolean);
   const split=line=>{ const toks=line.split(" "), i0=toks.findIndex(t=>isFinite(geoNum(t))&&!/^[A-Za-zÄÖÜäöüß(]/.test(t)); return {toks,i0,labelRaw:i0<0?line:toks.slice(0,i0).join(" ")}; };
   const isLabelOnly=l=>{ const x=split(l); return x.i0<0&&/[A-Za-zÄÖÜ]{2}/.test(l); };
-  let pend=[], seenRow=false;
+  let pend=[], seenRow=false, sizeCand=null;
   for(let li=0;li<L.length;li++){
     const line=L[li], {toks,i0,labelRaw}=split(line);
+    /* Kopfzeile „Modell Pinarello Grevil Pinarello Grevil …“ (+ Folgezeile „F (2026) F (2026) …“): Marke und Modell aus der ersten Spalte */
+    if(!res.marke&&/^\W?.?odell\b|^model\b/i.test(line)){ const rep=ts=>{ const j=ts.findIndex((t,i)=>i>0&&t===ts[0]); return j>0?ts.slice(0,j):ts; };
+      const a=rep(toks.slice(1)); const nx=L[li+1]?L[li+1].split(" "):[]; const b2=nx.length&&split(L[li+1]).i0!==0&&rep(nx).length<nx.length?rep(nx):[];
+      if(a.length){ res.marke=a[0]; res.modell=[...a.slice(1),...b2].join(" "); if(b2.length) li++; } continue; }
     /* Größenzeile ohne Beschriftung, z. B. „42cm 44cm 46.5cm …“ oder „XS S M L XL“ */
     if(!res.sizes.length&&!seenRow&&toks.length>=3&&toks.every(t=>GEO_SIZE_TOK.test(t))&&(toks.some(t=>/cm$|[a-z]/i.test(t))||i0===0&&!pend.length)){ res.sizes=toks.map(t=>t.replace(/cm$/i,"")); pend=[]; continue; }
     /* Kopfzeile mit Beschriftung davor, z. B. „length: mm // angle: degree XXS XS S M L XL“ */
@@ -4735,7 +4739,10 @@ function geoParseText(txt){
         if(h){ hit=h; label=c; lr=cand; if(cand.includes(next||"\u0000")&&next&&isLabelOnly(next)) li++; break; } } }
     else if(next&&/^\(/.test(next)&&isLabelOnly(next)){ lr+=" "+next; li++; }   // „(effective)“ in der Zeile darunter
     pend=[];
-    if(!hit) continue; const k=hit[0];
+    if(!hit){ /* unbekannte Zeile mit lauter ganzen, aufsteigenden Zahlen vor den Maßen = vermutlich die Größenzeile (Beschriftung unlesbar) */
+      if(!res.sizes.length&&!seenRow&&!sizeCand&&i0>=0){ const z=toks.slice(i0).filter(t=>!/^(mm|cm)$/i.test(t)); if(z.length>=3&&z.every(t=>/^\d{2,3}$/.test(t))&&z.every((t,i)=>!i||+t>+z[i-1])) sizeCand=z; }
+      continue; }
+    const k=hit[0];
     if(k==="grosse"){ const j=/^(frame|rahmen)$/i.test(toks[0])&&toks[1]?2:1; const sz=toks.slice(j).filter(t=>!/^\(?(cm|mm|zoll|inch)\)?$/i.test(t)).filter(t=>/^[A-Za-z0-9.,\/-]{1,6}$/.test(t)).map(t=>t.replace(/cm$/i,"")); if(sz.length>res.sizes.length) res.sizes=sz; continue; }
     if((k==="steuerrohr"||k==="sitzrohr"||k==="oberrohr")&&/angle|winkel/i.test(label)) continue;
     const nums=(i0<0?[]:toks.slice(i0)).filter(t=>!/^(mm|mn|nm|rn|cm|°|-|–)$/i.test(t)&&/[0-9A-Za-z]/.test(t)).map(t=>/\d/.test(t)&&/^[0-9IliTOo.,°]+$/.test(t)?geoNum(t.replace(/[IliT]/g,"1").replace(/[Oo]/g,"0")):geoNum(t));   // typische Verwechsler: „Ti4“ = 114 if(!nums.some(x=>isFinite(x))) continue;   /* unlesbare Zellen bleiben als Lücke stehen, damit die Spalten nicht verrutschen */
@@ -4744,6 +4751,7 @@ function geoParseText(txt){
     const nf=nums.filter(x=>isFinite(x)).length;   /* bei gleicher Priorität gewinnt die Zeile mit mehr lesbaren Werten (Beschriftungen aus der Zeichnung verlieren) */
     if(best[k]!==undefined&&(best[k].p>prio||best[k].p===prio&&best[k].n>=nf)) continue; best[k]={p:prio,n:nf}; res.werte[k]=nums;
   }
+  if(!res.sizes.length&&sizeCand) res.sizes=sizeCand;
   return geoFix(res);
 }
 /* Tabelle „gekippt“: Größen als Zeilen, Maße als Spalten (oft nur Kennbuchstaben, die in der Zeichnung erklärt sind) */
