@@ -4696,17 +4696,17 @@ const GEO_F=[["reach","Reach"],["stack","Stack"],["steuerwinkel","Steuerwinkel",
 const GEO_RANGE={reach:[300,560],stack:[440,720],steuerwinkel:[60,80],sitzwinkel:[66,84],oberrohr:[440,720],steuerrohr:[40,260],sitzrohr:[300,650],kettenstrebe:[370,480],radstand:[900,1320],tretlageroffset:[20,130]};
 /* Zeilenbeschriftungen (deutsch/englisch) → Feld; Winkel vor Längen prüfen */
 const GEO_ALIAS=[
-  ["grosse",/^(rahmen)?gr(ö|o|oe)(ß|ss|s)e|^size|^frame ?size/i],
-  ["steuerwinkel",/head ?(tube)? ?angle|\bht\.? ?angle|steuer(rohr)?[ -]?winkel|lenk(kopf)?winkel|\bhta\b/i],
-  ["sitzwinkel",/seat ?(tube)? ?angle|\bst\.? ?angle|sitz(rohr)?[ -]?winkel|\bsta\b/i],
+  ["grosse",/^(rahmen)?gr(ö|o|oe)(ß|ss|s)e|^.{0,2}ahmen ?gr(ö|o|oe)(ß|ss|s)e|^size|^frame ?size/i],
+  ["steuerwinkel",/head ?(tube)? ?angle|\bht\.? ?angle|steuer(rohr)?[ -]?winkel|l?enk(kopf)?winkel|\bhta\b/i],
+  ["sitzwinkel",/seat ?(tube)? ?angle|\bst\.? ?angle|s?itz(rohr)?[ -]?winkel|\bsta\b/i],
   ["frontcenter",/front ?cent(er|re)|vorderbau/i],
-  ["reach",/reach/i],["stack",/stack/i],
-  ["oberrohr",/top ?tube|oberrohr|\bett\b|^tt\b/i],
-  ["steuerrohr",/head ?tube|steuerrohr|^ht\b/i],
-  ["sitzrohr",/seat ?tube|sitzrohr|^st\b|\boot ?tube|\bc-?t\b/i],
-  ["kettenstrebe",/chain ?stay|kettenstrebe/i],
-  ["radstand",/wheel ?base|radstand/i],
-  ["tretlageroffset",/bb ?drop|bottom ?bracket ?drop|(tretlager|innenlager).{0,3}(absenkung|offset|drop|tiefe)/i]];
+  ["reach",/reach|^\W?.?each\b/i],["stack",/stack|^\W?.?tack\b/i],
+  ["oberrohr",/top ?tube|o?berrohr|\bett\b|^tt\b/i],
+  ["steuerrohr",/head ?tube|s?teuerrohr|^ht\b/i],
+  ["sitzrohr",/seat ?tube|s?itzrohr|^st\b|\boot ?tube|\bc-?t\b/i],
+  ["kettenstrebe",/chain ?stay|k?ettenstrebe/i],
+  ["radstand",/wheel ?base|r?adstand/i],
+  ["tretlageroffset",/bb ?drop|bottom ?bracket ?drop|(t?retlager|innenlager).{0,3}(absenkung|offset|drop|tiefe)/i]];
 function geoNum(t){ t=String(t).replace(/[°˚º]|mm|cm/gi,"").trim(); if(/\d/.test(t)&&/^[0-9sSoOlIBZ.,]+$/.test(t)) t=t.replace(/[sS]/g,"5").replace(/[oO]/g,"0").replace(/[lI]/g,"1").replace(/B/g,"8").replace(/Z/g,"2"); /* typische Lesefehler der Texterkennung */ if(/^\d{1,2}[.,]\d{3}$/.test(t)) t=t.replace(/[.,]/,""); t=t.replace(",","."); const x=parseFloat(t); return /^-?\d+(\.\d+)?$/.test(t)&&isFinite(x)?x:NaN; }
 /* Texterkennung (OCR) zeilenweise auswerten: Beschriftung links, Zahlen je Größe rechts.
    Beschriftungen über mehrere Zeilen („Head / Angle“) und eine Größenzeile ohne Beschriftung („42cm 44cm …“) werden zusammengeführt. */
@@ -4738,7 +4738,7 @@ function geoParseText(txt){
     if(!hit) continue; const k=hit[0];
     if(k==="grosse"){ const j=/^(frame|rahmen)$/i.test(toks[0])&&toks[1]?2:1; const sz=toks.slice(j).filter(t=>!/^\(?(cm|mm|zoll|inch)\)?$/i.test(t)).filter(t=>/^[A-Za-z0-9.,\/-]{1,6}$/.test(t)).map(t=>t.replace(/cm$/i,"")); if(sz.length>res.sizes.length) res.sizes=sz; continue; }
     if((k==="steuerrohr"||k==="sitzrohr"||k==="oberrohr")&&/angle|winkel/i.test(label)) continue;
-    const nums=(i0<0?[]:toks.slice(i0)).filter(t=>!/^(mm|cm|°|-|–)$/i.test(t)&&/[0-9A-Za-z]/.test(t)).map(t=>/\d/.test(t)&&/^[0-9IliTOo.,°]+$/.test(t)?geoNum(t.replace(/[IliT]/g,"1").replace(/[Oo]/g,"0")):geoNum(t));   // typische Verwechsler: „Ti4“ = 114 if(!nums.some(x=>isFinite(x))) continue;   /* unlesbare Zellen bleiben als Lücke stehen, damit die Spalten nicht verrutschen */
+    const nums=(i0<0?[]:toks.slice(i0)).filter(t=>!/^(mm|mn|nm|rn|cm|°|-|–)$/i.test(t)&&/[0-9A-Za-z]/.test(t)).map(t=>/\d/.test(t)&&/^[0-9IliTOo.,°]+$/.test(t)?geoNum(t.replace(/[IliT]/g,"1").replace(/[Oo]/g,"0")):geoNum(t));   // typische Verwechsler: „Ti4“ = 114 if(!nums.some(x=>isFinite(x))) continue;   /* unlesbare Zellen bleiben als Lücke stehen, damit die Spalten nicht verrutschen */
     if(nums.filter(x=>isFinite(x)).length>=3) seenRow=true;   // einzelne Zahlen aus der Zeichnung zählen nicht als Tabellenzeile
     const prio=k==="oberrohr"?(/effective|eff|horizont|virtu|ett/i.test(lr)?2:/actual|tatsächl|real/i.test(lr)?0:1):k==="sitzrohr"?(/c-?t\b|center.?top|mitte.?oberkante/i.test(lr)?2:/c-?c\b|center.?center/i.test(lr)?0:1):1;   // effektives Oberrohr, Sitzrohr Mitte–Oberkante bevorzugen   // effektives Oberrohr bevorzugen
     const nf=nums.filter(x=>isFinite(x)).length;   /* bei gleicher Priorität gewinnt die Zeile mit mehr lesbaren Werten (Beschriftungen aus der Zeichnung verlieren) */
