@@ -2530,7 +2530,7 @@ function armSVG(R,B,g){
         const wp=(wristF.x-R.elbow.x)*fu.x+(wristF.y-R.elbow.y)*fu.y, gp=topS.filter(q=>{ const t=(q.x-R.elbow.x)*fu.x+(q.y-R.elbow.y)*fu.y; return t>wp*0.06&&t<wp*0.97; });
         if(gp.length>3){ const gi=gp.map((q,i)=>{ const a=gp[Math.max(0,i-1)], b=gp[Math.min(gp.length-1,i+1)], d=unit(sub(b,a)); return add(q,mul({x:d.y,y:-d.x},TRI_EDGE.glossIn)); });
           aeroBand+=`<path d="M${gi.map(P).join(" L")}" stroke="#fff" stroke-width="${r1(0.006*h)}" fill="none" stroke-linecap="round" opacity=".22"/>`; } }
-      aeroLine=`<path d="M${topS.map(P).join(" L")}" stroke="#6B5A50" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M${[Bb,...bot].map(P).join(" L")}" stroke="#6B5A50" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;   // eigene Kontur (unabhängig vom Konturfilter, auch in Safari)
+      aeroLine=`<path d="M${topS.map(P).join(" L")}" stroke="#6B5A50" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M${(len(sub(Bb,bot[0]))<0.025*h?[Bb,...bot]:bot).map(P).join(" L")}" stroke="#6B5A50" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;   // eigene Kontur (unabhängig vom Konturfilter, auch in Safari)
       aeroClip=[aeroClip,cid]; armSVG.aeroClipD=reg.map(P).join(" L"); }
     return CF((aeroH?(aeroClip?aeroClip[0]:""):waist[0])+`<g${aeroH?(aeroClip?` clip-path="url(#${aeroClip[1]})"`:""):` mask="url(#${waist[1]})"`}>`+s+`<linearGradient id="${hcid}g" gradientUnits="userSpaceOnUse" x1="${HANDADJ.cut}" y1="0" x2="${HANDADJ.cut+HANDADJ.fade}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="${hcid}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="800"><rect x="-100" y="-100" width="1000" height="800" fill="url(#${hcid}g)"/></mask><use href="#hv-h" class="hand" mask="url(#${hcid})" transform="translate(${r1(Wm.x)} ${r1(Wm.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${scx.toFixed(5)} ${sc.toFixed(5)}) translate(${-HV.wr[0]} ${-HV.wr[1]})"/>`+handBack()+wristCrease()+aeroBand+`</g>`+aeroLine); }   // Arm und Hand in einer Gruppe: gemeinsame dunkle Randschattierung wie am Bein, kein Absatz am Handgelenk   // Hand unter dem Unterarm: Handgelenkkante liegt verdeckt
   /* fließender Übergang Unterarm – Handgelenk – Hand: verjüngter Hautkörper vom Unterarm bis in den Handrücken */
@@ -2904,21 +2904,21 @@ function riderFront(R,B,g){
   const [sfm,sfa,sfs]=shFrontMask(R,B);   // Schultervorderseite (vor dem Kragenbund berechnet)
   { /* Kragenbund: Rand am sichtbaren Trikot entlang der Halskante (vorne wie hinten) – Trikot ∩ (Hals verbreitert − Hals) */
     const pick=x=>[...x.matchAll(/<path d="([^"]+)" fill="var\(--jersey\)"/g)].map(m=>m[1]);
-    const near=pick(ts+as), far=pick(armSVG({...R,elbow:R.elbowL||R.elbow,hand:R.handL||R.hand},B,g));
+    const near=pick(ts+as), nearT=pick(ts), far=pick(armSVG({...R,elbow:R.elbowL||R.elbow,hand:R.handL||R.hand},B,g));
     if(HEADVEC_ON&&near.length){ const h=B.height, id="kbm"+(riderFront.k=(riderFront.k||0)+1), sh=(arr,f)=>`<g${sfa}>`+arr.map(d=>`<path d="${d}" fill="${f}"/>`).join("")+`</g>`;   // Trikotflächen mit eingezogener Schultervorderseite
       const WH=`<filter id="${id}w"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`, BK=`<filter id="${id}b"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>`;
       const DL=`<filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(NECKBAND.w*h)}"/></filter>`;
       const V=`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`, dilV=`<g filter="url(#${id}d)">${V}</g>`;
       const M=(n,c)=>`<mask id="${id}${n}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000">${c}</mask>`;
       hdCm=M("X",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${sh(near,"#000")}`); hdCr=`<g mask="url(#${id}X)">${hdCr}</g>`; NECKL=`<g mask="url(#${id}X)">${NECKL}</g>`;   // scharfe Kopfkopie mit Kinn und Hals, aber nicht über dem Trikot
-      kb=WH+BK+DL+M("v",dilV)+M("B",dilV+`<g filter="url(#${id}b)">${hd}</g><g mask="url(#${id}v)">${sh(near,"#fff")}</g>`)+M("A",sh(near.concat(far),"#fff"))
+      kb=WH+BK+DL+M("v",dilV)+M("B",dilV+`<g filter="url(#${id}b)">${hd}</g>${HEADTR?`<g filter="url(#${id}b)"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></g>`:""}<g mask="url(#${id}v)">${sh(nearT.length?nearT:near,"#fff")}</g>`)+M("A",sh(near.concat(far),"#fff"))
       { const C=R.chest||R.sh, cu=unit(sub(R.head,C)); let nb={x:-cu.y,y:cu.x}; if(nb.x>0) nb=mul(nb,-1);   // nb: zum Rücken
         const o=add(C,mul(nb,NECKBAND.back*h)), far_=5000, pts=[add(o,mul(cu,far_)),add(o,mul(cu,-far_)),add(add(o,mul(cu,-far_)),mul(nb,-far_)),add(add(o,mul(cu,far_)),mul(nb,-far_))];
         kb+=`<clipPath id="${id}h"><polygon points="${pts.map(P).join(" ")}"/></clipPath>`; }   // Bund nur am Hals, nicht über den Rücken
       kb+=`<g clip-path="url(#${id}h)"><g mask="url(#${id}A)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="var(--jersey2)" opacity=".45" mask="url(#${id}B)"/></g></g>`;
       /* weicher Schatten des Kragens auf dem Hals: fließender Übergang Hals → Trikot */
       const SD=`<filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(0.012*h)}"/><feGaussianBlur stdDeviation="${r1(0.006*h)}"/></filter>`;
-      kb+=SD+M("N",`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`)+M("S",`<g filter="url(#${id}s)">${sh(near,"#fff")}</g>`)
+      kb+=SD+M("N",`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`)+M("S",`<g filter="url(#${id}s)">${sh(nearT.length?nearT:near,"#fff")}</g>`)
         +`<g clip-path="url(#${id}h)"><g mask="url(#${id}N)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#3A2418" opacity=".1" mask="url(#${id}S)"/></g></g>`; } }   // Halsschatten nur am Hals, nicht über den Rücken
   if(!COMIC_ON) return CF(legSVG(R.near,R.hip,B,"ln")+(HEADVEC_ON?hd+ts:ts+hd))+as+kb;
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
