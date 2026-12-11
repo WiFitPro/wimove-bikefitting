@@ -2573,7 +2573,7 @@ function armSVG(R,B,g){
   return CF(s)+mtbImg;
 }
 const TORSO_BACK=15;
-const NECKBAND={w:0.0045,back:0.018};   // Kragenbund: Mittelpunkt am Halsansatz, Bundbreite, Reichweite (Anteile Körpergröße)
+const NECKBAND={w:0.0045,back:0.04};   // Kragenbund: Mittelpunkt am Halsansatz, Bundbreite, Reichweite (Anteile Körpergröße)
 function torsoSVG(R,B){
   const top=R.chest||R.sh, h=B.height, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip));
   /* leichte Flexion am thorakolumbalen Übergang: Kontur wölbt sich dort nach dorsal, Endpunkte Hüfte und Schulter bleiben */
