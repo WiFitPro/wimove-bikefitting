@@ -2622,7 +2622,7 @@ const FACEFIX={
   m:`<path d="M378 378.2 Q358 379.4 342 375.8 Q337.5 374.6 334.5 368.5" stroke="#3A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/>`};
 const HEADVEC_ON=true, HEADADJ={triUp:5,mtbRight:15,mtbDown:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:20};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
 /* Strichreste der Vorlage am Gesichtsrand (Profil Nase–Kinn, Kieferlinie) entfernen: sonst doppelte schwarze Linie neben der Kontur */
-const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[400,284],[445,284],[445,485],[259,485],[259,425],[330,402],[396,330]]}}};
+const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[[400,284],[445,284],[445,485],[259,485],[259,425],[330,402],[396,330]],[[-10,343],[58,339],[66,430],[-10,430]]]}}};
 let HV_DEFS=null;
 /* Vektorkonturen der Vorlagen glätten: Pixeltreppen der Nachzeichnung entfernen (Douglas-Peucker) und Ecken leicht runden → Kopf so glatt wie der Körper */
 function hvSmooth(d,eps=0.5,rad=1.5){ if(/C/.test(d)) return d; try{   // Comic-Köpfe: bereits glatte Bézierkurven
@@ -2670,7 +2670,7 @@ function hvSkin(svg){ if(!HV_DEFS) return; const hx=c=>{ c=(c||"").trim(); if(/^
   for(const [k,v] of Object.entries(HEADVEC)){ const R0=hx(((part===1&&v.refIdx!=null)?v.L[v.refIdx]:v.L.find(l=>l[2]===part)||[])[0]); if(!R0) continue; const f=T.map((x,i)=>x/R0[i]);   // Hauptton der Vorlage → eingestellte Haut- bzw. Haarfarbe
     HV_DEFS.querySelectorAll(`#hv-${k} .${cls}`).forEach(el=>{ const o=hx(el.getAttribute("data-o")); if(!o) return;
       el.setAttribute("fill","#"+o.map((x,i)=>Math.max(0,Math.min(255,Math.round(x*f[i]))).toString(16).padStart(2,"0")).join("")); }); } } }
-const NAPEFIX={w:sc=>`<path d="M268 343 C248 352 222 362 168 364 L168 420 L300 485 L300 343Z" fill="var(--skin)"/><path d="M272 341 C248 352 222 362 150 366" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`};   // Nacken der Fahrerin: schwarze Nackenlinie vom Haaransatz flach bis ins Trikot (keine Kante, keine Lücke)
+const NAPEFIX={m:sc=>`<path d="M60 334 C38 350 22 378 -25 425 L-25 480 L90 480 L90 334Z" fill="var(--skin)"/><path d="M62 333 C40 350 24 378 -22 422" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`,w:sc=>`<path d="M268 343 C248 352 222 362 168 364 L168 420 L300 485 L300 343Z" fill="var(--skin)"/><path d="M272 341 C248 352 222 362 150 366" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`};   // Nacken der Fahrerin: schwarze Nackenlinie vom Haaransatz flach bis ins Trikot (keine Kante, keine Lücke)
 let HEADCRISP="", HEADTR="", HEADK="m", HEADMAP=null;
 function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
   const h=B.height, r=R.hr, c=R.head, tl=rad(R.headTilt||0), q=(x,y)=>add(c,rot({x:x*r,y:y*r},tl));
