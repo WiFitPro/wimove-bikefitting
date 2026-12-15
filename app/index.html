@@ -1076,7 +1076,7 @@ const discOf=(bt=btype())=>{ const L=DISC_T[bt]; if(!L) return ""; const d=S.per
 const discLabel=(bt=btype())=>{ const d=discOf(bt), x=(DISC_T[bt]||[]).find(x=>x[0]===d); return x?x[1]:""; };
 const fitmNum=(k,def)=>{ try{ return isFinite(FITM[k])?FITM[k]:def; }catch(e){ return def; } };
 const discBackOff=(bt=btype())=>{ const d=discOf(bt), x=(DISC_T[bt]||[]).find(x=>x[0]===d); return x?fitmNum(`disc_${bt}_${d}`,x[2]):0; };
-function barWidthIdeal(){ const bt=btype(), P=S.person||{}, r20=x=>Math.round(x/20)*20, cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+function barWidthIdeal(){ const bt=btype(), P=S.person||{}, stp=(()=>{ const v=+fitmNum("barRound",10); return isFinite(v)&&v>0?v:10; })(), r20=x=>Math.round(x/stp)*stp, cl=(x,a,b)=>Math.min(b,Math.max(a,x));   // Rundung: Schrittweite je Radart im Admin (Tab Bauteile → Lenkerbreite)
   const d=discOf(bt), fD=fitmNum(`dbar_${bt}_${d}`,DISC_BAR_DEF[bt][d])||DISC_BAR_DEF[bt][d];   // Faktor je Disziplin (Admin, Tab Bauteile)
   const st=P.style||"sportlich", fS=fitmNum("barSt_"+st,BAR_STYLE_DEF[st]||1)||1;   // Sitzposition: komfortabler = breiter, sportlicher = schmaler
   if(bt==="mtb") return isFinite(P.height)&&P.height>0?cl(r20(P.height*fD*fS),640,840):760;
@@ -3687,6 +3687,7 @@ const FITM_DEF=[   // [Schlüssel, Gruppe, Bezeichnung, Einheit, Grundwert, Schr
   ["barFacTri","_alt","Triathlon: Faktor × Schulterbreite","",1,0.005,"Basislenker = Schulterbreite × Faktor, gerundet auf 20 mm"],
   ["barFacMtb","_alt","MTB: Faktor × Körpergröße","",0.42,0.005,"Lenkerbreite = Körpergröße × Faktor, gerundet auf 20 mm"],
   ...STYLE_KEYS.map(st=>["barSt_"+st,"Lenkerbreite",`Sitzposition ${st}: Faktor`,"",BAR_STYLE_DEF[st],0.005,""]),
+  ["barRound","Lenkerbreite","Rundung auf Schritte von","mm",10,5,"Die berechnete Lenkerbreite wird auf diese Schrittweite gerundet (z. B. 10 → 390, 20 → 380/400)"],
   ...DISC_T.mtb.map(([k,l,,b])=>["discBar_mtb_"+k,"_alt",`MTB ${l}: Faktor`,"",b,0.005,""]),
   ...DISC_KEYS.flatMap(([bt,k])=>[["dbar_"+bt+"_"+k,"_disc","","",DISC_BAR_DEF[bt][k],0.005,""],["dhip_"+bt+"_"+k,"_disc","","°",bt==="tri"?45:48,1,""],["dknee_"+bt+"_"+k,"_disc","","°",58,1,""]]),
   ["crankHipRoad","_alt","Rennrad/Gravel: Hüfte geschlossen mindestens","°",48,1,"längste Kurbel, bei der der kleinste Hüftwinkel (oberer Totpunkt) nicht darunter fällt"],
@@ -3803,7 +3804,7 @@ function renderFitBox(boxId,pf,filt,full,note,extra){
   let grp="";
   h+=`<div class="fitmGrid">`;
   for(const [k,g,lab,unit,def,step,expl] of FITM_DEF){ if(!filt(g)||g[0]==="_"||(g==="Radart"&&bt!=="mtb")||(g==="Vorschlag Triathlon"&&bt!=="tri")||(g==="Bewertung Triathlon"&&bt!=="tri")||(bt==="tri"&&TRI_NOT.has(k))) continue;
-    if(g!==grp){ if(grp==="Lenkerbreite"&&extra) h+=extra(tag); grp=g; h+=`<div class="suh">${g}${g==="Kurbellänge"?ib("Kurbellänge = Grundwert + Faktor × Schrittlänge (760 mm → 165, 895 mm → 175) – gilt überall"):""}${g==="Lenkerbreite"?ib(`Lenkerbreite = ${bt==="mtb"?"Körpergröße":"Schulterbreite"} × Lenker-Faktor der Disziplin × Faktor der Sitzposition, gerundet auf 20 mm`):""}</div>`; }
+    if(g!==grp){ if(grp==="Lenkerbreite"&&extra) h+=extra(tag); grp=g; h+=`<div class="suh">${g}${g==="Kurbellänge"?ib("Kurbellänge = Grundwert + Faktor × Schrittlänge (760 mm → 165, 895 mm → 175) – gilt überall"):""}${g==="Lenkerbreite"?ib(`Lenkerbreite = ${bt==="mtb"?"Körpergröße":"Schulterbreite"} × Lenker-Faktor der Disziplin × Faktor der Sitzposition, gerundet auf die eingestellte Schrittweite`):""}</div>`; }
     if(k==="barSt_comfort") h+=`<div style="grid-column:1/-1;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--muted)">Faktor je Sitzposition</div>`;
     h+=`<label for="${pf}_${k}">${esc(lab)}${expl?ib(expl):""}</label><div class="fitmIn">${inp(k,fitmOf(bt,k),step).replace('data-fitm','id="'+pf+'_'+k+'" data-fitm')}<span class="note" style="margin:0">${esc(unit)}</span>${tag(k)}</div>`;
   }
