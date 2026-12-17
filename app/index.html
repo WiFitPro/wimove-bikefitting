@@ -7668,7 +7668,7 @@ const VID=(()=>{
   const V={act:"side",layout:"both",tool:"angle",rec:null,recT:0,recTimer:null,drag:null};
   const meas=()=>{ if(!S.vid||!Array.isArray(S.vid.meas)) S.vid={meas:[]}; return S.vid.meas; };
   const el=k=>({vid:$("vVid_"+k),can:$("vCan_"+k),emp:$("vEmp_"+k),info:$("vInfo_"+k)});
-  const hasCam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  const hasCam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.top===window;   // eingebettet (Claude-Artefakt) gibt es keinen Kamerazugriff
   const need=()=>V.tool==="angle"?3:2;
   const visible=k=>V.layout==="both"||V.layout===k;
   const hasMedia=k=>{ const v=el(k).vid; return !!(v.src&&!v.srcObject&&v.readyState>=1); };
@@ -7803,7 +7803,7 @@ const VID=(()=>{
       new ResizeObserver(()=>draw(k)).observe(e.can); });
     $("vFile").onchange=e=>{ const f=e.target.files&&e.target.files[0], k=e.target.dataset.k||V.act; if(!f) return; W[k].blob=null; setMedia(k,URL.createObjectURL(f),f.name,0); V.act=k; };
     $("vFind").onclick=find;
-    if(!hasCam){ $("vCamNote").textContent="Hier ist kein Kamerazugriff möglich (z. B. in der Claude-Vorschau). In der Web-App mit Chrome, Edge oder Safari nutzen. Videos laden und messen geht trotzdem."; $("vFind").disabled=true; }
+    if(!hasCam){ $("vCamNote").textContent="Kameras gehen nur in der Web-App (Chrome, Edge oder Safari). Hier: Video laden, abspielen und Winkel messen."; $("vFind").disabled=true; }
     $("vRecBtn").onclick=()=>V.rec?recStop():recStart(); $("vDl").onclick=download;
     if(!window.MediaRecorder) $("vRecBtn").title="Aufnahme wird von diesem Browser nicht unterstützt";
     $("vPlay").onclick=play; $("vPrev").onclick=()=>step(-1); $("vNext").onclick=()=>step(1);
