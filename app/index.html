@@ -332,7 +332,7 @@ body.noPro #startPro,body.noPro #basicBtn{display:none!important}
 .uitem.wait{border-color:var(--dim)}
 .uitem select{font:inherit;font-size:13px;padding:4px 6px}
 .uld{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}.uld input{accent-color:var(--frame);margin:0}
-body.noLD #startLD{display:none!important}
+body.noLD #startLD,body.noLD #brLD{display:none!important}
 .uname{display:flex;flex-direction:column;min-width:0;font-size:13px;grid-column:1/-1}
 .uname span,.uname small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uname small{font-size:11px}
@@ -503,6 +503,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
     <div class="head">
       <div><details class="viewMenu" id="viewMenu"><summary title="Menü: Fitting, Radart und Anzeige" aria-label="Menü: Fitting, Radart und Anzeige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></summary>
         <div class="vmPanel">
+          <div class="vmH">Bereich</div>
+          <div class="btGroup" id="brGroup" role="group" aria-label="Bereich"><button type="button" aria-pressed="true" id="brBF">Bikefitting</button><button type="button" aria-pressed="false" id="brLD">Leistungsdiagnostik</button></div>
           <div class="vmFit"><div class="vmH">Fitting</div><div class="btGroup" id="wfGroup" role="group" aria-label="Fitting"><button type="button" data-wf="pro">WiFitPro</button><button type="button" data-wf="basic">WiFitBasic</button></div></div>
           <button class="btn ghost" id="basicBtn" hidden aria-pressed="false">WiFitBasic</button>
           <div class="vmH">Radart</div>
@@ -4498,7 +4500,10 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
   const stage=n=>{ if(n===0&&!ldAllowed()) n=1; $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0||(n===1&&!ldAllowed()); $("startLogo").hidden=n!==0; $("startT").hidden=n===0; $("startT").textContent="Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
   $("startBF").onclick=()=>stage(1);
   $("startLD").onclick=()=>{ if(ldAllowed()) location.href="leistung/index.html"; };
-  document.addEventListener("wf-access",()=>{ if(!$("startDom").hidden) stage(0); });   /* ohne Freigabe: gleich zur Fitting-Auswahl */
+  document.addEventListener("wf-access",()=>{ if(!$("startDom").hidden) stage(0); });
+  $("brLD").onclick=()=>{ if(ldAllowed()) location.href="leistung/index.html"; };   /* Menü ☰ → Bereich wechseln */
+  $("brBF").onclick=()=>{ try{ $("viewMenu").open=false; }catch(e){} };
+  if(location.hash==="#bikefitting"){ stage(1); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }   /* aus der Leistungsdiagnostik: gleich zur Fitting-Auswahl */   /* ohne Freigabe: gleich zur Fitting-Auswahl */
   $("startBack").onclick=()=>stage($("startTypes").hidden?0:1);
 }
 $("pwSet").onclick=async()=>{
