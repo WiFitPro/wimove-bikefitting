@@ -812,6 +812,18 @@ body[data-mode=raw] #rGes{display:none}
 #wmMenu .ml{display:grid;gap:6px}
 #wmMenu .ml button{border-color:transparent;background:none}
 #wmMenu .ml button:hover{background:rgba(3,163,218,.08)}
+/* Menü ☰ wie in WiFitPro (Bikefitting): Knöpfe nebeneinander, Überschriften klein in Großbuchstaben */
+.top .menuB{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+.top .menuB svg{width:24px;height:24px;display:block}
+.top .menuB:hover{border-color:var(--ac);color:var(--ink)}
+.top .menuB[aria-expanded=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+#wmMenu{padding:12px 16px 16px;min-width:0;width:max-content;max-width:calc(100vw - 32px);display:grid;gap:8px;font:15px Barlow,sans-serif}
+#wmMenu[hidden]{display:none}
+#wmMenu h4{margin:6px 0 0;font:700 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+#wmMenu .mp{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#wmMenu .mp button{display:inline-block;width:auto;flex:1 1 auto;text-align:center;min-height:0;padding:9px 14px;font:500 15px Barlow,sans-serif;border-radius:8px}
+#wmMenu .mp button[aria-pressed=true]{font-weight:600}
+@media (max-width:440px){#wmMenu .mp button{font-size:13.5px;padding:9px 8px}}
 
 .sideh{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line);position:sticky;top:-6px;background:var(--pane);z-index:2}
 .sideh b{font:700 15px Barlow,sans-serif;margin-right:auto}
@@ -2925,7 +2937,7 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  {let pvT=0;window.__pv=async()=>{const box=document.getElementById('pvBox'),inf=document.getElementById('pvInfo');if(!box||!window.DG)return;const tok=++pvT;inf.textContent='Vorschau wird aufgebaut …';
    try{const r=await DG.previewPages();if(tok!==pvT)return;box.innerHTML='';r.urls.forEach(u=>{const i=new Image();i.src=u;i.className='pvpg';i.alt='Reportseite';box.appendChild(i)});inf.textContent=`Vorschau: ${r.urls.length} Seiten`}catch(e){inf.textContent='Vorschau nicht möglich: '+(e.message||e)}}}
  /* ---------- Menü (☰) mit Paketauswahl ---------- */
- {const top=document.querySelector('.top');top.insertAdjacentHTML('afterbegin','<button type="button" class="menuB" id="menuB" aria-label="Menü" aria-expanded="false" aria-controls="wmMenu">☰</button>');
+ {const top=document.querySelector('.top');top.insertAdjacentHTML('afterbegin','<button type="button" class="menuB" id="menuB" aria-label="Menü" aria-expanded="false" aria-controls="wmMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>');
   document.querySelector('.top .mark').insertAdjacentHTML('afterend','<span class="pkn" id="pkn"></span>');
   document.body.insertAdjacentHTML('beforeend','<div id="wmMenu" hidden role="menu"><h4>Bereich</h4><div class="mp" id="mBr"><button type="button" data-br="bf" aria-pressed="false">Bikefitting</button><button type="button" data-br="ld" aria-pressed="true">Leistungsdiagnostik</button></div><h4>Paket</h4><div class="mp" id="mPk"></div><h4>Sportart</h4><div class="mp" id="mSp"><button type="button" data-s="rad">Radfahren</button><button type="button" data-s="lauf">Laufen</button></div></div>');
   const M=document.getElementById('wmMenu'),B=document.getElementById('menuB');
