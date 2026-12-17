@@ -832,6 +832,15 @@ body[data-mode=raw] #rGes{display:none}
 .sideh button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;min-height:32px;padding:0 10px;font:500 13px Barlow,sans-serif;cursor:pointer}
 .sideh button:hover{border-color:var(--ac)}
 .sideo{display:none}
+/* Breite der Einstellungen (Spiro-Analyse/Report) per Reiter verstellbar – wie in WiFitPro */
+.app:not(.sidec):not(.full){grid-template-columns:var(--sideW,300px) minmax(0,1fr)}
+#sideSplit{position:fixed;top:60px;bottom:0;left:calc(var(--sideW,300px) - 4px);width:8px;z-index:15;cursor:col-resize;touch-action:none;background:var(--line);transition:background .15s}
+#sideSplit::after{content:"";position:absolute;left:2px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--mut);opacity:.5}
+#sideSplit:hover,#sideSplit.drag{background:var(--ac)}
+#sideSplit:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.app.sidec~#sideSplit,.app.full~#sideSplit,#sideSplit[hidden]{display:none}
+@media(max-width:860px){#sideSplit{display:none}}
+body.sdrag{cursor:col-resize;user-select:none}
 .app.sidec:not(.full){grid-template-columns:46px minmax(0,1fr)}
 .app.sidec>aside>*:not(.sideo){display:none}
 .app.sidec>aside{padding:0;overflow:hidden}
@@ -3003,7 +3012,18 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   set(!!st.c);allLab();
   document.getElementById('sideC').addEventListener('click',()=>set(true));
   document.getElementById('sideO').addEventListener('click',()=>set(false));
-  document.getElementById('sideAll').addEventListener('click',()=>{const o=!D().some(d=>d.open);D().forEach(d=>d.open=o)});}
+  document.getElementById('sideAll').addEventListener('click',()=>{const o=!D().some(d=>d.open);D().forEach(d=>d.open=o)});
+  /* Reiter zum Verstellen der Breite (ziehen, Pfeiltasten, Doppelklick = Standard) */
+  {const sp=document.createElement('div');sp.id='sideSplit';sp.tabIndex=0;sp.setAttribute('role','separator');sp.setAttribute('aria-orientation','vertical');sp.setAttribute('aria-label','Breite der Einstellungen ändern');sp.title='Ziehen zum Anpassen, Doppelklick setzt zurück';app.after(sp);
+   const lim=w=>Math.round(Math.max(220,Math.min(w,Math.max(260,innerWidth*0.6))));
+   const top=()=>{const t=document.querySelector('.top');sp.style.top=(t?t.getBoundingClientRect().bottom:60)+'px'};
+   const setW=(w,keep)=>{if(w)app.style.setProperty('--sideW',lim(w)+'px'),document.documentElement.style.setProperty('--sideW',lim(w)+'px');else{app.style.removeProperty('--sideW');document.documentElement.style.removeProperty('--sideW')}if(keep!==false){st.w=w?lim(w):undefined;save()}clearTimeout(setW.t);setW.t=setTimeout(()=>window.dispatchEvent(new Event('resize')),80)};
+   if(st.w)setW(st.w,false);top();addEventListener('resize',top);addEventListener('scroll',top,{passive:true});
+   sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');document.body.classList.add('sdrag');const x0=app.getBoundingClientRect().left;
+    const mv=ev=>setW(ev.clientX-x0,false),up=ev=>{sp.classList.remove('drag');document.body.classList.remove('sdrag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(ev.clientX-x0)};
+    sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
+   sp.addEventListener('dblclick',()=>setW(0));
+   sp.addEventListener('keydown',e=>{const w=document.getElementById('side').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w-20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w+20);e.preventDefault()}});}}
 }
 </script>
 </body>
