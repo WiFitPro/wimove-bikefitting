@@ -7827,11 +7827,16 @@ const VID=(()=>{
 
   /* Kameras (je Perspektive) */
   async function find(){ if(!hasCam){ $("vCamNote").textContent="Dieser Browser bietet hier keinen Kamerazugriff (in der Web-App mit Chrome, Edge oder Safari nutzen)."; return; }
-    try{ const s=await navigator.mediaDevices.getUserMedia({video:true}); s.getTracks().forEach(t=>t.stop()); }catch(e){ $("vCamNote").textContent="Kamerazugriff wurde nicht erlaubt. In den Browser-Einstellungen für diese Seite die Kamera freigeben."; return; }
+    $("vCamNote").textContent="Suche Kameras …"; $("vFind").disabled=true;
+    try{ /* Freigabe holen – nur nötig, solange keine Kamera läuft (eine laufende Kamera kann sonst „belegt“ melden) */
+      if(!PS.some(p=>CAM[p].stream)){ try{ const s=await navigator.mediaDevices.getUserMedia({video:true}); s.getTracks().forEach(t=>t.stop()); }
+        catch(e){ if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")){ $("vCamNote").textContent="Kamerazugriff wurde nicht erlaubt. In den Browser-Einstellungen für diese Seite die Kamera freigeben und erneut suchen."; return; } } }
     const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
     PS.forEach((p,i)=>{ const sel=$("vDev_"+p), keep=sel.value||(S.vid&&S.vid.dev&&S.vid.dev[p])||""; sel.innerHTML=`<option value="">– keine –</option>`+devs.map((d,j)=>`<option value="${esc(d.deviceId)}">${esc(d.label||"Kamera "+(j+1))}</option>`).join("");
       sel.value=devs.some(d=>d.deviceId===keep)?keep:(devs[i]?devs[i].deviceId:""); });
-    $("vCamNote").textContent=devs.length?`${devs.length} Kamera${devs.length>1?"s":""} gefunden.`:"Keine Kamera gefunden – USB-Kabel prüfen."; }
+    $("vCamNote").textContent=devs.length?`${devs.length} Kamera${devs.length>1?"s":""} gefunden${devs.some(d=>!d.label)?" (Namen erscheinen nach der Freigabe)":""}.`:"Keine Kamera gefunden – USB-Kabel prüfen und erneut suchen."; V.found=true;
+    }catch(e){ $("vCamNote").textContent="Kamerasuche fehlgeschlagen ("+(e&&e.name||"Fehler")+"). Bitte erneut versuchen."; }
+    finally{ $("vFind").disabled=!hasCam; } }
   function stopLive(p){ const cam=CAM[p]; if(!cam.stream) return; cam.stream.getTracks().forEach(t=>t.stop()); cam.stream=null; cam.set=null; cam.mfps=0;
     PANES.forEach(k=>{ if(P[k].src==="live"&&P[k].persp===p){ const v=el(k).vid; v.srcObject=null; } }); }
   async function startLive(p){ const id=$("vDev_"+p).value; if(!id){ $("vStat_"+p).textContent="Bitte erst eine Kamera wählen."; return; }
@@ -7930,6 +7935,7 @@ const VID=(()=>{
       const name=$("vLoadTake").value||f.name.replace(/\.[^.]+$/,""); await addClip(f,p,name,0,(f.name.split(".").pop()||"mp4").toLowerCase()); $("vLoadTake").value=name;
       const k=V.act; P[k].take=name; P[k].persp=p; if(V.mode!=="cmp") await setMode("cmp"); else { await show(k); renderHeads(); } };
     $("vFind").onclick=find;
+    if(hasCam&&navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange",()=>{ if(V.found) find(); });   // Kamera ein-/ausgesteckt: Liste aktualisieren
     if(!hasCam){ $("vCamNote").textContent="Kameras gehen nur in der Web-App (Chrome, Edge oder Safari). Hier: Video laden, vergleichen und messen."; $("vFind").disabled=true; }
     $("vRecBtn").onclick=()=>V.rec?recStop():recStart(); $("vDl").onclick=()=>CL.forEach(dl);
     if(!window.MediaRecorder) $("vRecBtn").title="Aufnahme wird von diesem Browser nicht unterstützt";
