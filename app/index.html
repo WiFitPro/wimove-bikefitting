@@ -253,6 +253,8 @@ select.bfi.ppRegion{font:500 15px/1.25 "Barlow",system-ui,sans-serif;padding:6px
 .startBtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,40,70,.25)}
 .startBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .startBtns[hidden]{display:none}
+.startBack{margin-top:2.5cqi;background:none;border:0;color:#fff;font:500 3.4cqi/1.2 "Barlow",system-ui,sans-serif;cursor:pointer;opacity:.92}.startBack:hover,.startBack:focus-visible{text-decoration:underline;opacity:1}.startBack[hidden]{display:none}
+.startBtns.dom .startBtn{font-size:5cqi}   /* „Leistungsdiagnostik“ passt in den Knopf */
 .startBtns.types{gap:1.8cqi;margin-top:.5cqi}
 .startBtns.types .startBtn{padding:1.7cqi 3cqi;font-size:4.4cqi}.startIn:has(.startBtns.types:not([hidden])){top:22%}   /* vier Rad-Buttons: Block etwas höher, damit Abstand zum Logo bleibt */
 .startBtns.types .startBtn:hover,.startBtns.types .startBtn:focus-visible{background:#fff;color:#0389B8}
@@ -472,9 +474,13 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 <body>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
-    <h2 id="startT">Bikefitting</h2>
-    <p id="startQ">Welches Fitting möchtest du machen?</p>
-    <div class="startBtns">
+    <h2 id="startT">Diagnostik</h2>
+    <p id="startQ">Was möchtest du machen?</p>
+    <div class="startBtns dom" id="startDom">
+      <button class="startBtn basic" type="button" id="startBF">Bikefitting</button>
+      <button class="startBtn basic" type="button" id="startLD">Leistungsdiagnostik</button>
+    </div>
+    <div class="startBtns" id="startBP" hidden>
       <button class="startBtn basic" type="button" id="startBasic">WiFitBasic</button>
       <button class="startBtn pro" type="button" id="startPro">WiFitPro</button>
     </div>
@@ -484,6 +490,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <button class="startBtn basic" type="button" data-bt="tri">Triathlonrad</button>
       <button class="startBtn basic" type="button" data-bt="mtb">Mountainbike</button>
     </div>
+    <button class="startBack" type="button" id="startBack" hidden>‹ zurück</button>
   </div><div class="startAcc">Angemeldet: <span class="wfWho"></span><button class="wfOut" type="button">Abmelden</button></div></div>
 </div>
 <div id="bfImgOv" hidden role="dialog" aria-modal="true" aria-label="Bild zum Test"><div class="bfImgBox"><div class="row"><p></p><button type="button" class="btn ghost small">Schließen</button></div><img alt=""></div></div>
@@ -4471,9 +4478,9 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
     const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.shellThick=cfgV("shellThick"); S.comp.padThick=cfgV("padThick"); S.comp.padBaseH=cfgV("padBase0"); S.comp.padSpW=cfgV("padSpW0"); S.comp.cupDeg=cfgV("cupDeg0"); S.comp.cupDrop=cfgV("cupDrop0"); S.comp.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); S.comp.extLen=cfgV("extLen0"); S.crankManual=false;
     { /* Startwerte der Bauteile der gewählten Radart (Admin → Seite der Radart) */ const c=S.comp, sel=S.compSel||{}; c.spacer=cfgV("spacer0"); c.cap=cfgV("cap0"); c.stemLen=cfgV("stemLen0"); c.pad=cfgV("hose0"); c.saddleH=cfgV("saddleH0"); /* Sattelhöhe beim Start (Admin) */ if(!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
       for(const k of ["spacer","cap","stemLen","pad","stemHeight","crank"]) if(S.edits) delete S.edits[k]; S.color=colorStd(btype()); try{ syncSw(); }catch(e){} { const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; }   /* Sattel mittig nach dem Sitzwinkel des Rads */ if(S.compBase) for(const k of ["spacer","cap","stemLen"]) S.compBase[k]=c[k]; } try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
-  const scr=$("startScr"), done=()=>{ startFresh(); scr.hidden=true; $("startTypes").hidden=true; scr.querySelector(".startBtns:not(.types)").hidden=false; $("startQ").textContent="Welches Fitting möchtest du machen?"; showTab(START_TAB||(S.basic?"person":"befund")); try{ $("basicBtn").focus(); }catch(e){} };   /* WiFitPro startet bei Befund, Basic bei Person (je 30/70) */
+  const scr=$("startScr"), done=()=>{ startFresh(); scr.hidden=true; $("startTypes").hidden=true; $("startBP").hidden=false; $("startQ").textContent="Welches Fitting möchtest du machen?"; showTab(START_TAB||(S.basic?"person":"befund")); try{ $("basicBtn").focus(); }catch(e){} };   /* WiFitPro startet bei Befund, Basic bei Person (je 30/70) */
   /* zweiter Schritt: Radart wählen (Rennrad/Gravel, Triathlonrad, Mountainbike) */
-  const askType=()=>{ scr.querySelector(".startBtns:not(.types)").hidden=true; const t=$("startTypes"); t.hidden=false; $("startQ").textContent="Welches Rad wird gefittet?";
+  const askType=()=>{ $("startBP").hidden=true; const t=$("startTypes"); t.hidden=false; $("startQ").textContent="Welches Rad wird gefittet?";
     t.querySelectorAll("[data-bt]").forEach(b=>{ b.classList.remove("pro"); b.classList.add("basic"); b.onclick=()=>{ setBtype(b.dataset.bt); done(); if(b.dataset.disc){ S.person["disc_"+b.dataset.bt]=b.dataset.disc; applyStyleStd(); sugCache.key=""; sizeFitCache.key=""; try{ renderDisc(); applyBtypeUI(); syncPerson(); render(); }catch(e){} save(); } }; });   // Gravel = Rennrad-Rahmenart mit Disziplin Gravel
     };
   /* nach „Datei laden“: Startseite überspringen und die geladenen Daten NICHT durch ein neues Fitting ersetzen */
@@ -4482,6 +4489,11 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
       setTimeout(()=>{ let locked=false; try{ locked=!S.basic&&proLocked(); }catch(e){} if(!locked) show(); },0); } }   // WiFitPro mit Passwort: Startseite bleibt, Daten bleiben erhalten
   $("startBasic").onclick=()=>{ S.basic=true; try{ sessionStorage.removeItem("wimove-pro"); }catch(e){} applyBasic(); save(); askType(); };
   $("startPro").onclick=()=>{ if(!proAllowed()) return; if(proLocked()){ askPassword(()=>{ S.basic=false; applyBasic(); save(); askType(); }); return; } S.basic=false; applyBasic(); save(); askType(); };
+  /* erster Schritt: Bikefitting oder Leistungsdiagnostik (eigene Seite leistung/index.html) */
+  const stage=n=>{ $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0; $("startT").textContent=n===0?"Diagnostik":"Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
+  $("startBF").onclick=()=>stage(1);
+  $("startLD").onclick=()=>{ location.href="leistung/index.html"; };
+  $("startBack").onclick=()=>stage($("startTypes").hidden?0:1);
 }
 $("pwSet").onclick=async()=>{
   const a=$("pwNew").value, b=$("pwNew2").value;
