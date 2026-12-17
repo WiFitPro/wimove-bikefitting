@@ -329,6 +329,8 @@ body.noPro #startPro,body.noPro #basicBtn{display:none!important}
 .uitem{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--field)}
 .uitem.wait{border-color:var(--dim)}
 .uitem select{font:inherit;font-size:13px;padding:4px 6px}
+.uld{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}.uld input{accent-color:var(--frame);margin:0}
+body.noLD #startLD{display:none!important}
 .uname{display:flex;flex-direction:column;min-width:0;font-size:13px;grid-column:1/-1}
 .uname span,.uname small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uname small{font-size:11px}
@@ -876,7 +878,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <div id="admMore" data-admpg="bt"></div>
       <div id="admStdBox"></div>
       <details class="acc adminOnly" data-admpg="all" style="margin-top:18px"><summary>Benutzerverwaltung</summary>
-        <p class="note" style="margin-top:0">Neue Konten registrieren sich selbst und können erst arbeiten, wenn du sie freischaltest. Unter „Zugang“ legst du fest, ob jemand WiFitPro und WiFitBasic oder nur WiFitBasic nutzen darf. Admins haben immer beides und dürfen zusätzlich Teile, Räder und Standardwerte ändern und Benutzer verwalten. Gesperrte Konten kommen nicht mehr in die App; ganz löschen kannst du ein Konto in Supabase unter „Authentication → Users“.</p>
+        <p class="note" style="margin-top:0">Neue Konten registrieren sich selbst und können erst arbeiten, wenn du sie freischaltest. Unter „Zugang“ legst du fest, ob jemand WiFitPro und WiFitBasic oder nur WiFitBasic nutzen darf. Mit dem Haken „Leistungsdiagnostik“ schaltest du zusätzlich die Leistungsdiagnostik frei. Admins haben immer alles und dürfen zusätzlich Teile, Räder und Standardwerte ändern und Benutzer verwalten. Gesperrte Konten kommen nicht mehr in die App; ganz löschen kannst du ein Konto in Supabase unter „Authentication → Users“.</p>
         <div class="row"><button class="btn ghost small" id="userReload" type="button">Liste aktualisieren</button></div>
         <div id="userAdmin"></div>
       </details>
@@ -4490,9 +4492,11 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
   $("startBasic").onclick=()=>{ S.basic=true; try{ sessionStorage.removeItem("wimove-pro"); }catch(e){} applyBasic(); save(); askType(); };
   $("startPro").onclick=()=>{ if(!proAllowed()) return; if(proLocked()){ askPassword(()=>{ S.basic=false; applyBasic(); save(); askType(); }); return; } S.basic=false; applyBasic(); save(); askType(); };
   /* erster Schritt: Bikefitting oder Leistungsdiagnostik (eigene Seite leistung/index.html) */
-  const stage=n=>{ $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0; $("startT").textContent=n===0?"WiMove":"Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
+  const ldAllowed=()=>!(window.WF&&WF.canLD===false);   /* Freigabe je Konto: Leistungsdiagnostik */
+  const stage=n=>{ if(n===0&&!ldAllowed()) n=1; $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0||(n===1&&!ldAllowed()); $("startT").textContent=n===0?"WiMove":"Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
   $("startBF").onclick=()=>stage(1);
-  $("startLD").onclick=()=>{ location.href="leistung/index.html"; };
+  $("startLD").onclick=()=>{ if(ldAllowed()) location.href="leistung/index.html"; };
+  document.addEventListener("wf-access",()=>{ if(!$("startDom").hidden) stage(0); });   /* ohne Freigabe: gleich zur Fitting-Auswahl */
   $("startBack").onclick=()=>stage($("startTypes").hidden?0:1);
 }
 $("pwSet").onclick=async()=>{

@@ -11,6 +11,7 @@ create table if not exists public.profiles (
   role        text not null default 'user' check (role in ('admin','user')),
   approved    boolean not null default false,
   access      text not null default 'basic' check (access in ('pro','basic')),   -- 'pro' = WiFitPro + Basic, 'basic' = nur WiFitBasic
+  ld          boolean not null default false,   -- Leistungsdiagnostik freigeschaltet
   created_at  timestamptz not null default now()
 );
 alter table public.profiles enable row level security;
@@ -72,7 +73,7 @@ drop policy if exists "profil ändern (admin)" on public.profiles;
 create policy "profil ändern (admin)" on public.profiles for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 revoke all on public.profiles from anon;
-grant select, update (full_name, role, approved, access) on public.profiles to authenticated;
+grant select, update (full_name, role, approved, access, ld) on public.profiles to authenticated;
 
 -- 2) Gemeinsame App-Daten (eigene Teile, Räder, Standardwerte, WiFitPro-Passwort)
 create table if not exists public.app_docs (
