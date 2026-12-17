@@ -936,7 +936,7 @@ const M={
  ee:['Energieumsatz','kcal/h',0],eefat:['Energie aus Fett','kcal/h',0],eecho:['Energie aus KH','kcal/h',0],
  o2p:['Sauerstoffpuls','ml/Schlag',1],hrp:['%HFmax','%',0],do2:['ΔO₂','%',2],etco2:['ETCO₂','%',2]};
 const lab=k=>M[k][0]+(M[k][1]?' ['+M[k][1]+']':'');
-const COLS=[['time [s]','t'],['duration [s]','dur'],['vt [l]','vt'],['pef','pef'],['breath rate','rf'],["v'o2 [l/min]",'vo2'],["v'co2 [l/min]",'vco2'],['rer','rer'],['peto2','peto2'],['petco2','petco2'],["v'e ",'ve'],['eqo2','eqo2'],['eqco2','eqco2'],['cho [%]','chop'],['fat [%]','fatp'],['fatperhour','fatgh'],['choperhour','chogh'],['ee [kcal]','eeb'],['eecho','eechob'],['eefat','eefatb'],['hr [bpm]','hr'],['speed','speed'],['power','power'],['cadence','cadence'],['pressure [hpa]','pres'],['δo2','do2'],['etco2','etco2']];
+const COLS=[['time [s]','t'],['duration [s]','dur'],['vt [l]','vt'],['pef','pef'],['breath rate','rf'],["v'o2 [l/min]",'vo2'],["v'co2 [l/min]",'vco2'],['rer','rer'],['peto2','peto2'],['petco2','petco2'],["v'e ",'ve'],['eqo2','eqo2'],['eqco2','eqco2'],['cho [%]','chop'],['fat [%]','fatp'],['fatperhour','fatgh'],['choperhour','chogh'],['ee [kcal]','eeb'],['eecho','eechob'],['eefat','eefatb'],['hr [bpm]','hr'],['speed','speed'],['power','power'],['cadence','cadence'],['pressure [hpa]','pres'],['δo2','do2'],['etco2','etco2'],['device temperature','tdev'],['gas temperature','tgas'],['device humidity','hdev'],['gas humidity','hgas']];
 const norm=s=>String(s).toLowerCase().replace(/₂/g,'2').replace(/[’`´]/g,"'").trim();
 
 /* ---------- VO2max-Normwerte (Shvartz & Reibold 1990, 7 Stufen) ---------- */
@@ -1909,6 +1909,22 @@ function qcRun(T){qcPrep(T);const D0=T.D0,t0=D0.t,n0=t0.length,A=T.A,I=T.info,it
  const pm=[];if(!(+I.age))pm.push('Alter');if(!(+I.height))pm.push('Größe');if(T.wMissing)pm.push('Gewicht (75 kg angenommen)');
  if(I.dev)add('Datensatz','Gerät','ok',`${I.dev}${I.fw?' · Firmware '+I.fw:''}`,'Seriennummer und Firmware aus dem Export – hilfreich, um Auffälligkeiten einem bestimmten Gerät zuzuordnen.');
  add('Datensatz','Personendaten',T.wMissing?'bad':pm.length?'warn':'ok',pm.length?'fehlt: '+pm.join(', '):`${I.age} J · ${fmt(+I.height)} cm · ${fmt(+I.weight,(+I.weight)%1?1:0)} kg`,T.wMissing?'Ohne Gewicht sind alle Werte pro kg (VO₂max/kg, Klassifizierung) nicht verwertbar. Gewicht in der Seitenleiste eintragen.':pm.length?'Fehlende Angaben betreffen Normwerte, die HFmax-Schätzung bzw. den berechneten Ruheumsatz. Bitte in der Seitenleiste ergänzen.':'Alter, Größe und Gewicht vorhanden.');
+ // ---- Messbedingungen: Temperatur, Luftfeuchte, Luftdruck (aus den Gerätesensoren)
+ {const G='Messbedingungen',td=D0.tdev,tg=D0.tgas,has=a=>a&&a.some(Number.isFinite);
+  if(has(td)||has(tg)){const t00=t0[0],cut=t00+180,sl=(a,f)=>{const o=[];for(let i=0;i<n0;i++)if(f(t0[i])&&Number.isFinite(a[i]))o.push(a[i]);return o};
+   const tdS=has(td)?sl(td,x=>x<=t00+30):[],tdR=has(td)?sl(td,x=>x>cut):[],tdA=has(td)?sl(td,()=>true):[];
+   // Umgebung: Gerätetemperatur nach der Angleichung (ohne Atemgas-Erwärmung), sonst Gastemperatur
+   const amb=tdR.length?med(tdR):tdA.length?med(tdA):med(sl(tg,()=>true)),lo=rest?21:15,hi=rest?26:24;
+   add(G,'Umgebungstemperatur',amb<lo-3||amb>hi+4?'bad':amb<lo||amb>hi?'warn':'ok',`≈ ${fmt(amb,1)} °C${has(tg)?` · Gas ${fmt(med(sl(tg,()=>true)),1)} °C`:''}`,
+    amb<lo?(rest?`Kühler als empfohlen (22–25 °C). Frieren erhöht den Ruheumsatz, ein kaltes Gerät misst die Gase ungenauer.`:`Kühl (empfohlen etwa 16–22 °C). Für die Messung meist unkritisch, das Gerät sollte aber vorher an den Raum angepasst sein.`)
+    :amb>hi?(rest?'Wärmer als empfohlen (22–25 °C). Schwitzen erhöht den Umsatz und die Atmung.':'Warm: Wärme erhöht Herzfrequenz und V\'O₂ bei gleicher Leistung (kardiovaskuläre Drift) – Schwellen und Zonen können verschoben sein. Für Belastungstests etwa 16–22 °C, Ventilator nutzen.')
+    :(rest?'Im empfohlenen Bereich für Ruhemessungen (22–25 °C).':'Im üblichen Bereich für Belastungstests.'));
+   if(tdS.length&&tdR.length){const d=med(tdR)-med(tdS),ad=Math.abs(d);
+    add(G,'Gerät an Raumtemperatur angepasst',ad>(rest?1.5:2.5)?'bad':ad>(rest?.7:1.2)?'warn':'ok',`Start ${fmt(med(tdS),1)} °C → nach 3 min ${fmt(med(tdR),1)} °C (${d>0?'+':''}${fmt(d,1)} °C)`,
+     ad>(rest?.7:1.2)?`Die Gerätetemperatur ${d>0?'steigt':'fällt'} zu Beginn deutlich – das Gerät hatte beim Kalibrieren nicht Raumtemperatur (z. B. aus Auto, Tasche oder kaltem Lager). Gerät 10–15 min im Messraum liegen lassen und erst dann kalibrieren. Folge kann eine Drift der Gaswerte sein${rest?' (RER und Ruheumsatz besonders empfindlich)':''}.`:'Gerätetemperatur zu Beginn stabil – das Gerät war an den Raum angepasst.')}
+   if(tdR.length>5){const r=Math.max(...tdR)-Math.min(...tdR);add(G,'Temperaturverlauf',r>3?'warn':'ok',`Schwankung ${fmt(r,1)} °C nach den ersten 3 min`,r>3?'Die Temperatur ändert sich während der Messung deutlich (Sonne, Heizung, Lüften, Ventilator, Gerät am Körper). Kann die Gasmessung verschieben.':'Während der Messung gleichmäßig.')}
+   const hg=D0.hgas;if(has(hg)){const h=med(sl(hg,()=>true));add(G,'Luftfeuchte (Gas)',h>85?'warn':'ok',`${fmt(h,0)} %`,h>85?'Sehr hohe Feuchte im Sensor – Kondenswasser möglich (kaltes Gerät, lange Messung). Sensor und Mundstück trocknen.':'Unauffällig.')}
+   const pr=D0.pres;if(has(pr)){const a=sl(pr,()=>true),r=Math.max(...a)-Math.min(...a);add(G,'Luftdruck',r>4?'warn':'ok',`${fmt(med(a),0)} hPa · Schwankung ${fmt(r,1)} hPa`,r>4?'Ungewöhnliche Druckschwankung während der Messung – Sensor oder Datei prüfen.':'Stabil.')}}}
  // ---- Plausibilität
  const oor=[];for(const k in QR){const a=D0[k];if(!a)continue;let c=0,f=0;for(const v of a)if(Number.isFinite(v)){f++;if(v<QR[k][0]||v>QR[k][1])c++}if(c)oor.push([k,c,pct(c,f)])}
  const om=oor.reduce((m,x)=>Math.max(m,x[2]),0);
@@ -2002,7 +2018,7 @@ function qcChart(T){qcPrep(T);const D=T.D0,F=T._qcF,n=D.t.length,s=Math.max(1,Ma
   options:{animation:false,responsive:true,maintainAspectRatio:false,interaction:{mode:'nearest',intersect:true},plugins:{legend:{labels:{boxWidth:10,font:{size:11}}},bands:{zones}},
    scales:{x:{type:'linear',title:{display:true,text:'Zeit [min]'},min:0,max:D.t[n-1]/60,ticks:{maxTicksLimit:12}},y:ax("V'O₂ [l/min]",C.vo2,'left',{min:0}),y2:ax("V'E [l/min]",'#6e5ac8','right',{min:0})}}}}
 function renderQc(T){const box=$('#qc');if(!T||!T.A){box.hidden=true;return}box.hidden=false;const Q=T._qc=qcRun(T),open=!!S.qcOpen,nOut=T._qcOut.size;
- const grp=['Datensatz','Plausibilität',"V'O₂-Plausibilität",'Konsistenz','Validität'];
+ const grp=['Datensatz','Messbedingungen','Plausibilität',"V'O₂-Plausibilität",'Konsistenz','Validität'];
  box.innerHTML=`<button class="zb zc" id="qcZoom" aria-label="Datenprüfung vergrößern" title="Vergrößern"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  <header><h3>Datenprüfung</h3><span class="qcb" style="background:${QCC[Q.lvl]}">${Q.sc} / 100 · ${Q.lab}</span><span class="qcn">${Q.nb?`<b style="color:${QCC.bad}">${Q.nb} kritisch</b> · `:''}${Q.nw?`<b style="color:#b07a14">${Q.nw} Hinweis${Q.nw>1?'e':''}</b> · `:''}${Q.it.filter(x=>x.s==='ok').length} in Ordnung</span>
   <label class="ck qce"><input type="checkbox" id="qcEx" ${T.qcEx?'checked':''} ${nOut?'':'disabled'}>Ausreißer-Atemzüge (${nOut}) aus der Auswertung entfernen</label>
