@@ -256,7 +256,10 @@ select.bfi.ppRegion{font:500 15px/1.25 "Barlow",system-ui,sans-serif;padding:6px
 .startBack{margin-top:2.5cqi;background:none;border:0;color:#fff;font:500 3.4cqi/1.2 "Barlow",system-ui,sans-serif;cursor:pointer;opacity:.92}.startBack:hover,.startBack:focus-visible{text-decoration:underline;opacity:1}.startBack[hidden]{display:none}
 .startLogo{width:76cqi;height:auto;margin:0 0 4cqi;display:block}.startIn:has(#startLogo:not([hidden])) .startBtns{margin-top:7cqi}.startLogo[hidden],#startT[hidden]{display:none}
 .startIn:has(#startLogo:not([hidden])){top:12%}.startCard:has(#startLogo:not([hidden]))::before{display:none}   /* Auswahl-Seite: großes Logo oben statt Titel, unten keins */
-#startQ,#startT{display:none!important}   /* keine Frage, kein großer Titel */
+#startQ,#startT{display:none!important}
+/* größere Knöpfe auf dem Startbildschirm */
+.startIn .startBtns{width:min(100%,72cqi);gap:3cqi}.startIn .startBtn{font-size:6.8cqi;padding:3.6cqi 4cqi;border-radius:2.8cqi}
+.startIn .startBtns.dom .startBtn{font-size:6.2cqi}.startIn .startBtns.types{gap:2.2cqi}.startIn .startBtns.types .startBtn{font-size:5.4cqi;padding:2.6cqi 3.6cqi}   /* keine Frage, kein großer Titel */
 .startArea{position:absolute;z-index:1;left:0;right:0;top:88.6%;text-align:center;color:#fff;font:italic 700 4.2cqi/1 "Barlow",system-ui,sans-serif;letter-spacing:.01em}.startArea[hidden]{display:none}   /* Bereich klein unter dem Logo */
 #startScr>.startBack{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));margin:0;padding:9px 16px;font:600 16px/1.2 "Barlow",system-ui,sans-serif;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;background:rgba(255,255,255,.12);opacity:1}   /* zurück: oben links */
 #startScr>.startBack:hover,#startScr>.startBack:focus-visible{background:#fff;color:#0389B8;text-decoration:none}   /* keine Frage auf dem Startbildschirm */
