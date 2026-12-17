@@ -256,7 +256,9 @@ select.bfi.ppRegion{font:500 15px/1.25 "Barlow",system-ui,sans-serif;padding:6px
 .startBack{margin-top:2.5cqi;background:none;border:0;color:#fff;font:500 3.4cqi/1.2 "Barlow",system-ui,sans-serif;cursor:pointer;opacity:.92}.startBack:hover,.startBack:focus-visible{text-decoration:underline;opacity:1}.startBack[hidden]{display:none}
 .startLogo{width:76cqi;height:auto;margin:0 0 4cqi;display:block}.startIn:has(#startLogo:not([hidden])) .startBtns{margin-top:7cqi}.startLogo[hidden],#startT[hidden]{display:none}
 .startIn:has(#startLogo:not([hidden])){top:12%}.startCard:has(#startLogo:not([hidden]))::before{display:none}   /* Auswahl-Seite: großes Logo oben statt Titel, unten keins */
-#startQ{display:none!important}   /* keine Frage auf dem Startbildschirm */
+#startQ{display:none!important}
+#startScr>.startBack{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));margin:0;padding:9px 16px;font:600 16px/1.2 "Barlow",system-ui,sans-serif;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;background:rgba(255,255,255,.12);opacity:1}   /* zurück: oben links */
+#startScr>.startBack:hover,#startScr>.startBack:focus-visible{background:#fff;color:#0389B8;text-decoration:none}   /* keine Frage auf dem Startbildschirm */
 .startBtns.dom .startBtn{font-size:5cqi}   /* „Leistungsdiagnostik“ passt in den Knopf */
 .startBtns.types{gap:1.8cqi;margin-top:.5cqi}
 .startBtns.types .startBtn{padding:1.7cqi 3cqi;font-size:4.4cqi}.startIn:has(.startBtns.types:not([hidden])){top:22%}   /* vier Rad-Buttons: Block etwas höher, damit Abstand zum Logo bleibt */
@@ -4506,6 +4508,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
   $("brBF").onclick=()=>{ try{ $("viewMenu").open=false; }catch(e){} };
   if(location.hash==="#bikefitting"){ stage(1); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }   /* aus der Leistungsdiagnostik: gleich zur Fitting-Auswahl */   /* ohne Freigabe: gleich zur Fitting-Auswahl */
   $("startBack").onclick=()=>stage($("startTypes").hidden?0:1);
+  scr.appendChild($("startBack"));   /* oben links im Startbildschirm */
 }
 $("pwSet").onclick=async()=>{
   const a=$("pwNew").value, b=$("pwNew2").value;
