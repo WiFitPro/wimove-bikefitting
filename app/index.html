@@ -254,6 +254,8 @@ select.bfi.ppRegion{font:500 15px/1.25 "Barlow",system-ui,sans-serif;padding:6px
 .startBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .startBtns[hidden]{display:none}
 .startBack{margin-top:2.5cqi;background:none;border:0;color:#fff;font:500 3.4cqi/1.2 "Barlow",system-ui,sans-serif;cursor:pointer;opacity:.92}.startBack:hover,.startBack:focus-visible{text-decoration:underline;opacity:1}.startBack[hidden]{display:none}
+.startLogo{width:58cqi;height:auto;margin:0 0 3cqi;display:block}.startLogo[hidden],#startT[hidden]{display:none}
+.startIn:has(#startLogo:not([hidden])){top:15%}.startCard:has(#startLogo:not([hidden]))::before{display:none}   /* Auswahl-Seite: großes Logo oben statt Titel, unten keins */
 .startBtns.dom .startBtn{font-size:5cqi}   /* „Leistungsdiagnostik“ passt in den Knopf */
 .startBtns.types{gap:1.8cqi;margin-top:.5cqi}
 .startBtns.types .startBtn{padding:1.7cqi 3cqi;font-size:4.4cqi}.startIn:has(.startBtns.types:not([hidden])){top:22%}   /* vier Rad-Buttons: Block etwas höher, damit Abstand zum Logo bleibt */
@@ -476,7 +478,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 <body>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
-    <h2 id="startT">WiMove</h2>
+    <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><h2 id="startT" hidden>Bikefitting</h2>
     <p id="startQ">Was möchtest du machen?</p>
     <div class="startBtns dom" id="startDom">
       <button class="startBtn basic" type="button" id="startBF">Bikefitting</button>
@@ -4493,7 +4495,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
   $("startPro").onclick=()=>{ if(!proAllowed()) return; if(proLocked()){ askPassword(()=>{ S.basic=false; applyBasic(); save(); askType(); }); return; } S.basic=false; applyBasic(); save(); askType(); };
   /* erster Schritt: Bikefitting oder Leistungsdiagnostik (eigene Seite leistung/index.html) */
   const ldAllowed=()=>!(window.WF&&WF.canLD===false);   /* Freigabe je Konto: Leistungsdiagnostik */
-  const stage=n=>{ if(n===0&&!ldAllowed()) n=1; $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0||(n===1&&!ldAllowed()); $("startT").textContent=n===0?"WiMove":"Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
+  const stage=n=>{ if(n===0&&!ldAllowed()) n=1; $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0||(n===1&&!ldAllowed()); $("startLogo").hidden=n!==0; $("startT").hidden=n===0; $("startT").textContent="Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
   $("startBF").onclick=()=>stage(1);
   $("startLD").onclick=()=>{ if(ldAllowed()) location.href="leistung/index.html"; };
   document.addEventListener("wf-access",()=>{ if(!$("startDom").hidden) stage(0); });   /* ohne Freigabe: gleich zur Fitting-Auswahl */

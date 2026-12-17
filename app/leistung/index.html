@@ -159,6 +159,22 @@ button{cursor:pointer}
 #dg .go:disabled,#dg .ghost:disabled{opacity:.5;cursor:wait}
 #dg #msg{flex:1 1 200px;font-size:14px;color:var(--mute)}
 #dg #msg.err{color:var(--warn)}
+#dg .ldfRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+#dg .ldfRow.off .ldfF>*:not(.ldfVis){opacity:.45}
+#dg .ldfMv{display:flex;flex-direction:column;gap:4px}
+#dg .ldfMv button{min-height:30px;padding:0 9px}
+#dg .ldfF{display:grid;gap:6px;min-width:0}
+#dg .ldfF input,#dg .ldfF textarea,#dg .ldfF select,#dg .ldfAdd input,#dg .ldfAdd textarea,#dg .ldfAdd select{min-height:38px;padding:6px 10px;font-size:15px}
+#dg .ldfF small,#dg .ldfAdd small{color:var(--mute);font-size:12.5px}
+#dg .ldfVis{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+#dg .ldfVis label{display:flex;gap:6px;align-items:center}
+#dg .ldfVis input{width:18px;min-height:18px;accent-color:var(--brand)}
+#dg .ldfVis button{min-height:30px;padding:0 10px;font-size:14px}
+#dg .ldfAdd{display:grid;gap:8px;margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px}
+#dg #ldfDlg[open]{display:flex;flex-direction:column}#dg #ldfDlg .db{flex:1 1 auto;min-height:0}#dg #ldfDlg .pe,#dg #ldfDlg .pl{max-height:none;overflow:auto}
+#dg .ldfFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
+#dg .ldfFoot #ldfNote{flex:1 1 220px;font-size:14px;color:var(--mute)}
+#dg .ldfTag{font-size:12px;font-weight:600;color:var(--brand)}
 #dg .fileb{position:relative;display:inline-flex;align-items:center;border-radius:8px;cursor:pointer}
 #dg .fileb input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
 @media(max-width:600px){#dg .bar .in{display:grid;grid-template-columns:1fr 1fr}
@@ -614,6 +630,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
  <h3>Pakete</h3>
  <p id="pkInfo">Pakete werden geladen…</p>
  <button class="ghost" id="pkEdit2">Pakete bearbeiten</button>
+ <div id="ldfBox" hidden><h3>Felder (Admin)</h3><p class="lead" style="margin:0 0 10px">Bezeichnungen, Beschreibungen, Auswahllisten, Reihenfolge und eigene Felder für alle Benutzer festlegen.</p><button class="ghost" id="ldfOpen">Felder verwalten</button></div>
 </section>
 </main>
 </div>
@@ -622,6 +639,11 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
 <dialog id="dlg" aria-labelledby="dlgT">
  <div class="dh"><h2 id="dlgT">Pakete bearbeiten</h2><button id="dlgX">Fertig</button></div>
  <div class="db"><div class="pl" id="pl"></div><div class="pe" id="pe"></div></div>
+</dialog>
+<dialog id="ldfDlg" aria-labelledby="ldfT">
+ <div class="dh"><h2 id="ldfT">Felder verwalten</h2><button id="ldfX">Schließen</button></div>
+ <div class="db"><div class="pl" id="ldfL"></div><div class="pe" id="ldfE"></div></div>
+ <div class="ldfFoot"><button id="ldfSave">Speichern</button><button class="ghost" id="ldfExp">Exportieren</button><label class="ghost fileb">Importieren<input type="file" id="ldfImp" accept=".json,application/json"></label><button class="ghost" id="ldfReset">Alles auf Standard</button><span id="ldfNote" role="status"></span></div>
 </dialog>
 
 
@@ -2233,6 +2255,27 @@ const MOB=[['slr','Straight Leg Raise (SLR)','Kniebeuger'],['thomas','Thomas-Han
 const KRAFT=[['squat','Einbeinige Kniebeuge','Kniestrecker','lr'],['bridge','Einbeiniges Bridging','Kniebeuger','lr'],['abd','Seitliches Beinheben','Hüftabduktoren','lr'],['trend','Trendelenburg-Test','Mittlerer Gesäßmuskel','lr'],['clam','Clamshell','Hüft-Außenrotatoren','lr'],['hflexs','Hüftbeuger gegen Widerstand','Hüftbeuger','lr'],['calf','Einbeiniges Wadenheben','Wadenmuskulatur','lr'],['plank','Unterarmstütz','Vordere Rumpfmuskulatur','one','s'],['side','Seitstütz','Seitliche Rumpfmuskulatur','lr','s'],['sor','Biering-Sørensen','Rückenstrecker','one','s']];
 const MOB_OPTS=['freies BAM','leicht eingeschränkt','deutlich eingeschränkt'],KRAFT_OPTS=['unauffällig','leichtes Defizit','deutliches Defizit'];
 const PAIN=[['fuss','Fuß / Sprunggelenk',1],['knie','Knie',1],['huefte','Hüfte / Gesäß',1],['ruecken','Rücken',0],['nacken','Nacken',0],['schulter','Schulter',1],['haende','Hände / Arme',1]];
+/* ---------- Admin „Felder verwalten“: Bezeichnung, Beschreibung, Auswahllisten, Sichtbarkeit, Reihenfolge, eigene Felder.
+   Zentral gespeichert (Web-App: Supabase über LD_HOST, Artefakt: db settings/ldfelder), hier als Kopie im Browser, damit das Formular sofort richtig aufgebaut wird. ---------- */
+const LDF_LS='srs_ldfelder';
+const LDF_DEF=JSON.parse(JSON.stringify({ANAM,GES,STATIK,MOB,KRAFT,PAIN,MOB_OPTS,KRAFT_OPTS}));
+let LDF={};try{LDF=JSON.parse(localStorage.getItem(LDF_LS)||'null')||{}}catch(e){}
+const LDF_SECS=[...LDF_DEF.ANAM.map(g=>['a:'+g[0],'Anamnese – '+g[0]]),['a:Gesundheit','Gesundheit'],['pain','Beschwerden (Regionen)'],['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Muskelfunktion (Kraft)']];
+const ldfT=sec=>sec.startsWith('a:')?'a':sec;
+const ldfArr=(sec,D)=>{D=D||{ANAM,GES,STATIK,MOB,KRAFT,PAIN};if(sec==='a:Gesundheit')return D.GES[1];if(sec.startsWith('a:')){const g=D.ANAM.find(x=>(x.ldfG||x[0])===sec.slice(2));return g?g[1]:[]}return D[{pain:'PAIN',statik:'STATIK',mobil:'MOB',kraft:'KRAFT'}[sec]]||[]};
+const ldfGet=(sec,r)=>{const t=ldfT(sec);if(t==='a')return{l:r[1],d:Array.isArray(r[2])?null:(r[2]||''),o:Array.isArray(r[2])?r[2]:null};if(t==='statik')return{l:r[1],d:null,o:r[3]};if(t==='pain')return{l:r[1],d:null,o:null};return{l:r[1],d:r[2]||'',o:null}};
+const ldfSet=(sec,r,v)=>{const t=ldfT(sec);if(v.l)r[1]=v.l;if(t==='a'){if(Array.isArray(r[2])){if(v.o&&v.o.length)r[2]=v.o}else if(v.d!=null)r[2]=v.d}else if(t==='statik'){if(v.o&&v.o.length>1)r[3]=v.o}else if(t!=='pain'&&v.d!=null)r[2]=v.d};
+const ldfMake=x=>{const t=ldfT(x.s),k=x.k,o=Array.isArray(x.o)?x.o:[];if(t==='a')return x.t==='sel'?[k,x.l,o]:x.t==='multi'?[k,x.l,o,'multi']:x.t==='area'?[k,x.l,x.d||'','wide']:[k,x.l,x.d||''];
+ if(t==='statik')return[k,x.l,x.lr?'lr':'one',o.length>1?o:['unauffällig','auffällig']];if(t==='pain')return[k,x.l,x.lr?1:0];if(t==='mobil')return[k,x.l,x.d||''];return[k,x.l,x.d||'',x.lr?'lr':'one',x.u||'']};
+function ldfApply(){const F=LDF.f||{},H=LDF.h||{},O=LDF.ord||{},X=Array.isArray(LDF.x)?LDF.x:[];
+ for(const[sec]of LDF_SECS){const a=ldfArr(sec);
+  X.filter(x=>x&&x.s===sec&&/^x[a-z0-9]+$/.test(x.k||'')&&x.l).forEach(x=>{if(!a.some(r=>r[0]===x.k))a.push(ldfMake(x))});
+  a.forEach(r=>{const v=F[sec+':'+r[0]];if(v)ldfSet(sec,r,v)});
+  const ord=O[sec];if(Array.isArray(ord)){const b=a.slice(),ix=k=>{const i=ord.indexOf(k);return i<0?1e3:i};a.sort((p,q)=>ix(p[0])-ix(q[0])||b.indexOf(p)-b.indexOf(q))}
+  const keep=a.filter(r=>!H[sec+':'+r[0]]);a.splice(0,a.length,...keep)}
+ const lst=(t,src)=>{if(Array.isArray(src))src.forEach((v,i)=>{if(v&&i<t.length)t[i]=String(v)})};lst(MOB_OPTS,LDF.mo);lst(KRAFT_OPTS,LDF.ko);
+ const G=LDF.g||{};ANAM.forEach(g=>{if(G[g[0]]){g.ldfG=g[0];g[0]=String(G[g[0]])}})}
+try{ldfApply()}catch(e){console.warn('Feldeinstellungen',e)}
 /* Testbilder wie in WiFitPro: [Datei, Erklärung zu mehrteiligen Bildern] */
 const IMGF={s_fuss:['fussgewoelbe','oben physiologisch, Mitte Hohlfuß, unten Senk-/Plattfuß'],s_beinachse:['beinachse','links X-Bein (Valgus), Mitte physiologisch, rechts O-Bein (Varus)'],
  s_becken:['becken_schulter','links physiologisch, rechts Becken- und Schulterschiefstand'],s_schulter:['becken_schulter','links physiologisch, rechts Becken- und Schulterschiefstand'],
@@ -2264,7 +2307,7 @@ const sL=(k,l)=>SPORT()==='lauf'&&RUNL[k]?RUNL[k]:l;
 let sportNow=null;
 function applySport(){const sp=SPORT();if(sp===sportNow)return;sportNow=sp;
  ANAM.forEach(([g,fs])=>{const h=$(`#anamnese h3[data-grp="${g}"]`);if(h)h.textContent=sL(g,g);fs.forEach(([k,l])=>{const lb=$(`#anamnese label[for="${k}"]`);if(lb)lb.textContent=sL(k,l)})});
- const box=$('[data-multi="dd_Disziplin"]');if(box){const o=sp==='lauf'?RUN_DISZ:ANAM[0][1][0][2];box.innerHTML=o.map(x=>`<label><input type="checkbox" value="${x}"><span>${x}</span></label>`).join('');multiSet('dd_Disziplin')}
+ const box=$('[data-multi="dd_Disziplin"]');if(box){const o=sp==='lauf'?RUN_DISZ:(ANAM.flatMap(g=>g[1]).find(f=>f[0]==='dd_Disziplin')||[,,[]])[2];box.innerHTML=o.map(x=>`<label><input type="checkbox" value="${x}"><span>${x}</span></label>`).join('');multiSet('dd_Disziplin')}
  const u=U();$('#laPH').innerHTML=u.run?'Geschw.<br>(km/h)':'Leistung<br>(Watt)';$('#laAesL').textContent=`Aerobe Schwelle manuell (${u.u})`;$('#laKgN').textContent=u.run?'Zu jeder Geschwindigkeit wird die Pace (min/km) angezeigt.':'Für W/kg wird das Gewicht aus den Personendaten verwendet.';
  $$('#laRows tr').forEach(tr=>{const i=tr.querySelector('[data-k^="la_P_"]');if(i)i.setAttribute('aria-label',i.getAttribute('aria-label').replace(/Leistung|Geschwindigkeit/,u.run?'Geschwindigkeit':'Leistung'))});
  try{laUpdate()}catch(e){}}
@@ -2765,6 +2808,79 @@ let pvC=null,pvP=null;
 let syT=0;$('.dgh').addEventListener('input',e=>{if(!['kunde','pd_geb','pd_sex','pd_cm','la_kg'].includes(e.target.id))return;clearTimeout(syT);syT=setTimeout(()=>{if(!window.WM)return;
  const n=v=>{const x=parseFloat(String(v).replace(',','.'));return Number.isFinite(x)?x:''};WM.setPerson({person:$('#kunde').value.trim(),dob:$('#pd_geb').value,sex:$('#pd_sex').value==='weiblich'?'W':$('#pd_sex').value==='männlich'?'M':'',height:n($('#pd_cm').value),weight:n($('#la_kg').value)})},600)});
 if(window.WM)WM.go('D');
+
+/* ---------- Admin „Felder verwalten“: Oberfläche ---------- */
+{
+const store=()=>window.LD_HOST&&LD_HOST.db?Promise.resolve(LD_HOST.db):(window.claude&&claude.use?claude.use('db').then(d=>d?{get:async()=>{const s=await d.doc('settings/ldfelder').get();return s.exists?s.data():null},set:v=>d.doc('settings/ldfelder').set(v)}:null).catch(()=>null):Promise.resolve(null));
+const keepLocal=v=>{try{if(v&&v.at)localStorage.setItem(LDF_LS,JSON.stringify(v));else localStorage.removeItem(LDF_LS);return(localStorage.getItem(LDF_LS)||'')===(v&&v.at?JSON.stringify(v):'')}catch(e){return false}};
+/* beim Öffnen: zentrale Fassung holen; neuer als die Kopie im Browser → übernehmen und neu aufbauen */
+store().then(async s=>{if(!s)return;let r;try{r=await s.get()}catch(e){return}r=r&&typeof r==='object'?r:{};
+ if((r.at||0)===(LDF.at||0))return;const ok=keepLocal(r),st=document.getElementById('start');
+ if(ok&&st&&!st.hidden)location.reload();else msg('Die Feldeinstellungen wurden geändert – bitte die Seite neu laden.')});
+Promise.resolve(window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:true).then(a=>{$('#ldfBox').hidden=!a},()=>{});
+const dlg=$('#ldfDlg'),L=$('#ldfL'),E=$('#ldfE'),note=t=>{$('#ldfNote').textContent=t||''};
+let D={},sec=LDF_SECS[0][0];
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const eqA=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
+const kOf=(s,k)=>s+':'+k;
+/* Zeilen eines Abschnitts: Standardfelder + eigene, in gespeicherter Reihenfolge */
+function rows(s){const def=ldfArr(s,LDF_DEF).map(r=>({k:r[0],own:false,base:ldfGet(s,r),row:r})),own=(D.x||[]).filter(x=>x.s===s).map(x=>({k:x.k,own:true,x,base:ldfGet(s,ldfMake(x))}));
+ const all=[...def,...own],ord=(D.ord||{})[s];if(Array.isArray(ord)){const ix=k=>{const i=ord.indexOf(k);return i<0?1e3:i};const b=all.slice();all.sort((p,q)=>ix(p.k)-ix(q.k)||b.indexOf(p)-b.indexOf(q))}return all}
+const cur=(s,r)=>{if(r.own)return ldfGet(s,ldfMake(r.x));const v=(D.f||{})[kOf(s,r.k)]||{};return{l:v.l||r.base.l,d:v.d!=null?v.d:r.base.d,o:v.o&&v.o.length?v.o:r.base.o}};
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function renderL(){L.innerHTML=LDF_SECS.map(([k,l])=>`<button type="button" data-sec="${esc(k)}" aria-current="${k===sec}">${esc(l)}</button>`).join('')}
+function renderE(){const t=ldfT(sec),R=rows(sec),H=D.h||{};let h='';
+ if(t==='a'&&sec!=='a:Gesundheit'){const g=sec.slice(2);h+=`<div class="ldfF" style="margin-bottom:6px"><label for="ldfG">Überschrift</label><input id="ldfG" value="${esc((D.g||{})[g]||g)}"><small>Standard: ${esc(g)}</small></div>`}
+ if(t==='mobil'||t==='kraft'){const dv=t==='mobil'?LDF_DEF.MOB_OPTS:LDF_DEF.KRAFT_OPTS,cv=(t==='mobil'?D.mo:D.ko)||[];
+  h+=`<div class="ldfF" style="margin-bottom:6px"><label>Bewertungsstufen (grün · orange · rot)</label>${dv.map((x,i)=>`<input data-lv="${i}" value="${esc(cv[i]||x)}" aria-label="Stufe ${i+1}">`).join('')}<small>Gelten für alle Tests dieses Abschnitts.</small></div>`}
+ h+=R.map((r,i)=>{const v=cur(sec,r),off=!!H[kOf(sec,r.k)];return `<div class="ldfRow${off?' off':''}" data-k="${esc(r.k)}"><div class="ldfMv"><button type="button" class="ghost" data-mv="-1" aria-label="nach oben"${i?'':' disabled'}>▲</button><button type="button" class="ghost" data-mv="1" aria-label="nach unten"${i<R.length-1?'':' disabled'}>▼</button></div>
+  <div class="ldfF"><input data-f="l" value="${esc(v.l)}" aria-label="Bezeichnung">${r.own?'<span class="ldfTag">eigenes Feld</span>':v.l!==r.base.l?`<small>Standard: ${esc(r.base.l)}</small>`:''}
+  ${v.d!=null?`<input data-f="d" value="${esc(v.d)}" placeholder="${t==='a'?'Platzhalter / Hinweis im Feld':'Beschreibung (z. B. Muskelgruppe)'}" aria-label="Beschreibung">`:''}
+  ${v.o?`<textarea data-f="o" rows="${Math.min(8,Math.max(2,v.o.length))}" aria-label="Auswahl, eine pro Zeile">${esc(v.o.join('\n'))}</textarea><small>Auswahl: eine pro Zeile${t==='statik'?' – die erste gilt als unauffällig (grün)':''}. Bereits erfasste Werte bleiben gespeichert, auch wenn du einen Eintrag umbenennst.</small>`:''}
+  <div class="ldfVis"><label><input type="checkbox" data-vis${off?'':' checked'}> anzeigen</label>${r.own?'<button type="button" class="ghost" data-del>Feld löschen</button>':''}</div></div></div>`}).join('');
+ const types=t==='a'?[['text','Text (einzeilig)'],['area','Notiz (mehrzeilig)'],['sel','Auswahl'],['multi','Mehrfachauswahl']]:t==='statik'?[['lr','Auswahl links und rechts'],['one','Auswahl einmal']]:t==='mobil'?[['lr','Links und rechts']]:t==='kraft'?[['lr','Links und rechts – Wiederholungen'],['lrs','Links und rechts – Haltezeit (s)'],['one','Einmal – Wiederholungen'],['ones','Einmal – Haltezeit (s)']]:[['lr','Links und rechts'],['one','Ein Feld']];
+ h+=`<div class="ldfAdd"><b>Eigenes Feld hinzufügen</b><input id="ldfNL" placeholder="Bezeichnung"><select id="ldfNT" aria-label="Art">${types.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>${t==='a'||t==='mobil'||t==='kraft'?`<input id="ldfND" placeholder="${t==='a'?'Platzhalter / Hinweis (optional)':'Beschreibung, z. B. Muskelgruppe (optional)'}">`:''}${t==='a'||t==='statik'?`<textarea id="ldfNO" rows="3" placeholder="Auswahl, eine pro Zeile${t==='statik'?' (erste = unauffällig)':''}"></textarea>`:''}<div><button type="button" id="ldfAddB">Feld hinzufügen</button></div></div>`;
+ E.innerHTML=h;syncAdd()}
+function syncAdd(){const o=$('#ldfNO'),t=$('#ldfNT');if(o&&ldfT(sec)==='a')o.hidden=!['sel','multi'].includes(t.value)}
+function setOrd(keys){D.ord=D.ord||{};D.ord[sec]=keys}
+function fix(r){const s=sec,F=D.f=D.f||{},k=kOf(s,r.k),row=E.querySelector(`.ldfRow[data-k="${r.k}"]`);if(!row)return;
+ const val=n=>{const e=row.querySelector(`[data-f="${n}"]`);return e?e.value:null},l=(val('l')||'').trim(),d=val('d'),oT=val('o'),o=oT==null?null:lines(oT);
+ if(r.own){const x=r.x;if(l)x.l=l;if(d!=null)x.d=d.trim();if(o)x.o=o;return}
+ const v={};if(l&&l!==r.base.l)v.l=l;if(d!=null&&d.trim()!==(r.base.d||''))v.d=d.trim();if(o&&o.length&&!eqA(o,r.base.o))v.o=o;
+ if(Object.keys(v).length)F[k]=v;else delete F[k]}
+L.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;sec=b.dataset.sec;note('');renderL();renderE()});
+E.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='ldfG'){const g=sec.slice(2),v=t.value.trim();D.g=D.g||{};if(v&&v!==g)D.g[g]=v;else delete D.g[g];return}
+ if(t.dataset.lv!=null){const dv=ldfT(sec)==='mobil'?LDF_DEF.MOB_OPTS:LDF_DEF.KRAFT_OPTS,key=ldfT(sec)==='mobil'?'mo':'ko',a=dv.map((x,i)=>{const v=E.querySelector(`[data-lv="${i}"]`).value.trim();return v&&v!==x?v:''});if(a.some(Boolean))D[key]=a;else delete D[key];return}
+ const row=t.closest('.ldfRow');if(row&&t.dataset.f){const r=rows(sec).find(x=>x.k===row.dataset.k);if(r)fix(r)}});
+E.addEventListener('change',e=>{const t=e.target;if(t.id==='ldfNT'){syncAdd();return}
+ if(t.dataset.vis!=null){const row=t.closest('.ldfRow'),k=kOf(sec,row.dataset.k);D.h=D.h||{};if(t.checked)delete D.h[k];else D.h[k]=1;row.classList.toggle('off',!t.checked)}});
+E.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mv){const R=rows(sec).map(r=>r.k),row=b.closest('.ldfRow'),i=R.indexOf(row.dataset.k),j=i+ +b.dataset.mv;if(j<0||j>=R.length)return;[R[i],R[j]]=[R[j],R[i]];setOrd(R);renderE();const nb=E.querySelector(`.ldfRow[data-k="${R[j]}"] [data-mv="${b.dataset.mv}"]`);(nb&&!nb.disabled?nb:E.querySelector(`.ldfRow[data-k="${R[j]}"] input`))?.focus();return}
+ if(b.hasAttribute('data-del')){const k=b.closest('.ldfRow').dataset.k;D.x=(D.x||[]).filter(x=>!(x.s===sec&&x.k===k));if(D.ord&&D.ord[sec])D.ord[sec]=D.ord[sec].filter(x=>x!==k);if(D.h)delete D.h[kOf(sec,k)];renderE();note('Feld gelöscht – zum Übernehmen „Speichern“.');return}
+ if(b.id==='ldfAddB'){const l=$('#ldfNL').value.trim(),ty=$('#ldfNT').value,t=ldfT(sec);if(!l){note('Bitte eine Bezeichnung eingeben.');$('#ldfNL').focus();return}
+  const o=$('#ldfNO')?lines($('#ldfNO').value):[];const x={s:sec,k:'x'+Date.now().toString(36),l};
+  if(t==='a'){x.t=ty;if(ty==='sel'||ty==='multi'){if(o.length<2){note('Bitte mindestens zwei Auswahleinträge angeben.');return}x.o=o}else x.d=($('#ldfND')?.value||'').trim()}
+  else if(t==='statik'){x.lr=ty==='lr';if(o.length<2){note('Bitte mindestens zwei Auswahleinträge angeben (erste = unauffällig).');return}x.o=o}
+  else if(t==='kraft'){x.lr=ty.startsWith('lr');x.u=ty.endsWith('s')?'s':'';x.d=($('#ldfND')?.value||'').trim()}
+  else if(t==='mobil'){x.d=($('#ldfND')?.value||'').trim()}else x.lr=ty==='lr';
+  D.x=[...(D.x||[]),x];renderE();note(`„${l}“ hinzugefügt – zum Übernehmen „Speichern“.`);E.querySelector(`.ldfRow[data-k="${x.k}"]`)?.scrollIntoView({block:'nearest'})}});
+const open=()=>{D=clone(LDF);renderL();renderE();note('');dlg.showModal()};
+$('#ldfOpen').addEventListener('click',open);
+$('#ldfX').addEventListener('click',()=>dlg.close());
+const clean=o=>{const r=clone(o);for(const k of['f','h','g','ord'])if(r[k]&&!Object.keys(r[k]).length)delete r[k];if(Array.isArray(r.x)&&!r.x.length)delete r.x;delete r.at;return r};
+$('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disabled=true;note('Speichert…');
+ const body=clean(D),empty=!Object.keys(body).length;const v=empty?{at:Date.now()}:{...body,v:1,at:Date.now()};
+ let central=false,err='';try{const s=await store();if(s){await s.set(v);central=true}}catch(e){err=e&&(e.code||e.message)||'Fehler'}
+ keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}
+ note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+' Die Seite wird neu geladen …');
+ setTimeout(()=>location.reload(),1400)});
+let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
+ armed=0;b.textContent='Alles auf Standard';D={};renderE();note('Alle Änderungen entfernt – zum Übernehmen „Speichern“.')});
+$('#ldfExp').addEventListener('click',()=>save('Leistungsdiagnostik-Felder.json',JSON.stringify({ldfelder:1,...clean(D)},null,1)));
+$('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||typeof o!=='object'||!o.ldfelder)throw 0;delete o.ldfelder;delete o.v;D=clone(o);renderL();renderE();note(`„${f.name}“ geladen – zum Übernehmen „Speichern“.`)}catch(err){note('Datei ist keine Feld-Einstellung der Leistungsdiagnostik.')}});
+}
 }
 </script>
 <script>
