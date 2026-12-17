@@ -256,7 +256,8 @@ select.bfi.ppRegion{font:500 15px/1.25 "Barlow",system-ui,sans-serif;padding:6px
 .startBack{margin-top:2.5cqi;background:none;border:0;color:#fff;font:500 3.4cqi/1.2 "Barlow",system-ui,sans-serif;cursor:pointer;opacity:.92}.startBack:hover,.startBack:focus-visible{text-decoration:underline;opacity:1}.startBack[hidden]{display:none}
 .startLogo{width:76cqi;height:auto;margin:0 0 4cqi;display:block}.startIn:has(#startLogo:not([hidden])) .startBtns{margin-top:7cqi}.startLogo[hidden],#startT[hidden]{display:none}
 .startIn:has(#startLogo:not([hidden])){top:12%}.startCard:has(#startLogo:not([hidden]))::before{display:none}   /* Auswahl-Seite: großes Logo oben statt Titel, unten keins */
-#startQ{display:none!important}
+#startQ,#startT{display:none!important}   /* keine Frage, kein großer Titel */
+.startArea{position:absolute;z-index:1;left:0;right:0;top:88.6%;text-align:center;color:#fff;font:italic 700 4.2cqi/1 "Barlow",system-ui,sans-serif;letter-spacing:.01em}.startArea[hidden]{display:none}   /* Bereich klein unter dem Logo */
 #startScr>.startBack{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));margin:0;padding:9px 16px;font:600 16px/1.2 "Barlow",system-ui,sans-serif;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;background:rgba(255,255,255,.12);opacity:1}   /* zurück: oben links */
 #startScr>.startBack:hover,#startScr>.startBack:focus-visible{background:#fff;color:#0389B8;text-decoration:none}   /* keine Frage auf dem Startbildschirm */
 .startBtns.dom .startBtn{font-size:5cqi}   /* „Leistungsdiagnostik“ passt in den Knopf */
@@ -480,7 +481,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </head>
 <body>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
-  <div class="startCard"><div class="startIn">
+  <div class="startCard"><div class="startArea" id="startArea" hidden>Bikefitting</div><div class="startIn">
     <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><h2 id="startT" hidden>Bikefitting</h2>
     <p id="startQ">Was möchtest du machen?</p>
     <div class="startBtns dom" id="startDom">
@@ -4500,7 +4501,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
   $("startPro").onclick=()=>{ if(!proAllowed()) return; if(proLocked()){ askPassword(()=>{ S.basic=false; applyBasic(); save(); askType(); }); return; } S.basic=false; applyBasic(); save(); askType(); };
   /* erster Schritt: Bikefitting oder Leistungsdiagnostik (eigene Seite leistung/index.html) */
   const ldAllowed=()=>!(window.WF&&WF.canLD===false);   /* Freigabe je Konto: Leistungsdiagnostik */
-  const stage=n=>{ if(n===0&&!ldAllowed()) n=1; $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0||(n===1&&!ldAllowed()); $("startLogo").hidden=n!==0; $("startT").hidden=n===0; $("startT").textContent="Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
+  const stage=n=>{ if(n===0&&!ldAllowed()) n=1; $("startDom").hidden=n!==0; $("startBP").hidden=n!==1; $("startTypes").hidden=n!==2; $("startBack").hidden=n===0||(n===1&&!ldAllowed()); $("startLogo").hidden=n!==0; $("startArea").hidden=n===0; $("startT").hidden=n===0; $("startT").textContent="Bikefitting"; $("startQ").textContent=n===0?"Was möchtest du machen?":n===1?"Welches Fitting möchtest du machen?":"Welches Rad wird gefittet?"; };
   $("startBF").onclick=()=>stage(1);
   $("startLD").onclick=()=>{ if(ldAllowed()) location.href="leistung/index.html"; };
   document.addEventListener("wf-access",()=>{ if(!$("startDom").hidden) stage(0); });

@@ -222,7 +222,7 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="start" role="dialog" aria-label="Start"><div class="sb"><h1 id="stT">Diagnostik</h1><p id="stQ">Was möchtest du machen?</p><div class="sk" id="st1"><button id="startL">Leistungsdiagnostik</button><button id="startA">Rohdaten Analyse</button></div><div class="sk" id="stS" hidden><button data-s="rad">Radfahren</button><button data-s="lauf">Laufen</button></div><div class="sk" id="startK" hidden></div><button class="stBack" id="stBack">‹ zurück</button></div><img src="assets/logo-stack.png" alt="wimove"></div>
+<div id="start" role="dialog" aria-label="Start"><div class="stArea">Leistungsdiagnostik</div><div class="sb"><h1 id="stT">Diagnostik</h1><p id="stQ">Was möchtest du machen?</p><div class="sk" id="st1"><button id="startL">Leistungsdiagnostik</button><button id="startA">Rohdaten Analyse</button></div><div class="sk" id="stS" hidden><button data-s="rad">Radfahren</button><button data-s="lauf">Laufen</button></div><div class="sk" id="startK" hidden></div><button class="stBack" id="stBack">‹ zurück</button></div><img src="assets/logo-stack.png" alt="wimove"></div>
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;background:#03A3DA;color:#fff;min-height:60px}
 .topin{flex:1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 18px 10px 12px}
@@ -830,6 +830,9 @@ body[data-mode=raw] #rGes{display:none}
 #wmMenu .ml button{border-color:transparent;background:none}
 #wmMenu .ml button:hover{background:rgba(3,163,218,.08)}
 #pkn,.top h1 small,#stQ{display:none!important}
+#start h1#stT{font-size:0!important;line-height:0!important;height:0;overflow:hidden;visibility:hidden}   /* Titel aus, Abstand bleibt wie in WiFitPro */
+#start>div.sb{gap:0!important}#start>div.sb>.sk{margin-top:1.5cqi}
+#start>.stArea{position:absolute;z-index:1;left:0;right:0;text-align:center;color:#fff;top:calc(50vh + min(100vh,141.45vw)*.386);font:italic 700 calc(min(100vh,141.45vw)*.0297)/1 Barlow,sans-serif;letter-spacing:.01em;pointer-events:none}   /* Bereich klein unter dem Logo, wie in WiFitPro */
 #start>button.stBack{position:absolute!important;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));margin:0!important;padding:9px 16px;font:600 16px/1.2 Barlow,sans-serif!important;border:1.5px solid rgba(255,255,255,.85);border-radius:8px;background:rgba(255,255,255,.12);opacity:1;color:#fff}   /* zurück: oben links */
 #start>button.stBack:hover,#start>button.stBack:focus-visible{background:#fff;color:#0389b8;text-decoration:none}
 .top .mark{display:none!important}   /* kein Logo in der Kopfzeile */   /* Anzeige „Paket … · Sportart“ oben ausgeblendet (steht im Menü ☰) */
