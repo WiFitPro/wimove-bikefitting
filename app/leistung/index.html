@@ -3052,7 +3052,7 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  /* Weiter-Knöpfe: im Befund zum nächsten Abschnitt, am Ende zum nächsten Reiter */
  secs.forEach(s=>{const d=document.createElement('div');d.className='next';const bt=document.createElement('button');bt.type='button';d.appendChild(bt);s.appendChild(d)});
  const grpOf=s=>Object.keys(GR).find(g=>GR[g].includes(s.id));
- const nxt=s=>{const g=grpOf(s);if(g==='pdf'||g==='optionen')return null;const inG=GR[g].map(id=>document.getElementById(id)),n=inG.slice(inG.indexOf(s)+1).find(x=>!x.hidden);if(n)return['s',n,n.querySelector('h2')?.textContent||''];
+ const nxt=s=>{const g=grpOf(s);if(g==='pdf'||g==='optionen')return null;const inG=GR[g].map(id=>document.getElementById(id)),n=inG.slice(inG.indexOf(s)+1).find(x=>!x.hidden);if(n)return g==='befund'?null:['s',n,n.querySelector('h2')?.textContent||''];   /* Befund: nur am Ende ein Weiter-Knopf */
   const i=TB.findIndex(x=>x[0]===g),t=TB.slice(i+1).find(x=>vis(x[0]));return t?['t',t[0],t[1]]:null};
  secs.forEach(s=>s.querySelector('.next button').addEventListener('click',()=>{const n=nxt(s);if(!n)return;if(n[0]==='s')n[1].scrollIntoView({behavior:'smooth',block:'start'});else open(n[1])}));
  const lab=()=>{secs.forEach(s=>{const n=nxt(s),bt=s.querySelector('.next button');if(bt.parentNode.hidden!==!n)bt.parentNode.hidden=!n;const tx=n?'Weiter zu '+n[2]:'';if(n&&bt.textContent!==tx)bt.textContent=tx});sync()};
