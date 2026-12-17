@@ -311,6 +311,8 @@ body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop)
 #authScr[hidden]{display:none}
 #authScr::before{content:"";position:absolute;inset:0;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat}   /* wie die Titelseite */
 #authScr>.startCard{z-index:1}
+#authScr .startCard::before{display:none}   /* Logo steht groß oben, unten keins */
+#authScr .authIn{top:12%}#authScr .authLogo{margin-bottom:3cqi}
 .authIn{position:absolute;z-index:1;left:0;right:0;top:24%;display:flex;flex-direction:column;align-items:center;gap:2.6cqi;color:#fff;text-align:center;padding:0 9cqi}
 .authIn h2{font:italic 700 11cqi/1 "Barlow",system-ui,sans-serif;margin:0}
 .authSub{font:400 3.6cqi/1.35 "Barlow",system-ui,sans-serif;margin:0}
