@@ -853,28 +853,34 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section>
         <button class="btn ghost small vBackBtn" type="button" id="vBack" data-vm="rec cmp">‹ zurück</button>
         <h2>Videoanalyse<button type="button" class="infoBtn" data-tip="Übersicht: alle Aufnahmen dieser Sitzung. Neue Aufnahme: Seiten- und Rückenkamera live, beide werden gemeinsam gespeichert; danach Situationen wie Kurbel 3 Uhr markieren. Vergleich: zwei oder mehr Aufnahmen auswählen – links und rechts nebeneinander, über jedem Video Seite oder Rücken wählen, Winkel messen und Knielot einzeichnen. Aufnahmen bleiben in diesem Browser gespeichert – zum Weitergeben herunterladen.">i</button></h2>
+        <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Videoaufnahme</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Analyse</button><button class="subtab" type="button" role="tab" data-vt="cam" aria-selected="false">Kamera</button><button class="subtab" type="button" role="tab" data-vt="dl" aria-selected="false">Download</button></div>
         <p class="note" id="vModeNote"></p>
       </section>
-      <section data-vm="rec">
+      <section id="vVtHint" hidden><p class="note" id="vVtHintT" style="margin-top:0"></p><div class="row" id="vVtHintB"></div></section>
+      <section data-vm="rec" data-vt="rec">
         <h2>Aufnahme</h2>
+        <p class="note" id="vRecCam" style="margin-top:0"></p>
         <div class="frow"><label class="f" for="vName">Name</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
         <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vRecBtn">Aufnahme starten</button><span id="vRecStat" class="note" style="margin:0"></span></div>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLiveView" hidden>Zurück zum Live-Bild</button></div>
         <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach wird sie hier abgespielt – Situationen markieren, dann „‹ zurück“ zur Übersicht. Ältere Aufnahmen: in der Übersicht doppelklicken.</p>
       </section>
-      <section data-vm="list">
-        <div class="row"><button class="btn" type="button" id="vNew">+ Neue Aufnahme</button></div>
-        <h3>Vergleichen</h3>
+      <section data-vm="list" data-vt="ana">
+        <h2>Vergleichen</h2>
         <p class="note" id="vSelNote" style="margin-top:0"></p>
         <div class="row"><button class="btn small" type="button" id="vCmpGo" disabled>Zum Vergleich</button><button class="btn ghost small" type="button" id="vSelClr">Auswahl aufheben</button></div>
+        <p class="note">Eine Aufnahme bearbeiten (Marken, Winkel, Knielot): in der Übersicht doppelklicken.</p>
+      </section>
+      <section data-vm="list" data-vt="rec">
+        <div class="row"><button class="btn" type="button" id="vNew">+ Neue Aufnahme</button></div>
         <h3>Video laden</h3>
         <div class="frow"><label class="f" for="vLoadTake">In Aufnahme</label><select id="vLoadTake" style="max-width:240px"></select></div>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLoad_side">Seite laden</button><button class="btn ghost small" type="button" id="vLoad_back">Rücken laden</button>
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden></div>
         <p class="note" id="vClipNote"></p>
       </section>
-      <section data-vm="rec" id="vCamSec">
+      <section data-vm="rec" data-vt="cam" id="vCamSec">
         <details class="acc" id="vCamAcc" open><summary>Kameras</summary>
         <p class="note" id="vCamNote" style="margin-top:0">Kameras werden erst nach Freigabe im Browser angezeigt.</p>
         <div class="row"><button class="btn small" type="button" id="vFind">Kameras suchen</button></div>
@@ -890,7 +896,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div id="vCamSaved"></div>
         </details>
       </section>
-      <section data-vm="rec">
+      <section data-vm="rec" data-vt="rec ana">
         <h2>Situationen markieren</h2>
         <p class="note" style="margin-top:0">Nach der Aufnahme an die Stelle gehen und die Situation antippen – sie erscheint als Marke über der Zeitleiste (bei „beide gemeinsam“ in Seite und Rücken). Im Vergleich springt ein Klick auf die Marke dorthin.</p>
         <div class="row" id="vMarkBtns"></div>
@@ -899,7 +905,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="vMarkNote"></p>
         <div class="frow"><label class="f" for="vFps">Bildrate des Videos<button type="button" class="infoBtn" data-tip="Für die Schritte Bild für Bild. Wird bei eigenen Aufnahmen übernommen und bei geladenen Videos beim Abspielen geschätzt; bei Bedarf hier korrigieren (z. B. 240 für iPhone-Zeitlupe). Gilt für das gerade aktive Video.">i</button></label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vFps" inputmode="decimal" style="width:80px" placeholder="30"><span class="note" style="margin:0">fps</span></span></div>
       </section>
-      <section data-vm="rec cmp" id="vLensSec">
+      <section data-vm="rec cmp" data-vt="cam" id="vLensSec">
         <h2>Kamerabild: Ausschnitt &amp; Linse<button type="button" class="infoBtn" data-tip="Ausschnitt und Fischauge-Korrektur werden beim Anzeigen angewendet – das Video selbst bleibt unverändert (volle Bildrate, jederzeit änderbar). Live gilt die Einstellung für die Kamera (in diesem Browser) und wird an jede neue Aufnahme weitergegeben; bei einer Aufnahme gilt sie nur für diese. Messungen beziehen sich auf das angezeigte Bild – Linse daher vor dem Messen einstellen.">i</button></h2>
         <p class="note" style="margin-top:0" id="vLensFor"></p>
         <h3>Fischauge verringern</h3>
@@ -921,7 +927,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="vLensReset">Zurücksetzen</button></div>
         <p class="note" id="vLensNote"></p>
       </section>
-      <section data-vm="rec cmp">
+      <section data-vm="rec cmp" data-vt="ana">
         <h2>Messen</h2>
         <div class="btGroup" id="vTool" role="group" aria-label="Messwerkzeug"><button type="button" data-t="angle" aria-pressed="true">Winkel (3 Punkte)</button><button type="button" data-t="hor" aria-pressed="false">Linie zur Waagerechten</button><button type="button" data-t="ver" aria-pressed="false">Linie zur Senkrechten</button><button type="button" data-t="lot" aria-pressed="false">Knielot</button></div>
         <p class="note" id="vHow">Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen. Punkte lassen sich verschieben.</p>
@@ -932,7 +938,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:8px"><button class="btn ghost small adminOnly" type="button" id="vToCal">Größte Kniestreckung in Kalibrierung übernehmen</button><button class="btn ghost small" type="button" id="vMeasClr">Messungen leeren</button></div>
         <p class="note" id="vMeasNote"></p>
       </section>
-      <section data-vm="rec cmp" id="vDlSec">
+      <section data-vm="rec cmp" data-vt="dl" id="vDlSec">
         <h2>Herunterladen</h2>
         <p class="note" style="margin-top:0" id="vDlFor"></p>
         <p class="note">Bereich wählen: an die Stelle gehen und „Anfang“ bzw. „Ende“ setzen oder die Sekunden eintippen. Der Bereich ist auf der Zeitleiste orange markiert.</p>
@@ -943,7 +949,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="vDlGo">Ausschnitt herunterladen</button><button class="btn ghost small" type="button" id="vDlFull">Ganzes Video</button></div>
         <p class="note" id="vDlNote">Der Ausschnitt wird bildgenau erstellt – jedes Bild bleibt erhalten, auch bei 120 fps. Das Erstellen dauert etwa so lange wie der Bereich, bei hoher Bildrate länger.</p>
       </section>
-      <section data-vm="cmp">
+      <section data-vm="cmp" data-vt="ana">
         <h2>Vergleichsbild für den Report</h2>
         <p class="note" style="margin-top:0">Links und rechts die Stelle einstellen und messen, dann beide Bilder mit den Messlinien übernehmen. Sie erscheinen im PDF unter „Videoanalyse“ als vorher/nachher.</p>
         <div class="row"><button class="btn small" type="button" id="vShot">Vergleichsbild übernehmen</button></div>
@@ -3769,8 +3775,8 @@ function initControls(){
   syncPerson=()=>{ try{ const se=document.getElementById("sexSel"); if(se&&S.person&&S.person.sex&&se.value!==S.person.sex) se.value=S.person.sex; }catch(e){}   /* Auswahl „Geschlecht“ zeigt immer das Geschlecht der gezeichneten Person */
     s1();s1b();s1c();s2();s3();s3b();s4();s5(); try{ decorateNorms(); }catch(e){} markPending(); };
   try{ applyBtypeUI(); }catch(e){}
-  document.querySelectorAll(".subtab").forEach(b=>b.onclick=()=>{ const R=b.dataset.side==="R";
-    document.querySelectorAll(".subtab").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll(".subtab:not([data-vt])").forEach(b=>b.onclick=()=>{ const R=b.dataset.side==="R";
+    document.querySelectorAll(".subtab:not([data-vt])").forEach(x=>x.setAttribute("aria-selected",x===b));
     document.getElementById("pRight").hidden=!R; document.getElementById("pLeft").hidden=R; });
 }
 function syncFrameInfo(){ const k=Object.keys(S.edits).length; document.getElementById("editInfo").textContent=k?`${k} ${k===1?"Wert":"Werte"} angepasst`:"Alle Werte wie in der Datenbank"; }
@@ -7927,7 +7933,7 @@ const VID=(()=>{
   const CAM={}; PS.forEach(p=>CAM[p]={stream:null,set:null,mfps:0});
   const P={L:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null},R:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null}};   // ptool: Werkzeug, zu dem die Punkte gehören   // src: "" | "live" | Video-ID
   let CL=[], curPid=null;
-  const V={rateSet:false,mode:"list",review:null,sel:[],shown:false,act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
+  const V={vt:"rec",rateSet:false,mode:"list",review:null,sel:[],shown:false,act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
   const MARKS=["Kurbel 3 Uhr","Kurbel 6 Uhr","Kurbel 12 Uhr","Kurbel 9 Uhr"];   // vorgefertigte Situationen
   /* Admin-Einstellungen (zentral in settings/factory → modelStd.video) */
   const TOOLS={angle:"Winkel (3 Punkte)",hor:"Linie zur Waagerechten",ver:"Linie zur Senkrechten",lot:"Knielot"}, RATES=[["0.1","0,1×"],["0.25","¼×"],["0.5","½×"],["1","1×"]];
@@ -8015,7 +8021,7 @@ const VID=(()=>{
     if(!P.L.take&&T.length) P.L.take=T.length>1?T[T.length-2].name:T[0].name; if(!P.R.take&&T.length) P.R.take=T[T.length-1].name;
     for(const k of PANES){ const t=takeOf(P[k].take); if(t&&!t[P[k].persp]) P[k].persp=t.side?"side":"back"; await show(k); } }
   async function setMode(m,opt={}){ if(V.mode==="rec"&&m!=="rec"&&V.review) V.review=null;
-    V.mode=m; document.querySelectorAll("#tab-video [data-vm]").forEach(x=>x.hidden=!x.dataset.vm.split(" ").includes(m));
+    V.mode=m; if(opt.vt) V.vt=opt.vt; else if(m==="cmp"||(m==="rec"&&opt.review&&V.vt!=="dl"&&V.vt!=="cam")) V.vt="ana"; else if(m==="rec"&&!opt.review&&V.vt==="ana") V.vt="rec"; vtApply();
     $("vList").hidden=m!=="list"; $("vGrid").hidden=m==="list";
     if(m!=="list") PANES.forEach(k=>{ P[k].pts=[]; });
     if(m==="list"){ PANES.forEach(k=>{ try{ el(k).vid.pause(); }catch(e){} }); }
@@ -8043,7 +8049,7 @@ const VID=(()=>{
     PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ lb.textContent=live?"Live beenden":"Live starten"; lb.classList.toggle("ghost",live); }
       const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}`:""; });
     const rec=!!V.rec; $("vRecBtn").textContent=rec?"Aufnahme stoppen":"Aufnahme starten"; $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
-    dlUi(); lensUi();
+    dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); rc.innerHTML=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:`Noch keine Kamera live – im Reiter <a href="#" data-gocam>Kamera</a> starten.`; const a=rc.querySelector("[data-gocam]"); if(a) a.onclick=e=>{ e.preventDefault(); V.vt="cam"; vtApply(); }; } }
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext","vStart","vB10","vF10"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
     renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); renderSel();
@@ -8359,7 +8365,19 @@ const VID=(()=>{
     $("vCalBox").hidden=V.lensMode!=="cal"; const n=(V.calLines||[]).filter(l=>l.length>=3).length; $("vCalGo").disabled=!n;
     if(V.lensMode==="cal") $("vCalNote").textContent=`${(V.calLines||[]).length} Linie(n), ${n} mit mindestens 3 Punkten. ${n?"„Berechnen“ oder weitere Linie.":"Punkte entlang einer geraden Kante klicken (mind. 3, besser 5–8, über die ganze Länge)."}`; }
   function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
+  /* Unterreiter im Tab Video: Videoaufnahme · Analyse · Kamera · Download – zeigen die passenden Abschnitte der aktuellen Ansicht */
+  const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
+  function vtApply(){ const m=V.mode, t=V.vt||"rec"; let any=false;
+    document.querySelectorAll("#tab-video [data-vm]").forEach(x=>{ const okM=x.dataset.vm.split(" ").includes(m), okT=!x.dataset.vt||x.dataset.vt.split(" ").includes(t); x.hidden=!(okM&&okT); if(!x.hidden&&x.tagName==="SECTION") any=true; });
+    document.querySelectorAll("#vSub [data-vt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.vt===t));
+    const H=$("vVtHint"), T=$("vVtHintT"), B=$("vVtHintB"); H.hidden=any; if(any) return; B.innerHTML="";
+    const btn=(txt,fn,ghost)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(ghost?" ghost":""); b.textContent=txt; b.onclick=fn; B.appendChild(b); };
+    if(t==="cam"){ T.textContent="Kameras auswählen, starten und kalibrieren – dafür das Live-Bild öffnen. Ausschnitt und Linse einer vorhandenen Aufnahme: in der Übersicht doppelklicken, dann hier."; btn("Live-Bild öffnen",()=>setMode("rec",{vt:"cam"})); }
+    else if(t==="dl"){ T.textContent="Aufnahme zum Herunterladen in der Übersicht doppelklicken (oder zwei vergleichen) – dann hier den Bereich wählen. Ganze Aufnahmen: ⬇ auf der Karte."; }
+    else if(t==="ana"){ T.textContent="Analyse im Live-Bild: Messen geht auch hier, Aufnahmen analysiert man aber in der Übersicht (doppelklicken oder vergleichen)."; btn("Zur Übersicht",()=>setMode("list",{vt:"ana"}),true); }
+    else { T.textContent=""; btn("+ Neue Aufnahme",()=>setMode("rec",{vt:"rec"})); } }
   function lensInit(){
+    document.querySelectorAll("#vSub [data-vt]").forEach(b=>b.onclick=()=>{ V.vt=b.dataset.vt; vtApply(); ui(); drawAll(); });
     const upd=(key,div)=>ev=>{ const k=V.act, L=lensOf(k); if(!L) return; lensSet(k,{...L,[key]:+ev.target.value/div}); };
     $("vLensK").oninput=upd("k1",-100); $("vLensZ").oninput=upd("z",100); $("vLensX").oninput=upd("cx",100); $("vLensR").oninput=upd("rot",10);
     $("vRotL").onclick=()=>{ const L=lensOf(V.act); if(L) lensSet(V.act,{...L,qt:(L.qt||0)+3}); drawAll(); };
