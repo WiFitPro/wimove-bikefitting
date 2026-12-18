@@ -7846,7 +7846,7 @@ const VID=(()=>{
   const dbList=p=>idb("readonly",s=>s.index("pid").getAll(p));
   async function loadClips(){ const p=pid(); if(p===curPid) return; curPid=p; CL.forEach(c=>c.url&&URL.revokeObjectURL(c.url));
     const L=(await dbList(p))||[]; if(curPid!==p) return; CL=(Array.isArray(L)?L:[]).sort((a,b)=>a.created-b.created).map(c=>({...c,url:URL.createObjectURL(c.blob)}));
-    V.sel=V.sel.filter(n=>takeOf(n)); if(V.mode==="cmp") await cmpDefaults(); renderClips(); ui(); }
+    V.sel=V.sel.filter(n=>takeOf(n)); if(V.mode==="cmp") await cmpDefaults(); renderClips(); renderMeas(); ui(); }
   async function addClip(blob,persp,name,fps,ext){ const c={id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pid:pid(),name,persp,fps:fps||0,ext:ext||"webm",type:blob.type||"video/webm",blob,created:Date.now(),lot:null,url:URL.createObjectURL(blob)};
     const old=CL.find(x=>x.name===name&&x.persp===persp); if(old){ CL=CL.filter(x=>x!==old); URL.revokeObjectURL(old.url); dbDel(old.id); }   // pro Aufnahme je Perspektive ein Video
     CL.push(c); const ok=await dbPut(c); c.mem=!ok; renderClips(); return c; }
@@ -8044,7 +8044,10 @@ const VID=(()=>{
     L.innerHTML=c&&(c.marks||[]).length?c.marks.map((m,i)=>`<span class="vMarkI"><button type="button" class="btn ghost small" data-mgo="${i}">${esc(m.n)} · ${fmt(m.t,2)} s</button><button type="button" class="btn ghost small" data-mdel="${i}" aria-label="Marke löschen">✕</button></span>`).join(""):`<span class="note" style="margin:0">${c?"Noch keine Marken in diesem Video.":"Kein Video gewählt."}</span>`; }
 
   /* Messungen */
-  function renderMeas(){ const M=meas(); $("vMeas").innerHTML=M.length?`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><td>${esc(m.j)}</td><td>${esc(m.cn||"–")}</td><td>${esc(PN[m.v]||m.v)}</td><td>${fmt(m.t,2)} s</td><td class="n">${fmt(m.val)}°</td><td><button class="btn ghost small" data-del="${i}" aria-label="Messung löschen" type="button">✕</button></td></tr>`).join("")}</tbody>`:"";
+  function renderMeas(){ const M=meas(), LT=[...CL.filter(c=>c.lot).map(c=>({id:c.id,n:c.name,v:c.persp})),...PANES.filter(k=>P[k].lot).map(k=>({id:"live:"+k,n:"live",v:P[k].persp}))];
+    const lotRows=LT.map(l=>`<tr data-lot="${esc(l.id)}"><td>Knielot</td><td>${esc(l.n)}</td><td>${esc(PN[l.v]||l.v)}</td><td>–</td><td class="n">–</td><td><button class="btn ghost small" data-ldel="${esc(l.id)}" aria-label="Knielot löschen" type="button">✕</button></td></tr>`).join("");
+    if(!M.length&&LT.length){ $("vMeas").innerHTML=`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${lotRows}</tbody>`; $("vMeasNote").textContent="✕ löscht das Knielot."; return; }
+    $("vMeas").innerHTML=M.length?`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><td>${esc(m.j)}</td><td>${esc(m.cn||"–")}</td><td>${esc(PN[m.v]||m.v)}</td><td>${fmt(m.t,2)} s</td><td class="n">${fmt(m.val)}°</td><td><button class="btn ghost small" data-del="${i}" aria-label="Messung löschen" type="button">✕</button></td></tr>`).join("")}${lotRows}</tbody>`:"";
     $("vMeasNote").textContent=M.length?"Zeile antippen: springt zur Stelle im Video. ✕ löscht die Messung.":"Noch keine Messungen – im Video Punkte setzen, fertige Messungen erscheinen hier."; }
   /* fertige Messung automatisch speichern – sie bleibt im Bild und erscheint in der Liste */
   function commit(k){ const p=P[k], val=value(p.pts,p.ptool); if(!isFinite(val)) return; const v=el(k).vid, c=clip(k);
@@ -8070,9 +8073,11 @@ const VID=(()=>{
       e.per.querySelectorAll("button").forEach(b=>b.onclick=()=>{ V.act=k; show(k,undefined,b.dataset.p).then(renderHeads); });
       e.vid.addEventListener("seeked",()=>{ tick(); draw(k); }); e.vid.addEventListener("pause",()=>{ tick(); draw(k); }); e.vid.addEventListener("ended",tick);
       e.can.addEventListener("pointerdown",ev=>{ if(V.act!==k){ V.act=k; ui(); } const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s}, near=(p,d)=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<d, inside=q.x>=0&&q.y>=0&&q.x<=R.vw&&q.y<=R.vh;
-        const L=lotOf(k); let d=null;
+        const L=lotOf(k); let d=null, hit=null;
+        for(const o of visMeas(k)){ const i=o.m.pts.findIndex(p=>near(p,14)); if(i>=0){ hit={mi:o.i,pi:i,p:o.m.pts[i]}; break; } }
         if(L&&near(L,16)) d={k,lot:true};   // Knielot nur am roten Punkt verschieben
-        if(!d) for(const o of visMeas(k)){ const i=o.m.pts.findIndex(p=>near(p,14)); if(i>=0){ d={k,mi:o.i,pi:i}; break; } }
+        else if(V.tool==="lot"&&!L&&(inside||hit)){ setLot(k,hit?{x:hit.p.x,y:hit.p.y}:q,false); d={k,lot:true}; }   // Lot setzen – auf einen Winkelpunkt (z. B. Knie) rastet es ein
+        if(!d&&hit) d={k,mi:hit.mi,pi:hit.pi};
         if(!d){ const i=P[k].pts.findIndex(p=>near(p,14)); if(i>=0) d={k,i}; }
         if(!d){ if(!inside) return;
           if(V.tool==="lot"){ if(L){ $("vMeasNote").textContent="Knielot verschieben: den roten Punkt ziehen. Neu setzen: erst „Lot entfernen“."; return; } setLot(k,q,false); d={k,lot:true}; }
@@ -8080,8 +8085,12 @@ const VID=(()=>{
         V.drag=d; try{ e.can.setPointerCapture(ev.pointerId); }catch(x){} draw(k); upd(); ev.preventDefault(); });
       e.can.addEventListener("pointermove",ev=>{ const d=V.drag; if(!d||d.k!==k) return; const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), q={x:Math.max(0,Math.min(R.vw,(ev.clientX-r.left-R.ox)/R.s)),y:Math.max(0,Math.min(R.vh,(ev.clientY-r.top-R.oy)/R.s))};
         if(d.lot) setLot(k,q,false); else if(d.mi!=null){ const m=meas()[d.mi]; if(m){ m.pts[d.pi]={x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}; m.val=Math.round(value(m.pts,m.tool)*10)/10; d.moved=true; } } else P[k].pts[d.i]=q; draw(k); upd(); });
-      const end=()=>{ const d=V.drag; V.drag=null; if(!d) return; if(d.lot){ setLot(d.k,lotOf(d.k),true); ui(); return; }
-        if(d.mi!=null){ if(d.moved){ save(); renderMeas(); } return; }
+      const end=()=>{ const d=V.drag; V.drag=null; if(!d) return; if(d.lot){ setLot(d.k,lotOf(d.k),true); renderMeas(); ui(); return; }
+        if(d.mi!=null){ if(d.moved){ save(); renderMeas(); return; }
+          const m=meas()[d.mi]; if(!m) return;
+          if(V.tool==="lot"){ $("vMeasNote").textContent="Knielot verschieben: den roten Punkt ziehen. Neu setzen: erst „Lot entfernen“."; return; }
+          const k2=d.k; if(P[k2].ptool!==V.tool){ P[k2].pts=[]; P[k2].ptool=V.tool; } P[k2].pts.push({x:m.pts[d.pi].x,y:m.pts[d.pi].y});   // gemeinsamer Punkt, z. B. Hüfte für Knie- und Rückenwinkel
+          if(P[k2].pts.length>=need(P[k2].ptool)) commit(k2); draw(k2); upd(); return; }
         if(P[d.k].pts.length>=need(P[d.k].ptool)) commit(d.k); draw(d.k); upd(); };
       e.can.addEventListener("pointerup",end); e.can.addEventListener("pointercancel",end);
       $("vSeek_"+k).oninput=ev=>{ V.seeking=k; V.act=k; seek(k,ev.target.value/1000); }; $("vSeek_"+k).onchange=()=>{ V.seeking=false; ui(); };
@@ -8109,7 +8118,7 @@ const VID=(()=>{
     $("vFps").onchange=e=>{ const f=+String(e.target.value).replace(",","."), c=clip(V.act); if(c){ c.fps=isFinite(f)&&f>0?f:0; dbPut(c); } tick(); };
     document.querySelectorAll("#vTool button").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
     $("vShot").onclick=shot; $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
-    $("vLotClr").onclick=()=>{ setLot(V.act,null,true); ui(); draw(V.act); };
+    $("vLotClr").onclick=()=>{ setLot(V.act,null,true); renderMeas(); ui(); draw(V.act); };
     $("vList").addEventListener("change",ev=>{ const i=ev.target.closest(".vClipN"); if(!i) return; const old=i.closest("[data-t]").dataset.t, nw=i.value.trim(); if(!nw||nw===old){ i.value=old; return; }
       if(takeOf(nw)){ i.value=old; $("vClipNote").textContent=`„${nw}“ gibt es schon – bitte anderen Namen wählen.`; return; }
       CL.forEach(c=>{ if(c.name===old){ c.name=nw; dbPut(c); } }); PANES.forEach(k=>{ if(P[k].take===old) P[k].take=nw; }); V.sel=V.sel.map(n=>n===old?nw:n); meas().forEach(m=>{ if(m.cn===old) m.cn=nw; }); save(); renderClips(); renderMeas(); });
@@ -8121,6 +8130,10 @@ const VID=(()=>{
       if(b.hasAttribute("data-tdel")){ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Löschen?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="✕"; } },3000); return; }
         for(const c of CL.filter(x=>x.name===t.name)){ URL.revokeObjectURL(c.url); await dbDel(c.id); } CL=CL.filter(x=>x.name!==t.name);
         for(const k of PANES) if(P[k].take===t.name){ P[k].take=""; await setSrc(k,""); } renderClips(); ui(); } });
+    $("vMeas").addEventListener("click",ev=>{ const b=ev.target.closest("[data-ldel]"), r=ev.target.closest("tr[data-lot]"); if(!b&&!r) return; ev.stopImmediatePropagation();
+      const id=(b||r).dataset.ldel||r.dataset.lot; if(!b){ const k=PANES.find(x=>P[x].src===id||"live:"+x===id); if(k){ V.act=k; ui(); } return; }
+      if(id.startsWith("live:")) P[id.slice(5)].lot=null; else { const c=CL.find(x=>x.id===id); if(c){ c.lot=null; dbPut(c); } }
+      renderMeas(); ui(); drawAll(); },true);
     $("vMeas").onclick=async ev=>{ const del=ev.target.closest("[data-del]"); if(del){ meas().splice(+del.dataset.del,1); save(); renderMeas(); drawAll(); return; }
       const tr=ev.target.closest("tr[data-i]"); if(!tr) return; const m=meas()[+tr.dataset.i]; if(!m) return; const k=V.act, c=CL.find(x=>x.id===m.cid);
       if(V.mode==="rec"){ const k2=PANES.find(x=>c&&P[x].src===c.id); if(!k2){ $("vMeasNote").textContent=c?`„${c.name}“ wird hier nicht angezeigt – in der Übersicht unter „Marken“ öffnen oder vergleichen.`:"Im Live-Bild gemessen."; return; } V.act=k2; const v=el(k2).vid; if(isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k2); return; }
