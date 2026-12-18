@@ -795,19 +795,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h2>Videoanalyse<button type="button" class="infoBtn" data-tip="Übersicht: alle Aufnahmen dieser Sitzung. Neue Aufnahme: Seiten- und Rückenkamera live, beide werden gemeinsam gespeichert; danach Situationen wie Kurbel 3 Uhr markieren. Vergleich: zwei oder mehr Aufnahmen auswählen – links und rechts nebeneinander, über jedem Video Seite oder Rücken wählen, Winkel messen und Knielot einzeichnen. Aufnahmen bleiben in diesem Browser gespeichert – zum Weitergeben herunterladen.">i</button></h2>
         <p class="note" id="vModeNote"></p>
       </section>
-      <section data-vm="rec" id="vCamSec">
-        <h2>Kameras</h2>
-        <p class="note" id="vCamNote" style="margin-top:0">Kameras werden erst nach Freigabe im Browser angezeigt.</p>
-        <div class="row"><button class="btn small" type="button" id="vFind">Kameras suchen</button></div>
-        <div class="vCamRow"><h3>Seite</h3>
-          <div class="frow"><label class="f" for="vDev_side">Kamera</label><select id="vDev_side"></select></div>
-          <div class="frow"><label class="f" for="vFmt_side">Format</label><select id="vFmt_side"></select></div>
-          <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vLive_side">Live starten</button><span class="note" id="vStat_side" style="margin:0"></span></div></div>
-        <div class="vCamRow"><h3>Rücken</h3>
-          <div class="frow"><label class="f" for="vDev_back">Kamera</label><select id="vDev_back"></select></div>
-          <div class="frow"><label class="f" for="vFmt_back">Format</label><select id="vFmt_back"></select></div>
-          <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vLive_back">Live starten</button><span class="note" id="vStat_back" style="margin:0"></span></div></div>
-      </section>
       <section data-vm="rec">
         <h2>Aufnahme</h2>
         <div class="frow"><label class="f" for="vName">Name</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
@@ -827,6 +814,20 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden><button class="btn ghost small" type="button" id="vDl">Alle herunterladen</button></div>
         <p class="note" id="vClipNote"></p>
       </section>
+      <section data-vm="rec" id="vCamSec">
+        <details class="acc" id="vCamAcc" open><summary>Kameras</summary>
+        <p class="note" id="vCamNote" style="margin-top:0">Kameras werden erst nach Freigabe im Browser angezeigt.</p>
+        <div class="row"><button class="btn small" type="button" id="vFind">Kameras suchen</button></div>
+        <div class="vCamRow"><h3>Seite</h3>
+          <div class="frow"><label class="f" for="vDev_side">Kamera</label><select id="vDev_side"></select></div>
+          <div class="frow"><label class="f" for="vFmt_side">Format</label><select id="vFmt_side"></select></div>
+          <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vLive_side">Live starten</button><span class="note" id="vStat_side" style="margin:0"></span></div></div>
+        <div class="vCamRow"><h3>Rücken</h3>
+          <div class="frow"><label class="f" for="vDev_back">Kamera</label><select id="vDev_back"></select></div>
+          <div class="frow"><label class="f" for="vFmt_back">Format</label><select id="vFmt_back"></select></div>
+          <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vLive_back">Live starten</button><span class="note" id="vStat_back" style="margin:0"></span></div></div>
+        </details>
+      </section>
       <section data-vm="rec">
         <h2>Situationen markieren</h2>
         <p class="note" style="margin-top:0">Nach der Aufnahme an die Stelle gehen und die Situation antippen – sie erscheint als Marke über der Zeitleiste (bei „beide gemeinsam“ in Seite und Rücken). Im Vergleich springt ein Klick auf die Marke dorthin.</p>
@@ -836,7 +837,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="vMarkNote"></p>
         <div class="frow"><label class="f" for="vFps">Bildrate des Videos<button type="button" class="infoBtn" data-tip="Für die Schritte Bild für Bild. Wird bei eigenen Aufnahmen übernommen und bei geladenen Videos beim Abspielen geschätzt; bei Bedarf hier korrigieren (z. B. 240 für iPhone-Zeitlupe). Gilt für das gerade aktive Video.">i</button></label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vFps" inputmode="decimal" style="width:80px" placeholder="30"><span class="note" style="margin:0">fps</span></span></div>
       </section>
-      <section data-vm="cmp">
+      <section data-vm="rec cmp">
         <h2>Messen</h2>
         <div class="btGroup" id="vTool" role="group" aria-label="Messwerkzeug"><button type="button" data-t="angle" aria-pressed="true">Winkel (3 Punkte)</button><button type="button" data-t="hor" aria-pressed="false">Linie zur Waagerechten</button><button type="button" data-t="ver" aria-pressed="false">Linie zur Senkrechten</button><button type="button" data-t="lot" aria-pressed="false">Knielot</button></div>
         <p class="note" id="vHow">Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen. Punkte lassen sich verschieben.</p>
@@ -7799,7 +7800,8 @@ const VID=(()=>{
   const lotOf=k=>{ const c=clip(k); return c?c.lot:P[k].src==="live"?P[k].lot:null; };
   function setLot(k,q,store){ const c=clip(k); if(c){ c.lot=q; if(store) dbPut(c); } else P[k].lot=q; }
   /* gespeicherte Messungen dieses Videos am aktuellen Bild (± 1,5 Bilder) */
-  function visMeas(k){ const c=clip(k); if(!c||!hasMedia(k)) return []; const t=el(k).vid.currentTime, dt=1.5/fpsOf(k); return meas().map((m,i)=>({m,i})).filter(o=>o.m.cid===c.id&&Math.abs(o.m.t-t)<=dt); }
+  function visMeas(k){ if(isLive(k)) return meas().map((m,i)=>({m,i})).filter(o=>!o.m.cid&&o.m.cn==="live"&&o.m.v===P[k].persp);   // im Live-Bild gesetzte Messungen
+    const c=clip(k); if(!c||!hasMedia(k)) return []; const t=el(k).vid.currentTime, dt=1.5/fpsOf(k); return meas().map((m,i)=>({m,i})).filter(o=>o.m.cid===c.id&&Math.abs(o.m.t-t)<=dt); }
   function draw(k){ const {can}=el(k), dpr=window.devicePixelRatio||1, cw=can.clientWidth, ch=can.clientHeight; if(!cw||!ch) return;
     if(can.width!==Math.round(cw*dpr)||can.height!==Math.round(ch*dpr)){ can.width=Math.round(cw*dpr); can.height=Math.round(ch*dpr); }
     const ctx=can.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
@@ -7900,7 +7902,7 @@ const VID=(()=>{
     stopLive(p); let s;
     try{ s=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:id},width:{ideal:wd},height:{ideal:ht},frameRate:{ideal:+f}}}); }
     catch(e){ $("vStat_"+p).textContent="Kamera ließ sich nicht starten ("+(e.name||"Fehler")+"). Läuft sie noch in einem anderen Programm?"; return; }
-    CAM[p].stream=s; CAM[p].set=s.getVideoTracks()[0].getSettings();
+    CAM[p].stream=s; CAM[p].set=s.getVideoTracks()[0].getSettings(); if(PS.every(x=>CAM[x].stream||!$("vDev_"+x).value)) $("vCamAcc").open=false;   // alle gewählten Kameras laufen: Bereich zuklappen
     const v0=vs(); if(!v0.dev) v0.dev={}; v0.dev[p]=id; v0.fmt=v0.fmt||{}; v0.fmt[p]=$("vFmt_"+p).value; save();
     if(V.mode!=="rec"||V.review) await setMode("rec"); else { const k=p==="side"?"L":"R"; P[k].src=""; await setSrc(k,"live"); }
     ui(); }
@@ -8052,6 +8054,7 @@ const VID=(()=>{
         for(const k of PANES) if(P[k].take===t.name){ P[k].take=""; await setSrc(k,""); } renderClips(); ui(); } });
     $("vMeas").onclick=async ev=>{ const del=ev.target.closest("[data-del]"); if(del){ meas().splice(+del.dataset.del,1); save(); renderMeas(); drawAll(); return; }
       const tr=ev.target.closest("tr[data-i]"); if(!tr) return; const m=meas()[+tr.dataset.i]; if(!m) return; const k=V.act, c=CL.find(x=>x.id===m.cid);
+      if(V.mode==="rec"){ const k2=PANES.find(x=>c&&P[x].src===c.id); if(!k2){ $("vMeasNote").textContent=c?`„${c.name}“ wird hier nicht angezeigt – in der Übersicht unter „Marken“ öffnen oder vergleichen.`:"Im Live-Bild gemessen."; return; } V.act=k2; const v=el(k2).vid; if(isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k2); return; }
       if(c&&P[k].src!==c.id){ P[k].take=c.name; P[k].persp=c.persp; await show(k); renderHeads(); }
       const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
     $("vMeasClr").onclick=()=>{ if(!meas().length) return; S.vid.meas=[]; save(); renderMeas(); drawAll(); };
