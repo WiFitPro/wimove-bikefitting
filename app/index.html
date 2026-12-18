@@ -1001,6 +1001,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc" id="admCfg" ontoggle="if(this.open)try{renderCfg()}catch(e){}"><summary id="admCfgSum">Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" data-admpg="bt" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
+      <details class="acc" data-admpg="all" id="admVid" ontoggle="if(this.open)try{VID.adm()}catch(e){}"><summary>Videoanalyse</summary><div id="admVidBox"></div></details>
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
       <details class="acc" data-admpg="bt" id="admStyle"><summary>Richtwerte je Fahrstil</summary><div id="admStyleBox"></div></details>
       <details class="acc" data-admpg="bt" id="admSeg"><summary>Personenmodell: Segmente und Haltung</summary><p class="note info" style="margin-top:0">Grundwerte des Körpermodells für diese Radart, getrennt für Männer und Frauen (z. B. Einsinken im Sattel, Sitzpunkt). Gelten für jede Person, solange bei ihr nichts anderes eingestellt ist (Feinwerte einer einzelnen Person: Tab Person → Segmente).</p><div id="admSegBox"></div><div id="admHaltBox"></div><div id="admCleatBox"></div></details>
@@ -1149,6 +1150,7 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e
   for(const bt of Object.keys(D.shoe)) SHOE_DEF[bt]=(C.shoe&&C.shoe[bt])||D.shoe[bt];
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   try{ fldDefApply(); }catch(e){}
+  try{ VID.cfg(); }catch(e){}   /* Videoanalyse: Admin-Einstellungen anwenden */
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
 function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
   const abt=admBt();
@@ -7819,8 +7821,14 @@ const VID=(()=>{
   const CAM={}; PS.forEach(p=>CAM[p]={stream:null,set:null,mfps:0});
   const P={L:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null},R:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null}};   // ptool: Werkzeug, zu dem die Punkte gehören   // src: "" | "live" | Video-ID
   let CL=[], curPid=null;
-  const V={mode:"list",review:null,sel:[],shown:false,act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
+  const V={rateSet:false,mode:"list",review:null,sel:[],shown:false,act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
   const MARKS=["Kurbel 3 Uhr","Kurbel 6 Uhr","Kurbel 12 Uhr","Kurbel 9 Uhr"];   // vorgefertigte Situationen
+  /* Admin-Einstellungen (zentral in settings/factory → modelStd.video) */
+  const TOOLS={angle:"Winkel (3 Punkte)",hor:"Linie zur Waagerechten",ver:"Linie zur Senkrechten",lot:"Knielot"}, RATES=[["0.1","0,1×"],["0.25","¼×"],["0.5","½×"],["1","1×"]];
+  const VC=()=>{ try{ return (S.modelStd&&S.modelStd.video)||{}; }catch(e){ return {}; } };
+  const joints=()=>{ const j=VC().joints; return Array.isArray(j)&&j.length?j.filter(x=>x&&x[0]):JOINTS; };
+  const marksDef=()=>{ const m=VC().marks; return Array.isArray(m)&&m.length?m:MARKS; };
+  const persp0=()=>VC().persp==="back"?"back":"side";
   const vs=()=>{ if(!S.vid||!Array.isArray(S.vid.meas)) S.vid={meas:[]}; return S.vid; };
   const meas=()=>vs().meas;
   const pid=()=>{ const v=vs(); if(!v.pid){ v.pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); save(); } return v.pid; };
@@ -7903,7 +7911,7 @@ const VID=(()=>{
     else if(m==="rec"){ V.review=opt.review&&takeOf(opt.review)?opt.review:null; P.L.persp="side"; P.R.persp="back";
       if(V.review){ const t=takeOf(V.review); P.L.take=P.R.take=V.review; for(const k of PANES){ const c=t[P[k].persp]; await setSrc(k,c?c.id:""); } V.act=t.side?"L":"R"; }
       else{ await setSrc("L","live"); await setSrc("R","live"); } }
-    else{ if(opt.sel){ P.L.take=opt.sel[0]; P.R.take=opt.sel[1]; } await cmpDefaults(); }
+    else{ if(opt.sel){ P.L.take=opt.sel[0]; P.R.take=opt.sel[1]; P.L.persp=P.R.persp=persp0(); } await cmpDefaults(); }
     $("vBar").hidden=m==="list"||(m==="rec"&&!V.review);
     $("vLiveView").hidden=!(m==="rec"&&V.review);
     $("vModeNote").textContent=m==="list"?"":m==="rec"?(V.review?`„${V.review}“ – abspielen, Situationen markieren, Winkel und Knielot einzeichnen. Für eine neue Aufnahme „Zurück zum Live-Bild“.`:"Links die Seitenkamera, rechts die Rückenkamera – live. Beide werden gemeinsam als eine Aufnahme gespeichert."):"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
@@ -8057,9 +8065,42 @@ const VID=(()=>{
     $("vHow").textContent=t==="angle"?"Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen und mit dem gewählten Namen gespeichert. Punkte lassen sich verschieben.":t==="hor"?"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).":t==="ver"?"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).":"Den Drehpunkt des Knies antippen – von dort geht das Lot senkrecht nach unten (z. B. Kurbel auf 3 Uhr: Lage zur Pedalachse). Verschieben: den roten Punkt ziehen. Das Lot bleibt beim jeweiligen Video gespeichert.";
     ui(); drawAll(); }
 
+  function applyVC(){ const c=VC(), T=c.tools||{};
+    document.querySelectorAll("#vTool button").forEach(b=>b.textContent=(T[b.dataset.t]||"").trim()||TOOLS[b.dataset.t]);
+    const sel=$("vJoint"), keep=sel.value; sel.innerHTML=joints().map(([n])=>`<option>${esc(n)}</option>`).join(""); if(joints().some(j=>j[0]===keep)) sel.value=keep;
+    $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small" data-mark="${esc(n)}">${esc(String(n).replace("Kurbel ",""))}</button>`).join("")+`<button type="button" class="btn ghost small" data-mark="">Eigene …</button>`;
+    if(!V.rateSet){ const r=RATES.some(x=>+x[0]===+c.rate)?+c.rate:0.25; V.rate=r; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===r)); const rt=$("vRateT"); if(rt) rt.textContent=(RATES.find(x=>+x[0]===r)||[])[1]||""; PANES.forEach(k=>{ try{ el(k).vid.playbackRate=r; }catch(e){} }); }
+    if(c.dur!==undefined&&!V.durSet&&[...$("vDur").options].some(o=>o.value===String(c.dur))) $("vDur").value=String(c.dur); }
+  /* Admin → Videoanalyse */
+  function adm(){ const box=$("admVidBox"); if(!box) return; const c=VC(), T=c.tools||{}, J=joints().map(x=>x.slice()), opt=(L,v)=>L.map(([a,b])=>`<option value="${a}"${String(v)===a?" selected":""}>${b}</option>`).join("");
+    box.innerHTML=`<p class="note info" style="margin-top:0">Grundeinstellungen der Videoanalyse – zentral gespeichert, gelten für alle, die die App öffnen. Feld leeren = Standard.</p>
+      <div class="fitmGrid"><div class="suh">Start</div>
+        <label for="avRate">Abspielgeschwindigkeit</label><div class="fitmIn"><select class="bfi" id="avRate">${opt(RATES,c.rate??"0.25")}</select></div>
+        <label for="avPersp">Ansicht im Vergleich</label><div class="fitmIn"><select class="bfi" id="avPersp">${opt([["side","Seite"],["back","Rücken"]],c.persp||"side")}</select></div>
+        <label for="avDur">Aufnahmedauer</label><div class="fitmIn"><select class="bfi" id="avDur">${opt([["5","5 Sekunden"],["10","10 Sekunden"],["20","20 Sekunden"],["0","bis Stopp"]],c.dur??"10")}</select></div>
+        <div class="suh">Beschriftung der Messwerkzeuge</div>
+        ${Object.keys(TOOLS).map(k=>`<label for="avT_${k}">${esc(TOOLS[k])}</label><div class="fitmIn"><input class="bfi" id="avT_${k}" data-avt="${k}" value="${esc(T[k]||"")}" placeholder="${esc(TOOLS[k])}" style="max-width:220px"></div>`).join("")}
+      </div>
+      <h3>Messungen (Namen zur Auswahl)</h3>
+      <div id="avJ">${J.map(([n,t],i)=>`<div class="row avJr" style="margin-top:6px;flex-wrap:nowrap"><input class="bfi" data-avjn value="${esc(n)}" style="flex:1;min-width:0"><select class="bfi" data-avjt style="width:auto">${opt([["angle","Winkel"],["hor","zur Waagerechten"],["ver","zur Senkrechten"]],t)}</select><button class="btn ghost small" type="button" data-avjdel="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="avJadd">+ Messung</button><button class="btn ghost small" type="button" id="avJreset">Standardliste</button></div>
+      <h3>Situationen (Marken in der Zeitleiste)</h3>
+      <textarea class="bfi" id="avMarks" rows="5" style="width:100%;max-width:420px" placeholder="${esc(MARKS.join("\n"))}">${esc((Array.isArray(c.marks)?c.marks:[]).join("\n"))}</textarea>
+      <p class="note" style="margin-top:4px">Eine Situation pro Zeile. Leer = ${esc(MARKS.join(", "))}.</p>
+      <p class="note" id="avNote"></p>`;
+    const store=()=>{ const v={}, r=$("avRate").value, pe=$("avPersp").value, du=$("avDur").value; if(r!=="0.25") v.rate=+r; if(pe!=="side") v.persp=pe; if(du!=="10") v.dur=+du;
+      const t={}; box.querySelectorAll("[data-avt]").forEach(i=>{ const x=i.value.trim(); if(x&&x!==TOOLS[i.dataset.avt]) t[i.dataset.avt]=x.slice(0,40); }); if(Object.keys(t).length) v.tools=t;
+      const j=[...box.querySelectorAll(".avJr")].map(r=>[r.querySelector("[data-avjn]").value.trim().slice(0,40),r.querySelector("[data-avjt]").value]).filter(x=>x[0]); if(j.length&&JSON.stringify(j)!==JSON.stringify(JOINTS)) v.joints=j;
+      const m=$("avMarks").value.split("\n").map(x=>x.trim().slice(0,40)).filter(Boolean); if(m.length&&JSON.stringify(m)!==JSON.stringify(MARKS)) v.marks=m;
+      S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.video=v; else delete S.modelStd.video; S.modelStdAt=Date.now(); save(); V.rateSet=false; applyVC(); $("avNote").textContent="Speichere …";
+      Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("avNote"); if(n) n.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich. Bitte angemeldet in der App ändern."; }); };
+    box.querySelectorAll("select,input,textarea").forEach(i=>i.onchange=store);
+    box.querySelectorAll("[data-avjdel]").forEach(b=>b.onclick=()=>{ b.closest(".avJr").remove(); store(); adm(); });
+    $("avJadd").onclick=()=>{ const v=VC(); S.modelStd=S.modelStd||{}; S.modelStd.video={...v,joints:[...joints(),["Neue Messung","angle"]]}; adm(); const L=box.querySelectorAll("[data-avjn]"); const i=L[L.length-1]; if(i){ i.focus(); i.select(); } store(); };
+    $("avJreset").onclick=()=>{ if(S.modelStd&&S.modelStd.video){ delete S.modelStd.video.joints; } adm(); store(); }; }
+
   function init(){
-    $("vJoint").innerHTML=JOINTS.map(([n])=>`<option>${esc(n)}</option>`).join("");
-    $("vJoint").onchange=()=>{ const j=JOINTS.find(x=>x[0]===$("vJoint").value); if(j&&j[1]!==V.tool) setTool(j[1]); };
+    $("vJoint").onchange=()=>{ const j=joints().find(x=>x[0]===$("vJoint").value); if(j&&j[1]!==V.tool) setTool(j[1]); };
     PS.forEach(p=>{ $("vFmt_"+p).innerHTML=FMTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); const sv=S.vid&&S.vid.fmt&&S.vid.fmt[p]; if(sv&&FMTS.some(f=>f[0]===sv)) $("vFmt_"+p).value=sv;
       $("vDev_"+p).innerHTML=`<option value="">– erst „Kameras suchen“ –</option>`;
       $("vLive_"+p).onclick=()=>{ if(!hasCam){ find(); return; } if(CAM[p].stream){ stopLive(p); ui(); } else startLive(p); };
@@ -8107,9 +8148,8 @@ const VID=(()=>{
     $("vPlay").onclick=play; $("vPrev").onclick=()=>step(-1); $("vNext").onclick=()=>step(1); $("vB10").onclick=()=>step(-10); $("vF10").onclick=()=>step(10);
     $("vStart").onclick=()=>{ targets().forEach(k=>{ const v=el(k).vid; v.pause(); v.currentTime=0; }); setTimeout(()=>{ tick(); drawAll(); },60); };
     document.querySelectorAll("#vBar .vRow[data-k]").forEach(r=>r.addEventListener("pointerdown",()=>{ if(V.act!==r.dataset.k){ V.act=r.dataset.k; ui(); } }));
-    document.querySelectorAll("#vRate button").forEach(b=>b.onclick=()=>{ V.rate=+b.dataset.r; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",x===b)); PANES.forEach(k=>el(k).vid.playbackRate=V.rate); $("vRateT").textContent=b.title; });
+    document.querySelectorAll("#vRate button").forEach(b=>b.onclick=()=>{ V.rate=+b.dataset.r; V.rateSet=true; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",x===b)); PANES.forEach(k=>el(k).vid.playbackRate=V.rate); $("vRateT").textContent=b.title; });
     /* Situationen markieren: an der aktuellen Stelle des aktiven Videos */
-    $("vMarkBtns").innerHTML=MARKS.map(n=>`<button type="button" class="btn ghost small" data-mark="${esc(n)}">${esc(n.replace("Kurbel ",""))}</button>`).join("")+`<button type="button" class="btn ghost small" data-mark="">Eigene …</button>`;
     $("vMarkBtns").onclick=ev=>{ const b=ev.target.closest("[data-mark]"); if(!b) return; let n=b.dataset.mark; if(!n){ n=($("vMarkOwn").value||"").trim(); if(!n){ $("vMarkOwn").hidden=false; $("vMarkOwn").focus(); $("vMarkNote").textContent="Namen eingeben, dann nochmal „Eigene …“."; return; } } addMark(V.act,n); $("vMarkOwn").value=""; };
     $("vMarkOwn").onkeydown=ev=>{ if(ev.key==="Enter"){ const n=ev.target.value.trim(); if(n){ addMark(V.act,n); ev.target.value=""; } } };
     $("vMarkList").onclick=ev=>{ const d=ev.target.closest("[data-mdel]"), j=ev.target.closest("[data-mgo]"), c=clip(V.act); if(!c) return;
@@ -8148,8 +8188,9 @@ const VID=(()=>{
     document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||V.mode==="list"||ev.target.closest("input,select,textarea")) return; if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){ play(); ev.preventDefault(); } });
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
-    renderMeas(); renderClips(); setMode("list"); }
-  return {init,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
+    $("vDur").addEventListener("change",()=>V.durSet=true);
+    applyVC(); renderMeas(); renderClips(); setMode("list"); }
+  return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
 })();
 try{ VID.init(); }catch(e){ console.error(e); }
 
