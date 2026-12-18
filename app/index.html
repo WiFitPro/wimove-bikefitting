@@ -446,6 +446,20 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vNow b{font:600 22px "Barlow Condensed","Arial Narrow",sans-serif}.vNow small{font-size:11px;color:var(--muted)}
 @media (max-width:900px){.vBar{grid-template-columns:minmax(0,1fr)!important}.vCtl{align-items:stretch}.vCtlR{justify-content:center}.vRow{grid-template-columns:70px minmax(0,1fr) 5.5em}}
 .vBox canvas.vGl{object-fit:contain;pointer-events:none}
+/* Videoanalyse: Symbole */
+#tab-video .btn{display:inline-flex;align-items:center;gap:6px}
+#tab-video svg.vi{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#tab-video svg.vi.recI circle{fill:#e5322d;stroke:#fff;stroke-width:1.5}#tab-video .btn.ghost svg.vi.recI circle{stroke:none}
+#tab-video svg.vi.stopI rect{fill:currentColor;stroke:none}
+.vTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.vTools button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 7px;border:1px solid var(--rule);border-radius:9px;background:var(--field);color:var(--ink);font:500 12.5px/1.15 "Barlow",system-ui,sans-serif;cursor:pointer;min-width:0;text-align:center}
+.vTools button span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+#vTool button svg.vi.tI{width:32px;height:32px;stroke-width:1.7}
+.vTools button:hover{border-color:var(--frame)}
+.vTools button[aria-pressed="true"]{background:var(--frame);border-color:var(--frame);color:#fff}
+/* Eingabefelder im Video-Tab gleich breit */
+#tab-video .frow>input.bfi,#tab-video .frow>select{width:240px!important;max-width:62%!important;height:36px;box-sizing:border-box;flex:none}
+#tab-video kbd{font:600 11px/1 "Barlow",system-ui,sans-serif;padding:2px 5px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;background:var(--field)}
 .vEmpty{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0bc;font-size:13px;text-align:center;padding:12px;pointer-events:none}
 .vBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .vBar input[type=range]{flex:1 1 200px;accent-color:var(--frame);min-width:120px}
@@ -862,7 +876,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="rec" data-vt="rec">
         <h2>Aufnahme</h2>
         <p class="note" id="vRecCam" style="margin-top:0"></p>
-        <div class="frow"><label class="f" for="vName">Name</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
+        <div class="frow"><label class="f" for="vName">Bezeichnung</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
         <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vRecBtn">Aufnahme starten</button><span id="vRecStat" class="note" style="margin:0"></span></div>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLiveView" hidden>Zurück zum Live-Bild</button></div>
@@ -910,7 +924,10 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <input class="bfi" id="vMarkOwn" placeholder="Eigene Situation, z. B. Kurbel 2 Uhr" hidden style="margin-top:6px;max-width:260px">
         <div class="row" id="vMarkList" style="margin-top:8px"></div>
         <p class="note" id="vMarkNote"></p>
-        <div class="frow"><label class="f" for="vFps">Bildrate des Videos<button type="button" class="infoBtn" data-tip="Für die Schritte Bild für Bild. Wird bei eigenen Aufnahmen übernommen und bei geladenen Videos beim Abspielen geschätzt; bei Bedarf hier korrigieren (z. B. 240 für iPhone-Zeitlupe). Gilt für das gerade aktive Video.">i</button></label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vFps" inputmode="decimal" style="width:80px" placeholder="30"><span class="note" style="margin:0">fps</span></span></div>
+      </section>
+      <section data-vm="rec cmp" data-vt="cam" id="vFpsSec">
+        <h2>Bildrate</h2>
+        <div class="frow"><label class="f" for="vFps">Bildrate des aktiven Videos<button type="button" class="infoBtn" data-tip="Für die Schritte Bild für Bild. Wird bei eigenen Aufnahmen übernommen und bei geladenen Videos beim Abspielen geschätzt; bei Bedarf hier korrigieren (z. B. 240 für iPhone-Zeitlupe). Gilt für das gerade aktive Video.">i</button></label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vFps" inputmode="decimal" style="width:80px" placeholder="30"><span class="note" style="margin:0">fps</span></span></div>
       </section>
       <section data-vm="rec cmp" data-vt="cam" id="vLensSec">
         <h2>Kamerabild: Ausschnitt &amp; Linse<button type="button" class="infoBtn" data-tip="Ausschnitt und Fischauge-Korrektur werden beim Anzeigen angewendet – das Video selbst bleibt unverändert (volle Bildrate, jederzeit änderbar). Live gilt die Einstellung für die Kamera (in diesem Browser) und wird an jede neue Aufnahme weitergegeben; bei einer Aufnahme gilt sie nur für diese. Messungen beziehen sich auf das angezeigte Bild – Linse daher vor dem Messen einstellen.">i</button></h2>
@@ -924,7 +941,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         </div>
         <div class="frow"><label class="f" for="vLensK">Korrektur <small class="note" style="font-weight:400">(+ = Fischauge weniger)</small></label><span class="row" style="flex-wrap:nowrap"><input type="range" id="vLensK" min="-60" max="85" step="1" value="0" style="width:160px;accent-color:var(--frame)"><span class="note" id="vLensKV" style="margin:0;min-width:3em;text-align:right">0</span></span></div>
         <h3>Drehen</h3>
-        <div class="row"><button class="btn ghost small" type="button" id="vRotL" title="90° nach links">⟲ 90°</button><button class="btn ghost small" type="button" id="vRotR" title="90° nach rechts">⟳ 90°</button><button class="btn ghost small" type="button" id="vLevelBtn" aria-pressed="false" title="Zwei Punkte auf eine Kante klicken, die senkrecht sein soll">Senkrecht ausrichten</button><button class="btn ghost small" type="button" id="vLevelHBtn" aria-pressed="false" title="Zwei Punkte auf eine Kante klicken, die waagerecht sein soll">Waagerecht ausrichten</button></div>
+        <div class="row"><button class="btn ghost small" type="button" id="vRotL" title="90° nach links">90°</button><button class="btn ghost small" type="button" id="vRotR" title="90° nach rechts">90°</button><button class="btn ghost small" type="button" id="vLevelBtn" aria-pressed="false" title="Zwei Punkte auf eine Kante klicken, die senkrecht sein soll">Senkrecht ausrichten</button><button class="btn ghost small" type="button" id="vLevelHBtn" aria-pressed="false" title="Zwei Punkte auf eine Kante klicken, die waagerecht sein soll">Waagerecht ausrichten</button></div>
         <div class="frow"><label class="f" for="vLensR">Feindrehung</label><span class="row" style="flex-wrap:nowrap"><input type="range" id="vLensR" min="-200" max="200" step="1" value="0" style="width:160px;accent-color:var(--frame)"><span class="note" id="vLensRV" style="margin:0;min-width:3em;text-align:right">0°</span></span></div>
         <h3>Ausschnitt</h3>
         <div class="row"><button class="btn ghost small" type="button" id="vCropBtn" aria-pressed="false">Ausschnitt im Bild aufziehen</button></div>
@@ -936,9 +953,10 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       </section>
       <section data-vm="rec cmp" data-vt="ana">
         <h2>Messen</h2>
-        <div class="btGroup" id="vTool" role="group" aria-label="Messwerkzeug"><button type="button" data-t="angle" aria-pressed="true">Winkel (3 Punkte)</button><button type="button" data-t="hor" aria-pressed="false">Linie zur Waagerechten</button><button type="button" data-t="ver" aria-pressed="false">Linie zur Senkrechten</button><button type="button" data-t="lot" aria-pressed="false">Knielot</button></div>
+        <div class="frow"><label class="f" for="vJoint">Nächste Messung</label><select id="vJoint"></select></div>
+        <div class="vTools" id="vTool" role="group" aria-label="Messwerkzeug"><button type="button" data-t="angle" aria-pressed="true">Winkel</button><button type="button" data-t="hor" aria-pressed="false">Waagerechte</button><button type="button" data-t="ver" aria-pressed="false">Senkrechte</button><button type="button" data-t="lot" aria-pressed="false">Knielot</button></div>
         <p class="note" id="vHow">Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen. Punkte lassen sich verschieben.</p>
-        <div class="frow"><label class="f" for="vJoint">Name der nächsten Messung</label><select id="vJoint"></select></div>
+        <p class="note" style="margin-top:4px">Löschen: Punkt im Video anklicken und <kbd>Entf</kbd> drücken – ein angefangener Punkt wird entfernt, bei einer fertigen Messung die ganze Messung, beim Knielot das Lot (roten Punkt anklicken). <kbd>Esc</kbd> hebt die Auswahl auf.</p>
         <div class="row" style="margin-top:8px;align-items:baseline"><span id="vVal" class="note" style="margin:0">–</span><button class="btn ghost small" type="button" id="vClr">Angefangene Punkte verwerfen</button><button class="btn ghost small" type="button" id="vLotClr">Lot entfernen</button></div>
         <h3>Messungen</h3>
         <table class="vMeasT" id="vMeas"></table>
@@ -7936,14 +7954,26 @@ const VID=(()=>{
      Eine Aufnahme = alle Videos mit demselben Namen (Seite und/oder Rücken). */
   const PS=["side","back"], PN={side:"Seite",back:"Rücken"}, PANES=["L","R"], PANE={L:"links",R:"rechts"};
   const FMTS=[["1280x960@120","1280 × 960 · 120 fps (empfohlen)"],["1280x720@200","1280 × 720 · 200 fps"],["1920x1200@120","1920 × 1200 · 120 fps"],["1920x1080@60","1920 × 1080 · 60 fps"],["1280x720@60","1280 × 720 · 60 fps"],["1280x720@30","1280 × 720 · 30 fps (einfache Webcam)"]];
-  const JOINTS=[["Knie","angle"],["Hüfte","angle"],["Sprunggelenk","angle"],["Schulter","angle"],["Ellbogen","angle"],["Rücken","hor"],["Unterarm","hor"],["Becken","hor"],["Schultern (Rücken)","hor"],["Knie-Spur","ver"],["Sonstiges","angle"]];
+  /* gängige Winkel im Bikefitting – das Werkzeug wird passend vorgewählt */
+  const JOINTS=[["Kniewinkel (gestreckt, 6 Uhr)","angle"],["Kniewinkel (gebeugt, 12 Uhr)","angle"],["Kniewinkel 3 Uhr","angle"],["Hüftwinkel (offen)","angle"],["Hüftwinkel (geschlossen)","angle"],["Oberkörperwinkel (Rücken zur Waagerechten)","hor"],["Schulterwinkel","angle"],["Ellbogenwinkel","angle"],["Sprunggelenkwinkel","angle"],["Fußwinkel (zur Waagerechten)","hor"],["Oberarm zur Senkrechten","ver"],["Unterarm zur Waagerechten","hor"],["Beckenkippung (Rückenansicht)","hor"],["Schulterachse (Rückenansicht)","hor"],["Knie-Spur (Rückenansicht)","ver"],["Sonstiges","angle"]];
+  /* Symbole */
+  const SV=(d,c)=>`<svg class="vi${c?" "+c:""}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const IC={rec:SV('<circle cx="12" cy="12" r="7"/>',"recI"),stop:SV('<rect x="6" y="6" width="12" height="12" rx="2"/>',"stopI"),cam:SV('<path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/>'),
+    upload:SV('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),dl:SV('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),search:SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
+    photo:SV('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),trash:SV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+    cmp:SV('<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/>'),target:SV('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),
+    check:SV('<path d="M5 12l5 5 9-10"/>'),plus:SV('<path d="M12 5v14M5 12h14"/>'),undo:SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),crop:SV('<path d="M6 2v16h16M2 6h16v16"/>'),
+    rotl:SV('<path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1 1 6 18"/>'),rotr:SV('<path d="M20 4v6h-6"/><path d="M19.5 10A8 8 0 1 0 18 18"/>'),levv:SV('<path d="M12 3v18"/><path d="M8 7l4-4 4 4M8 17l4 4 4-4"/>'),levh:SV('<path d="M3 12h18"/><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/>'),
+    knee:SV('<path d="M5 3l6 9-4 9M11 12h8"/>'),eraser:SV('<path d="M20 20H9l-6-6 10-10 8 8-7 8"/>'),
+    angle:SV('<path d="M4 20L12 5l8 15"/><path d="M8.6 12.6a5 5 0 0 0 6.8 0"/>',"tI"),hor:SV('<path d="M3 18L21 7"/><path d="M3 18h18" stroke-dasharray="3 3"/>',"tI"),ver:SV('<path d="M8 3l7 18"/><path d="M8 3v18" stroke-dasharray="3 3"/>',"tI"),lot:SV('<circle cx="12" cy="6" r="3"/><path d="M12 9v12M8 21h8"/>',"tI")};
+  const setB=(b,ic,t)=>{ if(b) b.innerHTML=(IC[ic]||"")+`<span>${esc(t)}</span>`; };
   const CAM={}; PS.forEach(p=>CAM[p]={stream:null,set:null,mfps:0});
   const P={L:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null},R:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null}};   // ptool: Werkzeug, zu dem die Punkte gehören   // src: "" | "live" | Video-ID
   let CL=[], curPid=null;
   const V={vt:"rec",rateSet:false,mode:"list",review:null,sel:[],shown:false,act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
   const MARKS=["Kurbel 3 Uhr","Kurbel 6 Uhr","Kurbel 12 Uhr","Kurbel 9 Uhr"];   // vorgefertigte Situationen
   /* Admin-Einstellungen (zentral in settings/factory → modelStd.video) */
-  const TOOLS={angle:"Winkel (3 Punkte)",hor:"Linie zur Waagerechten",ver:"Linie zur Senkrechten",lot:"Knielot"}, RATES=[["0.1","0,1×"],["0.25","¼×"],["0.5","½×"],["1","1×"]];
+  const TOOLS={angle:"Winkel",hor:"Waagerechte",ver:"Senkrechte",lot:"Knielot"}, TOOLT={angle:"Winkel aus 3 Punkten (z. B. Hüfte – Knie – Knöchel)",hor:"Linie zur Waagerechten (2 Punkte)",ver:"Linie zur Senkrechten (2 Punkte)",lot:"Knielot vom Kniedrehpunkt nach unten"}, RATES=[["0.1","0,1×"],["0.25","¼×"],["0.5","½×"],["1","1×"]];
   const VC=()=>{ try{ return (S.modelStd&&S.modelStd.video)||{}; }catch(e){ return {}; } };
   const joints=()=>{ const j=VC().joints; return Array.isArray(j)&&j.length?j.filter(x=>x&&x[0]):JOINTS; };
   const marksDef=()=>{ const m=VC().marks; return Array.isArray(m)&&m.length?m:MARKS; };
@@ -7994,7 +8024,8 @@ const VID=(()=>{
   function draw(k){ const {can}=el(k), dpr=window.devicePixelRatio||1, cw=can.clientWidth, ch=can.clientHeight; if(!cw||!ch) return;
     if(can.width!==Math.round(cw*dpr)||can.height!==Math.round(ch*dpr)){ can.width=Math.round(cw*dpr); can.height=Math.round(ch*dpr); }
     const ctx=can.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
-    const R=fit(k); if(!R) return; if(V.lensMode&&V.act===k){ lensOverlay(ctx,R,k); return; } paint(ctx,R,cw,ch,k,null,true); }
+    const R=fit(k); if(!R) return; if(V.lensMode&&V.act===k){ lensOverlay(ctx,R,k); return; } paint(ctx,R,cw,ch,k,null,true);
+    const s=V.selPt; if(s&&s.k===k){ const p=s.type==="lot"?lotOf(k):s.type==="draft"?P[k].pts[s.i]:(meas()[s.mi]||{pts:[]}).pts[s.pi]; if(p){ const x=R.ox+p.x*R.s, y=R.oy+p.y*R.s; ctx.setLineDash([4,3]); ctx.strokeStyle="#ff9f0a"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,y,14,0,7); ctx.stroke(); ctx.setLineDash([]); } } }
   /* Messlinien zeichnen – auf dem Bildschirm und beim Herunterladen eines Ausschnitts (dort ohne angefangene Punkte) */
   function paint(ctx,R,cw,ch,k,at,draft){ ctx.lineCap="round"; ctx.lineJoin="round";
     const line=(a,b,c,wd,dash)=>{ ctx.setLineDash(dash||[]); ctx.strokeStyle=c; ctx.lineWidth=wd; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]); };
@@ -8028,7 +8059,7 @@ const VID=(()=>{
     if(!P.L.take&&T.length) P.L.take=T.length>1?T[T.length-2].name:T[0].name; if(!P.R.take&&T.length) P.R.take=T[T.length-1].name;
     for(const k of PANES){ const t=takeOf(P[k].take); if(t&&!t[P[k].persp]) P[k].persp=t.side?"side":"back"; await show(k); } }
   async function setMode(m,opt={}){ if(V.mode==="rec"&&m!=="rec"&&V.review) V.review=null;
-    V.mode=m; if(opt.vt) V.vt=opt.vt; else if(m==="cmp"||(m==="rec"&&opt.review&&V.vt!=="dl"&&V.vt!=="cam")) V.vt="ana"; else if(m==="rec"&&!opt.review&&V.vt==="ana") V.vt="rec"; vtApply();
+    V.mode=m; if(opt.vt) V.vt=opt.vt; else if(m==="cmp"||(m==="rec"&&opt.review)) V.vt="ana"; else if(m==="rec"&&!opt.review&&V.vt==="ana") V.vt="rec"; vtApply();
     $("vList").hidden=m!=="list"; $("vGrid").hidden=m==="list";
     if(m!=="list") PANES.forEach(k=>{ P[k].pts=[]; });
     if(m==="list"){ PANES.forEach(k=>{ try{ el(k).vid.pause(); }catch(e){} }); }
@@ -8053,9 +8084,9 @@ const VID=(()=>{
       const t=takeOf(p.take); e.emp.textContent=V.mode==="rec"&&V.review?`Keine ${PN[p.persp]}nansicht in „${V.review}“`:V.mode==="rec"?(hasCam?`Kamera „${PN[p.persp]}“ starten (Kameras)`:"Kameras gehen nur in der Web-App"):!p.take?"Aufnahme wählen":t&&!t[p.persp]?`Keine ${PN[p.persp]}nansicht in „${t.name}“`:"–";
       const st=cam.set, live$=st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}`:"";
       e.info.textContent=live?live$:med?`${e.vid.videoWidth} × ${e.vid.videoHeight}${c.fps?` · ${c.fps} fps`:""}`:""; });
-    PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ lb.textContent=live?"Live beenden":"Live starten"; lb.classList.toggle("ghost",live); }
+    PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ setB(lb,live?"stop":"cam",live?"Live beenden":"Live starten"); lb.classList.toggle("ghost",live); }
       const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}`:""; });
-    const rec=!!V.rec; $("vRecBtn").textContent=rec?"Aufnahme stoppen":"Aufnahme starten"; $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
+    const rec=!!V.rec; setB($("vRecBtn"),rec?"stop":"rec",rec?"Aufnahme stoppen":"Aufnahme starten"); $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
     dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); rc.innerHTML=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:`Noch keine Kamera live – im Reiter <a href="#" data-gocam>Kamera</a> starten.`; const a=rc.querySelector("[data-gocam]"); if(a) a.onclick=e=>{ e.preventDefault(); V.vt="cam"; vtApply(); }; } }
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext","vStart","vB10","vF10"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
@@ -8126,7 +8157,7 @@ const VID=(()=>{
       await addClip(blob,p,name,fps,type.includes("mp4")?"mp4":"webm",camLens(p)); }   // Linse/Ausschnitt der Kamera wird mit der Aufnahme gemerkt (Video selbst bleibt unverändert)
     $("vName").value=""; $("vRecStat").textContent=`„${name}“ gespeichert.`;
     /* gleich hier abspielen, damit Situationen markiert werden können – kein Sprung in den Vergleich */
-    renderClips(); if(V.mode==="rec") await setMode("rec",{review:name}); else ui(); }
+    renderClips(); if(V.mode==="rec") await setMode("rec",{review:name,vt:"rec"}); else ui(); }
   const fname=c=>{ const n=(()=>{ try{ return (bf().name||"Person").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_"); }catch(e){ return "Person"; } })(); return `Video_${n}_${String(c.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")}_${PN[c.persp]}_${new Date(c.created).toISOString().slice(0,10)}.${c.ext}`; };
   function dl(c){ const a=document.createElement("a"); a.href=c.url; a.download=fname(c); document.body.appendChild(a); a.click(); a.remove(); }
 
@@ -8211,7 +8242,7 @@ const VID=(()=>{
         <div class="vThumbs" data-pick title="Antippen: für den Vergleich auswählen · Doppelklick: bearbeiten">${th("side")}${th("back")}</div>
         <div class="vCardB"><input class="bfi vClipN" value="${esc(t.name)}" aria-label="Name der Aufnahme" title="z. B. vorher / nachher"><small class="vClipD">${tm(t.created)}${nk?` · ${nk} Marke${nk>1?"n":""}`:""}${nm?` · ${nm} Messung${nm>1?"en":""}`:""}</small>
         <div class="vCardA"><button class="btn ghost small" type="button" data-mark title="Abspielen, Situationen markieren, Winkel und Knielot einzeichnen (oder Doppelklick auf die Aufnahme)">Bearbeiten</button><button class="btn ghost small" type="button" data-dl aria-label="Herunterladen" title="Herunterladen">⬇</button><button class="btn ghost small" type="button" data-tdel aria-label="Aufnahme löschen" title="Löschen">✕</button></div></div></div>`; }).join(""); }
-  function renderSel(){ const n=V.sel.length, b=$("vCmpGo"); if(!b) return; b.disabled=n<2; b.textContent=n>=2?`${n} Aufnahmen vergleichen`:"Zum Vergleich";
+  function renderSel(){ const n=V.sel.length, b=$("vCmpGo"); if(!b) return; b.disabled=n<2; setB(b,"cmp",n>=2?`${n} Aufnahmen vergleichen`:"Zum Vergleich");
     $("vSelClr").hidden=!n; $("vSelNote").textContent=!takes().length?"Noch keine Aufnahmen.":n?`${n} ausgewählt${n<2?" – mindestens zwei auswählen.":n>2?" – im Vergleich links und rechts zwischen ihnen wählen.":"."}`:"Zwei oder mehr Aufnahmen in der Übersicht antippen."; }
 
   /* Wiedergabe – gekoppelt bleiben die Videos gegeneinander verschoben, so wie sie ausgerichtet wurden */
@@ -8261,7 +8292,7 @@ const VID=(()=>{
     ui(); drawAll(); }
 
   function applyVC(){ const c=VC(), T=c.tools||{};
-    document.querySelectorAll("#vTool button").forEach(b=>b.textContent=(T[b.dataset.t]||"").trim()||TOOLS[b.dataset.t]);
+    document.querySelectorAll("#vTool button").forEach(b=>{ const t=b.dataset.t; setB(b,t,(T[t]||"").trim()||TOOLS[t]); b.title=TOOLT[t]; });
     const sel=$("vJoint"), keep=sel.value; sel.innerHTML=joints().map(([n])=>`<option>${esc(n)}</option>`).join(""); if(joints().some(j=>j[0]===keep)) sel.value=keep;
     $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small" data-mark="${esc(n)}">${esc(String(n).replace("Kurbel ",""))}</button>`).join("")+`<button type="button" class="btn ghost small" data-mark="">Eigene …</button>`;
     if(!V.rateSet){ const r=RATES.some(x=>+x[0]===+c.rate)?+c.rate:0.25; V.rate=r; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===r)); const rt=$("vRateT"); if(rt) rt.textContent=(RATES.find(x=>+x[0]===r)||[])[1]||""; PANES.forEach(k=>{ try{ el(k).vid.playbackRate=r; }catch(e){} }); }
@@ -8383,6 +8414,12 @@ const VID=(()=>{
     else if(t==="dl"){ T.textContent="Aufnahme zum Herunterladen in der Übersicht doppelklicken (oder zwei vergleichen) – dann hier den Bereich wählen. Ganze Aufnahmen: ⬇ auf der Karte."; }
     else if(t==="ana"){ T.textContent="Analyse im Live-Bild: Messen geht auch hier, Aufnahmen analysiert man aber in der Übersicht (doppelklicken oder vergleichen)."; btn("Zur Übersicht",()=>setMode("list",{vt:"ana"}),true); }
     else { T.textContent=""; btn("+ Neue Aufnahme",()=>setMode("rec",{vt:"rec"})); } }
+  /* angeklickten Punkt löschen (Entf/Rücktaste): angefangener Punkt → nur dieser Punkt; Punkt einer Messung → ganze Messung; Knielot → Lot */
+  function delSel(){ const s=V.selPt; V.selPt=null; if(!s) return; const k=s.k;
+    if(s.type==="draft"){ P[k].pts.splice(s.i,1); $("vMeasNote").textContent="Punkt entfernt."; }
+    else if(s.type==="lot"){ setLot(k,null,true); renderMeas(); $("vMeasNote").textContent="Knielot gelöscht."; }
+    else if(s.type==="meas"){ const M=meas(), m=M[s.mi]; if(m){ M.splice(s.mi,1); save(); renderMeas(); $("vMeasNote").textContent=`„${m.j}“ gelöscht.`; } }
+    ui(); drawAll(); upd(); }
   function lensInit(){
     document.querySelectorAll("#vSub [data-vt]").forEach(b=>b.onclick=()=>{ V.vt=b.dataset.vt; vtApply(); ui(); drawAll(); });
     const upd=(key,div)=>ev=>{ const k=V.act, L=lensOf(k); if(!L) return; lensSet(k,{...L,[key]:+ev.target.value/div}); };
@@ -8431,12 +8468,12 @@ const VID=(()=>{
       e.per.querySelectorAll("button").forEach(b=>b.onclick=()=>{ V.act=k; show(k,undefined,b.dataset.p).then(renderHeads); });
       e.vid.addEventListener("seeked",()=>{ tick(); draw(k); }); e.vid.addEventListener("pause",()=>{ tick(); draw(k); }); e.vid.addEventListener("ended",tick);
       e.can.addEventListener("pointerdown",ev=>{ if(V.act!==k){ V.act=k; ui(); } const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s}, near=(p,d)=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<d, inside=q.x>=0&&q.y>=0&&q.x<=R.vw&&q.y<=R.vh;
-        const L=lotOf(k); let d=null, hit=null;
+        const L=lotOf(k); let d=null, hit=null; V.selPt=null;
         for(const o of visMeas(k)){ const i=o.m.pts.findIndex(p=>near(p,14)); if(i>=0){ hit={mi:o.i,pi:i,p:o.m.pts[i]}; break; } }
-        if(L&&near(L,16)) d={k,lot:true};   // Knielot nur am roten Punkt verschieben
+        if(L&&near(L,16)){ d={k,lot:true}; V.selPt={k,type:"lot"}; }   // Knielot nur am roten Punkt verschieben – angeklickt: mit Entf löschbar
         else if(V.tool==="lot"&&!L&&(inside||hit)){ setLot(k,hit?{x:hit.p.x,y:hit.p.y}:q,false); d={k,lot:true}; }   // Lot setzen – auf einen Winkelpunkt (z. B. Knie) rastet es ein
-        if(!d&&hit) d={k,mi:hit.mi,pi:hit.pi};
-        if(!d){ const i=P[k].pts.findIndex(p=>near(p,14)); if(i>=0) d={k,i}; }
+        if(!d&&hit){ d={k,mi:hit.mi,pi:hit.pi}; V.selPt={k,type:"meas",mi:hit.mi,pi:hit.pi}; }
+        if(!d){ const i=P[k].pts.findIndex(p=>near(p,14)); if(i>=0){ d={k,i}; V.selPt={k,type:"draft",i}; } }
         if(!d){ if(!inside) return;
           if(V.tool==="lot"){ if(L){ $("vMeasNote").textContent="Knielot verschieben: den roten Punkt ziehen. Neu setzen: erst „Lot entfernen“."; return; } setLot(k,q,false); d={k,lot:true}; }
           else{ if(P[k].ptool!==V.tool){ P[k].pts=[]; P[k].ptool=V.tool; } P[k].pts.push(q); d={k,i:P[k].pts.length-1,add:true}; } }
@@ -8447,9 +8484,10 @@ const VID=(()=>{
         if(d.mi!=null){ if(d.moved){ save(); renderMeas(); return; }
           const m=meas()[d.mi]; if(!m) return;
           if(V.tool==="lot"){ $("vMeasNote").textContent="Knielot verschieben: den roten Punkt ziehen. Neu setzen: erst „Lot entfernen“."; return; }
-          const k2=d.k; if(P[k2].ptool!==V.tool){ P[k2].pts=[]; P[k2].ptool=V.tool; } P[k2].pts.push({x:m.pts[d.pi].x,y:m.pts[d.pi].y});   // gemeinsamer Punkt, z. B. Hüfte für Knie- und Rückenwinkel
+          const k2=d.k; if(!(P[k2].pts.length&&P[k2].ptool===V.tool)){ $("vMeasNote").textContent=`„${m.j}“ ausgewählt – Entf löscht die Messung, Ziehen verschiebt den Punkt.`; draw(k2); return; }
+          V.selPt=null; P[k2].pts.push({x:m.pts[d.pi].x,y:m.pts[d.pi].y});   // gemeinsamer Punkt, z. B. Hüfte für Knie- und Rückenwinkel
           if(P[k2].pts.length>=need(P[k2].ptool)) commit(k2); draw(k2); upd(); return; }
-        if(P[d.k].pts.length>=need(P[d.k].ptool)) commit(d.k); draw(d.k); upd(); };
+        if(d.add) V.selPt=null; if(P[d.k].pts.length>=need(P[d.k].ptool)){ commit(d.k); V.selPt=null; } draw(d.k); upd(); };
       e.can.addEventListener("pointerup",end); e.can.addEventListener("pointercancel",end);
       $("vSeek_"+k).oninput=ev=>{ V.seeking=k; V.act=k; seek(k,ev.target.value/1000); }; $("vSeek_"+k).onchange=()=>{ V.seeking=false; ui(); };
       new ResizeObserver(()=>draw(k)).observe(e.can); });
@@ -8501,11 +8539,16 @@ const VID=(()=>{
       if(c&&P[k].src!==c.id){ P[k].take=c.name; P[k].persp=c.persp; await show(k); renderHeads(); }
       const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
     $("vMeasClr").onclick=()=>{ if(!meas().length) return; S.vid.meas=[]; save(); renderMeas(); drawAll(); };
-    $("vToCal").onclick=()=>{ const kn=meas().filter(m=>m.j==="Knie").map(m=>m.val); if(!kn.length){ $("vMeasNote").textContent="Keine Knie-Messung gespeichert."; return; } const ci=$("calKnee"); if(ci){ ci.value=String(Math.max(...kn)).replace(".",","); $("vMeasNote").textContent=`Kniestreckung ${fmt(Math.max(...kn))}° unter Sitzposition → Kalibrierung eingetragen.`; } };
-    document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||V.mode==="list"||ev.target.closest("input,select,textarea")) return; if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){ play(); ev.preventDefault(); } });
+    $("vToCal").onclick=()=>{ const kn=meas().filter(m=>m.tool==="angle"&&/^Knie(winkel)?(\s|$|\()/.test(m.j)&&!/gebeugt|12 Uhr|3 Uhr/.test(m.j)).map(m=>m.val); if(!kn.length){ $("vMeasNote").textContent="Keine Knie-Messung gespeichert."; return; } const ci=$("calKnee"); if(ci){ ci.value=String(Math.max(...kn)).replace(".",","); $("vMeasNote").textContent=`Kniestreckung ${fmt(Math.max(...kn))}° unter Sitzposition → Kalibrierung eingetragen.`; } };
+    document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||V.mode==="list"||ev.target.closest("input,select,textarea")) return;
+      if((ev.key==="Delete"||ev.key==="Backspace")&&V.selPt){ ev.preventDefault(); delSel(); return; }
+      if(ev.key==="Escape"&&V.selPt){ V.selPt=null; drawAll(); return; }
+      if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){ play(); ev.preventDefault(); } });
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
+    [["vNew","rec"],["vLoad_side","upload"],["vLoad_back","upload"],["vFind","search"],["vShot","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
 })();
