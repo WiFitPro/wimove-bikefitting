@@ -1709,7 +1709,11 @@ function frontGeo(v){
   const htTop={x:v.reach,y:v.stack}, htBot=add(htTop,mul(d,v.htl)), crown=add(htBot,mul(d,12));
   return {h,d,u,n,htTop,htBot,crown};
 }
-function compute(v,c){
+/* gemessene Griffposition aus dem Bike Set Up: kleine Differenz zur Bauteil-Rechnung als Messkorrektur am ganzen Cockpit (Bauteile bleiben exakt) */
+function compute(v,c){ const r=compute0(v,c), dx=c&&isFinite(c.gripDX)?c.gripDX:0, dy=c&&isFinite(c.gripDY)?c.gripDY:0;
+  if(dx||dy) for(const k of ["stemC","armC","barC","sti","grip","lev","pad","padRear","padBase","ext0"]) if(r[k]&&isFinite(r[k].x)) r[k]={...r[k],x:r[k].x+dx,y:r[k].y+dy};
+  return r; }
+function compute0(v,c){
   const f=frontGeo(v), s=rad(v.sta), R=(v.wheel+2*v.tire)/2, drop=v.bbDrop;
   const t=(f.crown.y+v.offset*f.n.y-drop)/Math.sin(f.h);
   const fAxle=add(add(f.crown,mul(f.d,t)),mul(f.n,v.offset));
@@ -3922,7 +3926,14 @@ function loadComps(which){
     document.getElementById("compNote").textContent+=` Rad: ${hit.b} ${hit.m} ${hit.s}.`;
     selectMain(hit.b,hit.m,hit.s);
   }
-  syncComp(); render(); save();   // Bauteile genau wie im Bike Set Up; die Excel-Griffposition dient nur als Vergleich
+  /* Bauteile genau wie im Bike Set Up; ist dort auch die Griffposition X/Y gemessen, steht der Griff genau dort (Messkorrektur) */
+  S.comp.gripDX=0; S.comp.gripDY=0;
+  { const p=U&&U.pos&&(U.pos[which]&&isFinite(U.pos[which].gx)&&U.pos[which].gx?U.pos[which]:null), ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
+    if(p&&ok(p.gx)&&ok(p.gy)&&vals&&vals.stack){ const g0=compute(vals,S.comp).grip, dx=p.gx-g0.x, dy=p.gy-g0.y, d=Math.hypot(dx,dy), f1=v=>(Math.round(v*10)/10).toLocaleString("de-DE");
+      if(d<=80){ S.comp.gripDX=Math.round(dx*10)/10; S.comp.gripDY=Math.round(dy*10)/10; if(d>=0.5) document.getElementById("compNote").textContent+=` Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)} aus dem Set-up übernommen (Bauteile ergäben rechnerisch X ${f1(g0.x)} / Y ${f1(g0.y)}).`; }
+      else document.getElementById("compNote").textContent+=` Achtung: Die gemessene Griffposition (X ${f1(p.gx)} / Y ${f1(p.gy)}) weicht ${Math.round(d)} mm von den Bauteilen ab – bitte Vorbau, Spacer und Lenker im Set-up prüfen. Es gelten die Bauteile.`; } }
+  if(S.compBase){ S.compBase.gripDX=S.comp.gripDX; S.compBase.gripDY=S.comp.gripDY; }
+  syncComp(); render(); save();
   return hit;
 }
 /* Griffposition aus „Bike Set Up“ übernehmen: Vorbaulänge und Spacer so setzen, dass der Griff genau dort liegt */
@@ -5973,7 +5984,8 @@ function renderSetup(){
       if(path[0]==="pos"&&(path[2]==="gx"||path[2]==="gy")){ const w=path[1], U=ensureSetup(), p=U.pos[w]||{}, ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
         if(ok(p.gx)&&ok(p.gy)&&setGripFn&&vals&&vals.stack){
           const has=k=>{ const f=x=>{ const v=x&&x[k]; return v!==""&&v!=null&&!(typeof v==="number"&&!isFinite(v)); }; return suLinked(w,k)||f(w==="opt"?U.co:U.ci)||(w==="opt"&&f(U.ci)); };
-          if(S.bar!=="aero"&&(has("stemLen")||has("spacer"))){
+          if(has("stemLen")||has("spacer")){ const n=$("compNote"); gripHint=n&&/Griffposition|Achtung/.test(n.textContent)?" "+n.textContent.replace(/^.*?(Griffposition X|Achtung)/,"$1"):""; }
+          else if(false){
             const keep=S.comp, gn=document.getElementById("gripNote"), gh=gn&&gn.hidden, gi=gn&&gn.innerHTML;
             S.comp={...keep}; try{ setGripFn(p.gx,p.gy); } catch(e){} const need=S.comp; S.comp=keep; if(gn){ gn.hidden=gh; gn.innerHTML=gi; }
             const f1=v=>(Math.round(v*10)/10).toLocaleString("de-DE"), dif=[];
