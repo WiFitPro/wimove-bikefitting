@@ -7873,7 +7873,7 @@ const VID=(()=>{
   function tick(){ PANES.forEach(k=>{ const sl=$("vSeek_"+k), tx=$("vTime_"+k); if(!hasMedia(k)){ tx.textContent=isLive(k)?"live":"–"; sl.value=0; return; }
       const v=el(k).vid, d=v.duration, t=v.currentTime; if(isFinite(d)&&d>0&&V.seeking!==k) sl.value=Math.round(t/d*1000);
       tx.textContent=`${fmt(t,3)} s · Bild ${Math.round(t*fpsOf(k))}${isFinite(d)?` / ${Math.round(d*fpsOf(k))}`:""}`; });
-    $("vPlay").textContent=PANES.some(x=>hasMedia(x)&&!el(x).vid.paused)?"❚❚":"▶"; }
+    const pl=PANES.some(x=>hasMedia(x)&&!el(x).vid.paused)?"❚❚":"▶", pb=$("vPlay"); if(pb.textContent!==pl) pb.textContent=pl; }   /* nur bei Wechsel – sonst geht ein Klick mitten aufs Symbol verloren */
   const targets=()=>$("vCouple").checked?PANES.filter(hasMedia):[hasMedia(V.act)?V.act:PANES.find(hasMedia)].filter(Boolean);
   let raf=0; const loop=()=>{ tick(); drawAll(); if(PANES.some(k=>hasMedia(k)&&!el(k).vid.paused)) raf=requestAnimationFrame(loop); else raf=0; };
 
