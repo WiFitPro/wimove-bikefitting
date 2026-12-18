@@ -938,7 +938,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="frow"><label class="f" for="vDlRate">Tempo</label><select id="vDlRate" style="max-width:220px"><option value="1">Echtzeit</option><option value="0.5">Zeitlupe ½×</option><option value="0.25">Zeitlupe ¼×</option><option value="0.1">Zeitlupe 0,1×</option></select></div>
         <div class="row" style="margin-top:8px"><label class="toggle"><input type="checkbox" id="vDlOv"> mit Messlinien und Knielot</label><label class="toggle"><input type="checkbox" id="vDlBoth"> beide Videos</label></div>
         <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="vDlGo">Ausschnitt herunterladen</button><button class="btn ghost small" type="button" id="vDlFull">Ganzes Video</button></div>
-        <p class="note" id="vDlNote">Der Ausschnitt wird beim Herunterladen einmal abgespielt – das dauert so lange wie der Bereich (in Zeitlupe entsprechend länger).</p>
+        <p class="note" id="vDlNote">Der Ausschnitt wird bildgenau erstellt – jedes Bild bleibt erhalten, auch bei 120 fps. Das Erstellen dauert etwa so lange wie der Bereich, bei hoher Bildrate länger.</p>
       </section>
       <section data-vm="cmp">
         <h2>Vergleichsbild für den Report</h2>
@@ -8120,7 +8120,39 @@ const VID=(()=>{
     $("vDlFor").textContent=r?`Video ${PANE[k]}: „${(clip(k)||{}).name}“ · ${PN[P[k].persp]}`:"Kein Video aktiv.";
     PANES.forEach(x=>{ const ln=$("vLane_"+x); if(!ln) return; let o=ln.querySelector(".vRng"); if(!o){ o=document.createElement("div"); o.className="vRng"; o.style.cssText="position:absolute;bottom:0;height:26px;background:rgba(255,159,10,.35);border-left:2px solid #ff9f0a;border-right:2px solid #ff9f0a;border-radius:3px;pointer-events:none;box-sizing:border-box"; ln.appendChild(o); }
       const q=hasMedia(x)&&V.mode!=="list"?rg(x):null, d=durOf(x), full=!q||(q.a<=0.001&&q.b>=d-0.001); o.hidden=full; if(!full){ o.style.left=(q.a/d*100)+"%"; o.style.width=Math.max(.4,(q.b-q.a)/d*100)+"%"; } }); }
-  async function exportPart(k,a,b,rate,ov){ const c=clip(k); if(!c) return;
+  /* Bildgenau: jedes Bild mit seinem echten Zeitstempel kodieren (WebCodecs + MP4) – unabhängig davon, wie schnell der Rechner abspielt */
+  let MUX=null;
+  const muxLoad=()=>MUX||(MUX=new Promise((res,rej)=>{ if(window.Mp4Muxer) return res(window.Mp4Muxer); const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js"; sc.onload=()=>window.Mp4Muxer?res(window.Mp4Muxer):rej(new Error("MP4-Modul fehlt")); sc.onerror=()=>{ MUX=null; rej(new Error("MP4-Modul nicht ladbar")); }; document.head.appendChild(sc); }));
+  async function exportExact(k,a,b,rate,ov){ const c=clip(k); if(!c||!window.VideoEncoder||!window.VideoFrame) return false; let M; try{ M=await muxLoad(); }catch(e){ return false; }
+    const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=c.url; await new Promise(r=>{ v.onloadedmetadata=r; v.onerror=r; setTimeout(r,5000); }); await fixDur(v);
+    let W=v.videoWidth, H=v.videoHeight; if(!W||!H) throw new Error("Video lässt sich nicht lesen"); W-=W%2; H-=H%2;
+    const fps=fpsOf(k)||30, codecs=["avc1.640033","avc1.4d0033","avc1.42003e","avc1.4d0028","avc1.42001f"], br=Math.round(Math.min(40e6,Math.max(4e6,W*H*Math.min(fps,60)*0.12)));
+    let cfg=null; for(const co of codecs){ const t={codec:co,width:W,height:H,bitrate:br,framerate:Math.min(fps,240),avc:{format:"avc"}}; try{ if((await VideoEncoder.isConfigSupported(t)).supported){ cfg=t; break; } }catch(e){} }
+    if(!cfg) return false;
+    const mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:"avc",width:W,height:H},fastStart:"in-memory",firstTimestampBehavior:"offset"});
+    let err=null; const enc=new VideoEncoder({output:(ch,meta)=>{ try{ mux.addVideoChunk(ch,meta); }catch(e){ err=e; } },error:e=>{ err=e; }}); enc.configure(cfg);
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), Dw=Math.min(W,960), sc=W/Dw, R={s:Dw/W,ox:0,oy:0,vw:W,vh:H}, LR=lensOn(c.lens)?glMake(W,H):null;
+    let n=0, last=-1; const put=mt=>{ if(mt<a-1e-4||mt<=last+1e-6) return; last=mt; x.setTransform(1,0,0,1,0,0); if(LR){ LR.draw(v,c.lens); x.drawImage(LR.cv,0,0,W,H); } else x.drawImage(v,0,0,W,H);
+      if(ov){ x.setTransform(sc,0,0,sc,0,0); paint(x,R,Dw,H/sc,k,mt,false); }
+      const f=new VideoFrame(cv,{timestamp:Math.round((mt-a)/rate*1e6),duration:Math.max(1,Math.round(1e6/fps/rate))}); enc.encode(f,{keyFrame:n%Math.max(15,Math.round(fps))===0}); f.close(); n++; };
+    v.currentTime=a; await new Promise(r=>{ v.onseeked=r; setTimeout(r,3000); });
+    if(!v.requestVideoFrameCallback){ return false; }
+    put(v.currentTime);   // das Bild an der Startstelle selbst
+    /* langsam abspielen, damit der Browser jedes Bild liefert (max. ~30 Bilder/s) */
+    v.playbackRate=Math.max(0.0625,Math.min(1,30/fps));
+    await new Promise(res=>{ let done=false; const fin=()=>{ if(done) return; done=true; v.pause(); res(); };
+      const cb=(now,md)=>{ if(done) return; const mt=md&&typeof md.mediaTime==="number"?md.mediaTime:v.currentTime; if(mt>b+1e-3){ fin(); return; }
+        /* Bild übersprungen (Rechner zu langsam)? → zurück und langsamer weiter, bis keines mehr fehlt */
+        if(last>=a&&mt-last>1.6/fps&&v.playbackRate>0.07){ v.pause(); v.playbackRate=Math.max(0.0625,v.playbackRate/2); v.onseeked=()=>{ v.onseeked=null; if(done) return; v.requestVideoFrameCallback(cb); v.play().catch(fin); }; v.currentTime=last+0.4/fps; return; }
+        put(mt);
+        const nn=$("vDlNote"); if(nn) nn.textContent=`Erstelle Ausschnitt ${PANE[k]} … ${Math.round(Math.min(1,(mt-a)/Math.max(.001,b-a))*100)} % · ${n} Bilder`;
+        if(err||v.ended||mt>=b-1e-3) fin(); else v.requestVideoFrameCallback(cb); };
+      v.onended=fin; v.requestVideoFrameCallback(cb); v.play().catch(fin); });
+    await enc.flush(); enc.close(); if(err) throw err; if(!n) throw new Error("keine Bilder im Bereich");
+    mux.finalize(); const blob=new Blob([mux.target.buffer],{type:"video/mp4"});
+    const a2=document.createElement("a"); a2.href=URL.createObjectURL(blob); a2.download=fname(c).replace(/\.[^.]+$/,"")+`_${fmt(a,2)}-${fmt(b,2)}s${rate!==1?"_zeitlupe":""}${ov?"_messung":""}.mp4`; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(()=>URL.revokeObjectURL(a2.href),60000);
+    V.lastExp={n,dur:(b-a)/rate}; return true; }
+  async function exportPart(k,a,b,rate,ov){ if(await exportExact(k,a,b,rate,ov)) return; const c=clip(k); if(!c) return;   /* Rückfall: Echtzeit-Aufnahme (ältere Browser) */
     const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=c.url; await new Promise(r=>{ v.onloadedmetadata=r; v.onerror=r; setTimeout(r,5000); }); await fixDur(v);
     const W=v.videoWidth, H=v.videoHeight; if(!W||!H) throw new Error("Video lässt sich nicht lesen");
     const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), Dw=Math.min(W,960), sc=W/Dw, R={s:Dw/W,ox:0,oy:0,vw:W,vh:H};
@@ -8144,7 +8176,7 @@ const VID=(()=>{
     $("vDlGo").onclick=async()=>{ if(V.exp) return; const ks=$("vDlBoth").checked?PANES.filter(hasMedia):[V.act].filter(hasMedia); if(!ks.length) return;
       if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){ $("vDlNote").textContent="Ausschnitte kann dieser Browser nicht erstellen – „Ganzes Video“ nutzen."; return; }
       V.exp=true; dlUi(); const rate=+$("vDlRate").value, ov=$("vDlOv").checked;
-      try{ for(const k of ks){ const r=rg(k); if(!r||r.b-r.a<0.05) throw new Error(`Bereich ${PANE[k]} ist zu kurz`); await exportPart(k,r.a,r.b,rate,ov); } $("vDlNote").textContent=`Fertig – ${ks.length>1?"beide Ausschnitte":"Ausschnitt"} heruntergeladen.`; }
+      try{ for(const k of ks){ const r=rg(k); if(!r||r.b-r.a<0.05) throw new Error(`Bereich ${PANE[k]} ist zu kurz`); await exportPart(k,r.a,r.b,rate,ov); } $("vDlNote").textContent=`Fertig – ${ks.length>1?"beide Ausschnitte":"Ausschnitt"} heruntergeladen${V.lastExp?` (${V.lastExp.n} Bilder, bildgenau)`:""}.`; V.lastExp=null; }
       catch(e){ $("vDlNote").textContent="Ausschnitt fehlgeschlagen: "+(e.message||e); }
       finally{ V.exp=false; dlUi(); } }; }
 
