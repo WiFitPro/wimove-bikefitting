@@ -388,7 +388,22 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vEmpty{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0bc;font-size:13px;text-align:center;padding:12px;pointer-events:none}
 .vBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .vBar input[type=range]{flex:1 1 200px;accent-color:var(--frame);min-width:120px}
-.vTl{display:flex;align-items:center;gap:6px;padding:5px 2px 1px;font-size:12px}.vTl input[type=range]{flex:1 1 auto;min-width:60px;accent-color:var(--frame)}.vTl .btn{padding:3px 9px;min-width:0}.vTlT{font:500 13px "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;min-width:8.5em;text-align:right;color:var(--muted)}
+.vTl{display:flex;align-items:flex-end;gap:6px;padding:4px 2px 2px;font-size:12px}
+.vTrk{flex:1 1 auto;min-width:60px;display:flex;flex-direction:column}
+.vMk{position:relative;height:24px}
+.vMkB{position:absolute;bottom:2px;transform:translateX(-50%);padding:2px 7px;font:600 12px/1.2 "Barlow",system-ui,sans-serif;border:0;border-radius:5px;background:#ff9f0a;color:#1d1d1f;cursor:pointer;white-space:nowrap}
+.vMkB::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-4px;border:4px solid transparent;border-top-color:#ff9f0a}
+.vMkB:hover,.vMkB:focus-visible{background:#ffb340;outline:none}
+/* höhere Zeitleiste */
+.vTrk input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--frame);-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.vTrk input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--rule)}
+.vTrk input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--rule)}
+.vTrk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-9px;border-radius:6px;background:var(--frame);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.vTrk input[type=range]::-moz-range-thumb{width:20px;height:28px;border-radius:6px;background:var(--frame);border:2px solid #fff}
+.vTrk input[type=range]:disabled{opacity:.45;cursor:default}
+.vTl .btn{padding:6px 10px;min-width:0}
+.vRate button{padding:6px 11px;font-size:14px}
+.vMarkI{display:inline-flex;gap:2px}.vTl .btn{padding:3px 9px;min-width:0}.vTlT{font:500 13px "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;min-width:8.5em;text-align:right;color:var(--muted)}
 .vBar .btn{min-width:38px}
 .vBar select{width:auto;padding:4px 6px;font-size:13px}
 #vTime{font:500 15px "Barlow Condensed","Arial Narrow",sans-serif;min-width:9em}
@@ -539,14 +554,14 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
     </div>
     <div id="vidStage" hidden>
       <div class="vGrid" id="vGrid">
-        <div class="vView act" data-v="L"><div class="vHead"><b id="vLab_L">Links</b><select class="vSel vSrc" id="vTake_L" aria-label="Aufnahme links"></select><div class="vPer btGroup" id="vPer_L" role="group" aria-label="Ansicht links"><button type="button" data-p="side" aria-pressed="true">Seite</button><button type="button" data-p="back" aria-pressed="false">Rücken</button></div><span id="vInfo_L"></span></div><div class="vBox"><video id="vVid_L" playsinline muted></video><canvas id="vCan_L" aria-label="Video links – zum Messen klicken"></canvas><div class="vEmpty" id="vEmp_L">Aufnahme wählen, Kamera starten oder Video laden</div></div><div class="vTl"><button class="btn ghost small" type="button" data-pstep="-1" data-k="L" title="Ein Bild zurück (links)">‹</button><input type="range" id="vSeek_L" min="0" max="1000" value="0" aria-label="Position im Video links"><button class="btn ghost small" type="button" data-pstep="1" data-k="L" title="Ein Bild vor (links)">›</button><span class="vTlT" id="vTime_L">–</span></div></div>
-        <div class="vView" data-v="R"><div class="vHead"><b id="vLab_R">Rechts</b><select class="vSel vSrc" id="vTake_R" aria-label="Aufnahme rechts"></select><div class="vPer btGroup" id="vPer_R" role="group" aria-label="Ansicht rechts"><button type="button" data-p="side" aria-pressed="true">Seite</button><button type="button" data-p="back" aria-pressed="false">Rücken</button></div><span id="vInfo_R"></span></div><div class="vBox"><video id="vVid_R" playsinline muted></video><canvas id="vCan_R" aria-label="Video rechts – zum Messen klicken"></canvas><div class="vEmpty" id="vEmp_R">Aufnahme wählen, Kamera starten oder Video laden</div></div><div class="vTl"><button class="btn ghost small" type="button" data-pstep="-1" data-k="R" title="Ein Bild zurück (rechts)">‹</button><input type="range" id="vSeek_R" min="0" max="1000" value="0" aria-label="Position im Video rechts"><button class="btn ghost small" type="button" data-pstep="1" data-k="R" title="Ein Bild vor (rechts)">›</button><span class="vTlT" id="vTime_R">–</span></div></div>
+        <div class="vView act" data-v="L"><div class="vHead"><b id="vLab_L">Links</b><select class="vSel vSrc" id="vTake_L" aria-label="Aufnahme links"></select><div class="vPer btGroup" id="vPer_L" role="group" aria-label="Ansicht links"><button type="button" data-p="side" aria-pressed="true">Seite</button><button type="button" data-p="back" aria-pressed="false">Rücken</button></div><span id="vInfo_L"></span></div><div class="vBox"><video id="vVid_L" playsinline muted></video><canvas id="vCan_L" aria-label="Video links – zum Messen klicken"></canvas><div class="vEmpty" id="vEmp_L">Aufnahme wählen, Kamera starten oder Video laden</div></div><div class="vTl"><button class="btn ghost small" type="button" data-pstep="-1" data-k="L" title="Ein Bild zurück (links)">‹</button><div class="vTrk"><div class="vMk" id="vMk_L"></div><input type="range" id="vSeek_L" min="0" max="1000" value="0" aria-label="Position im Video links"></div><button class="btn ghost small" type="button" data-pstep="1" data-k="L" title="Ein Bild vor (links)">›</button><span class="vTlT" id="vTime_L">–</span></div></div>
+        <div class="vView" data-v="R"><div class="vHead"><b id="vLab_R">Rechts</b><select class="vSel vSrc" id="vTake_R" aria-label="Aufnahme rechts"></select><div class="vPer btGroup" id="vPer_R" role="group" aria-label="Ansicht rechts"><button type="button" data-p="side" aria-pressed="true">Seite</button><button type="button" data-p="back" aria-pressed="false">Rücken</button></div><span id="vInfo_R"></span></div><div class="vBox"><video id="vVid_R" playsinline muted></video><canvas id="vCan_R" aria-label="Video rechts – zum Messen klicken"></canvas><div class="vEmpty" id="vEmp_R">Aufnahme wählen, Kamera starten oder Video laden</div></div><div class="vTl"><button class="btn ghost small" type="button" data-pstep="-1" data-k="R" title="Ein Bild zurück (rechts)">‹</button><div class="vTrk"><div class="vMk" id="vMk_R"></div><input type="range" id="vSeek_R" min="0" max="1000" value="0" aria-label="Position im Video rechts"></div><button class="btn ghost small" type="button" data-pstep="1" data-k="R" title="Ein Bild vor (rechts)">›</button><span class="vTlT" id="vTime_R">–</span></div></div>
       </div>
       <div class="vBar">
         <button class="btn small" id="vPlay" type="button" title="Abspielen / Pause (Leertaste)">▶</button>
         <button class="btn ghost small" id="vPrev" type="button" title="Ein Bild zurück (Pfeil links)">‹</button>
         <button class="btn ghost small" id="vNext" type="button" title="Ein Bild vor (Pfeil rechts)">›</button>
-        <select id="vRate" aria-label="Wiedergabegeschwindigkeit"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25" selected>¼×</option><option value="0.1">0,1×</option></select>
+        <div class="btGroup vRate" id="vRate" role="group" aria-label="Wiedergabegeschwindigkeit"><button type="button" data-r="1" aria-pressed="false">1×</button><button type="button" data-r="0.5" aria-pressed="false">½×</button><button type="button" data-r="0.25" aria-pressed="true">¼×</button><button type="button" data-r="0.1" aria-pressed="false">0,1×</button></div>
         <label class="toggle" title="Abspielen und ‹ › unten gelten für beide Bilder – so wie sie zueinander ausgerichtet sind. Ausrichten mit der Zeitleiste unter jedem Bild."><input type="checkbox" id="vCouple" checked> beide gemeinsam</label>
       </div>
     </div>
@@ -794,6 +809,14 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLoad_side">Seite laden</button><button class="btn ghost small" type="button" id="vLoad_back">Rücken laden</button>
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden><button class="btn ghost small" type="button" id="vDl">Alle herunterladen</button></div>
         <div class="frow"><label class="f" for="vFps">Bildrate des Videos<button type="button" class="infoBtn" data-tip="Für die Schritte Bild für Bild. Wird bei eigenen Aufnahmen übernommen und bei geladenen Videos beim Abspielen geschätzt; bei Bedarf hier korrigieren (z. B. 240 für iPhone-Zeitlupe). Gilt für das gerade aktive Video.">i</button></label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vFps" inputmode="decimal" style="width:80px" placeholder="30"><span class="note" style="margin:0">fps</span></span></div>
+      </section>
+      <section>
+        <h2>Situationen markieren</h2>
+        <p class="note" style="margin-top:0">Im aktiven Video an die Stelle gehen und die Situation antippen – sie erscheint als Marke über der Zeitleiste. Ein Klick auf die Marke springt dorthin (bei „beide gemeinsam“ in beiden Videos zur gleichnamigen Marke).</p>
+        <div class="row" id="vMarkBtns"></div>
+        <input class="bfi" id="vMarkOwn" placeholder="Eigene Situation, z. B. Kurbel 2 Uhr" hidden style="margin-top:6px;max-width:260px">
+        <div class="row" id="vMarkList" style="margin-top:8px"></div>
+        <p class="note" id="vMarkNote"></p>
       </section>
       <section>
         <h2>Messen</h2>
@@ -7716,7 +7739,8 @@ const VID=(()=>{
   const CAM={}; PS.forEach(p=>CAM[p]={stream:null,set:null,mfps:0});
   const P={L:{take:"",persp:"side",src:"",pts:[],lot:null},R:{take:"",persp:"side",src:"",pts:[],lot:null}};   // src: "" | "live" | Video-ID
   let CL=[], curPid=null;
-  const V={mode:"rec",act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false};
+  const V={mode:"rec",act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
+  const MARKS=["Kurbel 3 Uhr","Kurbel 6 Uhr","Kurbel 12 Uhr","Kurbel 9 Uhr"];   // vorgefertigte Situationen
   const vs=()=>{ if(!S.vid||!Array.isArray(S.vid.meas)) S.vid={meas:[]}; return S.vid; };
   const meas=()=>vs().meas;
   const pid=()=>{ const v=vs(); if(!v.pid){ v.pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); save(); } return v.pid; };
@@ -7737,7 +7761,7 @@ const VID=(()=>{
   let dbP=null;
   const db=()=>dbP||(dbP=new Promise(res=>{ try{ const r=indexedDB.open("wifit-video",1); r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains("clips")){ const s=d.createObjectStore("clips",{keyPath:"id"}); s.createIndex("pid","pid"); } }; r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null); }catch(e){ res(null); } }));
   const idb=async(mode,fn)=>{ const d=await db(); if(!d) return null; return new Promise(res=>{ try{ const tx=d.transaction("clips",mode), rq=fn(tx.objectStore("clips")); tx.oncomplete=()=>res(rq&&rq.result!==undefined?rq.result:true); tx.onerror=()=>res(null); tx.onabort=()=>res(null); }catch(e){ res(null); } }); };
-  const dbPut=c=>idb("readwrite",s=>s.put({id:c.id,pid:c.pid,name:c.name,persp:c.persp,fps:c.fps||0,ext:c.ext,type:c.type,blob:c.blob,created:c.created,lot:c.lot||null}));
+  const dbPut=c=>idb("readwrite",s=>s.put({id:c.id,pid:c.pid,name:c.name,persp:c.persp,fps:c.fps||0,ext:c.ext,type:c.type,blob:c.blob,created:c.created,lot:c.lot||null,marks:c.marks||[]}));
   const dbDel=id=>idb("readwrite",s=>s.delete(id));
   const dbList=p=>idb("readonly",s=>s.index("pid").getAll(p));
   async function loadClips(){ const p=pid(); if(p===curPid) return; curPid=p; CL.forEach(c=>c.url&&URL.revokeObjectURL(c.url));
@@ -7777,7 +7801,7 @@ const VID=(()=>{
   /* Video einer Bildfläche setzen */
   async function setSrc(k,src){ const p=P[k], v=el(k).vid; if(p.src===src&&src!=="live"&&clip(k)){ return; } p.src=src; p.pts=[]; try{ v.pause(); }catch(e){}
     if(src==="live"){ const s=CAM[p.persp].stream; v.removeAttribute("src"); v.srcObject=s||null; v.muted=true; if(s){ try{ await v.play(); }catch(e){} measureLive(p.persp); } }
-    else{ v.srcObject=null; const c=clip(k); if(c){ v.src=c.url; v.muted=true; v.playbackRate=+$("vRate").value; await new Promise(r=>{ v.onloadedmetadata=()=>r(); v.onerror=()=>r(); setTimeout(r,5000); }); await fixDur(v); v.currentTime=0; if(!c.fps) estimateFps(k,c); }
+    else{ v.srcObject=null; const c=clip(k); if(c){ v.src=c.url; v.muted=true; v.playbackRate=V.rate; await new Promise(r=>{ v.onloadedmetadata=()=>r(); v.onerror=()=>r(); setTimeout(r,5000); }); await fixDur(v); v.currentTime=0; if(!c.fps) estimateFps(k,c); }
       else{ v.removeAttribute("src"); try{ v.load(); }catch(e){} } }
     ui(); drawAll(); }
   /* Vergleich: Aufnahme + Perspektive je Seite */
@@ -7809,7 +7833,7 @@ const VID=(()=>{
     $("vDl").disabled=!CL.length;
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
-    $("vLotClr").disabled=!lotOf(V.act); $("vSave").disabled=V.tool==="lot"; $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia);
+    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vSave").disabled=V.tool==="lot"; $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia);
     tick(); upd(); }
   /* Zeitleiste je Video */
   function tick(){ PANES.forEach(k=>{ const sl=$("vSeek_"+k), tx=$("vTime_"+k); if(!hasMedia(k)){ tx.textContent=isLive(k)?"live":"–"; sl.value=0; return; }
@@ -7883,7 +7907,7 @@ const VID=(()=>{
   /* Wiedergabe – gekoppelt bleiben die Videos gegeneinander verschoben, so wie sie ausgerichtet wurden */
   async function play(){ const ts=targets(); if(!ts.length) return; const run=ts.some(k=>!el(k).vid.paused);
     if(run){ ts.forEach(k=>el(k).vid.pause()); }
-    else{ for(const k of ts){ const v=el(k).vid; v.playbackRate=+$("vRate").value; try{ await v.play(); }catch(e){} } if(!raf) raf=requestAnimationFrame(loop); }
+    else{ for(const k of ts){ const v=el(k).vid; v.playbackRate=V.rate; try{ await v.play(); }catch(e){} } if(!raf) raf=requestAnimationFrame(loop); }
     tick(); }
   function step(dir,only){ const ts=only?[only].filter(hasMedia):targets(); ts.forEach(k=>{ const v=el(k).vid; v.pause(); const dt=1/fpsOf(k); v.currentTime=Math.max(0,Math.min((v.duration||0)-dt/2,v.currentTime+dir*dt+dt*0.01)); }); setTimeout(()=>{ tick(); drawAll(); },60); }
   function seek(k,p){ if(!hasMedia(k)) return; const v=el(k).vid; if(!isFinite(v.duration)) return; v.pause(); v.currentTime=v.duration*p; setTimeout(()=>{ tick(); draw(k); },60); }   // nur dieses Video – zum Ausrichten
@@ -7898,6 +7922,18 @@ const VID=(()=>{
     const vl=val("L"), vr=val("R"), cap=`${PN[P.L.persp]}${P.R.persp!==P.L.persp?" / "+PN[P.R.persp]:""} · ${j}${vl||vr?` ${vl||"–"} → ${vr||"–"}`:""} (${cl("L").name} / ${cl("R").name})`;
     try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({a,b,cap,src:"video"}); saveCP(); renderCP(); }catch(e){ $("vShotNote").textContent="Übernehmen nicht möglich: "+(e.message||e); return; }
     $("vShotNote").textContent=`Vergleichsbild ${CP.pages.length} übernommen – im Tab „PDF“ unter „Videoanalyse“ (Beschriftung dort änderbar).`; }
+
+  /* Markierungen (je Video gespeichert) – in der Zeitleiste anklickbar; gekoppelt springt das andere Video zur gleichnamigen Marke */
+  function addMark(k,n){ const c=clip(k); if(!c||!hasMedia(k)){ $("vMarkNote").textContent="Erst in „Vergleichen“ ein Video wählen und die Stelle einstellen."; return; }
+    c.marks=(c.marks||[]).filter(m=>m.n!==n); c.marks.push({n,t:Math.round(el(k).vid.currentTime*1000)/1000}); c.marks.sort((a,b)=>a.t-b.t); dbPut(c);
+    $("vMarkNote").textContent=`„${n}“ bei ${fmt(el(k).vid.currentTime,3)} s im Video ${PANE[k]} markiert.`; renderMarks(); }
+  function goMark(k,n){ const ks=$("vCouple").checked?PANES.filter(hasMedia):[k]; let hit=0;
+    ks.forEach(x=>{ const c=clip(x), m=c&&(c.marks||[]).find(q=>q.n===n); if(m){ const v=el(x).vid; v.pause(); v.currentTime=m.t; hit++; } });
+    $("vMarkNote").textContent=hit<ks.length&&ks.length>1?`„${n}“ ist nur in einem Video markiert.`:""; setTimeout(()=>{ tick(); drawAll(); },80); }
+  function renderMarks(){ PANES.forEach(k=>{ const box=$("vMk_"+k), c=clip(k), v=el(k).vid, d=v.duration; if(!box) return;
+      box.innerHTML=c&&hasMedia(k)&&isFinite(d)&&d>0?(c.marks||[]).map(m=>`<button type="button" class="vMkB" data-mk="${esc(m.n)}" style="left:${Math.max(0,Math.min(100,m.t/d*100))}%" title="${esc(m.n)} · ${fmt(m.t,3)} s">${esc(m.n.replace("Kurbel ",""))}</button>`).join(""):""; });
+    const c=clip(V.act), L=$("vMarkList"); if(!L) return;
+    L.innerHTML=c&&(c.marks||[]).length?c.marks.map((m,i)=>`<span class="vMarkI"><button type="button" class="btn ghost small" data-mgo="${i}">${esc(m.n)} · ${fmt(m.t,2)} s</button><button type="button" class="btn ghost small" data-mdel="${i}" aria-label="Marke löschen">✕</button></span>`).join(""):`<span class="note" style="margin:0">${c?"Noch keine Marken in diesem Video.":"Kein Video gewählt."}</span>`; }
 
   /* Messungen */
   function renderMeas(){ const M=meas(); $("vMeas").innerHTML=M.length?`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><td>${esc(m.j)}</td><td>${esc(m.cn||"–")}</td><td>${esc(PN[m.v]||m.v)}</td><td>${fmt(m.t,2)} s</td><td class="n">${fmt(m.val)}°</td><td><button class="btn ghost small" data-del="${i}" aria-label="Messung löschen" type="button">✕</button></td></tr>`).join("")}</tbody>`:"";
@@ -7940,7 +7976,14 @@ const VID=(()=>{
     $("vRecBtn").onclick=()=>V.rec?recStop():recStart(); $("vDl").onclick=()=>CL.forEach(dl);
     if(!window.MediaRecorder) $("vRecBtn").title="Aufnahme wird von diesem Browser nicht unterstützt";
     $("vPlay").onclick=play; $("vPrev").onclick=()=>step(-1); $("vNext").onclick=()=>step(1);
-    $("vRate").onchange=()=>PANES.forEach(k=>el(k).vid.playbackRate=+$("vRate").value);
+    document.querySelectorAll("#vRate button").forEach(b=>b.onclick=()=>{ V.rate=+b.dataset.r; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",x===b)); PANES.forEach(k=>el(k).vid.playbackRate=V.rate); });
+    /* Situationen markieren: an der aktuellen Stelle des aktiven Videos */
+    $("vMarkBtns").innerHTML=MARKS.map(n=>`<button type="button" class="btn ghost small" data-mark="${esc(n)}">${esc(n.replace("Kurbel ",""))}</button>`).join("")+`<button type="button" class="btn ghost small" data-mark="">Eigene …</button>`;
+    $("vMarkBtns").onclick=ev=>{ const b=ev.target.closest("[data-mark]"); if(!b) return; let n=b.dataset.mark; if(!n){ n=($("vMarkOwn").value||"").trim(); if(!n){ $("vMarkOwn").hidden=false; $("vMarkOwn").focus(); $("vMarkNote").textContent="Namen eingeben, dann nochmal „Eigene …“."; return; } } addMark(V.act,n); $("vMarkOwn").value=""; };
+    $("vMarkOwn").onkeydown=ev=>{ if(ev.key==="Enter"){ const n=ev.target.value.trim(); if(n){ addMark(V.act,n); ev.target.value=""; } } };
+    $("vMarkList").onclick=ev=>{ const d=ev.target.closest("[data-mdel]"), j=ev.target.closest("[data-mgo]"), c=clip(V.act); if(!c) return;
+      if(d){ c.marks.splice(+d.dataset.mdel,1); dbPut(c); renderMarks(); return; } if(j) goMark(V.act,c.marks[+j.dataset.mgo].n); };
+    PANES.forEach(k=>$("vMk_"+k).onclick=ev=>{ const b=ev.target.closest("[data-mk]"); if(b){ V.act=k; goMark(k,b.dataset.mk); } });
     $("vFps").onchange=e=>{ const f=+String(e.target.value).replace(",","."), c=clip(V.act); if(c){ c.fps=isFinite(f)&&f>0?f:0; dbPut(c); } tick(); };
     document.querySelectorAll("#vTool button").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
     $("vSave").onclick=saveMeas; $("vShot").onclick=shot; $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
