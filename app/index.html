@@ -406,6 +406,8 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vCardB .vClipN{width:100%;font-weight:600}
 .vCardA{display:flex;gap:6px;margin-top:6px}
 .vBackBtn{margin-bottom:8px}
+#vModeNote:empty{display:none}
+#tab-video>section:first-child{border-bottom:0;padding-bottom:4px;margin-bottom:12px}#vSub{margin-bottom:0}
 /* Bedienfeld wie Contemplas: Zeitleisten links (je Video eine Zeile, gemeinsame Zeitachse), Steuerung rechts */
 .vBox{background:transparent!important}.vView{background:transparent!important}   /* keine schwarzen Balken: Hintergrundfarbe der Seite */
 .vBar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 12px}
@@ -873,8 +875,13 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note">Eine Aufnahme bearbeiten (Marken, Winkel, Knielot): in der Übersicht doppelklicken.</p>
       </section>
       <section data-vm="list" data-vt="rec">
+        <h2>Neue Aufnahme</h2>
+        <p class="note" style="margin-top:0">Seite und Rücken live aufnehmen.</p>
         <div class="row"><button class="btn" type="button" id="vNew">+ Neue Aufnahme</button></div>
-        <h3>Video laden</h3>
+      </section>
+      <section data-vm="list" data-vt="rec">
+        <h2>Video laden</h2>
+        <p class="note" style="margin-top:0">Vorhandenes Video (z. B. vom iPhone) als Seite oder Rücken übernehmen – in eine neue oder eine bestehende Aufnahme.</p>
         <div class="frow"><label class="f" for="vLoadTake">In Aufnahme</label><select id="vLoadTake" style="max-width:240px"></select></div>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLoad_side">Seite laden</button><button class="btn ghost small" type="button" id="vLoad_back">Rücken laden</button>
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden></div>
