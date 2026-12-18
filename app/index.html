@@ -860,7 +860,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
         <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vRecBtn">Aufnahme starten</button><span id="vRecStat" class="note" style="margin:0"></span></div>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLiveView" hidden>Zurück zum Live-Bild</button></div>
-        <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach wird sie hier abgespielt – Situationen markieren, dann „‹ zurück“ zur Übersicht.</p>
+        <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach wird sie hier abgespielt – Situationen markieren, dann „‹ zurück“ zur Übersicht. Ältere Aufnahmen: in der Übersicht doppelklicken.</p>
       </section>
       <section data-vm="list">
         <div class="row"><button class="btn" type="button" id="vNew">+ Neue Aufnahme</button></div>
@@ -7906,7 +7906,7 @@ const VID=(()=>{
     else{ if(opt.sel){ P.L.take=opt.sel[0]; P.R.take=opt.sel[1]; } await cmpDefaults(); }
     $("vBar").hidden=m==="list"||(m==="rec"&&!V.review);
     $("vLiveView").hidden=!(m==="rec"&&V.review);
-    $("vModeNote").textContent=m==="list"?"":m==="rec"?(V.review?`„${V.review}“ – abspielen und Situationen markieren. Für die nächste Aufnahme „Zurück zum Live-Bild“.`:"Links die Seitenkamera, rechts die Rückenkamera – live. Beide werden gemeinsam als eine Aufnahme gespeichert."):"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
+    $("vModeNote").textContent=m==="list"?"":m==="rec"?(V.review?`„${V.review}“ – abspielen, Situationen markieren, Winkel und Knielot einzeichnen. Für eine neue Aufnahme „Zurück zum Live-Bild“.`:"Links die Seitenkamera, rechts die Rückenkamera – live. Beide werden gemeinsam als eine Aufnahme gespeichert."):"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
     renderHeads(); renderList(); ui(); setTimeout(drawAll,60); }
   function renderHeads(){ PANES.forEach(k=>{ const e=el(k), p=P[k], t=takeOf(p.take), cmp=V.mode==="cmp";
       e.lab.textContent=cmp?(k==="L"?"Links":"Rechts"):PN[p.persp]+(V.review?" · "+V.review:" · live");
@@ -8005,9 +8005,9 @@ const VID=(()=>{
     box.innerHTML=T.map(t=>{ const ids=[t.side,t.back].filter(Boolean).map(c=>c.id), nm=meas().filter(m=>ids.includes(m.cid)).length, nk=new Set([t.side,t.back].filter(Boolean).flatMap(c=>(c.marks||[]).map(m=>m.n))).size, on=V.sel.indexOf(t.name);
       const th=p=>t[p]?`<div class="vThumb"><video src="${t[p].url}#t=0.3" muted playsinline preload="metadata"></video><span>${PN[p]}</span></div>`:`<div class="vThumb none"><span>${PN[p]}</span><i>–</i></div>`;
       return `<div class="vCard${on>=0?" sel":""}" data-t="${esc(t.name)}"><button type="button" class="vPick" data-pick aria-pressed="${on>=0}" title="Für den Vergleich auswählen">${on>=0?on+1:""}</button>
-        <div class="vThumbs" data-pick>${th("side")}${th("back")}</div>
+        <div class="vThumbs" data-pick title="Antippen: für den Vergleich auswählen · Doppelklick: bearbeiten">${th("side")}${th("back")}</div>
         <div class="vCardB"><input class="bfi vClipN" value="${esc(t.name)}" aria-label="Name der Aufnahme" title="z. B. vorher / nachher"><small class="vClipD">${tm(t.created)}${nk?` · ${nk} Marke${nk>1?"n":""}`:""}${nm?` · ${nm} Messung${nm>1?"en":""}`:""}</small>
-        <div class="vCardA"><button class="btn ghost small" type="button" data-mark title="Abspielen und Situationen markieren">Marken</button><button class="btn ghost small" type="button" data-dl aria-label="Herunterladen" title="Herunterladen">⬇</button><button class="btn ghost small" type="button" data-tdel aria-label="Aufnahme löschen" title="Löschen">✕</button></div></div></div>`; }).join(""); }
+        <div class="vCardA"><button class="btn ghost small" type="button" data-mark title="Abspielen, Situationen markieren, Winkel und Knielot einzeichnen (oder Doppelklick auf die Aufnahme)">Bearbeiten</button><button class="btn ghost small" type="button" data-dl aria-label="Herunterladen" title="Herunterladen">⬇</button><button class="btn ghost small" type="button" data-tdel aria-label="Aufnahme löschen" title="Löschen">✕</button></div></div></div>`; }).join(""); }
   function renderSel(){ const n=V.sel.length, b=$("vCmpGo"); if(!b) return; b.disabled=n<2; b.textContent=n>=2?`${n} Aufnahmen vergleichen`:"Zum Vergleich";
     $("vSelClr").hidden=!n; $("vSelNote").textContent=!takes().length?"Noch keine Aufnahmen.":n?`${n} ausgewählt${n<2?" – mindestens zwei auswählen.":n>2?" – im Vergleich links und rechts zwischen ihnen wählen.":"."}`:"Zwei oder mehr Aufnahmen in der Übersicht antippen."; }
 
@@ -8122,8 +8122,12 @@ const VID=(()=>{
     $("vList").addEventListener("change",ev=>{ const i=ev.target.closest(".vClipN"); if(!i) return; const old=i.closest("[data-t]").dataset.t, nw=i.value.trim(); if(!nw||nw===old){ i.value=old; return; }
       if(takeOf(nw)){ i.value=old; $("vClipNote").textContent=`„${nw}“ gibt es schon – bitte anderen Namen wählen.`; return; }
       CL.forEach(c=>{ if(c.name===old){ c.name=nw; dbPut(c); } }); PANES.forEach(k=>{ if(P[k].take===old) P[k].take=nw; }); V.sel=V.sel.map(n=>n===old?nw:n); meas().forEach(m=>{ if(m.cn===old) m.cn=nw; }); save(); renderClips(); renderMeas(); });
+    /* Doppelklick auf eine Aufnahme: zum Bearbeiten öffnen (abspielen, Marken, Winkel, Knielot) – die zwei Einzelklicks heben sich bei der Auswahl auf */
+    $("vList").addEventListener("dblclick",ev=>{ if(ev.target.closest("input,button:not(.vPick)")) return; const card=ev.target.closest("[data-t]"); if(card&&takeOf(card.dataset.t)) setMode("rec",{review:card.dataset.t}); });
     $("vList").addEventListener("click",async ev=>{ const card=ev.target.closest("[data-t]"); if(!card) return; const t=takeOf(card.dataset.t); if(!t) return;
-      if(ev.target.closest("[data-pick]")){ const i=V.sel.indexOf(t.name); if(i>=0) V.sel.splice(i,1); else V.sel.push(t.name); renderList(); renderSel(); return; }
+      if(ev.target.closest("[data-pick]")){ const i=V.sel.indexOf(t.name); if(i>=0) V.sel.splice(i,1); else V.sel.push(t.name);
+        $("vList").querySelectorAll(".vCard[data-t]").forEach(c=>{ const n=V.sel.indexOf(c.dataset.t), b=c.querySelector(".vPick"); c.classList.toggle("sel",n>=0); b.textContent=n>=0?n+1:""; b.setAttribute("aria-pressed",n>=0); });   // nicht neu zeichnen – sonst kommt der Doppelklick nicht an
+        renderSel(); return; }
       const b=ev.target.closest("button"); if(!b) return;
       if(b.hasAttribute("data-mark")){ await setMode("rec",{review:t.name}); return; }
       if(b.hasAttribute("data-dl")){ [t.side,t.back].filter(Boolean).forEach(dl); return; }
