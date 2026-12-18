@@ -7737,7 +7737,7 @@ const VID=(()=>{
   const FMTS=[["1280x960@120","1280 × 960 · 120 fps (empfohlen)"],["1280x720@200","1280 × 720 · 200 fps"],["1920x1200@120","1920 × 1200 · 120 fps"],["1920x1080@60","1920 × 1080 · 60 fps"],["1280x720@60","1280 × 720 · 60 fps"],["1280x720@30","1280 × 720 · 30 fps (einfache Webcam)"]];
   const JOINTS=[["Knie","angle"],["Hüfte","angle"],["Sprunggelenk","angle"],["Schulter","angle"],["Ellbogen","angle"],["Rücken","hor"],["Unterarm","hor"],["Becken","hor"],["Schultern (Rücken)","hor"],["Knie-Spur","ver"],["Sonstiges","angle"]];
   const CAM={}; PS.forEach(p=>CAM[p]={stream:null,set:null,mfps:0});
-  const P={L:{take:"",persp:"side",src:"",pts:[],lot:null},R:{take:"",persp:"side",src:"",pts:[],lot:null}};   // src: "" | "live" | Video-ID
+  const P={L:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null},R:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null}};   // ptool: Werkzeug, zu dem die Punkte gehören   // src: "" | "live" | Video-ID
   let CL=[], curPid=null;
   const V={mode:"rec",act:"L",tool:"angle",rec:null,recTimer:null,drag:null,seeking:false,rate:0.25};
   const MARKS=["Kurbel 3 Uhr","Kurbel 6 Uhr","Kurbel 12 Uhr","Kurbel 9 Uhr"];   // vorgefertigte Situationen
@@ -7746,7 +7746,7 @@ const VID=(()=>{
   const pid=()=>{ const v=vs(); if(!v.pid){ v.pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); save(); } return v.pid; };
   const el=k=>({vid:$("vVid_"+k),can:$("vCan_"+k),emp:$("vEmp_"+k),info:$("vInfo_"+k),take:$("vTake_"+k),per:$("vPer_"+k),lab:$("vLab_"+k)});
   const hasCam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.top===window;   // eingebettet (Claude-Artefakt) gibt es keinen Kamerazugriff
-  const need=()=>V.tool==="angle"?3:V.tool==="lot"?1:2;
+  const need=(t=V.tool)=>t==="angle"?3:t==="lot"?1:2;
   const clip=k=>CL.find(c=>c.id===P[k].src);
   const hasMedia=k=>{ const v=el(k).vid; return !!(clip(k)&&!v.srcObject&&v.readyState>=1); };
   const isLive=k=>P[k].src==="live"&&!!CAM[P[k].persp].stream;
@@ -7787,16 +7787,16 @@ const VID=(()=>{
     /* Knielot: vom Kniedrehpunkt senkrecht nach unten bis zum Bildrand */
     const L=lotOf(k); if(L){ const a={x:R.ox+L.x*R.s,y:R.oy+L.y*R.s}, b={x:a.x,y:R.oy+R.vh*R.s}; line(a,b,"rgba(0,0,0,.6)",5); line(a,b,"#ff3b30",2.5);
       ctx.fillStyle="#fff"; ctx.strokeStyle="#ff3b30"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(a.x,a.y,7,0,Math.PI*2); ctx.fill(); ctx.stroke(); lab("Knielot",a.x+12,a.y-10); }
-    const P2=P[k].pts.map(p=>({x:R.ox+p.x*R.s,y:R.oy+p.y*R.s})); if(!P2.length||V.tool==="lot") return;
+    const P2=P[k].pts.map(p=>({x:R.ox+p.x*R.s,y:R.oy+p.y*R.s})), T=P[k].ptool; if(!P2.length) return;
     for(let i=1;i<P2.length;i++){ line(P2[i-1],P2[i],"rgba(0,0,0,.55)",5); line(P2[i-1],P2[i],"#03a3da",2.5); }
-    const val=value(P[k].pts,V.tool); let at=P2[1]||P2[0];
-    if(V.tool!=="angle"&&P2.length===2){ const a=P2[0], Ln=Math.max(40,Math.hypot(P2[1].x-a.x,P2[1].y-a.y)*0.7); line(a,V.tool==="hor"?{x:a.x+(P2[1].x>=a.x?Ln:-Ln),y:a.y}:{x:a.x,y:a.y+(P2[1].y>=a.y?Ln:-Ln)},"#ffd23f",1.5,[6,5]); at=a; }
-    if(V.tool==="angle"&&P2.length===3){ const b=P2[1], a1=Math.atan2(P2[0].y-b.y,P2[0].x-b.x), a2=Math.atan2(P2[2].y-b.y,P2[2].x-b.x); let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; ctx.strokeStyle="#ffd23f"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,26,a1,a1+d,d<0); ctx.stroke(); }
-    P2.forEach((p,i)=>{ ctx.fillStyle="#fff"; ctx.strokeStyle="#03a3da"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,i===1&&V.tool==="angle"?6:5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+    const val=value(P[k].pts,T); let at=P2[1]||P2[0];
+    if(T!=="angle"&&P2.length===2){ const a=P2[0], Ln=Math.max(40,Math.hypot(P2[1].x-a.x,P2[1].y-a.y)*0.7); line(a,T==="hor"?{x:a.x+(P2[1].x>=a.x?Ln:-Ln),y:a.y}:{x:a.x,y:a.y+(P2[1].y>=a.y?Ln:-Ln)},"#ffd23f",1.5,[6,5]); at=a; }
+    if(T==="angle"&&P2.length===3){ const b=P2[1], a1=Math.atan2(P2[0].y-b.y,P2[0].x-b.x), a2=Math.atan2(P2[2].y-b.y,P2[2].x-b.x); let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; ctx.strokeStyle="#ffd23f"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,26,a1,a1+d,d<0); ctx.stroke(); }
+    P2.forEach((p,i)=>{ ctx.fillStyle="#fff"; ctx.strokeStyle="#03a3da"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,i===1&&T==="angle"?6:5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
     if(isFinite(val)){ const t=fmt(val)+"°"; ctx.font="600 18px 'Barlow Condensed','Arial Narrow',sans-serif"; const tw=ctx.measureText(t).width; let x=at.x+14, y=at.y-14; if(x+tw+10>cw) x=at.x-tw-24; if(y-20<0) y=at.y+30;
       ctx.fillStyle="rgba(12,17,22,.82)"; ctx.fillRect(x-5,y-18,tw+10,24); ctx.fillStyle="#fff"; ctx.fillText(t,x,y); } }
   const drawAll=()=>PANES.forEach(draw);
-  function upd(){ if(V.tool==="lot"){ $("vVal").textContent=lotOf(V.act)?"Lot gesetzt":"–"; return; } const v=value(P[V.act].pts,V.tool); $("vVal").textContent=isFinite(v)?fmt(v)+"°":"–"; }
+  function upd(){ if(V.tool==="lot"){ $("vVal").textContent=lotOf(V.act)?"Lot gesetzt":"–"; return; } const v=P[V.act].ptool===V.tool?value(P[V.act].pts,V.tool):NaN; $("vVal").textContent=isFinite(v)?fmt(v)+"°":"–"; }
 
   /* Video einer Bildfläche setzen */
   async function setSrc(k,src){ const p=P[k], v=el(k).vid; if(p.src===src&&src!=="live"&&clip(k)){ return; } p.src=src; p.pts=[]; try{ v.pause(); }catch(e){}
@@ -7918,7 +7918,7 @@ const VID=(()=>{
     const dpr=e.can.width/e.can.clientWidth||1; x.drawImage(e.can,R.ox*dpr,R.oy*dpr,R.vw*R.s*dpr,R.vh*R.s*dpr,0,0,W,H); return c.toDataURL("image/jpeg",0.85); }
   function shot(){ if(!PANES.every(hasMedia)){ $("vShotNote").textContent="Für ein Vergleichsbild links und rechts je eine Aufnahme anzeigen."; return; }
     const a=grab("L"), b=grab("R"); if(!a||!b){ $("vShotNote").textContent="Bild konnte nicht erstellt werden."; return; }
-    const val=k=>{ const x=value(P[k].pts,V.tool); return isFinite(x)?fmt(x)+"°":""; }, cl=k=>clip(k), j=V.tool==="lot"?"Knielot":$("vJoint").value;
+    const val=k=>{ const x=value(P[k].pts,P[k].ptool); return isFinite(x)?fmt(x)+"°":""; }, cl=k=>clip(k), j=PANES.some(k=>P[k].pts.length)?$("vJoint").value:"Knielot";
     const vl=val("L"), vr=val("R"), cap=`${PN[P.L.persp]}${P.R.persp!==P.L.persp?" / "+PN[P.R.persp]:""} · ${j}${vl||vr?` ${vl||"–"} → ${vr||"–"}`:""} (${cl("L").name} / ${cl("R").name})`;
     try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({a,b,cap,src:"video"}); saveCP(); renderCP(); }catch(e){ $("vShotNote").textContent="Übernehmen nicht möglich: "+(e.message||e); return; }
     $("vShotNote").textContent=`Vergleichsbild ${CP.pages.length} übernommen – im Tab „PDF“ unter „Videoanalyse“ (Beschriftung dort änderbar).`; }
@@ -7940,7 +7940,7 @@ const VID=(()=>{
     $("vMeasNote").textContent=M.length?"Zeile antippen: zeigt die Aufnahme an der Stelle mit den Punkten.":"Noch keine Messungen gespeichert."; }
   function saveMeas(){ const k=V.act, p=P[k], val=value(p.pts,V.tool); if(V.tool==="lot") return; if(!isFinite(val)){ $("vMeasNote").textContent=`Erst ${need()} Punkte im Video setzen.`; return; }
     const v=el(k).vid, c=clip(k); meas().push({j:$("vJoint").value,v:p.persp,cid:c?c.id:"",cn:c?c.name:(p.src==="live"?"live":""),t:hasMedia(k)?v.currentTime:0,val:Math.round(val*10)/10,tool:V.tool,pts:p.pts.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10})),at:new Date().toISOString()}); save(); renderMeas(); }
-  function setTool(t){ V.tool=t; document.querySelectorAll("#vTool button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t)); PANES.forEach(k=>P[k].pts=[]);
+  function setTool(t){ V.tool=t; document.querySelectorAll("#vTool button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t)); if(t!=="lot") PANES.forEach(k=>{ if(P[k].ptool!==t){ P[k].pts=[]; P[k].ptool=t; } });
     $("vHow").textContent=t==="angle"?"Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen. Punkte lassen sich verschieben.":t==="hor"?"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).":t==="ver"?"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).":"Den Drehpunkt des Knies antippen – von dort geht das Lot senkrecht nach unten (z. B. Kurbel auf 3 Uhr: Lage zur Pedalachse). Punkt lässt sich verschieben; das Lot bleibt beim jeweiligen Video gespeichert.";
     ui(); drawAll(); }
 
@@ -7958,7 +7958,7 @@ const VID=(()=>{
       e.vid.addEventListener("seeked",()=>{ tick(); draw(k); }); e.vid.addEventListener("pause",()=>{ tick(); draw(k); }); e.vid.addEventListener("ended",tick);
       e.can.addEventListener("pointerdown",ev=>{ if(V.act!==k){ V.act=k; ui(); } const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s};
         if(V.tool==="lot"){ if(q.x<0||q.y<0||q.x>R.vw||q.y>R.vh) return; setLot(k,q,false); V.drag={k,lot:true}; }
-        else{ const pts=P[k].pts, hit=pts.findIndex(p=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<16);
+        else{ if(P[k].ptool!==V.tool){ P[k].pts=[]; P[k].ptool=V.tool; } const pts=P[k].pts, hit=pts.findIndex(p=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<16);
           if(hit<0){ if(q.x<0||q.y<0||q.x>R.vw||q.y>R.vh) return; if(pts.length>=need()) pts.length=0; pts.push(q); V.drag={k,i:pts.length-1}; } else V.drag={k,i:hit}; }
         try{ e.can.setPointerCapture(ev.pointerId); }catch(x){} draw(k); upd(); ev.preventDefault(); });
       e.can.addEventListener("pointermove",ev=>{ const d=V.drag; if(!d||d.k!==k) return; const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), q={x:Math.max(0,Math.min(R.vw,(ev.clientX-r.left-R.ox)/R.s)),y:Math.max(0,Math.min(R.vh,(ev.clientY-r.top-R.oy)/R.s))};
@@ -8000,7 +8000,7 @@ const VID=(()=>{
     $("vMeas").onclick=async ev=>{ const del=ev.target.closest("[data-del]"); if(del){ meas().splice(+del.dataset.del,1); save(); renderMeas(); return; }
       const tr=ev.target.closest("tr[data-i]"); if(!tr) return; const m=meas()[+tr.dataset.i]; if(!m) return; const k=V.act, c=CL.find(x=>x.id===m.cid);
       if(c&&P[k].src!==c.id){ P[k].take=c.name; P[k].persp=c.persp; if(V.mode!=="cmp") await setMode("cmp"); await show(k); renderHeads(); }
-      setTool(m.tool); $("vJoint").value=m.j; P[k].pts=m.pts.map(p=>({...p})); const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
+      setTool(m.tool); $("vJoint").value=m.j; P[k].pts=m.pts.map(p=>({...p})); P[k].ptool=m.tool; const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
     $("vMeasClr").onclick=()=>{ if(!meas().length) return; S.vid.meas=[]; save(); renderMeas(); };
     $("vToCal").onclick=()=>{ const kn=meas().filter(m=>m.j==="Knie").map(m=>m.val); if(!kn.length){ $("vMeasNote").textContent="Keine Knie-Messung gespeichert."; return; } const ci=$("calKnee"); if(ci){ ci.value=String(Math.max(...kn)).replace(".",","); $("vMeasNote").textContent=`Kniestreckung ${fmt(Math.max(...kn))}° unter Sitzposition → Kalibrierung eingetragen.`; } };
     document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||ev.target.closest("input,select,textarea")) return; if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){ play(); ev.preventDefault(); } });
