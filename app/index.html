@@ -1039,6 +1039,10 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="fpNote"></p>
         <div id="fpList"></div>
       </details>
+      <details class="acc" id="pdfCommentBox"><summary>Kommentar / Empfehlung</summary>
+        <p class="note info" style="margin-top:0">Erscheint im Report als eigener Abschnitt am Ende (nach den gewählten Inhalten). Gilt für dieses Fitting.</p>
+        <textarea class="bfi" id="pdfComment" rows="5" style="width:100%" placeholder="z. B. Sattel in zwei Wochen um 3 mm erhöhen, Rumpfstabilität trainieren …"></textarea>
+      </details>
       <section>
         <div class="adv" id="pdfTierBox" style="margin-bottom:12px"><label class="f" style="margin-top:0">Paket</label><div class="chips" id="pdfTiers"></div><p class="note" id="pdfTierNote"></p></div>
         <button class="btn" id="pdfBtn">PDF erstellen</button>
@@ -1074,6 +1078,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc" id="admCfg" ontoggle="if(this.open)try{renderCfg()}catch(e){}"><summary id="admCfgSum">Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" data-admpg="bt" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
+      <details class="acc" data-admpg="all" id="admRpt" ontoggle="if(this.open)try{renderRptAdm()}catch(e){}"><summary>Bericht (PDF)</summary><div id="admRptBox"></div></details>
       <details class="acc" data-admpg="all" id="admVid" ontoggle="if(this.open)try{VID.adm()}catch(e){}"><summary>Videoanalyse</summary><div id="admVidBox"></div></details>
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
       <details class="acc" data-admpg="bt" id="admStyle"><summary>Richtwerte je Fahrstil</summary><div id="admStyleBox"></div></details>
@@ -4687,6 +4692,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
 /* Startbildschirm: bei jedem Start Auswahl, welches Fitting gemacht wird */
 { let fresh=false;   // beim Öffnen der App immer ohne Personendaten starten (einmal pro Aufruf)
   const startFresh=()=>{ if(fresh) return; fresh=true;
+    S.pdfComment=""; try{ $("pdfComment").value=""; }catch(e){}
     S.pdfTouched=false; if(!S.basic) applyPdfDefault(); else S.pdfSel={};
     S.cmp={b:"",m:"",s:""}; S.cmpX=[]; delete S.cmpN; cmpRowsN=0; try{ fillCmp(); renderBikeResults(); }catch(e){}   /* beim Öffnen kein Rahmenvergleich */
     /* manuell eingegebene Bauteilmaße beim Start auf die Standardwerte (Lenker-Reach 60, Schalt-/Bremsgriff-Reach 50, Pedal 16 …) */
@@ -6610,6 +6616,36 @@ function renderFP(){
 }
 
 /* ================= PDF ================= */
+/* ================= Bericht (PDF): Admin-Einstellungen – zentral in settings/factory → modelStd.report ================= */
+const RPT_UNITS=[["person","Person","Person"],["koerper","Körperliche Voraussetzungen","Körperliche Voraussetzungen"],["befund","Körperliche Funktionsuntersuchung","Körperliche Funktionsuntersuchung"],["setup","Bike Set Up","Bike Set Up"],["bikedims","Rad mit Maßen","Sitzposition"],["sitz","Sitzposition am Rad (Zeichnung, Gelenkwinkel, Vorschlag)","Sitzposition am Rad"],["video","Videoanalyse","Videoanalyse"],["rw","Empfohlene Richtwerte","Empfohlene Richtwerte"],["ev","Satteldruckmessung","Satteldruckmessung"],["fp","Fußdruckmessung","Fußdruckmessung"]];
+const RPT=()=>{ try{ return (S.modelStd&&S.modelStd.report)||{}; }catch(e){ return {}; } };
+function rptOrder(){ const d=RPT_UNITS.map(u=>u[0]), o=Array.isArray(RPT().order)?RPT().order.filter(k=>d.includes(k)):[]; return [...o,...d.filter(k=>!o.includes(k))]; }
+function rptAcc(){ const h=String(RPT().acc||"").trim(); const m=/^#?([0-9a-f]{6})$/i.exec(h); return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):[3,163,218]; }
+function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(), O=rptOrder(), H=R.h||{}, U=Object.fromEntries(RPT_UNITS.map(u=>[u[0],u]));
+  box.innerHTML=`<p class="note info" style="margin-top:0">Einstellungen für den PDF-Report – zentral gespeichert, gelten für alle. Leeres Feld = Standard. Logo und Kontaktdaten stellt jedes Konto im Tab „PDF“ ein.</p>
+    <div class="fitmGrid"><div class="suh">Gestaltung</div>
+      <label for="rpAcc">Akzentfarbe</label><div class="fitmIn"><input type="color" id="rpAcc" value="${esc(/^#[0-9a-f]{6}$/i.test(R.acc||"")?R.acc:"#03A3DA")}" style="width:64px;height:32px;padding:2px;border:1px solid var(--rule);border-radius:6px;background:var(--field)"><button class="btn ghost small" type="button" id="rpAccR">Standard</button></div>
+      <label for="rpMeta">Personendaten unsichtbar im PDF mitspeichern<small>Name, Geburtsdatum, Geschlecht, Größe, Gewicht, Datum in den Dokumenteigenschaften</small></label><div class="fitmIn"><input type="checkbox" id="rpMeta"${R.meta?" checked":""} style="width:18px;height:18px"></div>
+    </div>
+    <h3>Reihenfolge und Überschriften der Abschnitte</h3>
+    <div id="rpOrd">${O.map((k,i)=>`<div class="row rpRow" data-k="${k}" style="flex-wrap:nowrap;margin-top:6px;gap:6px"><span class="note" style="margin:0;width:1.6em;text-align:right">${i+1}.</span><input class="bfi" data-rph="${esc(U[k][2])}" value="${esc(H[U[k][2]]||"")}" placeholder="${esc(U[k][2])}" title="${esc(U[k][1])}" style="flex:1;min-width:0"><button class="btn ghost small" type="button" data-up="${i}" aria-label="nach oben"${i?"":" disabled"}>▲</button><button class="btn ghost small" type="button" data-dn="${i}" aria-label="nach unten"${i<O.length-1?"":" disabled"}>▼</button></div>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="rpOrdR">Standardreihenfolge</button></div>
+    <h3>Textbausteine</h3>
+    <label class="f" for="rpIntro">Einleitung (erste Seite, unter dem Kopf)</label><textarea class="bfi" id="rpIntro" rows="3" style="width:100%;max-width:560px" placeholder="z. B. Vielen Dank für dein Vertrauen – hier sind die Ergebnisse deines Bikefittings.">${esc(R.intro||"")}</textarea>
+    <label class="f" for="rpCt">Überschrift für Kommentar / Empfehlung</label><input class="bfi" id="rpCt" value="${esc(R.commentTitle||"")}" placeholder="Kommentar / Empfehlung" style="max-width:320px">
+    <label class="f" for="rpOutro">Schlusstext (am Ende, klein – z. B. Hinweis, Gewährleistung)</label><textarea class="bfi" id="rpOutro" rows="3" style="width:100%;max-width:560px" placeholder="z. B. Die Empfehlungen beruhen auf den gemessenen Werten am Tag des Fittings …">${esc(R.outro||"")}</textarea>
+    <p class="note" id="rpNote"></p>`;
+  const store=(rer)=>{ const v={...RPT()}; const a=$("rpAcc").value; if(a&&a.toLowerCase()!=="#03a3da") v.acc=a; else delete v.acc; v.meta=$("rpMeta").checked; if(!v.meta) delete v.meta;
+    const h={}; box.querySelectorAll("[data-rph]").forEach(i=>{ const x=i.value.trim(); if(x&&x!==i.dataset.rph) h[i.dataset.rph]=x.slice(0,80); }); if(Object.keys(h).length) v.h=h; else delete v.h;
+    const o=[...box.querySelectorAll(".rpRow")].map(r=>r.dataset.k); if(o.join()!==RPT_UNITS.map(u=>u[0]).join()) v.order=o; else delete v.order;
+    for(const [id,key] of [["rpIntro","intro"],["rpOutro","outro"],["rpCt","commentTitle"]]){ const x=$(id).value.trim(); if(x) v[key]=x.slice(0,4000); else delete v[key]; }
+    S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.report=v; else delete S.modelStd.report; S.modelStdAt=Date.now(); save(); if(rer) renderRptAdm();
+    const n=$("rpNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("rpNote"); if(n) n.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich."; }); };
+  box.querySelectorAll("input,textarea").forEach(i=>i.onchange=()=>store(false));
+  $("rpAccR").onclick=()=>{ $("rpAcc").value="#03A3DA"; store(true); };
+  box.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{ const rows=[...box.querySelectorAll(".rpRow")], i=+(b.dataset.up??b.dataset.dn), j=b.dataset.up!=null?i-1:i+1; if(j<0||j>=rows.length) return;
+    const par=rows[i].parentNode; if(j<i) par.insertBefore(rows[i],rows[j]); else par.insertBefore(rows[j],rows[i]); store(true); });
+  $("rpOrdR").onclick=()=>{ box.querySelectorAll(".rpRow").forEach(()=>{}); const v={...RPT()}; delete v.order; S.modelStd=S.modelStd||{}; S.modelStd.report=v; renderRptAdm(); store(true); }; }
 const pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");
 /* Rad ohne Fahrer mit den Maßen der Sitzposition (ab Tretlagermitte) */
 function fitDimsSVG(g){
@@ -6654,7 +6690,7 @@ async function drawingPng(){
   const cx=cv.getContext("2d"); cx.fillStyle="#ffffff"; cx.fillRect(0,0,W,H); cx.drawImage(img,0,0,W,H);
   return {url:cv.toDataURL("image/jpeg",0.9),ratio:H/W};
 }
-const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["rw","Empfohlene Richtwerte"],["video","Videoanalyse (Contemplas)"],["ev","Satteldruckmessung (Everve)"],["fp","Fußdruckmessung (zebris)"]];
+const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["video","Videoanalyse (Contemplas)"],["rw","Empfohlene Richtwerte"],["ev","Satteldruckmessung (Everve)"],["fp","Fußdruckmessung (zebris)"]];
 /* Pakete für den Report (WiFitPro): Plus, Advanced, Professional – bestimmen Inhalt und Deckblatt */
 const PDF_TIERS=[["plus","Plus",["person","pain","anam","setup","bikedims","rw"]],
   ["advanced","Advanced",["person","pain","anam","setup","bikedims","rw","video"]],
@@ -7086,14 +7122,14 @@ async function makePdf(){
   const M=16, PW=210-2*M, BOT=BR?297-FOOT_H-8:282; let y=M;
   if(BR){ doc.addImage(BR.cover,"JPEG",0,0,210,297); doc.addPage(); }
   /* Gestaltung: Farben und Grundbausteine (Überschriften, Kennzahl-Kacheln, Wertelisten, Skalen, Ampel) */
-  const C={pri:[3,163,218],ink:[33,37,41],mute:[110,118,128],line:[218,224,231],soft:[240,244,248],ok:[46,139,87],mid:[201,138,0],bad:[192,57,43]};
+  const C={pri:rptAcc(),ink:[33,37,41],mute:[110,118,128],line:[218,224,231],soft:[240,244,248],ok:[46,139,87],mid:[201,138,0],bad:[192,57,43]};
   const col=(c,f="Text")=>doc["set"+f+"Color"](...c);
   const font=(sz,b=false)=>{ doc.setFont("helvetica",b?"bold":"normal"); doc.setFontSize(sz); };
   const need=hh=>{ if(y+hh>BOT){ doc.addPage(); y=M; } };
   const T=(t,size=10,bold=false,c=C.ink,x=M,w=PW)=>{ font(size,bold); col(c); const lines=doc.splitTextToSize(pdfTxt(t),w); need(lines.length*size*0.42); doc.text(lines,x,y+size*0.35); y+=lines.length*size*0.42+1.5; col(C.ink); };
   let firstTop=M;   // erste Inhaltsseite beginnt unter dem Titelkopf
   let lastSec="";   // zuletzt gedruckter Abschnitt (Richtwerte dürfen direkt unter den Vorschlag)
-  const H1=(t,keep=false)=>{ if(!keep&&y>(doc.getNumberOfPages()===(BR?2:1)?firstTop:M)+0.5){ doc.addPage(); y=M; }   /* jede Hauptüberschrift auf neuer Seite */
+  const H1=(t0,keep=false)=>{ const t=(RPT().h&&RPT().h[t0]||"").trim()||t0; if(!keep&&y>(doc.getNumberOfPages()===(BR?2:1)?firstTop:M)+0.5){ doc.addPage(); y=M; }   /* jede Hauptüberschrift auf neuer Seite */
     need(22); y+=4; col(C.pri,"Fill"); doc.rect(M,y,2.2,7,"F"); font(15,true); col(C.ink); doc.text(pdfTxt(t),M+5,y+5.6); y+=10; col(C.line,"Draw"); doc.setLineWidth(0.3); doc.line(M,y,M+PW,y); y+=5; };
   const H2=t=>{ need(24); y+=1;   /* genug Platz für Überschrift plus erste Zeile (mit Testbild) */ font(10.5,true); col(C.pri); doc.text(pdfTxt(t),M,y+3.6); col(C.ink); y+=7; };
   const newPage=()=>{ if(y>M+40){ doc.addPage(); y=M; } };
@@ -7177,6 +7213,9 @@ async function makePdf(){
   const cb=findBike(S.sel); font(8.5); doc.text(pdfTxt(`Rad: ${cb?`${cb.b} ${cb.m} ${cb.s}`:"-"} · ${BTYPES[btype()]}${discLabel()?" ("+discLabel()+")":""} · Fahrstil: ${P.style}`),M,29.5);
   col(C.ink); y=44; firstTop=y;
 
+  /* Abschnitte als Bausteine – Reihenfolge im Admin unter „Bericht (PDF)“ einstellbar */
+  const UN={};
+  UN.person=async()=>{
   if(pdfOn("person")){ H1("Person");
     tiles([["Körpergröße",mm(Bd.height)],["Schrittlänge",mm(Bd.inseam)],["Fahrstil",P.style,discLabel()],["Geschlecht",P.sex||"-"]]);
     const NN=normsFor(Bd), armR=Bd.acromion-Bd.hand, armL=Bd.L.acromionL-Bd.L.handL;
@@ -7191,7 +7230,8 @@ async function makePdf(){
     const NS=normsFor(Bd);
     normRows([["Oberschenkel (Hüftgelenk - Knie)",Bd.thigh,NS.thigh],["Unterschenkel (Knie - Knöchel)",Bd.shank,NS.shank],["Oberkörper (Hüftgelenk - Brustbein)",Bd.torso,NS.torso],["Oberarm",Bd.upperArm,NS.upperArm],["Unterarm bis Griffpunkt",Bd.forearm,NS.forearm]]);
     kv([["Cleatposition",S.comp.cleat+" % ab Ferse"]],2); }
-
+  };
+  UN.koerper=async()=>{
   if(pdfOn("pain")||pdfOn("anam")) H1("Körperliche Voraussetzungen");
   if(pdfOn("anam")){ H2("Anamnese"); let any=false;
     for(const [grp,list] of ANAM){ const r=list.filter(([k])=>{ const x=String(Bf[k]??"").trim(); return x&&x!=="–"; }).map(([k,l,t,o])=>[l,String(Bf[k])+(t==="numu"?" "+(Bf[k+"_u"]||o[0]):"")]);
@@ -7218,6 +7258,8 @@ async function makePdf(){
       font(9); col(C.ink); doc.text(wrap,M+56,y+5.5);
       y+=hh+3; }
   }
+  };
+  UN.befund=async()=>{
   if(pdfOn("statik")||pdfOn("dyn")||pdfOn("mob")||pdfOn("kraft")) H1("Körperliche Funktionsuntersuchung");
   if(pdfOn("statik")){ migrateStatik(); H2("Statikbefund (im Stand)");
     for(const [k,l,t,o] of BF_STATIK){
@@ -7240,7 +7282,8 @@ async function makePdf(){
       const note=bfAbn("k_"+k,kraftOpts())?(Bf[`k_${k}_n`]||""):"";
       lrLine(l,kraftVal(Bf,k,"l",unit),mode==="lr"?kraftVal(Bf,k,"r",unit):"",sd=>lvl(Bf[`k_${k}_${sd}`],kraftOpts()),note,"k_"+k); }
     if(!n) T("Keine Tests eingetragen.",9.5,false,C.mute); }
-
+  };
+  UN.setup=async()=>{
   if(pdfOn("setup")){
     newPage(); H1("Bike Set Up");
     const U=ensureSetup(), bn=b=>b&&b.b?`${b.b} ${b.m||""} ${b.s||""}`:"-", ci=U.ci, co=U.co;
@@ -7265,7 +7308,8 @@ async function makePdf(){
     const PDF_SKIP=["barReach","stemHeight","sole","leverReach","pedalStack"];   // gekoppelte Maße der Teile nicht im Bericht
     for(const r of suRows()) if(r[0]==="c"&&!PDF_SKIP.includes(r[1])&&barRowOn(r[1])){ const a=fmtSu(ci[r[1]]), b=optSame(r[1],co[r[1]])?"wie Ist":(fmtSu(co[r[1]])||"wie Ist"); if(!a&&b==="wie Ist") continue; cmp(suLab(r[1],r[2]),a||"-",b); }
   }
-
+  };
+  UN.bikedims=async()=>{
   if(pdfOn("bikedims")){
     /* Sind im Bike Set Up Werte eingetragen, zeigt dieser Abschnitt Rad, Bauteile und Sattelposition aus dem Bike Set Up (optimierte Spalte, leere Felder wie Ist) */
     const useSU=!setupEmpty(), keepSU=useSU?{c:S.comp,sel:S.compSel,v:vals,bar:S.bar}:null;
@@ -7284,6 +7328,8 @@ async function makePdf(){
       tiles([[S.bar==="aero"?"Abstand Sattel - Armauflage":"Abstand Sattel - Griff",`${Math.round(Math.hypot(G.x-Sd.x,G.y-Sd.y))} mm`],S.bar==="aero"?["Spacer unter den Armpads",`${Math.round(S.comp.padStack)} mm`,`Armschale ${Math.round(S.comp.padReach||0)>0?"+":""}${Math.round(S.comp.padReach||0)} mm · Halterung ${Math.round(padBaseOf(S.comp))} mm · Schale ${shellOf(S.comp)} mm · Polster ${padThickOf(S.comp)} mm`]:["Kurbellänge",`${S.comp.crank} mm`],["Vorbau",`${S.comp.stemLen} mm`,`Winkel ${S.comp.stemAngle}°`],...(S.bar==="aero"?[]:[["Spacer",`${S.comp.spacer} mm`]]),["Lenkerbreite",`${S.comp.barWidth} mm`,"Mitte–Mitte"]]); }catch(e){}
     } finally { PDF_POS_OV=null; if(keepSU){ S.comp=keepSU.c; S.compSel=keepSU.sel; vals=keepSU.v; S.bar=keepSU.bar; render(false); } }
   }
+  };
+  UN.sitz=async()=>{
   let im=null; if(pdfOn("drawing")) try{ im=await drawingPng(); }catch(e){}
   if(pdfOn("drawing")||pdfOn("angles")||pdfOn("sug")){ need(im?PW*im.ratio+26:60); H1("Sitzposition"); }   // Überschrift und Zeichnung auf derselben Seite
   if(pdfOn("drawing")){ if(im){ const hh=PW*im.ratio; need(hh+4); doc.addImage(im.url,"JPEG",M,y,PW,hh); y+=hh+4; } else T("Zeichnung konnte nicht eingefügt werden.",9); }
@@ -7305,6 +7351,8 @@ async function makePdf(){
     T(`${S.bar==="aero"?"Armpad-Position":"Griffposition"} X / Y: ${Math.round(r.grip.x)} / ${Math.round(r.grip.y)} mm · ergibt Knie gestreckt ${dgv(r.ev.kneeMax)}, Knielot ${Math.round(r.ev.kops)} mm, Rücken ${dgv(r.back)}, Ellbogen ${dgv(r.ev.elbow)}.`,9,false,C.mute);
     lastSec="sug";
   }catch(e){}
+  };
+  UN.video=async()=>{
   if(pdfOn("video")&&CP&&CP.pages.length){ lastSec="video";
     doc.addPage(); y=M; H1("Videoanalyse");
     const gap=4, w=(PW-gap)/2;
@@ -7317,6 +7365,8 @@ async function makePdf(){
       doc.addImage(p.a,"JPEG",M,y,w,ha); doc.addImage(p.b,"JPEG",M+w+gap,y,w,hb); y+=hh+8;
     }
   }
+  };
+  UN.ev=async()=>{
   if(pdfOn("ev")&&EV&&EV.pages.length){ lastSec="ev";
     doc.addPage(); y=M; H1("Satteldruckmessung");
     const gap=6, w=(PW-gap)/2;
@@ -7329,6 +7379,8 @@ async function makePdf(){
       doc.setTextColor(0); y+=hh+14;
     }
   }
+  };
+  UN.fp=async()=>{
   if(pdfOn("fp")&&FP&&FP.items.length){ lastSec="fp";
     doc.addPage(); y=M; H1("Fußdruckmessung");
     for(const m of FP.items){
@@ -7339,6 +7391,8 @@ async function makePdf(){
       for(const g of rest){ const w=PW, h=w*sz(g); if(y+h>BOT+3){ doc.addPage(); y=M; } doc.addImage(g.img,"JPEG",M,y,w,h); y+=h+6; }
     }
   }
+  };
+  UN.rw=async()=>{
   if(pdfOn("rw")){
     H1("Empfohlene Richtwerte",lastSec==="sug");   // mit dem Vorschlag auf einer Seite, wenn beides gewählt
     /* Richtwerte wie im Admin-Tab eingestellt: Radart und Fahrstil der Person */
@@ -7350,6 +7404,14 @@ async function makePdf(){
     H2("Rückenwinkel je Fahrstil");
     tiles(st.map(s=>[s,`${r1(STYLE_STD[s].back)}°`,`Rücken ± ${r1(STYLE_STD[s].backR)}°`]),5);
   }
+  };
+  /* Einleitungstext (Admin) */
+  { const t=String(RPT().intro||"").trim(); if(t){ T(t,10,false,C.ink); y+=2; firstTop=y; } }   /* erster Abschnitt direkt darunter */
+  for(const k of rptOrder()) if(UN[k]) try{ await UN[k](); }catch(e){ console.error("PDF-Abschnitt",k,e); }
+  /* Kommentar / Empfehlung (je Fitting, Tab PDF) und Schlusstext (Admin) */
+  { const c=String(S.pdfComment||"").trim(), o=String(RPT().outro||"").trim();
+    if(c){ H1(RPT().commentTitle||"Kommentar / Empfehlung"); for(const para of c.split(/\n{2,}/)) { T(para,10,false,C.ink); y+=1.5; } }
+    if(o){ if(!c) need(20); y+=4; col(C.line,"Draw"); doc.setLineWidth(0.2); need(12); doc.line(M,y,M+PW,y); y+=4; T(o,8.5,false,C.mute); } }
   const n=doc.getNumberOfPages(), first=BR?2:1, cnt=n-first+1;
   for(let i=first;i<=n;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(120);
     if(BR){ doc.addImage(BR.foot,"PNG",0,297-FOOT_H,210,FOOT_H); doc.text(pdfTxt(`${Bf.name||""} · Seite ${i-first+1}/${cnt}`),210-M,297-FOOT_H-3,{align:"right"}); }
@@ -7357,6 +7419,8 @@ async function makePdf(){
     doc.setTextColor(0); }
   if(BR){ doc.addPage(); doc.addImage(BR.back,"JPEG",0,0,210,297); }
   const fname=`${S.basic?"WiFitBasic":(tier[1]||"WiFitPro").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")}_Report_${(Bf.name||"Auswertung").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")}_${Bf.date||""}.pdf`;
+  try{ const md=RPT().meta, B2=bf(); doc.setProperties({title:`${S.basic?"WiFitBasic":(tier[1]||"WiFitPro")} Report ${B2.name||""}`.trim(),subject:"Bikefitting",creator:"WiFitPro",author:"wimove",
+      keywords:md?[`Name: ${B2.name||""}`,`Geburtsdatum: ${B2.birth||(S.person&&S.person.birth)||""}`,`Geschlecht: ${(S.person&&S.person.sex)||""}`,`Größe: ${body().height||""} mm`,`Gewicht: ${(S.person&&S.person.weight)||B2.weight||""}`,`Datum: ${B2.date||""}`].join("; "):""}); }catch(e){}
   const blob=doc.output("blob");
   let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(e){}
   if(dl){
@@ -7408,6 +7472,7 @@ $("cpBtn").onclick=()=>$("cpIn").click();
 $("evBtn").onclick=()=>$("evIn").click();
 $("evIn").onchange=e=>{ const f=e.target.files[0]; if(f) evImport(f); e.target.value=""; };
 $("fpBtn").onclick=()=>$("fpIn").click();
+$("pdfComment").addEventListener("input",e=>{ S.pdfComment=e.target.value; save(); });
 $("fpIn").onchange=async e=>{ const fs=[...e.target.files]; e.target.value=""; for(const f of fs) await fpImport(f); };
 $("cpIn").onchange=e=>{ const f=e.target.files[0]; if(f) cpImport(f); e.target.value=""; };
 $("newBikeBtn").onclick=()=>renderBikeForm();
@@ -7440,7 +7505,7 @@ $("fitClear").onclick=e=>{   // Zielwerte auf Standard, kein Vergleich, Position
   S.sugT={}; S.sugTT={}; S.sugCmp="none"; const sc=$("sugCmp"); if(sc) sc.value="none"; sugCache.key="";
   $("sugApply").click(); renderBikeResults(); render(); save(); clearDone(e.target); };
 $("pdfClear").onclick=e=>{ S.pdfTier=""; S.pdfSel={}; renderPdfTab(); save(); clearDone(e.target); };
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.tab==="setup") renderSetup(); if(b.dataset.tab==="befund") renderBefund(); if(b.dataset.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); } }));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.tab==="setup") renderSetup(); if(b.dataset.tab==="befund") renderBefund(); if(b.dataset.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); try{ $("pdfComment").value=S.pdfComment||""; }catch(e){} } }));
 
 /* ================= Vorgemerkte Person (einmalig je Browser übernommen) ================= */
 const PENDING_PERSON={id:"walther-2026-09-09",name:"Andreas Walther",date:"2026-09-09",sex:"männlich",style:"sportlich",
@@ -8610,7 +8675,7 @@ function wrapFieldRows(root){
 wrapFieldRows();
 try{ let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(()=>wrapFieldRows(),30); }).observe(document.querySelector("aside"),{childList:true,subtree:true}); }catch(e){}
 markBasic(); applyBasic(); enforceLock(); showTab("person"); renderPwBox(); applyStyleStd(); renderStyleStd(); syncPerson(); render(true);   // App startet immer im Tab „Person“
-factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); applyPendingCalib(); renderCalib(); if(S.tab==="setup") renderSetup(); if(S.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); }
+factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); applyPendingCalib(); renderCalib(); if(S.tab==="setup") renderSetup(); if(S.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); try{ $("pdfComment").value=S.pdfComment||""; }catch(e){} }
 </script>
 <style>
 .selSheet{position:fixed;inset:0;z-index:10000;background:rgba(24,34,43,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
