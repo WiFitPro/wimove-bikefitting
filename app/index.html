@@ -870,7 +870,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h3>Video laden</h3>
         <div class="frow"><label class="f" for="vLoadTake">In Aufnahme</label><select id="vLoadTake" style="max-width:240px"></select></div>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLoad_side">Seite laden</button><button class="btn ghost small" type="button" id="vLoad_back">Rücken laden</button>
-          <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden><button class="btn ghost small" type="button" id="vDl">Alle herunterladen</button></div>
+          <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden></div>
         <p class="note" id="vClipNote"></p>
       </section>
       <section data-vm="rec" id="vCamSec">
@@ -906,6 +906,17 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <table class="vMeasT" id="vMeas"></table>
         <div class="row" style="margin-top:8px"><button class="btn ghost small adminOnly" type="button" id="vToCal">Größte Kniestreckung in Kalibrierung übernehmen</button><button class="btn ghost small" type="button" id="vMeasClr">Messungen leeren</button></div>
         <p class="note" id="vMeasNote"></p>
+      </section>
+      <section data-vm="rec cmp" id="vDlSec">
+        <h2>Herunterladen</h2>
+        <p class="note" style="margin-top:0" id="vDlFor"></p>
+        <p class="note">Bereich wählen: an die Stelle gehen und „Anfang“ bzw. „Ende“ setzen oder die Sekunden eintippen. Der Bereich ist auf der Zeitleiste orange markiert.</p>
+        <div class="frow"><label class="f" for="vDlA">Von</label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vDlA" inputmode="decimal" style="width:80px"><span class="note" style="margin:0">s</span><button class="btn ghost small" type="button" data-dlset="a">Anfang = aktuelle Stelle</button></span></div>
+        <div class="frow"><label class="f" for="vDlB">Bis</label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vDlB" inputmode="decimal" style="width:80px"><span class="note" style="margin:0">s</span><button class="btn ghost small" type="button" data-dlset="b">Ende = aktuelle Stelle</button></span></div>
+        <div class="frow"><label class="f" for="vDlRate">Tempo</label><select id="vDlRate" style="max-width:220px"><option value="1">Echtzeit</option><option value="0.5">Zeitlupe ½×</option><option value="0.25">Zeitlupe ¼×</option><option value="0.1">Zeitlupe 0,1×</option></select></div>
+        <div class="row" style="margin-top:8px"><label class="toggle"><input type="checkbox" id="vDlOv"> mit Messlinien und Knielot</label><label class="toggle"><input type="checkbox" id="vDlBoth"> beide Videos</label></div>
+        <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="vDlGo">Ausschnitt herunterladen</button><button class="btn ghost small" type="button" id="vDlFull">Ganzes Video</button></div>
+        <p class="note" id="vDlNote">Der Ausschnitt wird beim Herunterladen einmal abgespielt – das dauert so lange wie der Bereich (in Zeitlupe entsprechend länger).</p>
       </section>
       <section data-vm="cmp">
         <h2>Vergleichsbild für den Report</h2>
@@ -7867,12 +7878,14 @@ const VID=(()=>{
   const lotOf=k=>{ const c=clip(k); return c?c.lot:P[k].src==="live"?P[k].lot:null; };
   function setLot(k,q,store){ const c=clip(k); if(c){ c.lot=q; if(store) dbPut(c); } else P[k].lot=q; }
   /* gespeicherte Messungen dieses Videos am aktuellen Bild (± 1,5 Bilder) */
-  function visMeas(k){ if(isLive(k)) return meas().map((m,i)=>({m,i})).filter(o=>!o.m.cid&&o.m.cn==="live"&&o.m.v===P[k].persp);   // im Live-Bild gesetzte Messungen
-    const c=clip(k); if(!c||!hasMedia(k)) return []; const t=el(k).vid.currentTime, dt=1.5/fpsOf(k); return meas().map((m,i)=>({m,i})).filter(o=>o.m.cid===c.id&&Math.abs(o.m.t-t)<=dt); }
+  function visMeas(k,at){ if(isLive(k)) return meas().map((m,i)=>({m,i})).filter(o=>!o.m.cid&&o.m.cn==="live"&&o.m.v===P[k].persp);   // im Live-Bild gesetzte Messungen
+    const c=clip(k); if(!c||!hasMedia(k)) return []; const t=at!=null?at:el(k).vid.currentTime, dt=1.5/fpsOf(k); return meas().map((m,i)=>({m,i})).filter(o=>o.m.cid===c.id&&Math.abs(o.m.t-t)<=dt); }
   function draw(k){ const {can}=el(k), dpr=window.devicePixelRatio||1, cw=can.clientWidth, ch=can.clientHeight; if(!cw||!ch) return;
     if(can.width!==Math.round(cw*dpr)||can.height!==Math.round(ch*dpr)){ can.width=Math.round(cw*dpr); can.height=Math.round(ch*dpr); }
     const ctx=can.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
-    const R=fit(k); if(!R) return; ctx.lineCap="round"; ctx.lineJoin="round";
+    const R=fit(k); if(!R) return; paint(ctx,R,cw,ch,k,null,true); }
+  /* Messlinien zeichnen – auf dem Bildschirm und beim Herunterladen eines Ausschnitts (dort ohne angefangene Punkte) */
+  function paint(ctx,R,cw,ch,k,at,draft){ ctx.lineCap="round"; ctx.lineJoin="round";
     const line=(a,b,c,wd,dash)=>{ ctx.setLineDash(dash||[]); ctx.strokeStyle=c; ctx.lineWidth=wd; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]); };
     const lab=(t,x,y,big)=>{ ctx.font=`600 ${big?18:16}px 'Barlow Condensed','Arial Narrow',sans-serif`; const tw=ctx.measureText(t).width; if(x+tw+10>cw) x=cw-tw-12; if(y-18<0) y=22; ctx.fillStyle="rgba(12,17,22,.82)"; ctx.fillRect(x-5,y-18,tw+10,24); ctx.fillStyle="#fff"; ctx.fillText(t,x,y); };
     /* Knielot: vom Kniedrehpunkt senkrecht nach unten bis zum Bildrand */
@@ -7886,8 +7899,8 @@ const VID=(()=>{
       if(T==="angle"&&P2.length===3){ const b=P2[1], a1=Math.atan2(P2[0].y-b.y,P2[0].x-b.x), a2=Math.atan2(P2[2].y-b.y,P2[2].x-b.x); let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; ctx.strokeStyle="#ffd23f"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,26,a1,a1+d,d<0); ctx.stroke(); }
       P2.forEach((p,i)=>{ ctx.fillStyle="#fff"; ctx.strokeStyle="#03a3da"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,i===1&&T==="angle"?6:5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
       if(isFinite(val)){ let x=at.x+14, y=at.y-14; if(y-20<0) y=at.y+30; lab((name?name+" ":"")+fmt(val)+"°",x,y,true); } };
-    visMeas(k).forEach(({m})=>set(m.pts,m.tool,m.j));
-    set(P[k].pts,P[k].ptool,""); }
+    visMeas(k,at).forEach(({m})=>set(m.pts,m.tool,m.j));
+    if(draft) set(P[k].pts,P[k].ptool,""); }
   const drawAll=()=>PANES.forEach(draw);
   function upd(){ if(V.tool==="lot"){ $("vVal").textContent=lotOf(V.act)?"Lot gesetzt":"–"; return; } const d=P[V.act].pts.length, n=need(); $("vVal").textContent=d?`Punkt ${d+1} von ${n} setzen`:"–"; }
 
@@ -7932,7 +7945,7 @@ const VID=(()=>{
     PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ lb.textContent=live?"Live beenden":"Live starten"; lb.classList.toggle("ghost",live); }
       const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}`:""; });
     const rec=!!V.rec; $("vRecBtn").textContent=rec?"Aufnahme stoppen":"Aufnahme starten"; $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
-    $("vDl").disabled=!CL.length;
+    dlUi();
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext","vStart","vB10","vF10"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
     renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); renderSel();
@@ -8003,6 +8016,42 @@ const VID=(()=>{
     renderClips(); if(V.mode==="rec") await setMode("rec",{review:name}); else ui(); }
   const fname=c=>{ const n=(()=>{ try{ return (bf().name||"Person").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_"); }catch(e){ return "Person"; } })(); return `Video_${n}_${String(c.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")}_${PN[c.persp]}_${new Date(c.created).toISOString().slice(0,10)}.${c.ext}`; };
   function dl(c){ const a=document.createElement("a"); a.href=c.url; a.download=fname(c); document.body.appendChild(a); a.click(); a.remove(); }
+
+  /* Herunterladen: ganzes Video oder ein Ausschnitt (Von–Bis je Video, auf der Zeitleiste markiert), wahlweise mit Messlinien und in Zeitlupe */
+  const RG={L:null,R:null};
+  const rg=k=>{ const d=durOf(k); if(!d) return null; const r=RG[k]&&RG[k].cid===(clip(k)||{}).id?RG[k]:(RG[k]={cid:(clip(k)||{}).id,a:0,b:d}); r.a=Math.max(0,Math.min(r.a,d)); r.b=Math.max(r.a,Math.min(r.b,d)); return r; };
+  function dlUi(){ const k=V.act, r=hasMedia(k)?rg(k):null, A=$("vDlA"), B=$("vDlB"); if(!A) return;
+    if(document.activeElement!==A) A.value=r?fmt(r.a,2):""; if(document.activeElement!==B) B.value=r?fmt(r.b,2):"";
+    [A,B,$("vDlGo"),$("vDlFull"),...document.querySelectorAll("[data-dlset]")].forEach(x=>x.disabled=!r||!!V.exp);
+    $("vDlFor").textContent=r?`Video ${PANE[k]}: „${(clip(k)||{}).name}“ · ${PN[P[k].persp]}`:"Kein Video aktiv.";
+    PANES.forEach(x=>{ const ln=$("vLane_"+x); if(!ln) return; let o=ln.querySelector(".vRng"); if(!o){ o=document.createElement("div"); o.className="vRng"; o.style.cssText="position:absolute;bottom:0;height:26px;background:rgba(255,159,10,.35);border-left:2px solid #ff9f0a;border-right:2px solid #ff9f0a;border-radius:3px;pointer-events:none;box-sizing:border-box"; ln.appendChild(o); }
+      const q=hasMedia(x)&&V.mode!=="list"?rg(x):null, d=durOf(x), full=!q||(q.a<=0.001&&q.b>=d-0.001); o.hidden=full; if(!full){ o.style.left=(q.a/d*100)+"%"; o.style.width=Math.max(.4,(q.b-q.a)/d*100)+"%"; } }); }
+  async function exportPart(k,a,b,rate,ov){ const c=clip(k); if(!c) return;
+    const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=c.url; await new Promise(r=>{ v.onloadedmetadata=r; v.onerror=r; setTimeout(r,5000); }); await fixDur(v);
+    const W=v.videoWidth, H=v.videoHeight; if(!W||!H) throw new Error("Video lässt sich nicht lesen");
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), Dw=Math.min(W,960), sc=W/Dw, R={s:Dw/W,ox:0,oy:0,vw:W,vh:H};
+    const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+    const st=cv.captureStream(), parts=[], rec=new MediaRecorder(st,{mimeType:mt||undefined,videoBitsPerSecond:Math.round(W*H*30*0.15)}); rec.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); };
+    v.currentTime=a; await new Promise(r=>{ v.onseeked=r; setTimeout(r,2000); });
+    const frame=()=>{ x.setTransform(1,0,0,1,0,0); x.drawImage(v,0,0,W,H); if(ov){ x.setTransform(sc,0,0,sc,0,0); paint(x,R,Dw,H/sc,k,v.currentTime,false); } };
+    frame(); rec.start(250); v.playbackRate=rate;
+    await new Promise(res=>{ let done=false; const fin=()=>{ if(done) return; done=true; v.pause(); setTimeout(res,150); };
+      const cb=()=>{ if(done) return; frame(); const n=$("vDlNote"); if(n) n.textContent=`Erstelle Ausschnitt ${PANE[k]} … ${Math.round(Math.min(1,(v.currentTime-a)/Math.max(.001,b-a))*100)} %`; if(v.currentTime>=b-1e-3||v.ended) fin(); else v.requestVideoFrameCallback?v.requestVideoFrameCallback(cb):requestAnimationFrame(cb); };
+      v.onended=fin; v.play().then(()=>{ v.requestVideoFrameCallback?v.requestVideoFrameCallback(cb):requestAnimationFrame(cb); }).catch(fin); });
+    await new Promise(r=>{ rec.onstop=r; rec.stop(); });
+    const type=(rec.mimeType||mt||"video/webm").split(";")[0], blob=new Blob(parts,{type}), ext=type.includes("mp4")?"mp4":"webm";
+    const a2=document.createElement("a"); a2.href=URL.createObjectURL(blob); a2.download=fname(c).replace(/\.[^.]+$/,"")+`_${fmt(a,2)}-${fmt(b,2)}s${rate!==1?"_zeitlupe":""}${ov?"_messung":""}.${ext}`; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(()=>URL.revokeObjectURL(a2.href),60000); }
+  function dlInit(){ const num=v=>+String(v).replace(",",".");
+    const setR=(w,val)=>{ const k=V.act, r=rg(k); if(!r) return; const d=durOf(k); val=Math.max(0,Math.min(d,val)); if(w==="a"){ r.a=val; if(r.b<r.a) r.b=r.a; } else { r.b=val; if(r.a>r.b) r.a=r.b; } dlUi(); };
+    $("vDlA").onchange=e=>{ const v=num(e.target.value); if(isFinite(v)) setR("a",v); else dlUi(); }; $("vDlB").onchange=e=>{ const v=num(e.target.value); if(isFinite(v)) setR("b",v); else dlUi(); };
+    document.querySelectorAll("[data-dlset]").forEach(b=>b.onclick=()=>{ if(hasMedia(V.act)) setR(b.dataset.dlset,el(V.act).vid.currentTime); });
+    $("vDlFull").onclick=()=>{ const ks=$("vDlBoth").checked?PANES.filter(hasMedia):[V.act].filter(hasMedia); ks.forEach(k=>dl(clip(k))); };
+    $("vDlGo").onclick=async()=>{ if(V.exp) return; const ks=$("vDlBoth").checked?PANES.filter(hasMedia):[V.act].filter(hasMedia); if(!ks.length) return;
+      if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){ $("vDlNote").textContent="Ausschnitte kann dieser Browser nicht erstellen – „Ganzes Video“ nutzen."; return; }
+      V.exp=true; dlUi(); const rate=+$("vDlRate").value, ov=$("vDlOv").checked;
+      try{ for(const k of ks){ const r=rg(k); if(!r||r.b-r.a<0.05) throw new Error(`Bereich ${PANE[k]} ist zu kurz`); await exportPart(k,r.a,r.b,rate,ov); } $("vDlNote").textContent=`Fertig – ${ks.length>1?"beide Ausschnitte":"Ausschnitt"} heruntergeladen.`; }
+      catch(e){ $("vDlNote").textContent="Ausschnitt fehlgeschlagen: "+(e.message||e); }
+      finally{ V.exp=false; dlUi(); } }; }
 
   /* Übersicht: alle Aufnahmen dieser Sitzung als Karten – auswählen für den Vergleich */
   function renderClips(){ const T=takes(); V.sel=V.sel.filter(n=>takeOf(n));
@@ -8143,7 +8192,7 @@ const VID=(()=>{
     $("vFind").onclick=find;
     if(hasCam&&navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange",()=>{ if(V.found) find(); });   // Kamera ein-/ausgesteckt: Liste aktualisieren
     if(!hasCam){ $("vCamNote").textContent="Kameras gehen nur in der Web-App (Chrome, Edge oder Safari). Hier: Video laden, vergleichen und messen."; $("vFind").disabled=true; }
-    $("vRecBtn").onclick=()=>V.rec?recStop():recStart(); $("vDl").onclick=()=>CL.forEach(dl);
+    $("vRecBtn").onclick=()=>V.rec?recStop():recStart(); dlInit();
     if(!window.MediaRecorder) $("vRecBtn").title="Aufnahme wird von diesem Browser nicht unterstützt";
     $("vPlay").onclick=play; $("vPrev").onclick=()=>step(-1); $("vNext").onclick=()=>step(1); $("vB10").onclick=()=>step(-10); $("vF10").onclick=()=>step(10);
     $("vStart").onclick=()=>{ targets().forEach(k=>{ const v=el(k).vid; v.pause(); v.currentTime=0; }); setTimeout(()=>{ tick(); drawAll(); },60); };
