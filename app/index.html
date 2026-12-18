@@ -886,6 +886,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <div class="frow"><label class="f" for="vDev_back">Kamera</label><select id="vDev_back"></select></div>
           <div class="frow"><label class="f" for="vFmt_back">Format</label><select id="vFmt_back"></select></div>
           <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vLive_back">Live starten</button><span class="note" id="vStat_back" style="margin:0"></span></div></div>
+        <h3>Gespeicherte Kameras<button type="button" class="infoBtn" data-tip="Jede Kamera wird mit ihrem Namen gespeichert – mit Format, Fischauge-Korrektur und Ausschnitt. Wählst oder verbindest du sie wieder (auch als Seite statt Rücken oder an einem anderen Rechner), werden die Einstellungen automatisch übernommen.">i</button></h3>
+        <div id="vCamSaved"></div>
         </details>
       </section>
       <section data-vm="rec">
@@ -8069,7 +8071,8 @@ const VID=(()=>{
         catch(e){ if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")){ $("vCamNote").textContent="Kamerazugriff wurde nicht erlaubt. In den Browser-Einstellungen für diese Seite die Kamera freigeben und erneut suchen."; return; } } }
     const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
     PS.forEach((p,i)=>{ const sel=$("vDev_"+p), keep=sel.value||(S.vid&&S.vid.dev&&S.vid.dev[p])||""; sel.innerHTML=`<option value="">– keine –</option>`+devs.map((d,j)=>`<option value="${esc(d.deviceId)}">${esc(d.label||"Kamera "+(j+1))}</option>`).join("");
-      sel.value=devs.some(d=>d.deviceId===keep)?keep:(devs[i]?devs[i].deviceId:""); });
+      const use=(camLensAll().use||{})[p], byName=use&&devs.find(d=>String(d.label||"").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,"").trim()===use);
+      sel.value=byName?byName.deviceId:devs.some(d=>d.deviceId===keep)?keep:(devs[i]?devs[i].deviceId:""); camPick(p); });
     $("vCamNote").textContent=devs.length?`${devs.length} Kamera${devs.length>1?"s":""} gefunden${devs.some(d=>!d.label)?" (Namen erscheinen nach der Freigabe)":""}.`:"Keine Kamera gefunden – USB-Kabel prüfen und erneut suchen."; V.found=true;
     }catch(e){ $("vCamNote").textContent="Kamerasuche fehlgeschlagen ("+(e&&e.name||"Fehler")+"). Bitte erneut versuchen."; }
     finally{ $("vFind").disabled=!hasCam; } }
@@ -8081,6 +8084,7 @@ const VID=(()=>{
     try{ s=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:id},width:{ideal:wd},height:{ideal:ht},frameRate:{ideal:+f}}}); }
     catch(e){ $("vStat_"+p).textContent="Kamera ließ sich nicht starten ("+(e.name||"Fehler")+"). Läuft sie noch in einem anderen Programm?"; return; }
     CAM[p].stream=s; CAM[p].set=s.getVideoTracks()[0].getSettings(); if(PS.every(x=>CAM[x].stream||!$("vDev_"+x).value)) $("vCamAcc").open=false;   // alle gewählten Kameras laufen: Bereich zuklappen
+    { const nm=camName(p), d=camDevs()[nm]; camSave(nm,{fmt:$("vFmt_"+p).value,...(d&&d.lens?{}:{lens:{...LENS0,...(camLensAll()[p]||{})}})}); const A=camLensAll(); A.use=A.use||{}; A.use[p]=nm; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){} }
     const v0=vs(); if(!v0.dev) v0.dev={}; v0.dev[p]=id; v0.fmt=v0.fmt||{}; v0.fmt[p]=$("vFmt_"+p).value; save();
     if(V.mode!=="rec"||V.review) await setMode("rec"); else { const k=p==="side"?"L":"R"; P[k].src=""; await setSrc(k,"live"); }
     ui(); }
@@ -8210,6 +8214,7 @@ const VID=(()=>{
     const sel=$("vJoint"), keep=sel.value; sel.innerHTML=joints().map(([n])=>`<option>${esc(n)}</option>`).join(""); if(joints().some(j=>j[0]===keep)) sel.value=keep;
     $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small" data-mark="${esc(n)}">${esc(String(n).replace("Kurbel ",""))}</button>`).join("")+`<button type="button" class="btn ghost small" data-mark="">Eigene …</button>`;
     if(!V.rateSet){ const r=RATES.some(x=>+x[0]===+c.rate)?+c.rate:0.25; V.rate=r; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===r)); const rt=$("vRateT"); if(rt) rt.textContent=(RATES.find(x=>+x[0]===r)||[])[1]||""; PANES.forEach(k=>{ try{ el(k).vid.playbackRate=r; }catch(e){} }); }
+    try{ camList(); if(hasCam) PANES.forEach(k=>{ if(isLive(k)) lensRefresh(k); }); }catch(e){}
     if(c.dur!==undefined&&!V.durSet&&[...$("vDur").options].some(o=>o.value===String(c.dur))) $("vDur").value=String(c.dur); }
   /* Admin → Videoanalyse */
   function adm(){ const box=$("admVidBox"); if(!box) return; const c=VC(), T=c.tools||{}, J=joints().map(x=>x.slice()), opt=(L,v)=>L.map(([a,b])=>`<option value="${a}"${String(v)===a?" selected":""}>${b}</option>`).join("");
@@ -8247,10 +8252,23 @@ const VID=(()=>{
   const lensOn=L=>!!L&&(Math.abs(L.k1||0)>1e-4||Math.abs(L.k2||0)>1e-4||(L.z||1)>1.001||Math.abs((L.cx??.5)-.5)>1e-4||Math.abs((L.cy??.5)-.5)>1e-4);
   const LKEY="wifit-lens";
   const camLensAll=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY)||"{}")||{}; }catch(e){ return {}; } };
-  const camLens=p=>({...LENS0,...(camLensAll()[p]||{})});
-  const lensOf=k=>{ if(isLive(k)) return camLens(P[k].persp); const c=clip(k); return c?{...LENS0,...(c.lens||{})}:null; };
+  /* Gespeicherte Kameras: je Gerätename Kalibrierung/Ausschnitt und Format – zentral (für alle Rechner) und lokal als Rückfall */
+  const camName=p=>{ const s=CAM[p].stream, t=s&&s.getVideoTracks()[0]; let n=t&&t.label; if(!n){ const o=$("vDev_"+p).selectedOptions[0]; n=o&&o.value?o.textContent:""; } return String(n||"").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,"").trim(); };
+  const camDevs=()=>({...((camLensAll().dev)||{}),...((VC().cams)||{})});
+  function camSave(name,patch,later){ if(!name) return; const A=camLensAll(); A.dev=A.dev||{}; const cur={...(camDevs()[name]||{}),...patch,at:Date.now()}; A.dev[name]=cur; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){}
+    try{ S.modelStd=S.modelStd||{}; const v={...(S.modelStd.video||{})}; v.cams={...(v.cams||{}),[name]:cur}; S.modelStd.video=v; S.modelStdAt=Date.now(); save();
+      clearTimeout(V.camT); if(typeof factorySave==="function") V.camT=setTimeout(()=>factorySave(),later?1200:0); }catch(e){} camList(); }
+  function camForget(name){ const A=camLensAll(); if(A.dev) delete A.dev[name]; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){}
+    try{ if(S.modelStd&&S.modelStd.video&&S.modelStd.video.cams){ const c={...S.modelStd.video.cams}; delete c[name]; S.modelStd.video={...S.modelStd.video,cams:c}; S.modelStdAt=Date.now(); save(); if(typeof factorySave==="function") factorySave(); } }catch(e){} camList(); PANES.forEach(lensRefresh); lensUi(); }
+  const camLens=p=>{ const d=camDevs()[camName(p)]; return {...LENS0,...(d&&d.lens?d.lens:(camLensAll()[p]||{}))}; };
+  function camList(){ const box=$("vCamSaved"); if(!box) return; const D=camDevs(), N=Object.keys(D).sort();
+    box.innerHTML=N.length?N.map(n=>{ const d=D[n], L=d.lens||{}, f=FMTS.find(x=>x[0]===d.fmt); return `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:4px;padding:5px 8px;border:1px solid var(--rule);border-radius:7px;background:var(--field)"><span style="min-width:0"><b style="font-size:13px">${esc(n)}</b><small class="vClipD">${f?esc(f[1]):"Format –"} · Korrektur ${Math.round(-(L.k1||0)*100)}${(L.z||1)>1.001?` · Zoom ${fmt(L.z,2)}×`:""}</small></span><button class="btn ghost small" type="button" data-camdel="${esc(n)}" aria-label="Gespeicherte Kamera ${esc(n)} löschen">✕</button></div>`; }).join(""):`<p class="note" style="margin:4px 0 0">Noch keine – wird beim Live-Starten und Kalibrieren automatisch angelegt.</p>`;
+    box.querySelectorAll("[data-camdel]").forEach(b=>b.onclick=()=>{ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Löschen?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="✕"; } },3000); return; } camForget(b.dataset.camdel); }); }
+  /* Kamera gewählt: gespeichertes Format übernehmen */
+  function camPick(p){ const d=camDevs()[camName(p)]; if(d&&d.fmt&&FMTS.some(f=>f[0]===d.fmt)) $("vFmt_"+p).value=d.fmt; const n=camName(p); $("vStat_"+p).textContent=n&&d?"Gespeicherte Einstellungen übernommen.":""; }
+  const lensOf=k=>{ if(isLive(k)){ const p=P[k].persp, l=camLensAll()[p], d=camDevs()[camName(p)]; return {...LENS0,...(d&&d.lens?d.lens:(l||{}))}; } const c=clip(k); return c?{...LENS0,...(c.lens||{})}:null; };
   function lensSet(k,L){ L={...LENS0,...L}; L.z=Math.max(1,Math.min(6,L.z)); L.k1=Math.max(-.85,Math.min(.6,L.k1||0)); L.k2=Math.max(-.5,Math.min(.8,L.k2||0)); if(1+L.k1+L.k2<.12) L.k2=.12-1-L.k1; const h=.5/L.z; L.cx=Math.max(h,Math.min(1-h,L.cx)); L.cy=Math.max(h,Math.min(1-h,L.cy));
-    if(isLive(k)){ const A=camLensAll(); A[P[k].persp]=L; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){} PANES.forEach(x=>{ if(isLive(x)&&P[x].persp===P[k].persp) lensRefresh(x); }); }
+    if(isLive(k)){ const A=camLensAll(); A[P[k].persp]=L; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){} camSave(camName(P[k].persp),{lens:L},true); PANES.forEach(x=>{ if(isLive(x)&&P[x].persp===P[k].persp) lensRefresh(x); }); }
     else { const c=clip(k); if(!c) return; c.lens=lensOn(L)?L:null; dbPut(c); PANES.forEach(x=>{ if(clip(x)===c) lensRefresh(x); }); }
     lensUi(); }
   const GLS={};
@@ -8326,7 +8344,7 @@ const VID=(()=>{
   function init(){
     $("vJoint").onchange=()=>{ const j=joints().find(x=>x[0]===$("vJoint").value); if(j&&j[1]!==V.tool) setTool(j[1]); };
     PS.forEach(p=>{ $("vFmt_"+p).innerHTML=FMTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); const sv=S.vid&&S.vid.fmt&&S.vid.fmt[p]; if(sv&&FMTS.some(f=>f[0]===sv)) $("vFmt_"+p).value=sv;
-      $("vDev_"+p).innerHTML=`<option value="">– erst „Kameras suchen“ –</option>`;
+      $("vDev_"+p).innerHTML=`<option value="">– erst „Kameras suchen“ –</option>`; $("vDev_"+p).addEventListener("change",()=>camPick(p));
       $("vLive_"+p).onclick=()=>{ if(!hasCam){ find(); return; } if(CAM[p].stream){ stopLive(p); ui(); } else startLive(p); };
       $("vLoad_"+p).onclick=()=>{ $("vFile").dataset.p=p; $("vFile").value=""; $("vFile").click(); }; });
     $("vBack").onclick=()=>{ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; } setMode("list"); };
@@ -8413,7 +8431,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    lensInit(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
+    lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
 })();
 try{ VID.init(); }catch(e){ console.error(e); }
