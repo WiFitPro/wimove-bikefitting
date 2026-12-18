@@ -413,7 +413,7 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vMeasT td{padding:4px;border-top:1px solid var(--rule)}
 .vMeasT td.n{font:600 16px "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;white-space:nowrap}
 .vMeasT tr{cursor:pointer}.vMeasT tr:hover td{background:color-mix(in srgb,var(--frame) 8%,transparent)}
-#vVal{font:600 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#vVal{font:500 15px/1.3 "Barlow",system-ui,sans-serif;color:var(--muted)}
 .vCamRow{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-top:8px;background:var(--field)}
 .vCamRow h3{margin:0 0 4px}
 @media (max-width:900px){#vidStage{min-height:0}.vGrid{grid-template-columns:minmax(0,1fr)}.vBox{min-height:0;aspect-ratio:4/3;flex:none}}
@@ -822,8 +822,9 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h2>Messen</h2>
         <div class="btGroup" id="vTool" role="group" aria-label="Messwerkzeug"><button type="button" data-t="angle" aria-pressed="true">Winkel (3 Punkte)</button><button type="button" data-t="hor" aria-pressed="false">Linie zur Waagerechten</button><button type="button" data-t="ver" aria-pressed="false">Linie zur Senkrechten</button><button type="button" data-t="lot" aria-pressed="false">Knielot</button></div>
         <p class="note" id="vHow">Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen. Punkte lassen sich verschieben.</p>
-        <div class="frow"><label class="f" for="vJoint">Messung</label><select id="vJoint"></select></div>
-        <div class="row" style="margin-top:8px;align-items:baseline"><span id="vVal">–</span><button class="btn small" type="button" id="vSave">Messung speichern</button><button class="btn ghost small" type="button" id="vClr">Punkte löschen</button><button class="btn ghost small" type="button" id="vLotClr">Lot entfernen</button></div>
+        <div class="frow"><label class="f" for="vJoint">Name der nächsten Messung</label><select id="vJoint"></select></div>
+        <div class="row" style="margin-top:8px;align-items:baseline"><span id="vVal" class="note" style="margin:0">–</span><button class="btn ghost small" type="button" id="vClr">Angefangene Punkte verwerfen</button><button class="btn ghost small" type="button" id="vLotClr">Lot entfernen</button></div>
+        <h3>Messungen</h3>
         <table class="vMeasT" id="vMeas"></table>
         <div class="row" style="margin-top:8px"><button class="btn ghost small adminOnly" type="button" id="vToCal">Größte Kniestreckung in Kalibrierung übernehmen</button><button class="btn ghost small" type="button" id="vMeasClr">Messungen leeren</button></div>
         <p class="note" id="vMeasNote"></p>
@@ -7778,25 +7779,29 @@ const VID=(()=>{
     if(tool==="lot"||pts.length<2) return NaN; const [a,b]=pts, h=Math.atan2(Math.abs(b.y-a.y),Math.abs(b.x-a.x))*180/Math.PI; return tool==="hor"?h:90-h; }
   const lotOf=k=>{ const c=clip(k); return c?c.lot:P[k].src==="live"?P[k].lot:null; };
   function setLot(k,q,store){ const c=clip(k); if(c){ c.lot=q; if(store) dbPut(c); } else P[k].lot=q; }
+  /* gespeicherte Messungen dieses Videos am aktuellen Bild (± 1,5 Bilder) */
+  function visMeas(k){ const c=clip(k); if(!c||!hasMedia(k)) return []; const t=el(k).vid.currentTime, dt=1.5/fpsOf(k); return meas().map((m,i)=>({m,i})).filter(o=>o.m.cid===c.id&&Math.abs(o.m.t-t)<=dt); }
   function draw(k){ const {can}=el(k), dpr=window.devicePixelRatio||1, cw=can.clientWidth, ch=can.clientHeight; if(!cw||!ch) return;
     if(can.width!==Math.round(cw*dpr)||can.height!==Math.round(ch*dpr)){ can.width=Math.round(cw*dpr); can.height=Math.round(ch*dpr); }
     const ctx=can.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
     const R=fit(k); if(!R) return; ctx.lineCap="round"; ctx.lineJoin="round";
     const line=(a,b,c,wd,dash)=>{ ctx.setLineDash(dash||[]); ctx.strokeStyle=c; ctx.lineWidth=wd; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]); };
-    const lab=(t,x,y)=>{ ctx.font="600 16px 'Barlow Condensed','Arial Narrow',sans-serif"; const tw=ctx.measureText(t).width; if(x+tw+10>cw) x=cw-tw-12; if(y-18<0) y=22; ctx.fillStyle="rgba(12,17,22,.82)"; ctx.fillRect(x-5,y-17,tw+10,22); ctx.fillStyle="#fff"; ctx.fillText(t,x,y); };
+    const lab=(t,x,y,big)=>{ ctx.font=`600 ${big?18:16}px 'Barlow Condensed','Arial Narrow',sans-serif`; const tw=ctx.measureText(t).width; if(x+tw+10>cw) x=cw-tw-12; if(y-18<0) y=22; ctx.fillStyle="rgba(12,17,22,.82)"; ctx.fillRect(x-5,y-18,tw+10,24); ctx.fillStyle="#fff"; ctx.fillText(t,x,y); };
     /* Knielot: vom Kniedrehpunkt senkrecht nach unten bis zum Bildrand */
     const L=lotOf(k); if(L){ const a={x:R.ox+L.x*R.s,y:R.oy+L.y*R.s}, b={x:a.x,y:R.oy+R.vh*R.s}; line(a,b,"rgba(0,0,0,.6)",5); line(a,b,"#ff3b30",2.5);
-      ctx.fillStyle="#fff"; ctx.strokeStyle="#ff3b30"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(a.x,a.y,7,0,Math.PI*2); ctx.fill(); ctx.stroke(); lab("Knielot",a.x+12,a.y-10); }
-    const P2=P[k].pts.map(p=>({x:R.ox+p.x*R.s,y:R.oy+p.y*R.s})), T=P[k].ptool; if(!P2.length) return;
-    for(let i=1;i<P2.length;i++){ line(P2[i-1],P2[i],"rgba(0,0,0,.55)",5); line(P2[i-1],P2[i],"#03a3da",2.5); }
-    const val=value(P[k].pts,T); let at=P2[1]||P2[0];
-    if(T!=="angle"&&P2.length===2){ const a=P2[0], Ln=Math.max(40,Math.hypot(P2[1].x-a.x,P2[1].y-a.y)*0.7); line(a,T==="hor"?{x:a.x+(P2[1].x>=a.x?Ln:-Ln),y:a.y}:{x:a.x,y:a.y+(P2[1].y>=a.y?Ln:-Ln)},"#ffd23f",1.5,[6,5]); at=a; }
-    if(T==="angle"&&P2.length===3){ const b=P2[1], a1=Math.atan2(P2[0].y-b.y,P2[0].x-b.x), a2=Math.atan2(P2[2].y-b.y,P2[2].x-b.x); let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; ctx.strokeStyle="#ffd23f"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,26,a1,a1+d,d<0); ctx.stroke(); }
-    P2.forEach((p,i)=>{ ctx.fillStyle="#fff"; ctx.strokeStyle="#03a3da"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,i===1&&T==="angle"?6:5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
-    if(isFinite(val)){ const t=fmt(val)+"°"; ctx.font="600 18px 'Barlow Condensed','Arial Narrow',sans-serif"; const tw=ctx.measureText(t).width; let x=at.x+14, y=at.y-14; if(x+tw+10>cw) x=at.x-tw-24; if(y-20<0) y=at.y+30;
-      ctx.fillStyle="rgba(12,17,22,.82)"; ctx.fillRect(x-5,y-18,tw+10,24); ctx.fillStyle="#fff"; ctx.fillText(t,x,y); } }
+      ctx.fillStyle="#fff"; ctx.strokeStyle="#ff3b30"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(a.x,a.y,8,0,Math.PI*2); ctx.fill(); ctx.stroke(); lab("Knielot",a.x+12,a.y-10); }
+    /* ein Satz Punkte mit seinem Werkzeug (Winkel / Waagerechte / Senkrechte) */
+    const set=(pts,T,name)=>{ const P2=pts.map(p=>({x:R.ox+p.x*R.s,y:R.oy+p.y*R.s})); if(!P2.length) return;
+      for(let i=1;i<P2.length;i++){ line(P2[i-1],P2[i],"rgba(0,0,0,.55)",5); line(P2[i-1],P2[i],"#03a3da",2.5); }
+      const val=value(pts,T); let at=P2[1]||P2[0];
+      if(T!=="angle"&&P2.length===2){ const a=P2[0], Ln=Math.max(40,Math.hypot(P2[1].x-a.x,P2[1].y-a.y)*0.7); line(a,T==="hor"?{x:a.x+(P2[1].x>=a.x?Ln:-Ln),y:a.y}:{x:a.x,y:a.y+(P2[1].y>=a.y?Ln:-Ln)},"#ffd23f",1.5,[6,5]); at=a; }
+      if(T==="angle"&&P2.length===3){ const b=P2[1], a1=Math.atan2(P2[0].y-b.y,P2[0].x-b.x), a2=Math.atan2(P2[2].y-b.y,P2[2].x-b.x); let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; ctx.strokeStyle="#ffd23f"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,26,a1,a1+d,d<0); ctx.stroke(); }
+      P2.forEach((p,i)=>{ ctx.fillStyle="#fff"; ctx.strokeStyle="#03a3da"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,i===1&&T==="angle"?6:5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+      if(isFinite(val)){ let x=at.x+14, y=at.y-14; if(y-20<0) y=at.y+30; lab((name?name+" ":"")+fmt(val)+"°",x,y,true); } };
+    visMeas(k).forEach(({m})=>set(m.pts,m.tool,m.j));
+    set(P[k].pts,P[k].ptool,""); }
   const drawAll=()=>PANES.forEach(draw);
-  function upd(){ if(V.tool==="lot"){ $("vVal").textContent=lotOf(V.act)?"Lot gesetzt":"–"; return; } const v=P[V.act].ptool===V.tool?value(P[V.act].pts,V.tool):NaN; $("vVal").textContent=isFinite(v)?fmt(v)+"°":"–"; }
+  function upd(){ if(V.tool==="lot"){ $("vVal").textContent=lotOf(V.act)?"Lot gesetzt":"–"; return; } const d=P[V.act].pts.length, n=need(); $("vVal").textContent=d?`Punkt ${d+1} von ${n} setzen`:"–"; }
 
   /* Video einer Bildfläche setzen */
   async function setSrc(k,src){ const p=P[k], v=el(k).vid; if(p.src===src&&src!=="live"&&clip(k)){ return; } p.src=src; p.pts=[]; try{ v.pause(); }catch(e){}
@@ -7833,7 +7838,7 @@ const VID=(()=>{
     $("vDl").disabled=!CL.length;
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
-    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vSave").disabled=V.tool==="lot"; $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia);
+    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia);
     tick(); upd(); }
   /* Zeitleiste je Video */
   function tick(){ PANES.forEach(k=>{ const sl=$("vSeek_"+k), tx=$("vTime_"+k); if(!hasMedia(k)){ tx.textContent=isLive(k)?"live":"–"; sl.value=0; return; }
@@ -7918,8 +7923,9 @@ const VID=(()=>{
     const dpr=e.can.width/e.can.clientWidth||1; x.drawImage(e.can,R.ox*dpr,R.oy*dpr,R.vw*R.s*dpr,R.vh*R.s*dpr,0,0,W,H); return c.toDataURL("image/jpeg",0.85); }
   function shot(){ if(!PANES.every(hasMedia)){ $("vShotNote").textContent="Für ein Vergleichsbild links und rechts je eine Aufnahme anzeigen."; return; }
     const a=grab("L"), b=grab("R"); if(!a||!b){ $("vShotNote").textContent="Bild konnte nicht erstellt werden."; return; }
-    const val=k=>{ const x=value(P[k].pts,P[k].ptool); return isFinite(x)?fmt(x)+"°":""; }, cl=k=>clip(k), j=PANES.some(k=>P[k].pts.length)?$("vJoint").value:"Knielot";
-    const vl=val("L"), vr=val("R"), cap=`${PN[P.L.persp]}${P.R.persp!==P.L.persp?" / "+PN[P.R.persp]:""} · ${j}${vl||vr?` ${vl||"–"} → ${vr||"–"}`:""} (${cl("L").name} / ${cl("R").name})`;
+    const ML=visMeas("L").map(o=>o.m), MR=visMeas("R").map(o=>o.m), names=[...new Set([...ML,...MR].map(m=>m.j))], cl=k=>clip(k);
+    const vals=names.map(n=>{ const a=ML.find(m=>m.j===n), b=MR.find(m=>m.j===n); return `${n} ${a?fmt(a.val)+"°":"–"} → ${b?fmt(b.val)+"°":"–"}`; });
+    const lot=PANES.some(k=>lotOf(k))?"Knielot":"", cap=`${PN[P.L.persp]}${P.R.persp!==P.L.persp?" / "+PN[P.R.persp]:""} · ${[...vals,lot].filter(Boolean).join(" · ")||"Vergleich"} (${cl("L").name} / ${cl("R").name})`;
     try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({a,b,cap,src:"video"}); saveCP(); renderCP(); }catch(e){ $("vShotNote").textContent="Übernehmen nicht möglich: "+(e.message||e); return; }
     $("vShotNote").textContent=`Vergleichsbild ${CP.pages.length} übernommen – im Tab „PDF“ unter „Videoanalyse“ (Beschriftung dort änderbar).`; }
 
@@ -7937,11 +7943,13 @@ const VID=(()=>{
 
   /* Messungen */
   function renderMeas(){ const M=meas(); $("vMeas").innerHTML=M.length?`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><td>${esc(m.j)}</td><td>${esc(m.cn||"–")}</td><td>${esc(PN[m.v]||m.v)}</td><td>${fmt(m.t,2)} s</td><td class="n">${fmt(m.val)}°</td><td><button class="btn ghost small" data-del="${i}" aria-label="Messung löschen" type="button">✕</button></td></tr>`).join("")}</tbody>`:"";
-    $("vMeasNote").textContent=M.length?"Zeile antippen: zeigt die Aufnahme an der Stelle mit den Punkten.":"Noch keine Messungen gespeichert."; }
-  function saveMeas(){ const k=V.act, p=P[k], val=value(p.pts,V.tool); if(V.tool==="lot") return; if(!isFinite(val)){ $("vMeasNote").textContent=`Erst ${need()} Punkte im Video setzen.`; return; }
-    const v=el(k).vid, c=clip(k); meas().push({j:$("vJoint").value,v:p.persp,cid:c?c.id:"",cn:c?c.name:(p.src==="live"?"live":""),t:hasMedia(k)?v.currentTime:0,val:Math.round(val*10)/10,tool:V.tool,pts:p.pts.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10})),at:new Date().toISOString()}); save(); renderMeas(); }
+    $("vMeasNote").textContent=M.length?"Zeile antippen: springt zur Stelle im Video. ✕ löscht die Messung.":"Noch keine Messungen – im Video Punkte setzen, fertige Messungen erscheinen hier."; }
+  /* fertige Messung automatisch speichern – sie bleibt im Bild und erscheint in der Liste */
+  function commit(k){ const p=P[k], val=value(p.pts,p.ptool); if(!isFinite(val)) return; const v=el(k).vid, c=clip(k);
+    meas().push({j:$("vJoint").value,v:p.persp,cid:c?c.id:"",cn:c?c.name:(p.src==="live"?"live":""),t:hasMedia(k)?Math.round(v.currentTime*1000)/1000:0,val:Math.round(val*10)/10,tool:p.ptool,pts:p.pts.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10})),at:new Date().toISOString()});
+    p.pts=[]; save(); renderMeas(); $("vMeasNote").textContent=`${$("vJoint").value} ${fmt(val)}° gespeichert.`; }
   function setTool(t){ V.tool=t; document.querySelectorAll("#vTool button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t)); if(t!=="lot") PANES.forEach(k=>{ if(P[k].ptool!==t){ P[k].pts=[]; P[k].ptool=t; } });
-    $("vHow").textContent=t==="angle"?"Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen. Punkte lassen sich verschieben.":t==="hor"?"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).":t==="ver"?"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).":"Den Drehpunkt des Knies antippen – von dort geht das Lot senkrecht nach unten (z. B. Kurbel auf 3 Uhr: Lage zur Pedalachse). Punkt lässt sich verschieben; das Lot bleibt beim jeweiligen Video gespeichert.";
+    $("vHow").textContent=t==="angle"?"Im Video drei Punkte setzen, z. B. Hüfte – Knie – Knöchel. Der Winkel wird am mittleren Punkt gemessen und mit dem gewählten Namen gespeichert. Punkte lassen sich verschieben.":t==="hor"?"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).":t==="ver"?"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).":"Den Drehpunkt des Knies antippen – von dort geht das Lot senkrecht nach unten (z. B. Kurbel auf 3 Uhr: Lage zur Pedalachse). Verschieben: den roten Punkt ziehen. Das Lot bleibt beim jeweiligen Video gespeichert.";
     ui(); drawAll(); }
 
   function init(){
@@ -7956,14 +7964,21 @@ const VID=(()=>{
       e.take.onchange=()=>{ V.act=k; const t=takeOf(e.take.value); if(t&&!t[P[k].persp]) P[k].persp=t.side?"side":"back"; show(k,e.take.value).then(renderHeads); };
       e.per.querySelectorAll("button").forEach(b=>b.onclick=()=>{ V.act=k; show(k,undefined,b.dataset.p).then(renderHeads); });
       e.vid.addEventListener("seeked",()=>{ tick(); draw(k); }); e.vid.addEventListener("pause",()=>{ tick(); draw(k); }); e.vid.addEventListener("ended",tick);
-      e.can.addEventListener("pointerdown",ev=>{ if(V.act!==k){ V.act=k; ui(); } const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s};
-        if(V.tool==="lot"){ if(q.x<0||q.y<0||q.x>R.vw||q.y>R.vh) return; setLot(k,q,false); V.drag={k,lot:true}; }
-        else{ if(P[k].ptool!==V.tool){ P[k].pts=[]; P[k].ptool=V.tool; } const pts=P[k].pts, hit=pts.findIndex(p=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<16);
-          if(hit<0){ if(q.x<0||q.y<0||q.x>R.vw||q.y>R.vh) return; if(pts.length>=need()) pts.length=0; pts.push(q); V.drag={k,i:pts.length-1}; } else V.drag={k,i:hit}; }
-        try{ e.can.setPointerCapture(ev.pointerId); }catch(x){} draw(k); upd(); ev.preventDefault(); });
+      e.can.addEventListener("pointerdown",ev=>{ if(V.act!==k){ V.act=k; ui(); } const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s}, near=(p,d)=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<d, inside=q.x>=0&&q.y>=0&&q.x<=R.vw&&q.y<=R.vh;
+        const L=lotOf(k); let d=null;
+        if(L&&near(L,16)) d={k,lot:true};   // Knielot nur am roten Punkt verschieben
+        if(!d) for(const o of visMeas(k)){ const i=o.m.pts.findIndex(p=>near(p,14)); if(i>=0){ d={k,mi:o.i,pi:i}; break; } }
+        if(!d){ const i=P[k].pts.findIndex(p=>near(p,14)); if(i>=0) d={k,i}; }
+        if(!d){ if(!inside) return;
+          if(V.tool==="lot"){ if(L){ $("vMeasNote").textContent="Knielot verschieben: den roten Punkt ziehen. Neu setzen: erst „Lot entfernen“."; return; } setLot(k,q,false); d={k,lot:true}; }
+          else{ if(P[k].ptool!==V.tool){ P[k].pts=[]; P[k].ptool=V.tool; } P[k].pts.push(q); d={k,i:P[k].pts.length-1,add:true}; } }
+        V.drag=d; try{ e.can.setPointerCapture(ev.pointerId); }catch(x){} draw(k); upd(); ev.preventDefault(); });
       e.can.addEventListener("pointermove",ev=>{ const d=V.drag; if(!d||d.k!==k) return; const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), q={x:Math.max(0,Math.min(R.vw,(ev.clientX-r.left-R.ox)/R.s)),y:Math.max(0,Math.min(R.vh,(ev.clientY-r.top-R.oy)/R.s))};
-        if(d.lot) setLot(k,q,false); else P[k].pts[d.i]=q; draw(k); upd(); });
-      const end=()=>{ const d=V.drag; V.drag=null; if(d&&d.lot){ setLot(d.k,lotOf(d.k),true); ui(); } }; e.can.addEventListener("pointerup",end); e.can.addEventListener("pointercancel",end);
+        if(d.lot) setLot(k,q,false); else if(d.mi!=null){ const m=meas()[d.mi]; if(m){ m.pts[d.pi]={x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10}; m.val=Math.round(value(m.pts,m.tool)*10)/10; d.moved=true; } } else P[k].pts[d.i]=q; draw(k); upd(); });
+      const end=()=>{ const d=V.drag; V.drag=null; if(!d) return; if(d.lot){ setLot(d.k,lotOf(d.k),true); ui(); return; }
+        if(d.mi!=null){ if(d.moved){ save(); renderMeas(); } return; }
+        if(P[d.k].pts.length>=need(P[d.k].ptool)) commit(d.k); draw(d.k); upd(); };
+      e.can.addEventListener("pointerup",end); e.can.addEventListener("pointercancel",end);
       $("vSeek_"+k).oninput=ev=>{ V.seeking=k; V.act=k; seek(k,ev.target.value/1000); }; $("vSeek_"+k).onchange=()=>{ V.seeking=false; ui(); };
       new ResizeObserver(()=>draw(k)).observe(e.can); });
     document.querySelectorAll(".vTl [data-pstep]").forEach(b=>b.onclick=()=>{ V.act=b.dataset.k; step(+b.dataset.pstep,b.dataset.k); ui(); });
@@ -7986,7 +8001,7 @@ const VID=(()=>{
     PANES.forEach(k=>$("vMk_"+k).onclick=ev=>{ const b=ev.target.closest("[data-mk]"); if(b){ V.act=k; goMark(k,b.dataset.mk); } });
     $("vFps").onchange=e=>{ const f=+String(e.target.value).replace(",","."), c=clip(V.act); if(c){ c.fps=isFinite(f)&&f>0?f:0; dbPut(c); } tick(); };
     document.querySelectorAll("#vTool button").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
-    $("vSave").onclick=saveMeas; $("vShot").onclick=shot; $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
+    $("vShot").onclick=shot; $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
     $("vLotClr").onclick=()=>{ setLot(V.act,null,true); ui(); draw(V.act); };
     $("vClips").addEventListener("change",ev=>{ const i=ev.target.closest(".vClipN"); if(!i) return; const old=i.closest("tr").dataset.t, nw=i.value.trim(); if(!nw||nw===old){ i.value=old; return; }
       if(takeOf(nw)){ i.value=old; $("vClipNote").textContent=`„${nw}“ gibt es schon – bitte anderen Namen wählen.`; return; }
@@ -7997,11 +8012,11 @@ const VID=(()=>{
       if(b.hasAttribute("data-tdel")){ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Löschen?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="✕"; } },3000); return; }
         for(const c of CL.filter(x=>x.name===t.name)){ URL.revokeObjectURL(c.url); await dbDel(c.id); } CL=CL.filter(x=>x.name!==t.name);
         for(const k of PANES) if(P[k].take===t.name){ P[k].take=""; await setSrc(k,""); } renderClips(); ui(); } });
-    $("vMeas").onclick=async ev=>{ const del=ev.target.closest("[data-del]"); if(del){ meas().splice(+del.dataset.del,1); save(); renderMeas(); return; }
+    $("vMeas").onclick=async ev=>{ const del=ev.target.closest("[data-del]"); if(del){ meas().splice(+del.dataset.del,1); save(); renderMeas(); drawAll(); return; }
       const tr=ev.target.closest("tr[data-i]"); if(!tr) return; const m=meas()[+tr.dataset.i]; if(!m) return; const k=V.act, c=CL.find(x=>x.id===m.cid);
       if(c&&P[k].src!==c.id){ P[k].take=c.name; P[k].persp=c.persp; if(V.mode!=="cmp") await setMode("cmp"); await show(k); renderHeads(); }
-      setTool(m.tool); $("vJoint").value=m.j; P[k].pts=m.pts.map(p=>({...p})); P[k].ptool=m.tool; const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
-    $("vMeasClr").onclick=()=>{ if(!meas().length) return; S.vid.meas=[]; save(); renderMeas(); };
+      const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
+    $("vMeasClr").onclick=()=>{ if(!meas().length) return; S.vid.meas=[]; save(); renderMeas(); drawAll(); };
     $("vToCal").onclick=()=>{ const kn=meas().filter(m=>m.j==="Knie").map(m=>m.val); if(!kn.length){ $("vMeasNote").textContent="Keine Knie-Messung gespeichert."; return; } const ci=$("calKnee"); if(ci){ ci.value=String(Math.max(...kn)).replace(".",","); $("vMeasNote").textContent=`Kniestreckung ${fmt(Math.max(...kn))}° unter Sitzposition → Kalibrierung eingetragen.`; } };
     document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||ev.target.closest("input,select,textarea")) return; if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){ play(); ev.preventDefault(); } });
     addEventListener("pagehide",()=>PS.forEach(stopLive));
