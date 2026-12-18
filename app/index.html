@@ -910,6 +910,9 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <div class="row"><button class="btn ghost small" type="button" id="vCalNext">Nächste Linie</button><button class="btn ghost small" type="button" id="vCalUndo">Letzten Punkt zurück</button><button class="btn small" type="button" id="vCalGo" disabled>Berechnen</button></div>
         </div>
         <div class="frow"><label class="f" for="vLensK">Korrektur <small class="note" style="font-weight:400">(+ = Fischauge weniger)</small></label><span class="row" style="flex-wrap:nowrap"><input type="range" id="vLensK" min="-60" max="85" step="1" value="0" style="width:160px;accent-color:var(--frame)"><span class="note" id="vLensKV" style="margin:0;min-width:3em;text-align:right">0</span></span></div>
+        <h3>Drehen</h3>
+        <div class="row"><button class="btn ghost small" type="button" id="vRotL" title="90° nach links">⟲ 90°</button><button class="btn ghost small" type="button" id="vRotR" title="90° nach rechts">⟳ 90°</button><button class="btn ghost small" type="button" id="vLevelBtn" aria-pressed="false" title="Zwei Punkte auf eine Kante klicken, die senkrecht sein soll">Senkrecht ausrichten</button><button class="btn ghost small" type="button" id="vLevelHBtn" aria-pressed="false" title="Zwei Punkte auf eine Kante klicken, die waagerecht sein soll">Waagerecht ausrichten</button></div>
+        <div class="frow"><label class="f" for="vLensR">Feindrehung</label><span class="row" style="flex-wrap:nowrap"><input type="range" id="vLensR" min="-200" max="200" step="1" value="0" style="width:160px;accent-color:var(--frame)"><span class="note" id="vLensRV" style="margin:0;min-width:3em;text-align:right">0°</span></span></div>
         <h3>Ausschnitt</h3>
         <div class="row"><button class="btn ghost small" type="button" id="vCropBtn" aria-pressed="false">Ausschnitt im Bild aufziehen</button></div>
         <div class="frow"><label class="f" for="vLensZ">Zoom</label><span class="row" style="flex-wrap:nowrap"><input type="range" id="vLensZ" min="100" max="400" step="5" value="100" style="width:160px;accent-color:var(--frame)"><span class="note" id="vLensZV" style="margin:0;min-width:3em;text-align:right">1×</span></span></div>
@@ -7964,7 +7967,10 @@ const VID=(()=>{
   const takeNo=()=>{ let n=0; CL.forEach(c=>{ const m=/^Aufnahme (\d+)$/.exec(c.name); if(m) n=Math.max(n,+m[1]); }); return n+1; };
 
   /* Bildfläche des Videos im Rahmen (object-fit: contain) */
-  function fit(k){ const {vid,can}=el(k), vw=vid.videoWidth, vh=vid.videoHeight, cw=can.clientWidth, ch=can.clientHeight; if(!vw||!vh||!cw||!ch) return null; const s=Math.min(cw/vw,ch/vh); return {s,ox:(cw-vw*s)/2,oy:(ch-vh*s)/2,vw,vh}; }
+  /* angezeigte Bildgröße: bei 90°/270° gedreht sind Breite und Höhe getauscht */
+  const outWH=(v,L)=>{ const W=v.videoWidth, H=v.videoHeight; return L&&((L.qt||0)%2)?[H,W]:[W,H]; };
+  const dims=k=>{ const v=el(k).vid, G=GLS[k]; return outWH(v,G&&G.on?G.L:null); };
+  function fit(k){ const {vid,can}=el(k), [vw,vh]=dims(k), cw=can.clientWidth, ch=can.clientHeight; if(!vw||!vh||!cw||!ch) return null; const s=Math.min(cw/vw,ch/vh); return {s,ox:(cw-vw*s)/2,oy:(ch-vh*s)/2,vw,vh}; }
   function value(pts,tool){ if(tool==="angle"){ if(pts.length<3) return NaN; const [a,b,c]=pts, u={x:a.x-b.x,y:a.y-b.y}, w={x:c.x-b.x,y:c.y-b.y}, n=Math.hypot(u.x,u.y)*Math.hypot(w.x,w.y); return n?Math.acos(Math.max(-1,Math.min(1,(u.x*w.x+u.y*w.y)/n)))*180/Math.PI:NaN; }
     if(tool==="lot"||pts.length<2) return NaN; const [a,b]=pts, h=Math.atan2(Math.abs(b.y-a.y),Math.abs(b.x-a.x))*180/Math.PI; return tool==="hor"?h:90-h; }
   const lotOf=k=>{ const c=clip(k); return c?c.lot:P[k].src==="live"?P[k].lot:null; };
@@ -8125,7 +8131,7 @@ const VID=(()=>{
   const muxLoad=()=>MUX||(MUX=new Promise((res,rej)=>{ if(window.Mp4Muxer) return res(window.Mp4Muxer); const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js"; sc.onload=()=>window.Mp4Muxer?res(window.Mp4Muxer):rej(new Error("MP4-Modul fehlt")); sc.onerror=()=>{ MUX=null; rej(new Error("MP4-Modul nicht ladbar")); }; document.head.appendChild(sc); }));
   async function exportExact(k,a,b,rate,ov){ const c=clip(k); if(!c||!window.VideoEncoder||!window.VideoFrame) return false; let M; try{ M=await muxLoad(); }catch(e){ return false; }
     const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=c.url; await new Promise(r=>{ v.onloadedmetadata=r; v.onerror=r; setTimeout(r,5000); }); await fixDur(v);
-    let W=v.videoWidth, H=v.videoHeight; if(!W||!H) throw new Error("Video lässt sich nicht lesen"); W-=W%2; H-=H%2;
+    let [W,H]=outWH(v,lensOn(c.lens)?c.lens:null); if(!W||!H) throw new Error("Video lässt sich nicht lesen"); W-=W%2; H-=H%2;
     const fps=fpsOf(k)||30, codecs=["avc1.640033","avc1.4d0033","avc1.42003e","avc1.4d0028","avc1.42001f"], br=Math.round(Math.min(40e6,Math.max(4e6,W*H*Math.min(fps,60)*0.12)));
     let cfg=null; for(const co of codecs){ const t={codec:co,width:W,height:H,bitrate:br,framerate:Math.min(fps,240),avc:{format:"avc"}}; try{ if((await VideoEncoder.isConfigSupported(t)).supported){ cfg=t; break; } }catch(e){} }
     if(!cfg) return false;
@@ -8154,7 +8160,7 @@ const VID=(()=>{
     V.lastExp={n,dur:(b-a)/rate}; return true; }
   async function exportPart(k,a,b,rate,ov){ if(await exportExact(k,a,b,rate,ov)) return; const c=clip(k); if(!c) return;   /* Rückfall: Echtzeit-Aufnahme (ältere Browser) */
     const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=c.url; await new Promise(r=>{ v.onloadedmetadata=r; v.onerror=r; setTimeout(r,5000); }); await fixDur(v);
-    const W=v.videoWidth, H=v.videoHeight; if(!W||!H) throw new Error("Video lässt sich nicht lesen");
+    const [W,H]=outWH(v,lensOn(c.lens)?c.lens:null); if(!W||!H) throw new Error("Video lässt sich nicht lesen");
     const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), Dw=Math.min(W,960), sc=W/Dw, R={s:Dw/W,ox:0,oy:0,vw:W,vh:H};
     const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
     const st=cv.captureStream(), parts=[], rec=new MediaRecorder(st,{mimeType:mt||undefined,videoBitsPerSecond:Math.round(W*H*30*0.15)}); rec.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); };
@@ -8204,7 +8210,7 @@ const VID=(()=>{
   function seek(k,p){ if(!hasMedia(k)) return; const v=el(k).vid; if(!isFinite(v.duration)) return; v.pause(); v.currentTime=v.duration*p; setTimeout(()=>{ tick(); draw(k); },60); }   // nur dieses Video – zum Ausrichten
 
   /* Screenshot beider Videos (Bild + Messlinien) → Vergleichsbild für den Report (links vorher, rechts nachher) */
-  function grab(k){ const e=el(k), v=e.vid, R=fit(k); if(!R||!v.videoWidth) return null; const sc=Math.min(1,900/v.videoWidth), W=Math.round(v.videoWidth*sc), H=Math.round(v.videoHeight*sc);
+  function grab(k){ const e=el(k), v=e.vid, R=fit(k); if(!R||!v.videoWidth) return null; const [dw,dh]=dims(k), sc=Math.min(1,900/dw), W=Math.round(dw*sc), H=Math.round(dh*sc);
     const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"); x.drawImage(srcEl(k),0,0,W,H);
     const dpr=e.can.width/e.can.clientWidth||1; x.drawImage(e.can,R.ox*dpr,R.oy*dpr,R.vw*R.s*dpr,R.vh*R.s*dpr,0,0,W,H); return c.toDataURL("image/jpeg",0.85); }
   function shot(){ if(!PANES.every(hasMedia)){ $("vShotNote").textContent="Für ein Vergleichsbild links und rechts je eine Aufnahme anzeigen."; return; }
@@ -8280,8 +8286,8 @@ const VID=(()=>{
      Nicht-destruktiv: das Video bleibt unverändert (volle Bildrate), die Korrektur wird beim Anzeigen per WebGL angewendet.
      Linse je Kamera (Seite/Rücken) in diesem Browser; jede Aufnahme merkt sich die Linse ihrer Kamera und kann einzeln angepasst werden.
      Modell: Ausgabepunkt q (zentriert, ±0,5) → Quelle q·(1+k1·r²+k2·r⁴)/(1+k1+k2), r=1 in der Bildecke – Ecken bleiben Ecken, keine schwarzen Ränder. */
-  const LENS0={k1:0,k2:0,z:1,cx:.5,cy:.5};
-  const lensOn=L=>!!L&&(Math.abs(L.k1||0)>1e-4||Math.abs(L.k2||0)>1e-4||(L.z||1)>1.001||Math.abs((L.cx??.5)-.5)>1e-4||Math.abs((L.cy??.5)-.5)>1e-4);
+  const LENS0={k1:0,k2:0,z:1,cx:.5,cy:.5,rot:0,qt:0};
+  const lensOn=L=>!!L&&(Math.abs(L.rot||0)>1e-3||(L.qt||0)%4!==0||Math.abs(L.k1||0)>1e-4||Math.abs(L.k2||0)>1e-4||(L.z||1)>1.001||Math.abs((L.cx??.5)-.5)>1e-4||Math.abs((L.cy??.5)-.5)>1e-4);
   const LKEY="wifit-lens";
   const camLensAll=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY)||"{}")||{}; }catch(e){ return {}; } };
   /* Gespeicherte Kameras: je Gerätename Kalibrierung/Ausschnitt und Format – zentral (für alle Rechner) und lokal als Rückfall */
@@ -8299,7 +8305,7 @@ const VID=(()=>{
   /* Kamera gewählt: gespeichertes Format übernehmen */
   function camPick(p){ const d=camDevs()[camName(p)]; if(d&&d.fmt&&FMTS.some(f=>f[0]===d.fmt)) $("vFmt_"+p).value=d.fmt; const n=camName(p); $("vStat_"+p).textContent=n&&d?"Gespeicherte Einstellungen übernommen.":""; }
   const lensOf=k=>{ if(isLive(k)){ const p=P[k].persp, l=camLensAll()[p], d=camDevs()[camName(p)]; return {...LENS0,...(d&&d.lens?d.lens:(l||{}))}; } const c=clip(k); return c?{...LENS0,...(c.lens||{})}:null; };
-  function lensSet(k,L){ L={...LENS0,...L}; L.z=Math.max(1,Math.min(6,L.z)); L.k1=Math.max(-.85,Math.min(.6,L.k1||0)); L.k2=Math.max(-.5,Math.min(.8,L.k2||0)); if(1+L.k1+L.k2<.12) L.k2=.12-1-L.k1; const h=.5/L.z; L.cx=Math.max(h,Math.min(1-h,L.cx)); L.cy=Math.max(h,Math.min(1-h,L.cy));
+  function lensSet(k,L){ L={...LENS0,...L}; L.z=Math.max(1,Math.min(6,L.z)); L.k1=Math.max(-.85,Math.min(.6,L.k1||0)); L.rot=Math.max(-20,Math.min(20,Math.round((L.rot||0)*10)/10)); L.qt=(((L.qt||0)%4)+4)%4; L.k2=Math.max(-.5,Math.min(.8,L.k2||0)); if(1+L.k1+L.k2<.12) L.k2=.12-1-L.k1; const h=.5/L.z; L.cx=Math.max(h,Math.min(1-h,L.cx)); L.cy=Math.max(h,Math.min(1-h,L.cy));
     if(isLive(k)){ const A=camLensAll(); A[P[k].persp]=L; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){} camSave(camName(P[k].persp),{lens:L},true); PANES.forEach(x=>{ if(isLive(x)&&P[x].persp===P[k].persp) lensRefresh(x); }); }
     else { const c=clip(k); if(!c) return; c.lens=lensOn(L)?L:null; dbPut(c); PANES.forEach(x=>{ if(clip(x)===c) lensRefresh(x); }); }
     lensUi(); }
@@ -8307,12 +8313,14 @@ const VID=(()=>{
   function glMake(w,h,cv){ cv=cv||document.createElement("canvas"); cv.width=w; cv.height=h; const g=cv.getContext("webgl",{preserveDrawingBuffer:true,premultipliedAlpha:false})||cv.getContext("experimental-webgl",{preserveDrawingBuffer:true}); if(!g) return null;
     const sh=(t,src)=>{ const o=g.createShader(t); g.shaderSource(o,src); g.compileShader(o); return o; }, pr=g.createProgram();
     g.attachShader(pr,sh(g.VERTEX_SHADER,"attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
-    g.attachShader(pr,sh(g.FRAGMENT_SHADER,"precision highp float;varying vec2 u;uniform sampler2D t;uniform float k1,k2,z;uniform vec2 c,s;void main(){vec2 q=c+(u-.5)/z-.5;vec2 p=q*s;float r2=dot(p,p);float f=(1.+k1*r2+k2*r2*r2)/(1.+k1+k2);vec2 w=.5+q*f;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.){gl_FragColor=vec4(.92,.95,.96,1.);}else{gl_FragColor=texture2D(t,w);}}"));
+    g.attachShader(pr,sh(g.FRAGMENT_SHADER,"precision highp float;varying vec2 u;uniform sampler2D t;uniform float k1,k2,z,qt,ang,fil;uniform vec2 c,s,wh;void main(){vec2 o=u;if(qt>.5&&qt<1.5)o=vec2(u.y,1.-u.x);else if(qt>1.5&&qt<2.5)o=vec2(1.-u.x,1.-u.y);else if(qt>2.5)o=vec2(1.-u.y,u.x);vec2 q=c+(o-.5)/z-.5;vec2 px=q*wh;float cs=cos(ang),sn=sin(ang);px=vec2(cs*px.x-sn*px.y,sn*px.x+cs*px.y)/fil;q=px/wh;vec2 p=q*s;float r2=dot(p,p);float f=(1.+k1*r2+k2*r2*r2)/(1.+k1+k2);vec2 w=.5+q*f;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.){gl_FragColor=vec4(.92,.95,.96,1.);}else{gl_FragColor=texture2D(t,w);}}"));
     g.linkProgram(pr); g.useProgram(pr); const b=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,b); g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
     const a=g.getAttribLocation(pr,"a"); g.enableVertexAttribArray(a); g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
     const tx=g.createTexture(); g.bindTexture(g.TEXTURE_2D,tx); [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(x=>g.texParameteri(g.TEXTURE_2D,x,g.CLAMP_TO_EDGE)); [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER].forEach(x=>g.texParameteri(g.TEXTURE_2D,x,g.LINEAR));
-    const U=n=>g.getUniformLocation(pr,n), uk1=U("k1"), uk2=U("k2"), uz=U("z"), uc=U("c"), us=U("s");
-    return {cv,draw(v,L){ const W=v.videoWidth, H=v.videoHeight; if(!W||!H) return; if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; } g.viewport(0,0,W,H);
+    const U=n=>g.getUniformLocation(pr,n), uk1=U("k1"), uk2=U("k2"), uz=U("z"), uc=U("c"), us=U("s"), uq=U("qt"), ua=U("ang"), uf=U("fil"), uwh=U("wh");
+    return {cv,draw(v,L){ const W=v.videoWidth, H=v.videoHeight; if(!W||!H) return; const [OW,OH]=outWH(v,L); if(cv.width!==OW||cv.height!==OH){ cv.width=OW; cv.height=OH; } g.viewport(0,0,OW,OH);
+      const a=(L.rot||0)*Math.PI/180, ca=Math.abs(Math.cos(a)), sa=Math.abs(Math.sin(a)), fil=Math.max((W*ca+H*sa)/W,(W*sa+H*ca)/H);   /* leicht hineinzoomen, damit beim Drehen keine Ecken leer bleiben */
+      g.uniform1f(uq,L.qt||0); g.uniform1f(ua,a); g.uniform1f(uf,fil); g.uniform2f(uwh,W,H);
       try{ g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,v); }catch(e){ return; } const R=.5*Math.hypot(W,H);
       g.uniform1f(uk1,L.k1||0); g.uniform1f(uk2,L.k2||0); g.uniform1f(uz,L.z||1); g.uniform2f(uc,L.cx??.5,L.cy??.5); g.uniform2f(us,W/R,H/R); g.drawArrays(g.TRIANGLE_STRIP,0,4); }}; }
   const srcEl=k=>{ const e=el(k); return GLS[k]&&GLS[k].on?e.gl:e.vid; };
@@ -8337,20 +8345,27 @@ const VID=(()=>{
       (V.calLines||[]).forEach((ln,i)=>{ ctx.strokeStyle=ctx.fillStyle=cols[i%cols.length]; ctx.lineWidth=2; ctx.beginPath(); ln.forEach((p,j)=>{ const [x,y]=P2(p); j?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ln.forEach(p=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.arc(x,y,4.5,0,7); ctx.fill(); }); }); }
     if(V.lensMode==="crop"){ const L=lensOf(k)||LENS0; ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1; for(let i=1;i<3;i++){ ctx.beginPath(); ctx.moveTo(R.ox+R.vw*R.s*i/3,R.oy); ctx.lineTo(R.ox+R.vw*R.s*i/3,R.oy+R.vh*R.s); ctx.moveTo(R.ox,R.oy+R.vh*R.s*i/3); ctx.lineTo(R.ox+R.vw*R.s,R.oy+R.vh*R.s*i/3); ctx.stroke(); }
       const d=V.cropDrag; if(d){ ctx.fillStyle="rgba(3,163,218,.18)"; ctx.strokeStyle="#03A3DA"; ctx.lineWidth=2; const [x0,y0]=P2(d.a), [x1,y1]=P2(d.b); ctx.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0)); ctx.strokeRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0)); } }
-    if(V.lensGrid){ ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; for(let i=1;i<8;i++){ ctx.beginPath(); ctx.moveTo(R.ox+R.vw*R.s*i/8,R.oy); ctx.lineTo(R.ox+R.vw*R.s*i/8,R.oy+R.vh*R.s); ctx.moveTo(R.ox,R.oy+R.vh*R.s*i/8); ctx.lineTo(R.ox+R.vw*R.s,R.oy+R.vh*R.s*i/8); ctx.stroke(); } } }
+    if(V.lensMode==="level"){ ctx.fillStyle=ctx.strokeStyle="#ff9f0a"; ctx.lineWidth=2; (V.lvl||[]).forEach(p=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); ctx.beginPath(); if(V.lvlDir==="h"){ ctx.moveTo(R.ox,y); ctx.lineTo(R.ox+R.vw*R.s,y); } else { ctx.moveTo(x,R.oy); ctx.lineTo(x,R.oy+R.vh*R.s); } ctx.stroke(); }); }
+    if(V.lensGrid||V.lensMode==="level"){ ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; for(let i=1;i<8;i++){ ctx.beginPath(); ctx.moveTo(R.ox+R.vw*R.s*i/8,R.oy); ctx.lineTo(R.ox+R.vw*R.s*i/8,R.oy+R.vh*R.s); ctx.moveTo(R.ox,R.oy+R.vh*R.s*i/8); ctx.lineTo(R.ox+R.vw*R.s,R.oy+R.vh*R.s*i/8); ctx.stroke(); } } }
   function lensUi(){ const k=V.act, L=lensOf(k), ok=!!L&&(hasMedia(k)||isLive(k)), box=$("vLensSec"); if(!box) return;
     $("vLensFor").textContent=ok?(isLive(k)?`Kamera ${PN[P[k].persp]} (live) – gilt für alle neuen Aufnahmen dieser Kamera.`:`Aufnahme „${(clip(k)||{}).name}“ · ${PN[P[k].persp]}`):"Erst ein Video oder eine Kamera auswählen.";
     box.querySelectorAll("input,button").forEach(x=>{ if(x.id!=="vLensGrid") x.disabled=!ok; });
     if(!ok) return; const f=(id,v,t)=>{ const i=$(id); if(document.activeElement!==i) i.value=v; $(id+"V").textContent=t; };
     f("vLensK",Math.round(-(L.k1||0)*100),`${Math.round(-(L.k1||0)*100)}`); f("vLensZ",Math.round((L.z||1)*100),`${fmt(L.z||1,2)}×`);
+    f("vLensR",Math.round((L.rot||0)*10),`${fmt(L.rot||0,1)}°${(L.qt||0)?` · ${L.qt*90}° gedreht`:""}`);
     f("vLensX",Math.round((L.cx??.5)*100),`${Math.round((L.cx??.5)*100)} %`); f("vLensY",Math.round((L.cy??.5)*100),`${Math.round((L.cy??.5)*100)} %`);
-    $("vCropBtn").setAttribute("aria-pressed",V.lensMode==="crop"); $("vCalBtn").setAttribute("aria-pressed",V.lensMode==="cal");
+    $("vCropBtn").setAttribute("aria-pressed",V.lensMode==="crop"); $("vLevelBtn").setAttribute("aria-pressed",V.lensMode==="level"&&V.lvlDir!=="h"); $("vLevelHBtn").setAttribute("aria-pressed",V.lensMode==="level"&&V.lvlDir==="h");
+    if(V.lensMode==="level") $("vLensNote").textContent=`Zwei Punkte auf eine Kante klicken, die ${V.lvlDir==="h"?"waagerecht":"senkrecht"} sein soll${V.lvlDir==="h"?" (z. B. Boden, Tischkante, Oberrohr-Referenz)":" (z. B. Türrahmen, Lot, Ständer)"}.`; $("vCalBtn").setAttribute("aria-pressed",V.lensMode==="cal");
     $("vCalBox").hidden=V.lensMode!=="cal"; const n=(V.calLines||[]).filter(l=>l.length>=3).length; $("vCalGo").disabled=!n;
     if(V.lensMode==="cal") $("vCalNote").textContent=`${(V.calLines||[]).length} Linie(n), ${n} mit mindestens 3 Punkten. ${n?"„Berechnen“ oder weitere Linie.":"Punkte entlang einer geraden Kante klicken (mind. 3, besser 5–8, über die ganze Länge)."}`; }
-  function lensMode(m){ V.lensMode=V.lensMode===m?null:m; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
+  function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
   function lensInit(){
     const upd=(key,div)=>ev=>{ const k=V.act, L=lensOf(k); if(!L) return; lensSet(k,{...L,[key]:+ev.target.value/div}); };
-    $("vLensK").oninput=upd("k1",-100); $("vLensZ").oninput=upd("z",100); $("vLensX").oninput=upd("cx",100); $("vLensY").oninput=upd("cy",100);
+    $("vLensK").oninput=upd("k1",-100); $("vLensZ").oninput=upd("z",100); $("vLensX").oninput=upd("cx",100); $("vLensR").oninput=upd("rot",10);
+    $("vRotL").onclick=()=>{ const L=lensOf(V.act); if(L) lensSet(V.act,{...L,qt:(L.qt||0)+3}); drawAll(); };
+    $("vRotR").onclick=()=>{ const L=lensOf(V.act); if(L) lensSet(V.act,{...L,qt:(L.qt||0)+1}); drawAll(); };
+    $("vLevelBtn").onclick=()=>{ if(V.lensMode==="level"&&V.lvlDir!=="v"){ V.lvlDir="v"; V.lvl=null; lensUi(); return; } V.lvlDir="v"; lensMode("level"); };
+    $("vLevelHBtn").onclick=()=>{ if(V.lensMode==="level"&&V.lvlDir!=="h"){ V.lvlDir="h"; V.lvl=null; lensUi(); return; } V.lvlDir="h"; lensMode("level"); }; $("vLensY").oninput=upd("cy",100);
     $("vLensReset").onclick=()=>{ lensSet(V.act,{...LENS0}); V.lensMode=null; lensUi(); drawAll(); };
     $("vCropBtn").onclick=()=>lensMode("crop"); $("vCalBtn").onclick=()=>lensMode("cal");
     $("vCalNext").onclick=()=>{ if(!V.calLines) V.calLines=[[]]; if(V.calLines[V.calLines.length-1].length) V.calLines.push([]); lensUi(); };
@@ -8364,6 +8379,9 @@ const VID=(()=>{
       e.can.addEventListener("pointerdown",ev=>{ if(!V.lensMode) return; ev.stopImmediatePropagation(); ev.preventDefault(); if(V.act!==k){ V.act=k; if(V.lensMode==="cal") V.calLines=[[]]; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
         const q=pos(ev); if(!q) return;
         if(V.lensMode==="cal"){ const C=V.calLines||(V.calLines=[[]]); C[C.length-1].push(q); lensUi(); draw(k); }
+        else if(V.lensMode==="level"){ V.lvl=(V.lvl||[]).concat([q]); if(V.lvl.length>=2){ const [p1,p2]=V.lvl, L=lensOf(k), dx=p2.x-p1.x, dy=p2.y-p1.y; let d=Math.atan2(dx,dy)*180/Math.PI; if(d>90) d-=180; if(d<-90) d+=180;
+            const hz=V.lvlDir==="h"; if(hz){ d=Math.atan2(-dy,dx)*180/Math.PI; if(d>90) d-=180; if(d<-90) d+=180; }
+            V.lvl=null; V.lensMode=null; lensSet(k,{...L,rot:(L.rot||0)-d*((L.qt||0)%2?1:1)}); $("vLensNote").textContent=`Ausgerichtet: ${fmt(-d,1)}° gedreht (${hz?"waagerecht":"senkrecht"}). Feinkorrektur mit dem Regler „Drehen“.`; PANES.forEach(lensRefresh); lensUi(); drawAll(); } else draw(k); }
         else if(V.lensMode==="crop"){ V.cropDrag={k,a:q,b:q}; try{ e.can.setPointerCapture(ev.pointerId); }catch(x){} draw(k); } },true);
       e.can.addEventListener("pointermove",ev=>{ const d=V.cropDrag; if(!V.lensMode||!d||d.k!==k) return; ev.stopImmediatePropagation(); d.b=pos(ev)||d.b; draw(k); },true);
       const up=ev=>{ const d=V.cropDrag; if(!V.lensMode||!d||d.k!==k) return; ev.stopImmediatePropagation(); V.cropDrag=null; const R=fit(k), L=lensOf(k); if(!R||!L) return;
