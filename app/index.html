@@ -977,6 +977,12 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="evNote"></p>
         <div id="evList"></div>
       </details>
+      <details class="acc"><summary>Fußdruckmessung (zebris)</summary>
+        <p class="note info" style="margin-top:0">PDF der Standanalyse aus zebris hinzufügen – übernommen werden Druckbild mit COP-Diagramm, Kraftkurven und durchschnittliche Kräfte (ohne Kopf- und Fußzeile). Mehrere PDFs (z. B. vorher/nachher) werden angehängt.</p>
+        <div class="row"><button class="btn ghost small" id="fpBtn">zebris-PDF hinzufügen</button><button class="btn ghost small" type="button" id="fpClear" hidden>Alle entfernen</button></div><input type="file" id="fpIn" accept=".pdf,application/pdf" multiple hidden>
+        <p class="note" id="fpNote"></p>
+        <div id="fpList"></div>
+      </details>
       <section>
         <div class="adv" id="pdfTierBox" style="margin-bottom:12px"><label class="f" style="margin-top:0">Paket</label><div class="chips" id="pdfTiers"></div><p class="note" id="pdfTierNote"></p></div>
         <button class="btn" id="pdfBtn">PDF erstellen</button>
@@ -4526,7 +4532,7 @@ $("crank6").onclick=()=>setCrank(180,true);
 /* ================= WiFitBasic: abgespeckte Ansicht ================= */
 const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw"];
 function markBasic(){
-  const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
+  const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
   adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest("section"),$("loadBtnT"));   // Laden aus Set-up / Excel und Bauteile anpassen
   document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>t.classList.add("basicOff"));   // in WiFitBasic standardmäßig aus; im Admin einschaltbar (tabsApply)
@@ -4618,7 +4624,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
     S.cmp={b:"",m:"",s:""}; S.cmpX=[]; delete S.cmpN; cmpRowsN=0; try{ fillCmp(); renderBikeResults(); }catch(e){}   /* beim Öffnen kein Rahmenvergleich */
     /* manuell eingegebene Bauteilmaße beim Start auf die Standardwerte (Lenker-Reach 60, Schalt-/Bremsgriff-Reach 50, Pedal 16 …) */
     try{ for(const [k,[,keys]] of Object.entries(MANUAL)) if(!S.compSel[k]) for(const key of keys){ const d=COMP.find(x=>x.key===key); if(d) S.comp[key]=d.def; } syncComp(); render(); }catch(e){}   /* PDF: Voreinstellung des Kontos (Standard: nichts ausgewählt) */
-    S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
+    S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); FP=null; saveFP(); renderFP(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
     const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.shellThick=cfgV("shellThick"); S.comp.padThick=cfgV("padThick"); S.comp.padBaseH=cfgV("padBase0"); S.comp.padSpW=cfgV("padSpW0"); S.comp.cupDeg=cfgV("cupDeg0"); S.comp.cupDrop=cfgV("cupDrop0"); S.comp.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); S.comp.extLen=cfgV("extLen0"); S.crankManual=false;
     { /* Startwerte der Bauteile der gewählten Radart (Admin → Seite der Radart) */ const c=S.comp, sel=S.compSel||{}; c.spacer=cfgV("spacer0"); c.cap=cfgV("cap0"); c.stemLen=cfgV("stemLen0"); c.pad=cfgV("hose0"); c.saddleH=cfgV("saddleH0"); /* Sattelhöhe beim Start (Admin) */ if(!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
       for(const k of ["spacer","cap","stemLen","pad","stemHeight","crank"]) if(S.edits) delete S.edits[k]; S.color=colorStd(btype()); try{ syncSw(); }catch(e){} { const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; }   /* Sattel mittig nach dem Sitzwinkel des Rads */ if(S.compBase) for(const k of ["spacer","cap","stemLen"]) S.compBase[k]=c[k]; } try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
@@ -5532,7 +5538,7 @@ function newPerson(){
   sugCache.key=""; syncPerson(); renderBefund(); $("suClear").click(); render(); save();   // Standardrad und passende Position
 }
 async function exportData(){
-  const blob=new Blob([JSON.stringify({app:"geometrie-werkbank",version:1,saved:new Date().toISOString(),state:S,cp:CP,ev:EV})],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"geometrie-werkbank",version:1,saved:new Date().toISOString(),state:S,cp:CP,ev:EV,fp:FP})],{type:"application/json"});
   const name=`Werkbank_${(bf().name||"Daten").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")}_${new Date().toISOString().slice(0,10)}.json`;
   let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(e){}
   try{ if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -5542,7 +5548,7 @@ async function exportData(){
 function importData(file){
   const r=new FileReader();
   r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||o.app!=="geometrie-werkbank"||!o.state) throw 0;
-      localStorage.setItem("bike-geo-v3",JSON.stringify(o.state)); if(o.cp) localStorage.setItem("bike-geo-cp",JSON.stringify(o.cp)); else localStorage.removeItem("bike-geo-cp"); if(o.ev) localStorage.setItem("bike-geo-ev",JSON.stringify(o.ev)); else localStorage.removeItem("bike-geo-ev"); try{ sessionStorage.setItem("wimove-import",(o.state.befund&&o.state.befund.name)||file.name||"1"); }catch(e){} window.WF_IMPORTING=true; try{ clearTimeout(saveT); }catch(e){} window.WF_SKIP_UNLOAD=true; location.reload(); }
+      localStorage.setItem("bike-geo-v3",JSON.stringify(o.state)); if(o.cp) localStorage.setItem("bike-geo-cp",JSON.stringify(o.cp)); else localStorage.removeItem("bike-geo-cp"); if(o.ev) localStorage.setItem("bike-geo-ev",JSON.stringify(o.ev)); else localStorage.removeItem("bike-geo-ev"); if(o.fp) localStorage.setItem("bike-geo-fp",JSON.stringify(o.fp)); else localStorage.removeItem("bike-geo-fp"); try{ sessionStorage.setItem("wimove-import",(o.state.befund&&o.state.befund.name)||file.name||"1"); }catch(e){} window.WF_IMPORTING=true; try{ clearTimeout(saveT); }catch(e){} window.WF_SKIP_UNLOAD=true; location.reload(); }
     catch(e){ $("dataNote").textContent="Die Datei ist keine Datensicherung der Werkbank."; } };
   r.readAsText(file);
 }
@@ -6483,6 +6489,58 @@ function renderEV(){
   box.querySelectorAll("[data-evdel]").forEach(b=>b.onclick=()=>{ EV.pages.splice(+b.dataset.evdel,1); if(!EV.pages.length) EV=null; saveEV(); renderEV(); });
 }
 
+/* ================= zebris-Fußdruckmessung (Standanalyse): Seiten mit pdf.js rendern und Bereiche zuschneiden ================= */
+let FP=null;
+try{ FP=JSON.parse(localStorage.getItem("bike-geo-fp")||"null"); }catch(e){}
+const saveFP=()=>{ try{ if(FP) localStorage.setItem("bike-geo-fp",JSON.stringify(FP)); else localStorage.removeItem("bike-geo-fp"); }catch(e){ const n=$("fpNote"); if(n) n.textContent="Bilder zu groß für den Browserspeicher – sie bleiben nur bis zum Neuladen erhalten."; } };
+let PDFJS=null;
+function pdfjsLoad(){ if(PDFJS) return PDFJS; const V="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  PDFJS=new Promise((res,rej)=>{ if(window.pdfjsLib) return res(window.pdfjsLib); const sc=document.createElement("script"); sc.src=V+"pdf.min.js"; sc.onload=()=>res(window.pdfjsLib); sc.onerror=()=>{ PDFJS=null; rej(new Error("PDF-Leser konnte nicht geladen werden (Internet?)")); }; document.head.appendChild(sc); })
+    .then(async L=>{ if(!L) throw new Error("PDF-Leser fehlt"); try{ const t=await (await fetch(V+"pdf.worker.min.js")).text(); L.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"})); }catch(e){ L.GlobalWorkerOptions.workerSrc=V+"pdf.worker.min.js"; } return L; });
+  return PDFJS; }
+/* Ausschnitt einer gerenderten Seite, weiße Ränder entfernt */
+function fpCrop(cv,y0,y1){ const W=cv.width, H=cv.height; y0=Math.max(0,Math.round(y0)); y1=Math.min(H,Math.round(y1)); if(y1-y0<20) return null;
+  const d=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,y0,W,y1-y0).data, ink=i=>d[i]<235||d[i+1]<235||d[i+2]<235;
+  let t=-1,b=-1,l=W,r=-1; for(let y=0;y<y1-y0;y++){ let any=false; for(let x=0;x<W;x+=2){ if(ink((y*W+x)*4)){ any=true; if(x<l) l=x; if(x>r) r=x; } } if(any){ if(t<0) t=y; b=y; } }
+  if(t<0) return null; const pad=Math.round(W*0.012); l=Math.max(0,l-pad); r=Math.min(W-1,r+pad); t=Math.max(0,t-pad); b=Math.min(y1-y0-1,b+pad);
+  const w=r-l+1, h=b-t+1, sc=Math.min(1,1100/w), c=document.createElement("canvas"); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(cv,l,y0+t,w,h,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85); }
+async function fpImport(file){
+  const note=$("fpNote"); note.textContent=`„${file.name}“ wird gelesen …`;
+  try{
+    const L=await pdfjsLoad(), pdf=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, pages=[];
+    for(let n=1;n<=Math.min(pdf.numPages,4);n++){ const pg=await pdf.getPage(n), vp=pg.getViewport({scale:2}), cv=document.createElement("canvas"); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      const cx=cv.getContext("2d",{willReadFrequently:true}); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:cx,viewport:vp}).promise;
+      const tc=await pg.getTextContent(), items=tc.items.map(it=>({s:String(it.str||"").trim(),y:vp.convertToViewportPoint(it.transform[4],it.transform[5])[1],h:Math.abs(it.transform[3]||10)*2})).filter(i=>i.s);
+      pages.push({cv,items,text:items.map(i=>i.s).join(" ")}); }
+    const all=pages.map(p=>p.text).join(" "); if(!/Standanalyse|Kraftkurven|COP/i.test(all)) throw new Error("Keine zebris-Standanalyse erkannt.");
+    const find=(p,re)=>p.items.find(i=>re.test(i.s)), top=(i,f)=>i?i.y-i.h*1.1:f;
+    const imgs=[];
+    for(const p of pages){ const H=p.cv.height, foot=find(p,/^Erstellt am|zebris Medical|^Seite/), bot=foot?Math.min(...p.items.filter(i=>/^Erstellt am|zebris Medical|^Seite/.test(i.s)).map(i=>i.y-i.h*1.2)):H*0.955;
+      const sp=find(p,/^Standparameter/), kk=find(p,/^Kraftkurven/), dk=find(p,/^Durchschn/), cop=find(p,/^COP-Parameter/);
+      if(sp){ const im=fpCrop(p.cv,top(sp,H*0.19),bot); if(im) imgs.push({img:im,t:"druck"}); }
+      if(kk){ const im=fpCrop(p.cv,top(kk,H*0.105),dk?top(dk):cop?top(cop):bot); if(im) imgs.push({img:im,t:"kurven"}); }
+      if(dk){ const im=fpCrop(p.cv,top(dk),cop?top(cop):bot); if(im) imgs.push({img:im,t:"kraefte"}); } }
+    if(!imgs.length) throw new Error("Keine Darstellungen gefunden.");
+    const dm=all.match(/Messung:?\s*(\d{1,2}\.\d{1,2}\.\d{4}(?:\s+\d{1,2}:\d{2})?)/), ty=(all.match(/^(Standanalyse|Ganganalyse|Laufanalyse)/)||[])[1]||"Standanalyse";
+    const n=FP&&FP.items?FP.items.length:0, cap=n===0?"Vorher":n===1?"Nachher":`${ty}${dm?" "+dm[1]:""}`;
+    FP={items:[...(FP&&FP.items||[]),{name:file.name,cap,date:dm?dm[1]:"",imgs}]}; saveFP(); renderFP();
+    note.textContent=`${imgs.length} Darstellungen aus „${file.name}“ übernommen.`;
+  }catch(e){ note.textContent="Das PDF konnte nicht gelesen werden: "+(e.message||e); }
+}
+function renderFP(){
+  const box=$("fpList"); if(!box) return;
+  $("fpClear").hidden=!(FP&&FP.items.length); $("fpClear").onclick=()=>{ FP=null; saveFP(); renderFP(); $("fpNote").textContent=""; };
+  if(!FP||!FP.items.length){ box.innerHTML=""; return; }
+  const TN={druck:"Druckbild / COP-Diagramm",kurven:"Kraftkurven",kraefte:"Durchschn. Kräfte"};
+  box.innerHTML=FP.items.map((m,i)=>`<div class="cprow" style="grid-template-columns:1fr 28px"><input class="bfi" data-fpcap="${i}" value="${esc(m.cap||"")}" placeholder="Beschriftung, z. B. Vorher"><button type="button" class="suback" data-fpdel="${i}" title="Messung entfernen" aria-label="Fußdruckmessung ${i+1} entfernen">✕</button>
+    <p class="src-line" style="grid-column:1/-1;margin:0">${esc(m.name)}${m.date?" · "+esc(m.date):""}</p>
+    <div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px">${m.imgs.map((g,j)=>`<figure style="margin:0;${g.t==="druck"?"grid-row:span 2":""}"><img src="${g.img}" alt="${esc(TN[g.t]||"")}" style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px;background:#fff"><figcaption class="note" style="margin:2px 0 0">${esc(TN[g.t]||"")} <button type="button" class="suback" data-fpimg="${i}:${j}" title="Darstellung entfernen" style="width:22px;height:20px;font-size:11px">✕</button></figcaption></figure>`).join("")}</div></div>`).join("");
+  box.querySelectorAll("[data-fpcap]").forEach(el=>el.oninput=()=>{ FP.items[+el.dataset.fpcap].cap=el.value; saveFP(); });
+  box.querySelectorAll("[data-fpdel]").forEach(b=>b.onclick=()=>{ FP.items.splice(+b.dataset.fpdel,1); if(!FP.items.length) FP=null; saveFP(); renderFP(); });
+  box.querySelectorAll("[data-fpimg]").forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.fpimg.split(":").map(Number); FP.items[i].imgs.splice(j,1); if(!FP.items[i].imgs.length) FP.items.splice(i,1); if(!FP.items.length) FP=null; saveFP(); renderFP(); });
+}
+
 /* ================= PDF ================= */
 const pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");
 /* Rad ohne Fahrer mit den Maßen der Sitzposition (ab Tretlagermitte) */
@@ -6528,7 +6586,7 @@ async function drawingPng(){
   const cx=cv.getContext("2d"); cx.fillStyle="#ffffff"; cx.fillRect(0,0,W,H); cx.drawImage(img,0,0,W,H);
   return {url:cv.toDataURL("image/jpeg",0.9),ratio:H/W};
 }
-const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["rw","Empfohlene Richtwerte"],["video","Videoanalyse (Contemplas)"],["ev","Satteldruckmessung (Everve)"]];
+const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["rw","Empfohlene Richtwerte"],["video","Videoanalyse (Contemplas)"],["ev","Satteldruckmessung (Everve)"],["fp","Fußdruckmessung (zebris)"]];
 /* Pakete für den Report (WiFitPro): Plus, Advanced, Professional – bestimmen Inhalt und Deckblatt */
 const PDF_TIERS=[["plus","Plus",["person","pain","anam","setup","bikedims","rw"]],
   ["advanced","Advanced",["person","pain","anam","setup","bikedims","rw","video"]],
@@ -7203,6 +7261,16 @@ async function makePdf(){
       doc.setTextColor(0); y+=hh+14;
     }
   }
+  if(pdfOn("fp")&&FP&&FP.items.length){ lastSec="fp";
+    doc.addPage(); y=M; H1("Fußdruckmessung");
+    for(const m of FP.items){
+      const dr=m.imgs.find(g=>g.t==="druck"), rest=m.imgs.filter(g=>g!==dr), sz=g=>{ const ip=doc.getImageProperties(g.img); return ip.height/ip.width; };
+      if(m!==FP.items[0]&&y>M+20){ doc.addPage(); y=M; }
+      doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.text(pdfTxt(m.cap||"Messung")+(m.date&&!String(m.cap||"").includes(m.date)?pdfTxt(" · "+m.date):""),M,y+3); y+=7;
+      if(dr){ const w=Math.min(PW,(BOT-y)/sz(dr)), h=w*sz(dr); doc.addImage(dr.img,"JPEG",M+(PW-w)/2,y,w,h); y+=h+6; }
+      for(const g of rest){ const w=PW, h=w*sz(g); if(y+h>BOT+3){ doc.addPage(); y=M; } doc.addImage(g.img,"JPEG",M,y,w,h); y+=h+6; }
+    }
+  }
   if(pdfOn("rw")){
     H1("Empfohlene Richtwerte",lastSec==="sug");   // mit dem Vorschlag auf einer Seite, wenn beides gewählt
     /* Richtwerte wie im Admin-Tab eingestellt: Radart und Fahrstil der Person */
@@ -7271,6 +7339,8 @@ $("calAdd").onclick=()=>{
 $("cpBtn").onclick=()=>$("cpIn").click();
 $("evBtn").onclick=()=>$("evIn").click();
 $("evIn").onchange=e=>{ const f=e.target.files[0]; if(f) evImport(f); e.target.value=""; };
+$("fpBtn").onclick=()=>$("fpIn").click();
+$("fpIn").onchange=async e=>{ const fs=[...e.target.files]; e.target.value=""; for(const f of fs) await fpImport(f); };
 $("cpIn").onchange=e=>{ const f=e.target.files[0]; if(f) cpImport(f); e.target.value=""; };
 $("newBikeBtn").onclick=()=>renderBikeForm();
 $("bmDetails").addEventListener("toggle",()=>{ if($("bmDetails").open) renderBikeManager(); });
@@ -7302,7 +7372,7 @@ $("fitClear").onclick=e=>{   // Zielwerte auf Standard, kein Vergleich, Position
   S.sugT={}; S.sugTT={}; S.sugCmp="none"; const sc=$("sugCmp"); if(sc) sc.value="none"; sugCache.key="";
   $("sugApply").click(); renderBikeResults(); render(); save(); clearDone(e.target); };
 $("pdfClear").onclick=e=>{ S.pdfTier=""; S.pdfSel={}; renderPdfTab(); save(); clearDone(e.target); };
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.tab==="setup") renderSetup(); if(b.dataset.tab==="befund") renderBefund(); if(b.dataset.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); } }));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.tab==="setup") renderSetup(); if(b.dataset.tab==="befund") renderBefund(); if(b.dataset.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); } }));
 
 /* ================= Vorgemerkte Person (einmalig je Browser übernommen) ================= */
 const PENDING_PERSON={id:"walther-2026-09-09",name:"Andreas Walther",date:"2026-09-09",sex:"männlich",style:"sportlich",
@@ -8287,7 +8357,7 @@ function wrapFieldRows(root){
 wrapFieldRows();
 try{ let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(()=>wrapFieldRows(),30); }).observe(document.querySelector("aside"),{childList:true,subtree:true}); }catch(e){}
 markBasic(); applyBasic(); enforceLock(); showTab("person"); renderPwBox(); applyStyleStd(); renderStyleStd(); syncPerson(); render(true);   // App startet immer im Tab „Person“
-factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); applyPendingCalib(); renderCalib(); if(S.tab==="setup") renderSetup(); if(S.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); }
+factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); applyPendingCalib(); renderCalib(); if(S.tab==="setup") renderSetup(); if(S.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); }
 </script>
 <style>
 .selSheet{position:fixed;inset:0;z-index:10000;background:rgba(24,34,43,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
