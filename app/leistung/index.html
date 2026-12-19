@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wimove</title>
+<script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
@@ -656,7 +657,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
 <div class="imgs" id="imgs"></div></section>
 
 
-<section id="s-optionen"><h2>Einstellungen</h2>
+<section id="s-optionen"><h2>Admin</h2>
  <p class="lead">Leere Felder, leere Testzeilen und Abschnitte ohne Eingaben erscheinen nicht im Report.</p>
  <details class="admAcc" id="dlg"><summary>Pakete bearbeiten</summary>
   <p id="pkInfo">Pakete werden geladen…</p>
@@ -2480,7 +2481,7 @@ $('#bfImgOv').addEventListener('click',e=>{if(e.target.id==='bfImgOv'||e.target.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bfImgOv').hidden)$('#bfImgOv').hidden=true});
 $('#imgs').innerHTML=IMGS.map(([k,l,m])=>`<div data-mod="${m}"><h3 style="margin-top:4px">${l}</h3>${k==='img_VO2max'?'<div class="vo2src" id="vo2Src"></div><label class="chk" id="vo2UpL" style="margin:0 0 10px"><input type="checkbox" data-k="vo2_upload"> Stattdessen eine hochgeladene Grafik verwenden</label>':''}<div class="drop" id="d_${k}"><span>Grafik hierher ziehen oder klicken</span><input type="file" accept="image/png,image/jpeg,application/pdf" data-img="${k}" aria-label="${l}"></div><div class="row" id="r_${k}" hidden></div></div>`).join('');
 const SECS=[['s-anamnese','Anamnese'],['s-beschwerden','Beschwerden'],['s-statik','Statikbefund'],['s-mobil','Mobilität'],['s-kraft','Kraft'],['s-laktat','Laktat (Dmax)'],['s-grafik','VO2max & Grafiken'],['s-optionen','Einstellungen']];
-$('#laRows').innerHTML=Array.from({length:12},(_,i)=>i+1).map(i=>`<tr><td>${i}</td>${['P','L','H','B'].map(c=>`<td><input data-k="la_${c}_${i}" inputmode="decimal" aria-label="Stufe ${i} ${({P:'Leistung',L:'Laktat',H:'Herzfrequenz',B:'Borg'})[c]}"></td>`).join('')}</tr>`).join('');
+$('#laRows').innerHTML=Array.from({length:window.LDA_N||12},(_,i)=>i+1).map(i=>`<tr><td>${i}</td>${['P','L','H','B'].map(c=>`<td><input data-k="la_${c}_${i}" inputmode="decimal" aria-label="Stufe ${i} ${({P:'Leistung',L:'Laktat',H:'Herzfrequenz',B:'Borg'})[c]}"></td>`).join('')}</tr>`).join('');
 /* Enter wie in Excel: nächste Zeile, gleiche Spalte (Umschalt+Enter: zurück; Pfeil hoch/runter ebenso) */
 $('#laRows').addEventListener('keydown',e=>{const k=e.target.dataset&&e.target.dataset.k,m=k&&/^la_([PLHB])_(\d+)$/.exec(k);if(!m)return;
  let d=0;if(e.key==='Enter')d=e.shiftKey?-1:1;else if(e.key==='ArrowDown')d=1;else if(e.key==='ArrowUp')d=-1;if(!d)return;e.preventDefault();
@@ -2497,7 +2498,7 @@ const SPORT=()=>{const e=document.getElementById('ld_sport');return e&&e.value==
 const U=()=>SPORT()==='lauf'?{run:1,u:'km/h',lab:'Geschwindigkeit (km/h)',sh:'Geschw. (km/h)',st:0.01,dg:1,rel:'Pace (min/km)',test:'Laktatstufentest Laufen'}:{run:0,u:'W',lab:'Leistung (Watt)',sh:'Leistung (W)',st:1,dg:0,rel:'rel. Leistung (W/kg)',test:'Laktatstufentest Rad'};
 const pace=v=>{if(!(v>0))return '–';const t=Math.round(3600/v);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
 const relT=(p,kg)=>U().run?pace(p.W)+' min/km':kg?de(p.rel,1)+' W/kg':'';
-function dmax(d){const r=[];for(let i=1;i<=12;i++){const P=num(d['la_P_'+i]),L=num(d['la_L_'+i]);if(P!=null&&L!=null)r.push({i,P,L,H:num(d['la_H_'+i]),B:d['la_B_'+i]||''})}
+function dmax(d){const r=[];for(let i=1;i<=(window.LDA_N||12);i++){const P=num(d['la_P_'+i]),L=num(d['la_L_'+i]);if(P!=null&&L!=null)r.push({i,P,L,H:num(d['la_H_'+i]),B:d['la_B_'+i]||''})}
  if(r.length<4||new Set(r.map(x=>x.P)).size<4)return{err:'Mindestens 4 Stufen mit unterschiedlicher Leistung und Laktat eintragen.',r};
  const f=cubic(r.map(x=>x.P),r.map(x=>x.L));if(!f)return{err:'Kurve lässt sich nicht berechnen – Werte prüfen.',r};
  const last=r.reduce((a,b)=>b.P>=a.P?b:a),Pmax=last.P,kg=num(d.la_kg);
@@ -3066,7 +3067,7 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  const dg=document.getElementById('dg'),main=dg.querySelector('main'),secs=[...main.querySelectorAll(':scope>section')];
  const GR={befund:['s-person','s-anamnese','s-beschwerden','s-statik','s-mobil','s-kraft'],laktat:['s-laktat'],grafik:['s-grafik'],pdf:['s-pdf'],optionen:['s-optionen']};
  secs.forEach(s=>{for(const[g,ids]of Object.entries(GR))if(ids.includes(s.id))s.classList.add('tb-'+g)});
- const TB=[['befund','Befund','D'],['laktat','Laktattest','D'],['A','Spiro-Analyse','A'],['grafik','Grafiken','D'],['R','Report','R'],['optionen','Einstellungen','D']];
+ const TB=[['befund','Befund','D'],['laktat','Laktattest','D'],['A','Spiro-Analyse','A'],['grafik','Grafiken','D'],['R','Report','R'],['optionen','Admin','D']];
  const bar=document.querySelector('.top .tabs');['tabD','tabA','tabR'].forEach(id=>document.getElementById(id).classList.add('oldtab'));
  bar.insertAdjacentHTML('beforeend',TB.map(([k,l])=>`<button type="button" role="tab" class="ntab" data-nt="${k}" aria-selected="false">${l}</button>`).join(''));
  let dgTab='befund';
@@ -3324,6 +3325,83 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 /* Titel im Browser-Reiter: Startseite „wimove“, in der App „wimove Leistungsdiagnostik“ */
 (function(){ const st=document.getElementById("start"); const upd=()=>{ const t=st&&!st.hidden?"wimove":"wimove Leistungsdiagnostik"; if(document.title!==t) document.title=t; };
   if(st) new MutationObserver(upd).observe(st,{attributes:true,attributeFilter:["hidden"]}); upd(); setTimeout(upd,500); })();
+</script>
+
+<style id="ldAdmCss">
+#s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 6px}
+#s-optionen details.admAcc>summary{font-size:16px;font-weight:700;padding:8px 0;cursor:pointer}
+.ldaRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}
+.ldaRow>span{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.ldaRow[hidden]{display:none!important}
+.ldaTip{padding:6px 0 10px;border-bottom:1px dashed var(--line)}
+.ldaTip>b{display:block;font-size:14px;margin-bottom:4px}
+.ldaTip>div{display:flex;gap:6px;align-items:flex-start}.ldaTip textarea{flex:1;min-height:64px}
+.ldaX{flex:none;width:30px;height:30px;min-height:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:6px!important;background:var(--field,#fff)!important;color:var(--ink)!important;cursor:pointer}
+.ldaNote{font-size:13px;color:var(--mut);margin:6px 0 0}
+.ldaG>summary{font-size:15px!important;font-weight:600!important;padding:6px 0!important}
+</style>
+<script>
+/* ===== Admin der Leistungsdiagnostik: Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte (zentral gespeichert) ===== */
+(function(){
+ const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const LS='wm-ldadmin', PATH='settings/ldadmin';
+ let A=window.LDA||{};
+ const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(A))}catch(e){}};
+ const db=()=>window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
+ let note=()=>{};
+ const saveC=async()=>{A.at=Date.now();keep();note('Speichere …');try{const d=await db();if(!d)throw new Error('kein zentraler Speicher in dieser Ansicht');await d.doc(PATH).set(JSON.parse(JSON.stringify(A)));note('Gespeichert. Gilt für alle, die die App öffnen.')}catch(e){note('Nur in diesem Browser gespeichert ('+((e&&(e.code||e.message))||'unbekannt')+').')}};
+ /* --- Admin nur für Admins --- */
+ const tab=()=>document.querySelector('.ntab[data-nt="optionen"]');
+ Promise.resolve(window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:(window.claude&&claude.use?claude.use('user').then(u=>u&&u.canEdit?u.canEdit():true).catch(()=>true):true)).then(a=>{if(a===false){const t=tab();if(t)t.style.display='none';const s=$('s-optionen');if(s)s.style.display='none'}},()=>{});
+ /* --- Beschriftungen --- */
+ const SEL='button,summary,h2,h3,h4,label,th,legend,.ntab,.plab,.ldSh',NOT='#anamnese,#statik,#mobil,#kraft,#gesund,#painNew .pchips,#beschwerden,.chips,.pchips,select,option,textarea,script,style,svg,.ldInfo,#ldInfoTip,#ldaLblBox,#ldaTipBox,#laRows,.kpi,.card,#cmpList,#infoF,#pages,#pvBox,.toast,#tsel';
+ const ORIG=new WeakMap(),SEEN={};let SEQ=0;
+ const grp=el=>{const sec=el.closest('#dg main>section');if(sec){const c=[...sec.classList].find(x=>x.startsWith('tb-'));const k=c?c.slice(3):'befund';const b=document.querySelector(`.ntab[data-nt="${k==='pdf'?'R':k}"]`);return[k,(b&&(ORIG.get(b.firstChild)||b.textContent))||k]}
+   if(el.closest('#side,#ldS_A'))return['A','Spiro-Analyse'];if(el.closest('#ldR,#ldS_R'))return['R','Report'];if(el.closest('#ldS_la'))return['laktat','Laktattest'];if(el.closest('.ldTabsRow'))return['~tabs','Reiter'];if(el.closest('#start'))return['~start','Startseite'];if(el.closest('#wmMenu'))return['~menu','Menü'];return['~all','Allgemein']};
+ const keyOf=t=>(ORIG.has(t)?ORIG.get(t):t.nodeValue).replace(/\s+/g,' ').trim();
+ const node=(t,collect)=>{const el=t.parentElement;if(!el)return;const own=el.closest(SEL);if(!own||el.closest(NOT))return;if(el!==own&&!/^(SPAN|B|STRONG|EM|SMALL)$/.test(el.tagName))return;
+   const k=keyOf(t);if(k.length<2||k.length>90||!/[A-Za-zÄÖÜäöüß]/.test(k)||/[·●]|\d{2,}/.test(k))return;const g=grp(own),ck='@'+g[0]+'|'+k;
+   if(collect&&!SEEN[ck])SEEN[ck]=[g[1],g[0],k,++SEQ];const v=(A.labels||{})[ck];
+   if(v){if(!ORIG.has(t))ORIG.set(t,t.nodeValue);const nv=t.nodeValue.match(/^\s*/)[0]+v+t.nodeValue.match(/\s*$/)[0];if(t.nodeValue!==nv)t.nodeValue=nv}else if(ORIG.has(t)){t.nodeValue=ORIG.get(t);ORIG.delete(t)}};
+ const scan=(root,collect)=>{if(!root)return;if(root.nodeType===3)return node(root,collect);if(root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n=w.nextNode();n;n=w.nextNode())if(n.nodeValue.trim())node(n,collect)};
+ const lblApply=()=>scan(document.body,false);
+ {let q=new Set(),tm=0;new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)q.add(n);if(!tm)tm=setTimeout(()=>{tm=0;const a=[...q];q=new Set();a.forEach(n=>n.isConnected&&scan(n,true))},40)}).observe(document.body,{childList:true,subtree:true});}
+ /* --- Infotexte (i-Knopf je Abschnitt) --- */
+ const tipDef=sec=>[...sec.querySelectorAll(':scope p.lead')].filter(p=>p.textContent.trim()&&!p.id).map(p=>p.textContent.trim()).join('\n\n');
+ const tipsApply=()=>{document.querySelectorAll('#ldScroll #dg main>section').forEach(sec=>{const h=sec.querySelector(':scope>h2');if(!h)return;const id=sec.id,off=(A.tipsOff||[]).includes(id),t=off?'':((A.tips||{})[id]||tipDef(sec));let b=h.querySelector('.ldInfo');
+   if(!t){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.type='button';b.className='ldInfo';b.textContent='i';b.setAttribute('aria-label','Info');const tn=[...h.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());tn?tn.after(b):h.appendChild(b);const tip=$('ldInfoTip');
+     if(tip){const show=()=>{tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(r.bottom+6)+'px'};b.addEventListener('mouseenter',show);b.addEventListener('mouseleave',()=>tip.hidden=true);b.addEventListener('click',e=>{e.stopPropagation();tip.hidden?show():tip.hidden=true})}}
+   b.hidden=false;if(b.dataset.tip!==t)b.dataset.tip=t})};
+ setInterval(tipsApply,1500);   /* Abschnitte werden je Paket neu gezeigt – Texte nachziehen */
+ /* --- Admin-Oberfläche --- */
+ const sec=$('s-optionen');if(!sec)return;
+ const lead=sec.querySelector('p.lead');if(lead)lead.textContent='Einstellungen für alle, die die Leistungsdiagnostik nutzen. Werden zentral gespeichert.';
+ const mk=(id,title,html)=>{const d=document.createElement('details');d.className='admAcc';d.id=id;d.innerHTML=`<summary>${title}</summary>${html}`;sec.appendChild(d);return d};
+ const dLa=mk('ldaLa','Laktattest',`<div class="ldaRow"><span>Anzahl Stufen in der Tabelle</span><input id="ldaN" type="number" min="4" max="20" step="1" value="${window.LDA_N||12}"></div><p class="ldaNote">Gilt nach dem nächsten Neuladen der Seite.</p>`);
+ $('ldaN').onchange=e=>{const v=Math.max(4,Math.min(20,Math.round(+e.target.value)||12));e.target.value=v;A.laN=v;saveC()};
+ const dStd=mk('ldaStd','Spiro-Analyse und Report: Standard',`<p class="ldaNote" style="margin-top:0">Glättung, Maximalwerte, Leistung an Schwellen, Akzentfarbe, Diagramme je Zeile, Bausteine und ausgewählte Diagramme: im Reiter „Spiro-Analyse“ bzw. „Report“ einstellen und hier als Standard für alle speichern.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaStdSave">Aktuelle Einstellungen als Standard für alle speichern</button><button type="button" class="ghost" id="ldaStdLoad">Standard laden</button></div>`);
+ const lsGet=k=>{try{return JSON.parse(localStorage.getItem('srs_'+k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('srs_'+k,JSON.stringify(v))}catch(e){}};
+ $('ldaStdSave').onclick=()=>{const b=$('stdSave');if(b)b.click();const v=lsGet('std');if(v){A.std=v;saveC()}else note('Kein Standard vorhanden.')};
+ $('ldaStdLoad').onclick=()=>{if(A.std)lsSet('std',A.std);const b=$('stdLoad');if(b)b.click()};
+ const dLbl=mk('ldaLbl','Beschriftungen',`<p class="ldaNote" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften und Reiter. Feld leeren = Standard. Feldnamen, Auswahllisten und Tests stellst du unter „Felder verwalten“ ein.</p><div style="display:flex;gap:8px;margin:8px 0"><input id="ldaQ" placeholder="Suchen …" style="max-width:300px"></div><div id="ldaLblBox"></div>`);
+ const dTip=mk('ldaTip','Infotexte',`<p class="ldaNote" style="margin-top:0">Texte der i-Knöpfe an den Abschnitten. Feld leeren = Standardtext. ✕ entfernt den i-Knopf, neuer Text fügt ihn wieder hinzu.</p><div id="ldaTipBox"></div>`);
+ const nt=document.createElement('p');nt.className='ldaNote';nt.id='ldaNote';sec.appendChild(nt);note=t=>{nt.textContent=t||''};
+ const renderLbl=()=>{scan(document.body,true);const o=A.labels||{},GO=['~start','~tabs','~menu','befund','laktat','A','grafik','R','optionen','~all'],gi=k=>{const i=GO.indexOf(SEEN[k][1]);return i<0?99:i},K=Object.keys(SEEN).sort((a,b)=>gi(a)-gi(b)||SEEN[a][3]-SEEN[b][3]),G={};K.forEach(k=>{(G[SEEN[k][0]]=G[SEEN[k][0]]||[]).push(k)});
+   $('ldaLblBox').innerHTML=Object.entries(G).map(([g,ks])=>`<details class="ldaG"><summary>${esc(g)}</summary>${ks.map(k=>`<div class="ldaRow" data-k="${esc(k)}"><span>${esc(SEEN[k][2])}</span><input data-lk="${esc(k)}" data-tx="${esc(SEEN[k][2])}" value="${esc(o[k]||'')}" placeholder="Standard"></div>`).join('')}</details>`).join('');
+   $('ldaLblBox').querySelectorAll('[data-lk]').forEach(t=>{t.addEventListener('focus',()=>{if(!t.value.trim()){t.value=t.dataset.tx;t.select()}});t.addEventListener('blur',()=>{if(t.value.trim()===t.dataset.tx)t.value=''});
+     t.onchange=()=>{const v={...(A.labels||{})},x=t.value.replace(/\s+/g,' ').trim();if(x&&x!==t.dataset.tx)v[t.dataset.lk]=x.slice(0,120);else delete v[t.dataset.lk];A.labels=v;lblApply();saveC()}});
+   const q=$('ldaQ');q.oninput=()=>{const s=q.value.trim().toLowerCase();$('ldaLblBox').querySelectorAll('.ldaG').forEach(d=>{let any=false;d.querySelectorAll('.ldaRow').forEach(r=>{const h=!s||r.textContent.toLowerCase().includes(s)||(r.querySelector('input').value||'').toLowerCase().includes(s);r.hidden=!h;if(h)any=true});d.hidden=!any;if(s)d.open=any})}};
+ const renderTip=()=>{const secs=[...document.querySelectorAll('#ldScroll #dg main>section')].filter(s=>s.id!=='s-optionen'&&s.querySelector(':scope>h2'));const o=A.tips||{},off=A.tipsOff||[];
+   $('ldaTipBox').innerHTML=secs.map(s=>{const id=s.id,h=s.querySelector(':scope>h2'),name=[...h.childNodes].filter(n=>n.nodeType===3).map(n=>ORIG.get(n)||n.nodeValue).join('').trim(),d=tipDef(s),isOff=off.includes(id);
+     return `<div class="ldaTip" data-id="${esc(id)}"><b>${esc(name)}${isOff||!(o[id]||d)?' <small style="font-weight:400;color:var(--mut)">· noch kein i</small>':''}</b><div><textarea data-tid="${esc(id)}" placeholder="${esc(isOff?'Text eingeben, dann erscheint hier ein i-Knopf':(d||'Text eingeben, dann erscheint hier ein i-Knopf'))}">${isOff?'':esc(o[id]||'')}</textarea>${!isOff&&(o[id]||d)?`<button type="button" class="ldaX" data-toff="${esc(id)}" title="i-Knopf entfernen" aria-label="i-Knopf entfernen">✕</button>`:'<span style="width:30px"></span>'}</div></div>`}).join('');
+   $('ldaTipBox').querySelectorAll('[data-tid]').forEach(t=>{t.onchange=()=>{const id=t.dataset.tid,x=t.value.trim(),v={...(A.tips||{})};let off=(A.tipsOff||[]).filter(k=>k!==id);if(x)v[id]=x.slice(0,2000);else delete v[id];A.tips=v;A.tipsOff=off;tipsApply();saveC();renderTip()}});
+   $('ldaTipBox').querySelectorAll('[data-toff]').forEach(b=>b.onclick=()=>{const id=b.dataset.toff,v={...(A.tips||{})};delete v[id];A.tips=v;A.tipsOff=[...new Set([...(A.tipsOff||[]),id])];tipsApply();saveC();renderTip()})};
+ dLbl.addEventListener('toggle',()=>{if(dLbl.open)renderLbl()});dTip.addEventListener('toggle',()=>{if(dTip.open)renderTip()});
+ /* --- zentrale Fassung laden --- */
+ const applyAll=()=>{lblApply();tipsApply()};
+ setTimeout(()=>{scan(document.body,true);applyAll()},300);
+ db().then(async d=>{if(!d)return;try{const s=await d.doc(PATH).get();if(!s||!s.exists)return;const r=s.data()||{};if((r.at||0)<=(A.at||0))return;const nChanged=(r.laN||12)!==(A.laN||12);A=r;window.LDA=A;keep();if(A.std&&!lsGet('std'))lsSet('std',A.std);applyAll();if(nChanged&&$('start')&&!$('start').hidden)location.reload()}catch(e){}});
+})();
 </script>
 </body>
 </html>
