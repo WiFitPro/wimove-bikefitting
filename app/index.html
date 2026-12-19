@@ -7456,11 +7456,13 @@ function tipsInit(){ try{ infoStatic(); }catch(e){ console.error(e); } const see
   document.querySelectorAll("aside .infoBtn[data-tip]").forEach(b=>{ if(b.id||b.dataset.tipk) return; const h=b.closest("h2,h3,summary"); if(!h) return;
     const tab=b.closest("[id^=tab-]"), tabName=tab?(document.querySelector(`[data-tab="${tab.id.slice(4)}"]`)||{}).textContent||tab.id.slice(4):"Allgemein";
     const lab=h.textContent.replace(/i$/,"").replace(/\s+/g," ").trim().slice(0,70); let k=(tab?tab.id.slice(4):"x")+"|"+lab; if(seen[k]) k+="#"+(++seen[k]); else seen[k]=1;
-    b.dataset.tipk=k; TIPS0[k]=b.dataset.tip; TIPS_LOC[k]=[String(tabName).trim(),lab]; });
+    b.dataset.tipk=k; TIPS0[k]=b.dataset.tip; TIPS_LOC[k]=[String(tabName).trim(),lab,tab?tab.id.slice(4):""]; });
   tipsApply(); }
 function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}; document.querySelectorAll(".infoBtn[data-tipk]").forEach(b=>{ const k=b.dataset.tipk, t=String(o[k]||"").trim()||TIPS0[k]||b.dataset.tip; b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); }); }
 function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; const o=(S.modelStd&&S.modelStd.tips)||{}, K=Object.keys(TIPS0), G={};
-  K.forEach(k=>{ const g=TIPS_LOC[k][0]; (G[g]=G[g]||[]).push(k); });
+  /* Gruppen in der Reihenfolge der Reiter */
+  const TO=[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i), ti=k=>{ const i=TO.indexOf(TIPS_LOC[k][2]); return i<0?999:i; };
+  K.slice().sort((a,b)=>ti(a)-ti(b)).forEach(k=>{ const g=TIPS_LOC[k][0]; (G[g]=G[g]||[]).push(k); });
   box.innerHTML=`<p class="note info" style="margin-top:0">Texte der ⓘ-Knöpfe an den Überschriften – zentral gespeichert, gelten für alle. Feld leeren = Standardtext. Beschreibungen einzelner Eingabefelder: unter „Felder verwalten“.</p>
     <input class="bfi" id="tipQ" placeholder="Suchen …" style="max-width:320px;margin-bottom:8px">
     ${Object.entries(G).map(([g,ks])=>`<details class="acc tipG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary>${ks.map(k=>`<div class="tipR" data-k="${esc(k)}" style="margin:8px 0 12px"><label class="f" style="margin:0 0 4px">${esc(TIPS_LOC[k][1])}${o[k]?` <small class="note" style="margin:0">· geändert</small>`:""}</label><textarea class="bfi" rows="3" style="width:100%" data-tk="${esc(k)}" placeholder="${esc(TIPS0[k])}">${esc(o[k]||"")}</textarea>${o[k]?`<button type="button" class="btn ghost small" data-tr="${esc(k)}" style="margin-top:4px">Standardtext</button>`:""}</div>`).join("")}</details>`).join("")}
