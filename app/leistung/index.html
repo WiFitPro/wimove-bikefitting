@@ -2607,7 +2607,13 @@ const repInfo=r=>{try{const c=JSON.parse(r);const n=Object.values(c.blocks||{}).
 function fromDocs(docs){return docs.map(s=>({id:s.id,...clean(s.data())})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name))}
 const dbP=window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
 function localLoad(){try{const s=JSON.parse(localStorage.getItem(LSP)||'null');if(Array.isArray(s)&&s.length){pkgs=s.map(p=>({id:p.id,...clean(p)}));pkgsStored=true}}catch(e){}pkgsReady=true;renderPkgs();if($('#dlg').open)renderEd()}
-dbP.then(d=>{if(!d)return localLoad();db=d;
+/* Pakete je Benutzer: eigene Liste in data/users/<Konto>/pakete; ohne eigene Liste dienen die gemeinsamen Pakete als Vorlage */
+const uidP=(window.LD_HOST&&LD_HOST.uidP)?LD_HOST.uidP:(window.claude&&claude.use?claude.use('user').then(u=>u&&u.id?u.id():null).catch(()=>null):Promise.resolve(null));
+let pkUid=null;const pkDoc=()=>'data/users/'+pkUid+'/pakete';
+const saveOwn=async()=>{await db.doc(pkDoc()).set({at:Date.now(),list:pkgs.map(q=>({id:q.id,...clean(q)}))})};
+window.LD_PKG_SHARED=async()=>{if(!db)throw new Error('kein zentraler Speicher');for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))};
+dbP.then(async d=>{if(!d)return localLoad();db=d;
+ try{pkUid=await uidP;if(pkUid){const o=await db.doc(pkDoc()).get();const v=o&&o.exists&&o.data();if(v&&Array.isArray(v.list)&&v.list.length){pkgs=v.list.map(p=>({id:p.id,...clean(p)})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));pkgsStored=true;pkgsReady=true;renderPkgs();if($('#dlg').open)renderEd();window.LD_PKG_OWN=true;return}}}catch(e){}
  const t=setTimeout(()=>{if(!pkgsReady){$('#pkInfo').textContent='Gespeicherte Pakete noch nicht erreichbar – Vorschläge werden angezeigt.'}},10000);
  db.collection('pakete').onSnapshot(snap=>{if(snap.metadata.fromCache&&snap.empty)return;clearTimeout(t);
   if(!snap.empty){pkgs=fromDocs(snap.docs);pkgsStored=true}else if(!snap.metadata.fromCache){pkgsStored=false}
@@ -2617,17 +2623,18 @@ let saving=Promise.resolve();
 async function savePkg(p){$('#pkSave')&&($('#pkSave').textContent='Speichert…');
  const all=!pkgsStored;pkgsStored=true;
  saving=saving.then(async()=>{try{
-  if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else await db.doc('pakete/'+p.id).set(clean(p))}
+  if(db&&pkUid){await saveOwn();window.LD_PKG_OWN=true}
+  else if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else await db.doc('pakete/'+p.id).set(clean(p))}
   else localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))));
-  $('#pkSave')&&($('#pkSave').textContent=db?'Gespeichert – für alle Nutzer dieser Seite':'Gespeichert in diesem Browser')}
+  $('#pkSave')&&($('#pkSave').textContent=db&&pkUid?'Gespeichert – deine eigenen Pakete':db?'Gespeichert – für alle Nutzer dieser Seite':'Gespeichert in diesem Browser')}
  catch(e){$('#pkSave')&&($('#pkSave').textContent='Speichern fehlgeschlagen ('+(e.code||e.message)+')')}});applyPkg()}
 async function delPkg(p){pkgs=pkgs.filter(q=>q!==p);const all=!pkgsStored;pkgsStored=true;
- saving=saving.then(async()=>{try{if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else await db.doc('pakete/'+p.id).delete()}else localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))))}catch(e){msg('Löschen fehlgeschlagen.',1)}});
+ saving=saving.then(async()=>{try{if(db&&pkUid){await saveOwn()}else if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else await db.doc('pakete/'+p.id).delete()}else localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))))}catch(e){msg('Löschen fehlgeschlagen.',1)}});
  if(selId===p.id)selId=pkgs[0]?.id;edId=pkgs[0]?.id;renderPkgs();renderEd()}
 
 /* ---------- Paket-Editor ---------- */
 let edId=null,tmr=null,armedDel=0;
-function openEd(){edId=cur()?.id;const d=$('#dlg');if(d.open)renderEd();else d.open=true;document.querySelector('[data-nt=optionen]')?.click();setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),60)}
+function openEd(){edId=cur()?.id;const d=$('#dlg');if(d.open)renderEd();else d.open=true;document.querySelector('[data-nt=R]')?.click();setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),60)}
 $('#dlg').addEventListener('toggle',()=>{if($('#dlg').open){if(!edId||!pkgs.some(q=>q.id===edId))edId=cur()?.id;renderEd()}});
 function renderEd(){const p=pkgs.find(q=>q.id===edId)||pkgs[0];edId=p?.id;
  $('#pl').innerHTML=pkgs.map(q=>`<button data-e="${esc(q.id)}" aria-current="${q.id===edId}">${esc(q.name)}</button>`).join('')+'<button class="add" id="pkNew">+ Neues Paket</button>';
@@ -3327,6 +3334,208 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   if(st) new MutationObserver(upd).observe(st,{attributes:true,attributeFilter:["hidden"]}); upd(); setTimeout(upd,500); })();
 </script>
 
+<style id="ldPkCss">
+/* Paket-Editor im Reiter Report: dieselben Stile wie im Diagnostik-Bereich */
+#ldPkWrap h2{font-size:22px;margin:0 0 4px;line-height:1.2}
+#ldPkWrap h3{font-size:15px;margin:22px 0 8px;color:var(--deep)}
+#ldPkWrap select,#ldPkWrap textarea,#ldPkWrap button{font:inherit;font-size:16px;color:inherit}
+#ldPkWrap input,#ldPkWrap select,#ldPkWrap textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+#ldPkWrap textarea{min-height:70px;resize:vertical}
+#ldPkWrap :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#ldPkWrap button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600}
+#ldPkWrap .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 12px;font-weight:500}
+#ldPkWrap .who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1 1 520px;max-width:760px}
+#ldPkWrap .who input,#ldPkWrap .who select{border:0;background:#fff;color:#10232d;margin-top:3px}
+#ldPkWrap .who .n{grid-column:span 2}
+#ldPkWrap .who .got{outline:3px solid #b6f36a;outline-offset:1px}
+#ldPkWrap .pk span{font-size:13px;font-weight:600;margin-right:4px}
+#ldPkWrap .pk button{background:#ffffff26;color:#fff;border:1.5px solid #ffffff80;min-height:40px;border-radius:999px;padding:0 16px}
+#ldPkWrap .pk button[aria-pressed=true]{background:#fff;color:#0270a0;border-color:#fff}
+#ldPkWrap .pk .edit{background:none;border:0;text-decoration:underline;font-weight:500;padding:0 6px}
+#ldPkWrap .wrap{max-width:1240px;margin:auto;padding:22px 16px 130px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px}
+#ldPkWrap nav{position:sticky;top:76px;align-self:start;display:grid;gap:2px}
+#ldPkWrap nav a{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+#ldPkWrap nav a:hover{background:var(--soft)}
+#ldPkWrap nav a span{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#ldPkWrap nav a.done span{color:var(--brand);font-weight:700}
+#ldPkWrap section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px;scroll-margin-top:80px}
+#ldPkWrap .lead{color:var(--mute);margin:0 0 6px;font-size:15px}
+#ldPkWrap .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 16px}
+#ldPkWrap .f label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--mute)}
+#ldPkWrap .wide{grid-column:1/-1}
+#ldPkWrap nav{position:static;display:flex;overflow-x:auto;gap:4px}
+#ldPkWrap nav a{flex:none;background:var(--card);border:1px solid var(--line)}
+#ldPkWrap .bfg>b{font-size:12px;font-weight:600;color:var(--mute)}
+#ldPkWrap .bfr{display:contents}
+#ldPkWrap .bfr>.bfl{border-top:1px solid var(--line);padding-top:8px}
+#ldPkWrap .bfg .span2{grid-column:2/4}
+#ldPkWrap .bfg .full{grid-column:1/-1}
+#ldPkWrap .bfl{display:flex;align-items:center;gap:10px;min-width:0}
+#ldPkWrap .bfl .nm{font-weight:600;font-size:14px;line-height:1.25}
+#ldPkWrap .bfl small{display:block;color:var(--mute);font-size:12.5px;font-weight:400;line-height:1.3}
+#ldPkWrap .bfThumb{flex:none;width:64px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;cursor:zoom-in;min-height:0}
+#ldPkWrap .bfThumb img{width:100%;height:100%;object-fit:cover;display:block}
+#ldPkWrap .bfu{grid-column:1;font-size:13px;color:var(--mute);text-align:right}
+#ldPkWrap .bfg select,#ldPkWrap .bfg input{width:100%;min-width:0}
+#ldPkWrap select.rt-good{background:#e3f3e9;border-color:#2e8b57;color:#18222b}
+#ldPkWrap select.rt-mid{background:#fdf0dc;border-color:#e08a00;color:#18222b}
+#ldPkWrap select.rt-bad{background:#fbe3e0;border-color:#c0392b;color:#18222b}
+#ldPkWrap .pick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+#ldPkWrap #bfImgOv{position:fixed;inset:0;background:rgba(10,20,28,.62);display:grid;place-items:center;z-index:1000;padding:20px}
+#ldPkWrap .bfImgBox{background:#fff;color:#18222b;border-radius:12px;padding:14px;max-width:min(920px,96vw);display:grid;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#ldPkWrap .bfImgBox img{max-width:100%;max-height:74vh;object-fit:contain;display:block;margin:auto}
+#ldPkWrap .bfImgBox p{margin:0;font-size:14px}
+#ldPkWrap .bfg .bfl,#ldPkWrap .bfg .bfu{grid-column:1/-1;text-align:left}
+#ldPkWrap .bfg .span2{grid-column:1/-1}
+#ldPkWrap .bfg>span:first-child{display:none}
+#ldPkWrap .pchips{display:flex;flex-wrap:wrap;gap:6px}
+#ldPkWrap .pchips button{min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:500;font-size:14px}
+#ldPkWrap .pchips button:hover{border-color:var(--brand)}
+#ldPkWrap .pchips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#ldPkWrap #painNew label.plab{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+#ldPkWrap #painNew label.plab small{font-weight:400;color:var(--mute)}
+#ldPkWrap #painNew .pg2{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:10px}
+#ldPkWrap #painNew .plist{display:grid;gap:6px;margin-top:14px}
+#ldPkWrap #painNew .pentry{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px}
+#ldPkWrap #painNew .pentry small{color:var(--mute)}
+#ldPkWrap #painNew .pentry button{min-height:30px;padding:0 9px;background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+#ldPkWrap #painNew .perr{color:#c0392b;font-size:13px;min-height:1em;margin:6px 0 0}
+#ldPkWrap .chips label{position:relative}
+#ldPkWrap .chips input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+#ldPkWrap .chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:var(--card)}
+#ldPkWrap .chips input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#ldPkWrap .chips input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
+#ldPkWrap .la{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+#ldPkWrap .la table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#ldPkWrap .la th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:4px 3px;line-height:1.2}
+#ldPkWrap .la td{padding:2px 3px}
+#ldPkWrap .la td:first-child{width:30px;color:var(--mute);font-size:14px;text-align:center}
+#ldPkWrap .la td input{min-height:36px;padding:5px 7px;font-size:15px}
+#ldPkWrap .la .kg{display:flex;gap:10px;margin-bottom:10px}
+#ldPkWrap .la .kg .f{flex:1}
+#ldPkWrap #laChart{width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+#ldPkWrap .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+#ldPkWrap .res div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#ldPkWrap .res b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+#ldPkWrap .res strong{font-size:24px;line-height:1.15;display:block}
+#ldPkWrap .res .aes strong{color:#5b9b1f}
+#ldPkWrap .res .ans strong{color:var(--warn)}
+#ldPkWrap .res span{font-size:13px;color:var(--mute)}
+#ldPkWrap #laErr{color:var(--warn);font-size:14px;margin:8px 0}
+#ldPkWrap .chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px}
+#ldPkWrap .chk input{width:20px;min-height:20px;accent-color:var(--brand)}
+#ldPkWrap .drop{border:2px dashed var(--line);border-radius:12px;min-height:260px;display:grid;place-items:center;text-align:center;padding:16px;position:relative;background:var(--bg)}
+#ldPkWrap .drop.over{border-color:var(--brand);background:var(--soft)}
+#ldPkWrap .drop img{max-width:100%;max-height:340px;border-radius:6px;box-shadow:0 1px 6px #0002}
+#ldPkWrap .drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+#ldPkWrap .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+#ldPkWrap .row select{width:auto;min-height:38px;padding:4px 8px}
+#ldPkWrap .drop.has{cursor:default;padding:10px}
+#ldPkWrap .red{position:relative;display:inline-block;max-width:100%;touch-action:none;cursor:crosshair;user-select:none;line-height:0}
+#ldPkWrap .red img{display:block;max-width:100%;max-height:440px;box-shadow:0 1px 6px #0002;border-radius:0}
+#ldPkWrap .bx{position:absolute;background:#ffffffe6;outline:2px dashed var(--warn);outline-offset:-1px}
+#ldPkWrap .bx.tmp{background:#e0115f22}
+#ldPkWrap .bx button{position:absolute;top:-11px;right:-11px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:var(--warn);color:#fff;font-size:15px;line-height:22px}
+#ldPkWrap .hint{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}
+#ldPkWrap .opts{display:grid;gap:10px}
+#ldPkWrap .opts label{display:flex;gap:10px;align-items:center}
+#ldPkWrap .opts input[type=radio]{width:20px;min-height:20px}
+#ldPkWrap #tplInfo,#ldPkWrap #pkInfo{font-size:14px;color:var(--mute)}
+#ldPkWrap dialog{border:0;border-radius:16px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+#ldPkWrap dialog::backdrop{background:#0a1a2299}
+#ldPkWrap .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--brand);color:#fff}
+#ldPkWrap .dh h2{margin:0}
+#ldPkWrap .dh button{background:#fff;color:#0270a0}
+#ldPkWrap .db{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:420px}
+#ldPkWrap .pl{border-right:1px solid var(--line);padding:12px;display:grid;align-content:start;gap:4px;background:var(--bg)}
+#ldPkWrap .pl button{text-align:left;background:none;color:var(--ink);font-weight:500;min-height:40px}
+#ldPkWrap .pl button[aria-current=true]{background:var(--brand);color:#fff;font-weight:700}
+#ldPkWrap .pl .add{border:1px dashed var(--line);margin-top:8px}
+#ldPkWrap .pe{padding:18px 20px;overflow:auto;max-height:calc(100vh - 120px)}
+#ldPkWrap .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+#ldPkWrap .mods label,#ldPkWrap .tests label{display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}
+#ldPkWrap .mods input,#ldPkWrap .tests input{width:20px;min-height:20px;flex:none;accent-color:var(--brand)}
+#ldPkWrap .tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 12px;padding:4px 0 8px 12px;border-left:3px solid var(--soft)}
+#ldPkWrap .pa{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#ldPkWrap .danger{color:var(--warn);border-color:var(--warn)}
+#ldPkWrap #pkSave{font-size:13px;color:var(--mute);align-self:center}
+#ldPkWrap .pl{border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap}
+#ldPkWrap .bar .in{max-width:1240px;margin:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#ldPkWrap .go{background:var(--brand);color:#fff;font-size:16px}
+#ldPkWrap .go:disabled,#ldPkWrap .ghost:disabled{opacity:.5;cursor:wait}
+#ldPkWrap #msg{flex:1 1 200px;font-size:14px;color:var(--mute)}
+#ldPkWrap #msg.err{color:var(--warn)}
+#ldPkWrap .ldfRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+#ldPkWrap .ldfRow.off .ldfF>*:not(.ldfVis){opacity:.45}
+#ldPkWrap .ldfMv{display:flex;flex-direction:column;gap:4px}
+#ldPkWrap .ldfMv button{min-height:30px;padding:0 9px}
+#ldPkWrap .ldfF{display:grid;gap:6px;min-width:0}
+#ldPkWrap .ldfF input,#ldPkWrap .ldfF textarea,#ldPkWrap .ldfF select,#ldPkWrap .ldfAdd input,#ldPkWrap .ldfAdd textarea,#ldPkWrap .ldfAdd select{min-height:38px;padding:6px 10px;font-size:15px}
+#ldPkWrap .ldfF small,#ldPkWrap .ldfAdd small{color:var(--mute);font-size:12.5px}
+#ldPkWrap .ldfVis{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+#ldPkWrap .ldfVis label{display:flex;gap:6px;align-items:center}
+#ldPkWrap .ldfVis input{width:18px;min-height:18px;accent-color:var(--brand)}
+#ldPkWrap .ldfVis button{min-height:30px;padding:0 10px;font-size:14px}
+#ldPkWrap .ldfAdd{display:grid;gap:8px;margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px}
+#ldPkWrap details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 14px;margin-top:6px;scroll-margin-top:96px}
+#ldPkWrap details.admAcc>summary{list-style:none;cursor:pointer;font-size:18px;font-weight:700;padding:10px 0;display:flex;justify-content:space-between;align-items:center}
+#ldPkWrap details.admAcc>summary::-webkit-details-marker{display:none}
+#ldPkWrap details.admAcc>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+#ldPkWrap details.admAcc[open]>summary::after{transform:rotate(-135deg)}
+#ldPkWrap details.admAcc>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#ldPkWrap details.admAcc .db{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0;margin-top:10px}
+#ldPkWrap details.admAcc .pe{max-height:none}
+#ldPkWrap .ldfTabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+#ldPkWrap .ldfTabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;min-height:40px;padding:0 14px}
+#ldPkWrap .ldfTabs button:hover{border-color:var(--brand)}
+#ldPkWrap .ldfTabs button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#ldPkWrap .ldfFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 0;margin-top:6px}
+#ldPkWrap .ldfFoot #ldfNote{flex:1 1 220px;font-size:14px;color:var(--mute)}
+#ldPkWrap .ldfTag{font-size:12px;font-weight:600;color:var(--brand)}
+#ldPkWrap .fileb{position:relative;display:inline-flex;align-items:center;border-radius:8px;cursor:pointer}
+#ldPkWrap .fileb input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+#ldPkWrap .go,#ldPkWrap #msg{grid-column:1/-1}
+#ldPkWrap .bar button,#ldPkWrap .bar label{min-height:40px;justify-content:center}
+#ldPkWrap .f{display:block;grid-template-columns:none;gap:0;margin:0;font-size:inherit;align-items:normal}
+#ldPkWrap .f label{color:var(--mute)}
+#ldPkWrap .drop{max-width:none;margin:0;padding:16px;border-radius:12px}
+#ldPkWrap .wrap{padding:22px 0 130px;max-width:none}
+#ldPkWrap .vo2src{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-bottom:10px;font-size:14.5px}
+#ldPkWrap .vo2src b{color:var(--deep)}
+#ldPkWrap .vo2src .go{min-height:36px;margin-top:8px;font-size:14px}
+#ldPkWrap section{border-radius:10px}
+#ldPkWrap h2{font:600 26px/1.1 var(--cond);letter-spacing:-.005em}
+#ldPkWrap h3{font:700 15px Barlow,sans-serif;color:var(--ink)}
+#ldPkWrap nav a{font-weight:600;border-radius:0;border-left:3px solid transparent}
+#ldPkWrap nav a:hover{background:transparent;border-left-color:var(--line)}
+#ldPkWrap nav a.done span{color:var(--ac)}
+#ldPkWrap .f label,#ldPkWrap .lr th{color:var(--ink);font-weight:600}
+#ldPkWrap input,#ldPkWrap select,#ldPkWrap textarea{border-radius:6px}
+#ldPkWrap button{border-radius:8px}
+#ldPkWrap .go{background:var(--ac)}
+#ldPkWrap .ghost{border-color:var(--line)}
+#ldPkWrap .chips span{border-radius:8px;font-weight:500}
+#ldPkWrap .num{font:600 17px var(--cond)}
+#ldPkWrap .res strong{font:600 28px/1.1 var(--cond)}
+#ldPkWrap .bar{background:var(--pane)}
+#ldPkWrap .dh{background:var(--pane);color:var(--ink);border-bottom:1px solid var(--line)}
+#ldPkWrap .dh h2{color:var(--ink)}
+#ldPkWrap .dh button{background:var(--ac);color:#fff}
+#ldPkWrap .pl button[aria-current=true]{background:var(--ac)}
+#ldPkWrap nav{order:2;border-left:1px solid var(--line);padding-left:10px}
+#ldPkWrap nav a{border-left:0;border-right:3px solid transparent}
+#ldPkWrap nav a:hover{border-right-color:var(--line)}
+#ldPkWrap nav{background:linear-gradient(rgba(247,250,252,.95),rgba(247,250,252,.95)),url(assets/panel-bg.jpg) center/cover;border-radius:10px;padding-top:8px;padding-bottom:8px}
+#ldPkWrap input[inputmode],#ldPkWrap .bfg input[inputmode]{font:500 16px/20px "Barlow Condensed",sans-serif}
+#ldPkWrap .next{display:flex;justify-content:flex-start;margin-top:18px}
+#ldPkWrap .next button{background:var(--field);color:var(--ink);border:1px solid var(--line);font-weight:500}
+#ldPkWrap .next button:hover{border-color:var(--ac)}
+#ldPkWrap nav a[data-s=s-laktat],#ldPkWrap nav a[data-s=s-grafik],#ldPkWrap nav a[data-s=s-optionen]{display:none}
+#ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
+#ldPkWrap .pl{border-right:0!important;border-bottom:1px solid var(--line);display:flex!important;flex-wrap:wrap}
+#ldPkWrap .pl button{min-height:34px!important}
+#ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
+</style>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 6px}
 #s-optionen details.admAcc>summary{font-size:16px;font-weight:700;padding:8px 0;cursor:pointer}
@@ -3377,6 +3586,9 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const sec=$('s-optionen');if(!sec)return;
  const lead=sec.querySelector('p.lead');if(lead)lead.textContent='Einstellungen für alle, die die Leistungsdiagnostik nutzen. Werden zentral gespeichert.';
  const mk=(id,title,html)=>{const d=document.createElement('details');d.className='admAcc';d.id=id;d.innerHTML=`<summary>${title}</summary>${html}`;sec.appendChild(d);return d};
+ {const dl=$('dlg'),r=$('ldR');if(dl&&r){dl.querySelector('summary').textContent='Eigene Pakete';const w=document.createElement('div');w.id='ldPkWrap';w.appendChild(dl);r.insertBefore(w,r.querySelector('details'))}}   /* Pakete: jeder Benutzer im Reiter „Report“ */
+ mk('ldaPk','Pakete: Standard für neue Benutzer',`<p class="ldaNote" style="margin-top:0">Jeder Benutzer legt seine Pakete im Reiter „Report“ unter „Eigene Pakete“ selbst an. Wer noch keine eigenen hat, startet mit den Standardpaketen. Speichere hier deine eigenen Pakete als Standard für alle.</p><button type="button" class="ghost" id="ldaPkStd" style="margin-top:8px">Meine Pakete als Standard für alle speichern</button>`);
+ $('ldaPkStd').onclick=async()=>{note('Speichere …');try{await window.LD_PKG_SHARED();note('Standardpakete gespeichert.')}catch(e){note('Nicht gespeichert ('+((e&&(e.code||e.message))||'unbekannt')+').')}};
  const dLa=mk('ldaLa','Laktattest',`<div class="ldaRow"><span>Anzahl Stufen in der Tabelle</span><input id="ldaN" type="number" min="4" max="20" step="1" value="${window.LDA_N||12}"></div><p class="ldaNote">Gilt nach dem nächsten Neuladen der Seite.</p>`);
  $('ldaN').onchange=e=>{const v=Math.max(4,Math.min(20,Math.round(+e.target.value)||12));e.target.value=v;A.laN=v;saveC()};
  const dStd=mk('ldaStd','Spiro-Analyse und Report: Standard',`<p class="ldaNote" style="margin-top:0">Glättung, Maximalwerte, Leistung an Schwellen, Akzentfarbe, Diagramme je Zeile, Bausteine und ausgewählte Diagramme: im Reiter „Spiro-Analyse“ bzw. „Report“ einstellen und hier als Standard für alle speichern.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaStdSave">Aktuelle Einstellungen als Standard für alle speichern</button><button type="button" class="ghost" id="ldaStdLoad">Standard laden</button></div>`);

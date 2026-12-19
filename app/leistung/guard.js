@@ -6,11 +6,12 @@
   if (!window.supabase || !C || !C.supabaseUrl || !C.supabaseKey) return;
   var root = document.documentElement; root.style.visibility = "hidden";
   var back = function () { location.replace("../index.html"); };
-  var setAdmin, PATH = "settings/ldfelder";
+  var setAdmin, setUid, PATH = "settings/ldfelder";
   try {
     var sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
     window.LD_HOST = {
       admin: new Promise(function (r) { setAdmin = r; }),
+      uidP: new Promise(function (r) { setUid = r; }),
       db: {
         get: function () { return sb.from("app_docs").select("data").eq("path", PATH).maybeSingle().then(function (q) { if (q.error) throw q.error; return q.data ? q.data.data : null; }); },
         set: function (v) { return sb.from("app_docs").upsert({ path: PATH, data: v, updated_at: new Date().toISOString() }).then(function (q) { if (q.error) throw q.error; }); }
@@ -37,11 +38,11 @@
     };
     if (!window.claude) window.claude = { use: function (n) { return Promise.resolve(n === "db" ? DB : null); } };
     sb.auth.getSession().then(function (r) {
-      var s = r && r.data && r.data.session; if (!s) return back();
+      var s = r && r.data && r.data.session; if (!s) return back(); window.LD_HOST.uid = s.user.id; setUid(s.user.id);
       return sb.from("profiles").select("*").eq("id", s.user.id).maybeSingle().then(function (q) {
         var p = q && q.data;
         if (p && p.approved && (p.role === "admin" || p.ld === true)) { root.style.visibility = ""; setAdmin(p.role === "admin");
-          if (p.role !== "admin") { var st = document.createElement("style"); st.textContent = "#dlg,#pkEdit,#ldfDlg{display:none!important}"; document.head.appendChild(st); } }   // Pakete und Felder ändern nur Admins else back();   // nur freigeschaltete Konten
+          if (p.role !== "admin") { var st = document.createElement("style"); st.textContent = "#ldfDlg{display:none!important}"; document.head.appendChild(st); } }   // Felder ändern nur Admins; eigene Pakete darf jeder else back();   // nur freigeschaltete Konten
       });
     }).catch(back);
   } catch (e) { back(); }
