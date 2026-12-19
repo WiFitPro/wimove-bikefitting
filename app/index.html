@@ -7493,18 +7493,19 @@ function lblKey(t){ return (LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue).replace
 function lblTab(el){ const tab=el.closest("[id^=tab-]")||(el.closest("#vidStage")&&$("tab-video"))||(el.closest("#bfImgOv")&&$("tab-befund"));   /* Videobild links gehört zu Video, Bildansicht zu Befund */ if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); return [b?lblKey(b.firstChild||document.createTextNode(tab.id.slice(4)))||tab.id.slice(4):tab.id.slice(4),tab.id.slice(4)]; }
   if(el.closest("#startScr,#authScr")) return ["Startseiten","~start"]; return ["Allgemein","~all"]; }
 /* Texte, die schon woanders im Admin umbenannt werden: Radkategorien (Radarten), Felder je Tab (Feldbezeichnungen), Videoanalyse (Werkzeuge, Messungen, Situationen) */
-var LBL_MAN=null;
-function lblManaged(){ if(LBL_MAN) return LBL_MAN; const m=new Set(); const add=x=>{ x=String(x||"").replace(/\s+/g," ").trim(); if(x) m.add(x); };
+var LBL_MAN=null, LBL_FLD={};
+function lblManaged(){ if(LBL_MAN) return LBL_MAN; const m=new Set(); LBL_FLD={}; const add=x=>{ x=String(x||"").replace(/\s+/g," ").trim(); if(x) m.add(x); };
   try{ Object.values(BTYPES).forEach(add); Object.values(BTYPES_DEF).forEach(add); }catch(e){}
-  try{ for(const t of ["befund","setup","person","bike","comp","fit","pdf","data","video"]){ let G=[]; try{ G=fldRegistry(t)||[]; }catch(e){} for(const [,ns,rows] of G) for(const r of rows||[]){ add(r[1]); try{ add(fldLabel(r[8]||ns,r[0],r[1])); }catch(e){} } } }catch(e){}
+  try{ for(const t of ["befund","setup","person","bike","comp","fit","pdf","data","video"]){ let G=[]; try{ G=fldRegistry(t)||[]; }catch(e){} for(const [,ns,rows] of G) for(const r of rows||[]){ add(r[1]); try{ const L=fldLabel(r[8]||ns,r[0],r[1]); add(L); if(L&&L!==r[1]) LBL_FLD[String(r[1]).replace(/\s+/g," ").trim()]=L; }catch(e){} } } }catch(e){}
   try{ const v=(S.modelStd&&S.modelStd.video)||{}; for(const a of [v.tools&&Object.values(v.tools),v.joints,v.marks]) (Array.isArray(a)?a:[]).forEach(x=>add(typeof x==="object"&&x?x.n||x.name||x.l:x)); }catch(e){}
   return LBL_MAN=m; }
 function lblNode(t,M,collect){ const own=lblOk(t); if(!own) return; const k=lblKey(t); if(k.length<2||k.length>90||!/[A-Za-zÄÖÜäöüß]/.test(k)||/[·●]|\d{2,}|^[\d−+-]/.test(k)) return;   /* Messwerte und Zustandsanzeigen sind keine Beschriftungen */
-  if(lblManaged().has(k)||Object.values(BTYPES).some(b=>b&&k.includes(b))){   /* enthält den Namen der Radart → von der Radart abhängige Anzeige */ if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } return; }
+  if(lblManaged().has(k)||Object.values(BTYPES).some(b=>b&&k.includes(b))){   /* enthält den Namen der Radart → von der Radart abhängige Anzeige */
+    const fv=LBL_FLD[k]; if(fv){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0]; if(t.nodeValue!==lead+fv+trail) t.nodeValue=lead+fv+trail; LBL_NODES.add(t); return; }   /* unter „Felder je Tab“ umbenannt: gleiche Beschriftung an anderer Stelle (z. B. Bereichstitel im Tab PDF) folgt */ if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } return; }
   if(collect&&!LBL_SEEN[k]) LBL_SEEN[k]=lblTab(own);
   const v=M[k]; if(v){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0], nv=lead+v+trail; if(t.nodeValue!==nv) t.nodeValue=nv; LBL_NODES.add(t); }
   else if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } }
-function lblScan(root,collect){ const M=lblMap(); if(!collect&&!Object.keys(M).length&&!LBL_NODES.size) return;
+function lblScan(root,collect){ const M=lblMap(); lblManaged(); if(!collect&&!Object.keys(M).length&&!LBL_NODES.size&&!Object.keys(LBL_FLD).length) return;
   if(root.nodeType===3){ lblNode(root,M,collect); return; } if(root.nodeType!==1) return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); for(let n=w.nextNode();n;n=w.nextNode()) if(n.nodeValue.trim()) lblNode(n,M,collect); }
 function lblApply(){ LBL_MAN=null; for(const t of [...LBL_NODES]) if(!t.isConnected){ LBL_NODES.delete(t); } lblScan(document.body,false); }
