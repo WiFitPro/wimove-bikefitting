@@ -88,7 +88,7 @@
     ["aMail", "aName"].forEach(id => { const el = box.querySelector("#" + id); if (el) kept[id] = el.value; });
     setTimeout(() => Object.entries(kept).forEach(([id, v]) => { const el = box.querySelector("#" + id); if (el && !el.value) el.value = v; }), 0);
     const m = msg.text ? `<p class="authMsg${msg.ok ? " ok" : ""}" role="status">${esc(msg.text)}</p>` : "";
-    const head = `<h2>WiFit</h2>`;
+    const head = `<img class="startLogo authLogo" src="brand/logo_stack.png" alt="wimove">`;   // wie die Startseite: großes Logo oben
     if (mode === "loading") { box.innerHTML = head + '<p class="authSub">Lädt …</p>'; return; }
     if (mode === "pending") {
       box.innerHTML = head + `<p class="authSub">Hallo ${esc(WF.profile && WF.profile.full_name || WF.user && WF.user.email)},<br>dein Zugang ist angelegt und wartet auf die Freischaltung durch den Admin.</p>${m}
@@ -165,6 +165,9 @@
     WF.canPro = WF.isAdmin || prof.access === "pro";   // Admins dürfen immer beides
     document.body.classList.toggle("isAdmin", WF.isAdmin);
     document.body.classList.toggle("noPro", !WF.canPro);
+    WF.canLD = WF.isAdmin || prof.ld === true;   // Leistungsdiagnostik je Konto (Admins immer)
+    document.body.classList.toggle("noLD", !WF.canLD);
+    try { document.dispatchEvent(new Event("wf-access")); } catch (e) {}
     if (!WF.canPro) { try { S.basic = true; applyBasic(); save(); } catch (e) {} }   // nur WiFitBasic freigegeben
     hide(); renderAccount();
     if (!started) { started = true; resolveReady(); }
@@ -183,27 +186,33 @@
     document.querySelectorAll(".wfWho").forEach(el => (el.textContent = who));
     document.querySelectorAll(".wfOut").forEach(b => (b.onclick = signOut));
     const pw = document.getElementById("acPwBtn");
+    const pwBox = document.getElementById("acPwBox");
+    const pwShow = on => { if (!pwBox) return; pwBox.hidden = !on; pw.textContent = on ? "Passwort speichern" : "Passwort ändern"; };
+    if (pw && pwBox) pwShow(false);
     if (pw) pw.onclick = async () => {
+      if (pwBox && pwBox.hidden) { pwShow(true); document.getElementById("acNote").textContent = ""; document.getElementById("acPw").focus(); return; }
       const a = document.getElementById("acPw").value, b = document.getElementById("acPw2").value, n = document.getElementById("acNote");
       if (a.length < 8) { n.textContent = "Mindestens 8 Zeichen."; return; }
       if (a !== b) { n.textContent = "Die Passwörter stimmen nicht überein."; return; }
       const { error } = await sb.auth.updateUser({ password: a });
       n.textContent = error ? "Fehler: " + error.message : "Passwort geändert.";
-      if (!error) { document.getElementById("acPw").value = ""; document.getElementById("acPw2").value = ""; }
+      if (!error) { document.getElementById("acPw").value = ""; document.getElementById("acPw2").value = ""; pwShow(false); }
     };
     if (WF.isAdmin) renderUsers();
   }
   async function renderUsers() {
     const box = document.getElementById("userAdmin"); if (!box) return;
     box.innerHTML = '<p class="note">Lädt …</p>';
-    const { data, error } = await sb.from("profiles").select("id,email,full_name,role,approved,access,created_at").order("created_at");
+    const { data, error } = await sb.from("profiles").select("*").order("created_at");
     if (error) { box.innerHTML = `<p class="warn">Benutzer konnten nicht geladen werden: ${esc(error.message)}</p>`; return; }
     const waiting = data.filter(p => !p.approved).length;
     box.innerHTML = (waiting ? `<p class="note" style="color:var(--dim);font-weight:600">${waiting} ${waiting === 1 ? "Konto wartet" : "Konten warten"} auf Freischaltung.</p>` : "") +
+      (data.length && !("ld" in data[0]) ? `<p class="warn">Für die Freigabe der Leistungsdiagnostik bitte einmal supabase-update-5-leistung.sql in Supabase ausführen.</p>` : "") +
       `<div class="ulist">${data.map(p => `<div class="uitem${p.approved ? "" : " wait"}">
         <div class="uname"><b>${esc(p.full_name || "–")}</b><span>${esc(p.email)}</span><small>registriert ${new Date(p.created_at).toLocaleDateString("de-DE")}${p.id === WF.user.id ? " · du" : ""}</small></div>
         <select data-role="${p.id}" aria-label="Rolle"><option value="user"${p.role === "user" ? " selected" : ""}>Nutzer</option><option value="admin"${p.role === "admin" ? " selected" : ""}>Admin</option></select>
         <select data-acc="${p.id}" aria-label="Zugang"${p.role === "admin" ? ' disabled title="Admins haben immer beide Zugänge"' : ""}><option value="pro"${p.role === "admin" || p.access === "pro" ? " selected" : ""}>WiFitPro + Basic</option><option value="basic"${p.role !== "admin" && p.access !== "pro" ? " selected" : ""}>nur WiFitBasic</option></select>
+        <label class="uld"${p.role === "admin" ? ' title="Admins haben immer Zugang"' : ""}><input type="checkbox" data-ld="${p.id}"${p.role === "admin" || p.ld === true ? " checked" : ""}${p.role === "admin" || !("ld" in p) ? " disabled" : ""}> Leistungsdiagnostik</label>
         <button class="btn small${p.approved ? " ghost" : ""}" data-appr="${p.id}" data-v="${p.approved ? "0" : "1"}" type="button">${p.approved ? "Sperren" : "Freischalten"}</button>
       </div>`).join("")}</div><p class="note" id="uNote"></p>`;
     const note = t => { const n = document.getElementById("uNote"); if (n) n.textContent = t; };
@@ -214,6 +223,10 @@
     box.querySelectorAll("[data-acc]").forEach(s => (s.onchange = async () => {
       const { error } = await sb.from("profiles").update({ access: s.value }).eq("id", s.dataset.acc);
       if (error) { await renderUsers(); note("Nicht möglich: " + error.message); } else { await renderUsers(); note("Zugang geändert – gilt beim nächsten Öffnen der App durch diese Person."); }
+    }));
+    box.querySelectorAll("[data-ld]").forEach(c => (c.onchange = async () => {
+      const { error } = await sb.from("profiles").update({ ld: c.checked }).eq("id", c.dataset.ld);
+      if (error) { await renderUsers(); note("Nicht möglich: " + error.message); } else { await renderUsers(); note("Leistungsdiagnostik " + (c.checked ? "freigeschaltet" : "gesperrt") + " – gilt beim nächsten Öffnen der App durch diese Person."); }
     }));
     box.querySelectorAll("[data-role]").forEach(s => (s.onchange = async () => {
       const { error } = await sb.from("profiles").update({ role: s.value }).eq("id", s.dataset.role);
