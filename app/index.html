@@ -996,7 +996,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section>
         <h2>Konto</h2>
         <p class="src-line wfWho"></p>
-        <div class="two"><div><label class="f" for="acPw">Neues Passwort</label><input class="bfi" id="acPw" type="password" autocomplete="new-password"></div>
+        <div class="two" id="acPwBox" hidden><div><label class="f" for="acPw">Neues Passwort</label><input class="bfi" id="acPw" type="password" autocomplete="new-password"></div>
           <div><label class="f" for="acPw2">Wiederholen</label><input class="bfi" id="acPw2" type="password" autocomplete="new-password"></div></div>
         <div class="row" style="margin-top:8px"><button class="btn small" id="acPwBtn" type="button">Passwort ändern</button><button class="btn ghost small wfOut" type="button">Abmelden</button></div>
         <p class="note" id="acNote"></p>
@@ -4614,7 +4614,7 @@ for(const [id,k] of [["tRider","rider"],["tAngles","angles"],["tDims","dims"],["
 $("crank3").onclick=()=>setCrank(90,true);
 $("crank6").onclick=()=>setCrank(180,true);
 /* ================= WiFitBasic: abgespeckte Ansicht ================= */
-const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw"];
+const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw","comment"];
 function markBasic(){
   const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
@@ -6630,8 +6630,8 @@ function renderFP(){
 
 /* ================= PDF ================= */
 /* ================= Bericht (PDF): Admin-Einstellungen – zentral in settings/factory → modelStd.report ================= */
-const RPT_UNITS=[["person","Person","Person"],["koerper","Körperliche Voraussetzungen","Körperliche Voraussetzungen"],["befund","Körperliche Funktionsuntersuchung","Körperliche Funktionsuntersuchung"],["setup","Bike Set Up","Bike Set Up"],["bikedims","Rad mit Maßen","Sitzposition"],["sitz","Sitzposition am Rad (Zeichnung, Gelenkwinkel, Vorschlag)","Sitzposition am Rad"],["video","Videoanalyse","Videoanalyse"],["rw","Empfohlene Richtwerte","Empfohlene Richtwerte"],["ev","Satteldruckmessung","Satteldruckmessung"],["fp","Fußdruckmessung","Fußdruckmessung"]];
-const RPT=()=>{ try{ return (S.modelStd&&S.modelStd.report)||{}; }catch(e){ return {}; } };
+const RPT_UNITS=[["person","Person","Person"],["koerper","Körperliche Voraussetzungen","Körperliche Voraussetzungen"],["befund","Körperliche Funktionsuntersuchung","Körperliche Funktionsuntersuchung"],["setup","Bike Set Up","Bike Set Up"],["bikedims","Rad mit Maßen","Sitzposition"],["sitz","Sitzposition am Rad (Zeichnung, Gelenkwinkel, Vorschlag)","Sitzposition am Rad"],["video","Videoanalyse","Videoanalyse"],["rw","Empfohlene Richtwerte","Empfohlene Richtwerte"],["ev","Satteldruckmessung","Satteldruckmessung"],["fp","Fußdruckmessung","Fußdruckmessung"],["comment","Kommentar / Empfehlung","Kommentar / Empfehlung"]];
+const RPT=()=>{ try{ const r=(S.modelStd&&S.modelStd.report)||{}; if(r.commentTitle&&!(r.h&&r.h["Kommentar / Empfehlung"])) return {...r,h:{...(r.h||{}),"Kommentar / Empfehlung":r.commentTitle}}; return r; }catch(e){ return {}; } };
 function rptOrder(){ const d=RPT_UNITS.map(u=>u[0]), o=Array.isArray(RPT().order)?RPT().order.filter(k=>d.includes(k)):[]; return [...o,...d.filter(k=>!o.includes(k))]; }
 function rptAcc(){ const h=String(RPT().acc||"").trim(); const m=/^#?([0-9a-f]{6})$/i.exec(h); return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):[3,163,218]; }
 function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(), O=rptOrder(), H=R.h||{}, U=Object.fromEntries(RPT_UNITS.map(u=>[u[0],u]));
@@ -6644,14 +6644,14 @@ function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(
     <div id="rpOrd">${O.map((k,i)=>`<div class="row rpRow" data-k="${k}" style="flex-wrap:nowrap;margin-top:6px;gap:6px"><span class="note" style="margin:0;width:1.6em;text-align:right">${i+1}.</span><input class="bfi" data-rph="${esc(U[k][2])}" value="${esc(H[U[k][2]]||"")}" placeholder="${esc(U[k][2])}" title="${esc(U[k][1])}" style="flex:1;min-width:0"><button class="btn ghost small" type="button" data-up="${i}" aria-label="nach oben"${i?"":" disabled"}>▲</button><button class="btn ghost small" type="button" data-dn="${i}" aria-label="nach unten"${i<O.length-1?"":" disabled"}>▼</button></div>`).join("")}</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="rpOrdR">Standardreihenfolge</button></div>
     <h3>Textbausteine</h3>
+    <p class="note" style="margin:0 0 6px">Standard für alle Konten – jedes Konto kann im Tab „PDF“ unter „Bericht: Logo und Kontaktdaten“ eigene Texte eintragen.</p>
     <label class="f" for="rpIntro">Einleitung (erste Seite, unter dem Kopf)</label><textarea class="bfi" id="rpIntro" rows="3" style="width:100%;max-width:560px" placeholder="z. B. Vielen Dank für dein Vertrauen – hier sind die Ergebnisse deines Bikefittings.">${esc(R.intro||"")}</textarea>
-    <label class="f" for="rpCt">Überschrift für Kommentar / Empfehlung</label><input class="bfi" id="rpCt" value="${esc(R.commentTitle||"")}" placeholder="Kommentar / Empfehlung" style="max-width:320px">
     <label class="f" for="rpOutro">Schlusstext (am Ende, klein – z. B. Hinweis, Gewährleistung)</label><textarea class="bfi" id="rpOutro" rows="3" style="width:100%;max-width:560px" placeholder="z. B. Die Empfehlungen beruhen auf den gemessenen Werten am Tag des Fittings …">${esc(R.outro||"")}</textarea>
     <p class="note" id="rpNote"></p>`;
   const store=(rer)=>{ const v={...RPT()}; const a=$("rpAcc").value; if(a&&a.toLowerCase()!=="#03a3da") v.acc=a; else delete v.acc; v.meta=$("rpMeta").checked; if(!v.meta) delete v.meta;
     const h={}; box.querySelectorAll("[data-rph]").forEach(i=>{ const x=i.value.trim(); if(x&&x!==i.dataset.rph) h[i.dataset.rph]=x.slice(0,80); }); if(Object.keys(h).length) v.h=h; else delete v.h;
     const o=[...box.querySelectorAll(".rpRow")].map(r=>r.dataset.k); if(o.join()!==RPT_UNITS.map(u=>u[0]).join()) v.order=o; else delete v.order;
-    for(const [id,key] of [["rpIntro","intro"],["rpOutro","outro"],["rpCt","commentTitle"]]){ const x=$(id).value.trim(); if(x) v[key]=x.slice(0,4000); else delete v[key]; }
+    delete v.commentTitle; for(const [id,key] of [["rpIntro","intro"],["rpOutro","outro"]]){ const x=$(id).value.trim(); if(x) v[key]=x.slice(0,4000); else delete v[key]; }
     S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.report=v; else delete S.modelStd.report; S.modelStdAt=Date.now(); save(); if(rer) renderRptAdm();
     const n=$("rpNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("rpNote"); if(n) n.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich."; }); };
   box.querySelectorAll("input,textarea").forEach(i=>i.onchange=()=>store(false));
@@ -6703,7 +6703,7 @@ async function drawingPng(){
   const cx=cv.getContext("2d"); cx.fillStyle="#ffffff"; cx.fillRect(0,0,W,H); cx.drawImage(img,0,0,W,H);
   return {url:cv.toDataURL("image/jpeg",0.9),ratio:H/W};
 }
-const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["video","Videoanalyse (Contemplas)"],["rw","Empfohlene Richtwerte"],["ev","Satteldruckmessung (Everve)"],["fp","Fußdruckmessung (zebris)"]];
+const PDF_SECS=[["person","Personendaten & Abmessungen"],["seg","Segmentlängen (Modell)"],["anam","Anamnese"],["xf","Weitere Angaben (eigene Felder)"],["pain","Beschwerden"],["statik","Statikbefund"],["dyn","Dynamischer Befund"],["mob","Mobilitätstests"],["kraft","Muskelfunktion / Krafttests"],["setup","Bike Set Up"],["bikedims","Rad mit Maßen der Sitzposition"],["drawing","Zeichnung der Sitzposition"],["angles","Gelenkwinkel"],["sug","Vorschlag optimale Sitzposition"],["video","Videoanalyse (Contemplas)"],["rw","Empfohlene Richtwerte"],["ev","Satteldruckmessung (Everve)"],["fp","Fußdruckmessung (zebris)"],["comment","Kommentar / Empfehlung"]];
 /* Pakete für den Report (WiFitPro): Plus, Advanced, Professional – bestimmen Inhalt und Deckblatt */
 const PDF_TIERS=[["plus","Plus",["person","pain","anam","setup","bikedims","rw"]],
   ["advanced","Advanced",["person","pain","anam","setup","bikedims","rw","video"]],
@@ -6722,7 +6722,7 @@ const pdfCover=()=>{ const id=pdfTier(), pk=findPkg(id);
 function applyPdfDefault(){
   if(S.basic) return; const d=PDFPREFS.def||"";
   if(d==="all"){ S.pdfTier=""; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,true])); }
-  else if(findPkg(d)){ const pk=findPkg(d); S.pdfTier=d; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,pk.secs.includes(k)])); }
+  else if(findPkg(d)){ const pk=findPkg(d); S.pdfTier=d; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,pk.secs.includes(k)||k==="comment"])); }
   else { S.pdfTier=""; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,false])); }
 }
 async function userDocPath(name){ try{ const u=window.claude&&window.claude.use?await window.claude.use("user"):null; const id=u&&u.id?await u.id():null; return id?`data/users/${id}/${name}`:null; }catch(e){ return null; } }
@@ -6757,7 +6757,7 @@ function renderPkgMgr(){
   const ed=E?`<div class="suadd" id="pkgEditor"><b>${E.i===null?"Neues Paket anlegen":`Paket „${esc(own[E.i].name)}“ aktualisieren`}</b>
       <label class="f" for="pkgEdName">Name des Pakets</label><input class="bfi" id="pkgEdName" maxlength="40" placeholder="z. B. Bikefitting Plus" value="${esc(E.name)}">
       <div class="row" style="margin-top:10px;justify-content:space-between"><span class="note" style="margin:0">Inhalte (${E.secs.length} von ${PDF_SECS.length})</span><button type="button" class="btn ghost small" id="pkgEdAll">${edAll?"Alle abwählen":"Alle auswählen"}</button></div>
-      ${PDF_SECS.map(([k,l])=>`<label class="toggle" style="display:flex;margin:6px 0"><input type="checkbox" data-pkged="${k}"${E.secs.includes(k)?" checked":""}> ${l}</label>`).join("")}
+      ${PDF_SECS.filter(([k])=>k!=="comment").map(([k,l])=>`<label class="toggle" style="display:flex;margin:6px 0"><input type="checkbox" data-pkged="${k}"${E.secs.includes(k)?" checked":""}> ${l}</label>`).join("")}
       <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="pkgEdSave">Speichern</button><button type="button" class="btn ghost small" id="pkgEdCancel">Abbrechen</button></div></div>`:"";
   box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Pakete gelten nur für dein Konto.</p>
     ${own.length?`<div class="plist">${own.map((x,i)=>`<div class="pentry"><div style="flex:1;min-width:0"><b data-pkgname="${i}">${esc(x.name)}</b><br><span class="note">${esc(secNames(x.secs)||"–")}</span></div>
@@ -6781,7 +6781,7 @@ function renderPkgMgr(){
       if(!secs.length){ $("pkgNote").textContent="Bitte mindestens einen Inhalt anhaken."; return; }
       if(allPkgs().some(y=>(!cur||y.id!==cur.id)&&y.name.toLowerCase()===n.toLowerCase())){ $("pkgNote").textContent="Ein Paket mit diesem Namen gibt es schon."; return; }
       let id; if(cur){ cur.name=n; cur.secs=secs; id=cur.id; } else { id="u_"+Date.now().toString(36); PDFPREFS.pkgs.push({id,name:n,secs}); }
-      pkgEdit=null; S.pdfTier=id; S.pdfTouched=true; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,secs.includes(k)]));   /* gespeichertes Paket gleich auswählen */
+      pkgEdit=null; S.pdfTier=id; S.pdfTouched=true; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,secs.includes(k)||k==="comment"]));   /* gespeichertes Paket gleich auswählen */
       done(cur?`Paket „${n}“ aktualisiert`:`Paket „${n}“ angelegt`); };
   }
   /* Umbenennen: Name wird zum Eingabefeld, Enter oder OK speichert, Esc bricht ab */
@@ -6801,7 +6801,7 @@ const pdfVisSecs=()=>PDF_SECS.filter(([k])=>!S.basic||BASIC_PDF.includes(k)).map
 const pdfAllOn=()=>pdfVisSecs().every(k=>pdfOn(k));
 function pdfToggleLabel(){ const b=$("pdfToggle"); if(!b) return; const on=pdfAllOn();
   const vis=pdfVisSecs(), n=vis.filter(k=>pdfOn(k)).length; if($("pdfSecsCount")) $("pdfSecsCount").textContent=`${n} von ${vis.length} ausgewählt`; b.textContent=on?"Alle abwählen":"Alle auswählen"; b.setAttribute("aria-pressed",on); }
-function setPdfTier(id){ const t=findPkg(id); if(!t) return; S.pdfTier=id; S.pdfTouched=true; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,t.secs.includes(k)])); renderPdfTab(); save(); }
+function setPdfTier(id){ const t=findPkg(id); if(!t) return; S.pdfTier=id; S.pdfTouched=true; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,t.secs.includes(k)||k==="comment"])); renderPdfTab(); save(); }
 const pdfOn=k=>!(S.pdfSel&&S.pdfSel[k]===false)&&!(S.basic&&!BASIC_PDF.includes(k))&&!fldHidden("pdf",k);
 function renderPdfTab(){
   const box=$("pdfSecs"); if(!box) return;
@@ -7086,16 +7086,22 @@ function renderBrandForm(){
       <input type="file" id="brLogoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
       <label class="toggle"><input type="checkbox" id="brWhite"${B.logoWhite!==false?" checked":""}> Logo weiß darstellen</label></div>
     <p class="note">Vorschau Fußzeile${S.basic?" (WiFitBasic)":""}:</p><img id="brPrev" alt="Vorschau der Fußzeile" style="width:100%;border-radius:6px;display:block;margin-top:4px">
+    <h3>Texte im Bericht</h3>
+    <label class="f" for="brIntro">Einleitung (erste Seite, unter dem Kopf)</label><textarea class="bfi" id="brIntro" rows="3" style="width:100%" placeholder="${esc(RPT().intro||"z. B. Vielen Dank für dein Vertrauen – hier sind die Ergebnisse deines Bikefittings.")}">${esc(B.intro||"")}</textarea>
+    <label class="f" for="brOutro">Schlusstext (am Ende, klein)</label><textarea class="bfi" id="brOutro" rows="3" style="width:100%" placeholder="${esc(RPT().outro||"z. B. Die Empfehlungen beruhen auf den gemessenen Werten am Tag des Fittings …")}">${esc(B.outro||"")}</textarea>
+    <p class="note" style="margin-top:4px">Leer = Standard aus dem Admin${RPT().intro||RPT().outro?" (grau angezeigt; Klick ins leere Feld übernimmt ihn zum Bearbeiten)":""}.</p>
     <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="brSave">Speichern</button><button class="btn ghost small" type="button" id="brReset">Standard (wimove / Wildrad)</button></div>
     <p class="note" id="brNote"></p>`;
   const prev=async()=>{ const base=S.basic?"brand/footer_basic.png":"brand/footer.png"; try{ $("brPrev").src=(B.logo||B.lines.some(s=>s.trim()))?await brandFooter(base,B):base; }catch(e){ $("brPrev").src=base; } };
   [0,1,2].forEach(i=>{ $("brL"+i).oninput=e=>{ B.lines[i]=e.target.value; clearTimeout(renderBrandForm.t); renderBrandForm.t=setTimeout(prev,250); $("brNote").textContent="Noch nicht gespeichert."; }; });
   $("brWhite").onchange=e=>{ B.logoWhite=e.target.checked; prev(); $("brNote").textContent="Noch nicht gespeichert."; };
+  [["brIntro","intro"],["brOutro","outro"]].forEach(([id,key])=>{ const t=$(id); t.oninput=()=>{ B[key]=t.value; $("brNote").textContent="Noch nicht gespeichert."; };
+    t.addEventListener("focus",()=>{ const d=String(RPT()[key]||""); if(!t.value.trim()&&d){ t.value=d; } }); t.addEventListener("blur",()=>{ if(t.value.trim()===String(RPT()[key]||"").trim()){ t.value=""; B[key]=""; } }); });
   $("brLogoBtn").onclick=()=>$("brLogoIn").click();
   $("brLogoIn").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ B.logo=await prepLogo(f); renderBrandForm(); $("brNote").textContent="Logo geladen – noch nicht gespeichert."; }catch(err){ $("brNote").textContent="Das Bild konnte nicht gelesen werden."; } };
   if($("brLogoDel")) $("brLogoDel").onclick=()=>{ B.logo=null; renderBrandForm(); $("brNote").textContent="Logo entfernt – noch nicht gespeichert."; };
-  $("brSave").onclick=async()=>{ $("brNote").textContent="Speichere …"; const where=await brandSave(JSON.parse(JSON.stringify(B))); $("brNote").textContent=`Gespeichert ${where}. Gilt für Fußzeile und letzte Seite im PDF.`; };
-  $("brReset").onclick=async()=>{ brandDraft={lines:["","",""],logo:null,logoWhite:true}; const where=await brandSave(JSON.parse(JSON.stringify(brandDraft))); renderBrandForm(); $("brNote").textContent=`Standard wiederhergestellt (${where}).`; };
+  $("brSave").onclick=async()=>{ $("brNote").textContent="Speichere …"; const where=await brandSave(JSON.parse(JSON.stringify(B))); $("brNote").textContent=`Gespeichert ${where}. Gilt für Fußzeile, letzte Seite, Einleitung und Schlusstext im PDF.`; };
+  $("brReset").onclick=async()=>{ brandDraft={lines:["","",""],logo:null,logoWhite:true,intro:"",outro:""}; const where=await brandSave(JSON.parse(JSON.stringify(brandDraft))); renderBrandForm(); $("brNote").textContent=`Standard wiederhergestellt (${where}).`; };
   prev();
 }
 async function customCover(base,name){   /* Deckblatt ohne Titel, Paketname groß in ein oder zwei Zeilen */
@@ -7418,13 +7424,14 @@ async function makePdf(){
     tiles(st.map(s=>[s,`${r1(STYLE_STD[s].back)}°`,`Rücken ± ${r1(STYLE_STD[s].backR)}°`]),5);
   }
   };
-  /* Einleitungstext (Admin) */
-  { const t=String(RPT().intro||"").trim(); if(t){ T(t,10,false,C.ink); y+=2; firstTop=y; } }   /* erster Abschnitt direkt darunter */
+  /* Kommentar / Empfehlung (je Fitting, Tab PDF) – als Abschnitt in der Reihenfolge */
+  UN.comment=async()=>{ const c=String(S.pdfComment||"").trim(); if(!pdfOn("comment")||!c) return; lastSec="comment"; H1("Kommentar / Empfehlung"); for(const para of c.split(/\n{2,}/)){ T(para,10,false,C.ink); y+=1.5; } };
+  /* Einleitungstext: eigener Text des Kontos (Tab PDF), sonst Standard aus dem Admin */
+  { const t=String((MYBRAND&&MYBRAND.intro)||RPT().intro||"").trim(); if(t){ T(t,10,false,C.ink); y+=2; firstTop=y; } }   /* erster Abschnitt direkt darunter */
   for(const k of rptOrder()) if(UN[k]) try{ await UN[k](); }catch(e){ console.error("PDF-Abschnitt",k,e); }
-  /* Kommentar / Empfehlung (je Fitting, Tab PDF) und Schlusstext (Admin) */
-  { const c=String(S.pdfComment||"").trim(), o=String(RPT().outro||"").trim();
-    if(c){ H1(RPT().commentTitle||"Kommentar / Empfehlung"); for(const para of c.split(/\n{2,}/)) { T(para,10,false,C.ink); y+=1.5; } }
-    if(o){ if(!c) need(20); y+=4; col(C.line,"Draw"); doc.setLineWidth(0.2); need(12); doc.line(M,y,M+PW,y); y+=4; T(o,8.5,false,C.mute); } }
+  /* Schlusstext: eigener Text des Kontos (Tab PDF), sonst Standard aus dem Admin */
+  { const o=String((MYBRAND&&MYBRAND.outro)||RPT().outro||"").trim();
+    if(o){ need(20); y+=4; col(C.line,"Draw"); doc.setLineWidth(0.2); need(12); doc.line(M,y,M+PW,y); y+=4; T(o,8.5,false,C.mute); } }
   const n=doc.getNumberOfPages(), first=BR?2:1, cnt=n-first+1;
   for(let i=first;i<=n;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(120);
     if(BR){ doc.addImage(BR.foot,"PNG",0,297-FOOT_H,210,FOOT_H); doc.text(pdfTxt(`${Bf.name||""} · Seite ${i-first+1}/${cnt}`),210-M,297-FOOT_H-3,{align:"right"}); }
