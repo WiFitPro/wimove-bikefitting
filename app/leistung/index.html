@@ -2310,7 +2310,7 @@ window.__srs={addFiles,tests};
 </script>
 <script>
 {
-const DGR=document.getElementById('dg'),$=s=>DGR.querySelector(s), $$=s=>[...DGR.querySelectorAll(s)];
+const DGR=document.getElementById('dg'),$=s=>DGR.querySelector(s)||document.querySelector(s), $$=s=>[...DGR.querySelectorAll(s)];   /* Laktatkurve steht links in der Darstellung, außerhalb von #dg */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ZIEL=['Leistung steigern','Ausdauer verbessern','Wettkampfvorbereitung','Trainingssteuerung optimieren','Gewicht reduzieren','Gesundheit / Fitness','Beschwerdefreiheit'];
 const HAEUF=['nie','selten','1–2× pro Woche','3× pro Woche oder mehr'];
@@ -3119,6 +3119,121 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
    sp.addEventListener('dblclick',()=>setW(0));
    sp.addEventListener('keydown',e=>{const w=document.getElementById('side').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w-20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w+20);e.preventDefault()}});}}
 }
+</script>
+
+<style id="ldShellCss">
+/* ===== Aufbau wie die Bikefitting-App: links Darstellung (Grafik/Report), rechts Eingaben mit Reitern ===== */
+body.ldShellOn{overflow:hidden}
+body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn #viewD,body.ldShellOn #nav{display:none!important}
+#ldShell{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 8px var(--ldPW,560px);background:var(--bg);z-index:1}
+#ldStage{position:relative;overflow:auto;min-width:0;padding:20px 24px;isolation:isolate}
+#ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(36vw,560px);aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
+#ldShell:not([data-k=befund]):not([data-k=grafik]):not([data-k=optionen]) #ldStage::before{display:none}
+#ldStage>.ldS{display:none;min-height:100%}
+#ldShell[data-k=laktat] #ldS_la,#ldShell[data-k=A] #ldS_A,#ldShell[data-k=R] #ldS_R{display:block}
+#ldS_la{display:flex!important;flex-direction:column;gap:12px}#ldShell:not([data-k=laktat]) #ldS_la{display:none!important}
+#ldS_la canvas#laChart{width:100%!important;height:min(62vh,640px)!important;background:#fff;border:1px solid var(--line);border-radius:14px}
+#ldS_la .ldSh{font-size:22px;font-weight:800;margin:0 0 4px}
+#ldSplit{cursor:col-resize;background:var(--line);position:relative;touch-action:none}
+#ldSplit::after{content:"";position:absolute;left:2px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--mut);opacity:.5}
+#ldSplit:hover,#ldSplit.drag{background:#03A3DA}
+#ldPanel{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--pane);border-left:1px solid var(--line)}
+#ldPanel .ldTabsRow{display:flex;align-items:center;gap:6px;padding:8px 14px 0;border-bottom:1px solid var(--line);flex:none}
+#ldPanel .ldTabsRow .tabs{display:flex;flex-wrap:wrap;gap:2px;margin:0;border:0;background:none;padding:0}
+#ldPanel .ldTabsRow .tabs .oldtab{display:none!important}
+#ldPanel .ldTabsRow .ntab{font-weight:700;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;padding:9px 9px;color:var(--mut);cursor:pointer;margin-bottom:-1px;border-radius:0}
+#ldPanel .ldTabsRow .ntab[aria-selected=true]{color:var(--ink);border-bottom-color:#03A3DA}
+#ldPanel .ldTabsRow .menuB{flex:none}
+#ldScroll{flex:1;overflow:auto;min-height:0;padding:0 18px 24px}
+#ldScroll #dg{display:block}
+#ldScroll #dg .wrap{display:block;padding:0;max-width:none;margin:0}
+#ldScroll #dg main{padding:0;max-width:none}
+#ldScroll #dg main>section{margin:14px 0 0;box-shadow:none}
+#ldShell:not([data-v=D]) #ldScroll #dg{display:none}
+#ldScroll #side{display:none;position:static;height:auto;border:0;background:none;padding:6px 0 0;width:auto}
+#ldShell[data-k=A] #ldScroll #side{display:block}
+#ldScroll #side .sideh{display:none}
+#ldR{display:none;padding-top:8px}#ldShell[data-k=R] #ldR{display:block}
+#ldR .rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+#ldShell:not([data-v=R]) #ldR .rbar{display:none}
+#ldR details{border-bottom:1px solid var(--line);padding:4px 0 12px}#ldR summary{font-weight:800;padding:10px 0 6px;cursor:pointer;font-size:14px}
+#ldPanel .bar{position:static!important;flex:none;box-shadow:none;border-top:1px solid var(--line);padding:10px 18px}
+#ldPanel .bar .in{max-width:none;padding:0;margin:0}
+#ldS_R .pvWrap{max-width:900px;margin:0 auto}
+#ldShell[data-v=R] #ldS_R .pvWrap{display:none}
+#ldS_R .pvpg{display:block;width:100%;max-width:900px;margin:0 auto 18px;box-shadow:0 4px 20px rgba(0,30,50,.15);background:#fff}
+#ldS_A #empty .drop{margin:10px auto}
+#ldPanel{position:static!important;top:auto!important;height:auto!important;padding:0!important;overflow:hidden!important}
+#ldPanel .ldTabsRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 12px 0}
+#ldPanel .ldTabsRow .tabs{flex-wrap:nowrap}
+#ldPanel .ldTabsRow .ntab{white-space:nowrap;padding:9px 8px;min-height:0;flex:none}
+#ldPanel .menuB{width:40px;height:40px;min-height:40px;flex:0 0 40px;padding:0;margin:0 6px 6px 0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink)}
+#ldPanel .menuB svg{width:22px;height:22px}
+#ldPanel .bar .in{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#ldPanel .bar button,#ldPanel .bar label{font:inherit;font-size:15px;cursor:pointer;border-radius:8px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500}
+#ldPanel .bar .go{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+#ldPanel .fileb{position:relative}#ldPanel .fileb input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+#ldS_la .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}
+#ldS_la .res div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+#ldS_la .res b{display:block;font-size:13px;color:var(--mute,var(--mut));font-weight:600}
+#ldS_la .res strong{font-size:24px;line-height:1.15;display:block}
+#ldS_la .res .aes strong{color:#5b9b1f}#ldS_la .res .ans strong{color:var(--warn,#E2323C)}
+#ldS_la .res span{font-size:13px;color:var(--mute,var(--mut))}
+#ldS_la #laErr{color:var(--warn,#E2323C);margin:0}
+#ldScroll #dg main>section{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 2px;margin:0;box-shadow:none}
+#ldScroll #dg main>section>h2{font-size:22px;margin:0 0 4px}
+#ldScroll #dg main>section.ldAcc>h2{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;user-select:none}
+#ldScroll #dg main>section.ldAcc>h2::after{content:"";flex:none;width:11px;height:11px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg) translate(-3px,-3px);transition:transform .15s}
+#ldScroll #dg main>section.ldAcc:not(.closed)>h2::after{transform:rotate(-135deg) translate(-3px,-3px)}
+#ldScroll #dg main>section.ldAcc.closed>:not(h2):not(.next){display:none!important}
+#ldScroll #dg main>section.ldAcc:not(.closed)>h2{margin-bottom:8px}
+@media (max-width:900px){body.ldShellOn{overflow:auto}#ldShell{position:static;display:block}#ldSplit{display:none}#ldStage{overflow:visible;padding:14px}#ldStage::before{display:none}#ldPanel{border-left:0}#ldScroll{overflow:visible}#ldS_la canvas#laChart{height:300px!important}}
+</style>
+<script>
+/* ===== Aufbau wie die Bikefitting-App ===== */
+(function(){
+ const $=id=>document.getElementById(id);
+ const sh=document.createElement('div');sh.id='ldShell';sh.dataset.k='befund';sh.dataset.v='D';
+ sh.innerHTML='<div id="ldStage"><div class="ldS" id="ldS_la"></div><div class="ldS" id="ldS_A"></div><div class="ldS" id="ldS_R"><div class="pvWrap"></div></div></div><div id="ldSplit" role="separator" aria-orientation="vertical" tabindex="0" title="Ziehen zum Anpassen, Doppelklick setzt zurück"></div><aside id="ldPanel"><div class="ldTabsRow"></div><div id="ldScroll"><div id="ldR"></div></div></aside>';
+ document.body.appendChild(sh);document.body.classList.add('ldShellOn');
+ const row=sh.querySelector('.ldTabsRow'),scroll=$('ldScroll'),ldR=$('ldR');
+ /* Reiter und Menü in die Eingabeseite */
+ const mb=$('menuB');if(mb)row.appendChild(mb);const tabs=document.querySelector('.top .tabs');if(tabs)row.appendChild(tabs);
+ /* Eingaben: Diagnostik-Abschnitte, Analyse-Einstellungen, Report-Einstellungen */
+ const dg=$('dg');if(dg)scroll.insertBefore(dg,ldR);
+ const side=$('side');if(side)scroll.insertBefore(side,ldR);
+ const rbar=document.querySelector('#viewR .rbar');if(rbar)ldR.appendChild(rbar);
+ if(side)[...side.querySelectorAll(':scope>details')].forEach(d=>{const t=d.querySelector('summary').textContent.trim();if(t==='Report'||t==='Standardwerte'){d.open=true;ldR.appendChild(d)}});
+ const bar=document.querySelector('body>.bar, .bar');if(bar)$('ldPanel').appendChild(bar);
+ /* Darstellung links */
+ const la=$('laChart');if(la){const col=la.parentNode,lab=col.querySelector('label.chk');if(lab){const t=document.querySelector('#s-laktat table');t&&t.after(lab)}
+   const h=document.createElement('h2');h.className='ldSh';h.textContent='Laktatkurve';$('ldS_la').append(h,...[...col.childNodes]);}
+ ['empty','viewA'].forEach(id=>{const e=$(id);if(e)$('ldS_A').appendChild(e)});
+ const vR=$('viewR');if(vR)$('ldS_R').appendChild(vR);
+ const pw=$('ldS_R').querySelector('.pvWrap');['pvInfo','pvBox'].forEach(id=>{const e=$(id);if(e)pw.appendChild(e)});
+ /* Zustand aus den Reitern lesen */
+ const cur=()=>{const b=document.querySelector('#ldPanel .ntab[aria-selected="true"]');return b?b.dataset.nt:'befund'};
+ const view=()=>($('tabA')||{}).getAttribute&&$('tabA').getAttribute('aria-selected')==='true'?'A':($('tabR')&&$('tabR').getAttribute('aria-selected')==='true')?'R':'D';
+ let lastK='';
+ const sync=()=>{const k=cur(),v=view();if(sh.dataset.k!==k)sh.dataset.k=k;if(sh.dataset.v!==v)sh.dataset.v=v;
+   if(k!==lastK){lastK=k;scroll.scrollTop=0;$('ldStage').scrollTop=0;setTimeout(()=>window.dispatchEvent(new Event('resize')),30);if(k==='R'&&v==='D'&&window.__pv)setTimeout(()=>window.__pv(),60)}};
+ new MutationObserver(sync).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden']});
+ ['tabA','tabR','tabD'].forEach(id=>{const e=$(id);e&&new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['aria-selected']})});
+ sync();
+ /* Weiter-Knöpfe und Sprünge: in der Eingabeseite nach oben statt im Fenster */
+ const st0=window.scrollTo.bind(window);window.scrollTo=function(a,b){try{scroll.scrollTop=0}catch(e){}return st0(a,b)};
+ /* Breite der Eingabeseite verstellen (wie im Bikefitting) */
+ const LS='wm-ldPW',sp=$('ldSplit');const lim=w=>Math.round(Math.max(380,Math.min(w,innerWidth-420)));
+ const setW=(w,keep)=>{if(w){sh.style.setProperty('--ldPW',lim(w)+'px');document.documentElement.style.setProperty('--ldPW',lim(w)+'px')}else{sh.style.removeProperty('--ldPW');document.documentElement.style.removeProperty('--ldPW')}if(keep!==false)try{w?localStorage.setItem(LS,lim(w)):localStorage.removeItem(LS)}catch(e){}window.dispatchEvent(new Event('resize'))};
+ try{const w=+localStorage.getItem(LS);if(w)setW(w,false)}catch(e){}
+ sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const mv=ev=>setW(innerWidth-ev.clientX,false),up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(innerWidth-ev.clientX)};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
+ sp.addEventListener('dblclick',()=>setW(0));
+ sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
+ /* Befund-Abschnitte als aufklappbare Bereiche (wie im Bikefitting) */
+ ['s-anamnese','s-beschwerden','s-statik','s-mobil','s-kraft'].forEach(id=>{const s=$(id);if(!s)return;const h=s.querySelector(':scope>h2');if(!h)return;s.classList.add('ldAcc','closed');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
+   const t=()=>{const c=s.classList.toggle('closed');h.setAttribute('aria-expanded',String(!c));setTimeout(()=>window.dispatchEvent(new Event('resize')),30)};
+   h.addEventListener('click',e=>{if(e.target.closest('.infoBtn,button,a'))return;t()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
+})();
 </script>
 </body>
 </html>
