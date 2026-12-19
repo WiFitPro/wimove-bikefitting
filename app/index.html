@@ -1089,6 +1089,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc" data-admpg="bt" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
       <details class="acc" data-admpg="all" id="admTips" ontoggle="if(this.open)try{renderTipsAdm()}catch(e){}"><summary>Infotexte</summary><div id="admTipsBox"></div></details>
+      <details class="acc" data-admpg="all" id="admLbl" ontoggle="if(this.open)try{renderLblAdm()}catch(e){}"><summary>Beschriftungen</summary><div id="admLblBox"></div></details>
       <details class="acc" data-admpg="all" id="admRpt" ontoggle="if(this.open)try{renderRptAdm()}catch(e){}"><summary>Bericht (PDF)</summary><div id="admRptBox"></div></details>
       <details class="acc" data-admpg="all" id="admVid" ontoggle="if(this.open)try{VID.adm()}catch(e){}"><summary>Videoanalyse</summary><div id="admVidBox"></div></details>
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
@@ -1241,6 +1242,7 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e
   try{ fldDefApply(); }catch(e){}
   try{ VID.cfg(); }catch(e){}   /* Videoanalyse: Admin-Einstellungen anwenden */
   try{ tipsApply(); }catch(e){}   /* Infotexte aus dem Admin */
+  try{ if(typeof lblApply==="function"&&document.body) lblApply(); }catch(e){}   /* eigene Beschriftungen */
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
 function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
   const abt=admBt();
@@ -7488,7 +7490,7 @@ function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; const o=(S
   const TO=[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i), ti=k=>{ const i=TO.indexOf(TIPS_LOC[k][2]); return i<0?999:i; };
   K.slice().sort((a,b)=>ti(a)-ti(b)).forEach(k=>{ const g=TIPS_LOC[k][0]; (G[g]=G[g]||[]).push(k); });
   box.innerHTML=`<p class="note info" style="margin-top:0">Texte der ⓘ-Knöpfe an den Überschriften – zentral gespeichert, gelten für alle. Feld leeren = Standardtext. Beschreibungen einzelner Eingabefelder: unter „Felder verwalten“.</p>
-    <div class="row" style="margin-bottom:8px"><input class="bfi" id="tipQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="tipAll"> alle Überschriften anzeigen</label></div>
+    <div class="row" style="margin-bottom:8px"><input class="bfi" id="tipQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="tipAll"> alle Beschreibungen anzeigen</label></div>
     ${Object.entries(G).map(([g,ks])=>`<details class="acc tipG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary>${ks.map(k=>`<div class="tipR${TIPS0[k]||o[k]||off.includes(k)?"":" tipNew"}" data-k="${esc(k)}" data-off="${off.includes(k)?1:""}" style="margin:8px 0 12px"><label class="f" style="margin:0 0 4px">${esc(TIPS_LOC[k][1])}${off.includes(k)?` <small class="note" style="margin:0;color:var(--dim)">· entfernt</small>`:o[k]?` <small class="note" style="margin:0">· ${TIPS0[k]?"geändert":"neu"}</small>`:TIPS0[k]?"":` <small class="note" style="margin:0">· noch kein i</small>`}</label><div style="display:flex;gap:6px;align-items:flex-start"><textarea class="bfi" rows="3" style="flex:1;min-width:0" data-tk="${esc(k)}" placeholder="${esc(TIPS0[k]||"Text eingeben – dann erscheint hier ein i-Knopf")}"${off.includes(k)?" disabled":""}>${esc(o[k]||"")}</textarea>${off.includes(k)?`<button type="button" class="suback" data-ton="${esc(k)}" title="i-Knopf wiederherstellen" aria-label="i-Knopf wiederherstellen" style="width:30px;height:30px;flex:none">↺</button>`:(TIPS0[k]||o[k])?`<button type="button" class="suback" data-toff="${esc(k)}" title="i-Knopf entfernen" aria-label="i-Knopf entfernen" style="width:30px;height:30px;flex:none">✕</button>`:`<span style="width:30px;flex:none"></span>`}</div>${o[k]&&TIPS0[k]&&!off.includes(k)?`<div class="row" style="margin-top:4px"><button type="button" class="btn ghost small" data-tr="${esc(k)}" title="Eigenen Text löschen – es gilt wieder die Vorlage">Standardtext</button></div>`:""}</div>`).join("")}</details>`).join("")}
     <p class="note" id="tipNote"></p>`;
   const store=()=>{ const v={}; box.querySelectorAll("[data-tk]").forEach(t=>{ const x=t.value.trim(); if(x&&x!==TIPS0[t.dataset.tk]) v[t.dataset.tk]=x.slice(0,2000); });
@@ -7504,6 +7506,43 @@ function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; const o=(S
   const filt=()=>{ const q=$("tipQ").value.trim().toLowerCase(), all=$("tipAll").checked; box.querySelectorAll(".tipG").forEach(d=>{ let any=false; d.querySelectorAll(".tipR").forEach(r=>{ const k=r.dataset.k, hit=(all||!r.classList.contains("tipNew"))&&(!q||(TIPS_LOC[k][1]+" "+TIPS0[k]+" "+(o[k]||"")).toLowerCase().includes(q)); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q) d.open=any; }); };
   $("tipQ").oninput=filt; $("tipAll").onchange=()=>{ V_TIPALL=$("tipAll").checked; filt(); }; $("tipAll").checked=!!window.V_TIPALL; filt(); }
 var V_TIPALL=false;
+
+/* ================= Beschriftungen: jede feste Beschriftung (Knöpfe, Überschriften, Bezeichnungen, Reiter) im Admin umbenennbar (modelStd.labels: Original → neu) ================= */
+var LBL_SEL="button,summary,h2,h3,h4,label,th,legend,.suh,.vmH,.su>span,.bfg>span,.startArea";
+var LBL_NOT="#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
+var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={};
+function lblMap(){ return (S.modelStd&&S.modelStd.labels)||{}; }
+function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;
+  if(el!==own&&!/^(SPAN|B|STRONG|EM|I|SMALL)$/.test(el.tagName)) return null; return own; }
+function lblKey(t){ return (LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue).replace(/\s+/g," ").trim(); }
+function lblTab(el){ const tab=el.closest("[id^=tab-]"); if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); return [b?lblKey(b.firstChild||document.createTextNode(tab.id.slice(4)))||tab.id.slice(4):tab.id.slice(4),tab.id.slice(4)]; }
+  if(el.closest("#startScr,#authScr")) return ["Startseiten","~start"]; return ["Allgemein","~all"]; }
+function lblNode(t,M,collect){ const own=lblOk(t); if(!own) return; const k=lblKey(t); if(k.length<2||k.length>90||!/[A-Za-zÄÖÜäöüß]/.test(k)) return;
+  if(collect&&!LBL_SEEN[k]) LBL_SEEN[k]=lblTab(own);
+  const v=M[k]; if(v){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0], nv=lead+v+trail; if(t.nodeValue!==nv) t.nodeValue=nv; LBL_NODES.add(t); }
+  else if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } }
+function lblScan(root,collect){ const M=lblMap(); if(!collect&&!Object.keys(M).length&&!LBL_NODES.size) return;
+  if(root.nodeType===3){ lblNode(root,M,collect); return; } if(root.nodeType!==1) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); for(let n=w.nextNode();n;n=w.nextNode()) if(n.nodeValue.trim()) lblNode(n,M,collect); }
+function lblApply(){ for(const t of [...LBL_NODES]) if(!t.isConnected){ LBL_NODES.delete(t); } lblScan(document.body,false); }
+function lblInit(){ lblScan(document.body,true);
+  let q=new Set(), tm=0; new MutationObserver(rs=>{ for(const r of rs) for(const n of r.addedNodes) q.add(n); if(!tm) tm=setTimeout(()=>{ tm=0; const a=[...q]; q=new Set(); for(const n of a) if(n.isConnected) lblScan(n,true); },30); }).observe(document.body,{childList:true,subtree:true}); }
+function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; lblScan(document.body,true); const o=lblMap(), G={};
+  const TO=["~start","~all",...[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i)], ti=k=>{ const i=TO.indexOf((LBL_SEEN[k]||["",""])[1]); return i<0?999:i; };
+  const K=[...new Set([...Object.keys(LBL_SEEN),...Object.keys(o)])].sort((a,b)=>ti(a)-ti(b)||a.localeCompare(b,"de"));
+  K.forEach(k=>{ const g=(LBL_SEEN[k]||["Sonstige"])[0]; (G[g]=G[g]||[]).push(k); });
+  box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften, Feldnamen und Reiter – zentral gespeichert, gelten für alle. Feld leeren = Standardbezeichnung. Gleiche Beschriftungen an mehreren Stellen werden zusammen geändert.</p>
+    <div class="row" style="margin-bottom:8px"><input class="bfi" id="lblQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="lblCh"> nur geänderte</label></div>
+    ${Object.entries(G).map(([g,ks])=>`<details class="acc lblG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary><div class="lblList">${ks.map(k=>`<div class="lblR" data-k="${esc(k)}"><span class="lblO">${esc(k)}</span><input class="bfi" data-lk="${esc(k)}" value="${esc(o[k]||"")}" placeholder="Standard"></div>`).join("")}</div></details>`).join("")}
+    <p class="note" id="lblNote"></p>`;
+  const store=()=>{ const v={}; box.querySelectorAll("[data-lk]").forEach(t=>{ const x=t.value.replace(/\s+/g," ").trim(); if(x&&x!==t.dataset.lk) v[t.dataset.lk]=x.slice(0,120); });
+    for(const [k,x] of Object.entries(o)) if(!box.querySelector(`[data-lk="${CSS.escape(k)}"]`)) v[k]=x;
+    S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.labels=v; else delete S.modelStd.labels; S.modelStdAt=Date.now(); save(); lblApply();
+    const n=$("lblNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("lblNote"); if(n) n.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich."; }); };
+  box.querySelectorAll("[data-lk]").forEach(t=>{ t.onchange=store; t.addEventListener("focus",()=>{ if(!t.value.trim()){ t.value=t.dataset.lk; t.select(); } }); t.addEventListener("blur",()=>{ if(t.value.trim()===t.dataset.lk){ t.value=""; } }); });
+  const filt=()=>{ const q=$("lblQ").value.trim().toLowerCase(), ch=$("lblCh").checked; box.querySelectorAll(".lblG").forEach(d=>{ let any=false; d.querySelectorAll(".lblR").forEach(r=>{ const k=r.dataset.k, hit=(!ch||o[k])&&(!q||(k+" "+(o[k]||"")).toLowerCase().includes(q)); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q||ch) d.open=any; }); };
+  $("lblQ").oninput=filt; $("lblCh").onchange=filt; filt(); }
+setTimeout(()=>{ try{ lblInit(); }catch(e){ console.error(e); } },60);
 setTimeout(tipsInit,0);
 const fmtSu=x=>x===""||x==null||(typeof x==="number"&&!isFinite(x))?"":String(x);
 
@@ -8845,6 +8884,13 @@ svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-wi
 /* Admin „Allgemein“: ohne Überschriftszeile keine Leerfläche */
 #admCopyNote:empty{display:none}
 #tab-admin>section:first-child:has(#admPageH[hidden]){padding-bottom:6px;margin-bottom:0;border-bottom:0}
+
+/* Admin → Beschriftungen */
+.lblList{display:grid;gap:6px;margin:6px 0 10px}
+.lblR{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.lblR[hidden]{display:none!important}
+.lblO{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.lblR .bfi{max-width:none;width:100%}
 </style>
 <script>
 /* Mobil: Auswahllisten mit vielen Einträgen öffnen eine Liste mit Suchfeld (die Systemauswahl auf dem Handy kann nicht per Tastatur suchen) */
