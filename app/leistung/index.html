@@ -3167,6 +3167,11 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldPanel .ldTabsRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 12px 0}
 #ldPanel .ldTabsRow .tabs{flex-wrap:nowrap}
 #ldPanel .ldTabsRow .ntab{white-space:nowrap;padding:9px 8px;min-height:0;flex:none}
+#ldStageBar{position:sticky;top:0;z-index:6;height:0}
+#ldStageBar .menuB{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;padding:0;margin:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);box-shadow:0 2px 8px rgba(0,30,50,.08)}
+#ldStageBar .menuB svg{width:24px;height:24px}
+body.ldShellOn #wmMenu{top:72px;left:24px}
+#ldShell:is([data-k=laktat],[data-k=A],[data-k=R]) #ldStage>.ldS{padding-top:56px}
 #ldPanel .menuB{width:40px;height:40px;min-height:40px;flex:0 0 40px;padding:0;margin:0 6px 6px 0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink)}
 #ldPanel .menuB svg{width:22px;height:22px}
 #ldPanel .bar .in{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -3198,7 +3203,7 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
  document.body.appendChild(sh);document.body.classList.add('ldShellOn');
  const row=sh.querySelector('.ldTabsRow'),scroll=$('ldScroll'),ldR=$('ldR');
  /* Reiter und Menü in die Eingabeseite */
- const mb=$('menuB');if(mb)row.appendChild(mb);const tabs=document.querySelector('.top .tabs');if(tabs)row.appendChild(tabs);
+ const mb=$('menuB');if(mb){const sb=document.createElement('div');sb.id='ldStageBar';sb.appendChild(mb);$('ldStage').prepend(sb)}   /* Menü oben links in der Darstellung, wie im Bikefitting */const tabs=document.querySelector('.top .tabs');if(tabs)row.appendChild(tabs);
  /* Eingaben: Diagnostik-Abschnitte, Analyse-Einstellungen, Report-Einstellungen */
  const dg=$('dg');if(dg)scroll.insertBefore(dg,ldR);
  const side=$('side');if(side)scroll.insertBefore(side,ldR);
