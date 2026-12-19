@@ -7449,10 +7449,16 @@ function infoStatic(){ document.querySelectorAll("aside p.note").forEach(n=>{ if
     if(b){ if(b.id) return; b.dataset.tip=(b.dataset.tip?b.dataset.tip+"\n\n":"")+t; }
     else{ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tip=t; h.appendChild(b); }
     b.setAttribute("aria-label","Info: "+b.dataset.tip); n.remove(); }); }
-function tipLab(h){ let s=""; const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT); for(let n=w.nextNode();n;n=w.nextNode()){ if(n.parentElement&&n.parentElement.closest(".infoBtn")) continue; s+=(typeof LBL_ORIG!=="undefined"&&LBL_ORIG.has(n))?LBL_ORIG.get(n):n.nodeValue; } return s.replace(/\s+/g," ").trim().slice(0,70); }   /* Originaltext (auch wenn unter „Beschriftungen“ umbenannt) */
+function tipLab(h){ let s=""; const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT); for(let n=w.nextNode();n;n=w.nextNode()){ if(n.parentElement&&n.parentElement.closest(".infoBtn,button")) continue;   /* Text von Knöpfen in der Überschriftszeile gehört nicht zum Namen */ s+=(typeof LBL_ORIG!=="undefined"&&LBL_ORIG.has(n))?LBL_ORIG.get(n):n.nodeValue; } return s.replace(/\s+/g," ").trim().slice(0,70); }   /* Originaltext (auch wenn unter „Beschriftungen“ umbenannt) */
 /* Überschriften erfassen – auch solche, die erst später oder neu aufgebaut werden (z. B. je Radart im Admin) */
+const tipAfterBtn=c=>{ const p=c.previousElementSibling; return !!(p&&p.tagName==="BUTTON"&&!p.classList.contains("infoBtn")); };   /* i-Knopf gehört zu einem Knopf in der Überschriftszeile */
 function tipsReg(){ document.querySelectorAll("aside h2, aside h3, aside summary").forEach(h=>{ if(h.closest("#startScr,.vmPanel,[id$=Box]>div,#vVtHint")) return;
-    const b=[...h.children].find(c=>c.classList&&c.classList.contains("infoBtn")); if(b&&b.id) return;
+    /* zweiter i-Knopf hinter einem Knopf (z. B. „Messwerte aus Bild übernehmen“): eigener Eintrag */
+    [...h.children].filter(c=>c.classList&&c.classList.contains("infoBtn")&&!c.id&&tipAfterBtn(c)).forEach(c=>{ if(c.dataset.tipk&&TIPS_H[c.dataset.tipk]===c) return;
+      const bt=c.previousElementSibling, bl=(typeof LBL_ORIG!=="undefined"&&bt.firstChild&&LBL_ORIG.has(bt.firstChild)?LBL_ORIG.get(bt.firstChild):bt.textContent).replace(/\s+/g," ").trim(), lab0=tipLab(h); if(!bl) return;
+      const tab=h.closest("[id^=tab-]"), tabName=tab?(document.querySelector(`[data-tab="${tab.id.slice(4)}"]`)||{}).textContent||tab.id.slice(4):"Allgemein", k=(tab?tab.id.slice(4):"x")+"|"+lab0+" › "+bl;
+      if(!c.dataset.tipk) TIPS0[k]=c.dataset.tip; TIPS_LOC[k]=[String(tabName).trim(),lab0+" › "+bl,tab?tab.id.slice(4):""]; TIPS_H[k]=c; c.dataset.tipk=k; });
+    const b=[...h.children].find(c=>c.classList&&c.classList.contains("infoBtn")&&!tipAfterBtn(c)); if(b&&b.id) return;
     if(h.dataset.tipk&&TIPS_H[h.dataset.tipk]===h&&(!b||b.dataset.tipk)) return;   /* schon erfasst */
     const lab=tipLab(h); if(!lab) return;
     const tab=h.closest("[id^=tab-]"), tabName=tab?(document.querySelector(`[data-tab="${tab.id.slice(4)}"]`)||{}).textContent||tab.id.slice(4):"Allgemein";
@@ -7467,7 +7473,9 @@ function tipsAllBt(){ if(typeof ADM_BT==="undefined") return; const keep=[ADM_BT
   try{ for(const bt of Object.keys(BTYPES)){ ADM_BT=bt; ADM_ALL=false; for(const f of [renderFitModel,renderStyleStd,renderSegStd]) try{ f(); }catch(e){} try{ infoize(document); }catch(e){} tipsReg(); } }
   finally{ ADM_BT=keep[0]; ADM_ALL=keep[1]; for(const f of [renderFitModel,renderStyleStd,renderSegStd]) try{ f(); }catch(e){} try{ infoize(document); }catch(e){} tipsReg(); tipsApply(); } }
 function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd&&S.modelStd.tipsOff)||[];
-  for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h) continue; const t=off.includes(k)?"":String(o[k]||"").trim()||TIPS0[k]||""; let b=h.querySelector(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`);
+  for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h) continue; const t=off.includes(k)?"":String(o[k]||"").trim()||TIPS0[k]||"";
+    if(h.classList.contains("infoBtn")){ h.hidden=!t; if(t){ h.dataset.tip=t; h.setAttribute("aria-label","Info: "+t); } continue; }   /* i-Knopf neben einem Knopf: aus- bzw. einblenden */
+    let b=h.querySelector(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`);
     if(!t){ if(b) b.remove(); continue; }   /* neuer i-Knopf nur, solange ein Text da ist */
     if(!b){ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tipk=k; h.appendChild(b); }
     b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
