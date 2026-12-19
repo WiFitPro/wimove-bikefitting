@@ -925,6 +925,9 @@ body.sdrag{cursor:col-resize;user-select:none}
 #start>img[alt]{position:absolute!important;left:50%;top:calc(50vh - min(100vh,141.45vw)/2 + min(100vh,141.45vw)*.12);transform:translateX(-50%);width:calc(min(100vh,141.45vw)/1.4145*.76)!important;margin:0!important;bottom:auto!important}
 #start>.stArea{top:calc(50vh - min(100vh,141.45vw)/2 + min(100vh,141.45vw)*.4521)!important;font-size:calc(min(100vh,141.45vw)/1.4145*.058)!important;line-height:1!important}
 #start>div.sb.sb>h1#stT{margin-top:76.65cqi!important}
+/* Safari übernimmt die Hintergrundfarbe für Adressleiste und Tabs: Startseite weiß, blaues Foto als Ebene darüber (wie Bikefitting) */
+#start{background:#fff!important;isolation:isolate}
+#start::before{content:"";position:absolute;inset:0;z-index:-1;background:#0ba2d6 url(assets/start-bg.jpg) center/cover no-repeat;pointer-events:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
