@@ -6641,7 +6641,7 @@ function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(
     const o=[...box.querySelectorAll(".rpRow")].map(r=>r.dataset.k); if(o.join()!==RPT_UNITS.map(u=>u[0]).join()) v.order=o; else delete v.order;
     delete v.commentTitle; for(const [id,key] of [["rpIntro","intro"],["rpOutro","outro"]]){ const x=$(id).value.trim(); if(x) v[key]=x.slice(0,4000); else delete v[key]; }
     S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.report=v; else delete S.modelStd.report; S.modelStdAt=Date.now(); save(); if(rer) renderRptAdm();
-    const n=$("rpNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("rpNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich."; }); };
+    const n=$("rpNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("rpNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich ("+(window.FACT_ERR||"unbekannt")+")."; }); };
   box.querySelectorAll("input,textarea").forEach(i=>i.onchange=()=>store(false));
   $("rpAccR").onclick=()=>{ $("rpAcc").value="#03A3DA"; store(true); };
   box.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{ const rows=[...box.querySelectorAll(".rpRow")], i=+(b.dataset.up??b.dataset.dn), j=b.dataset.up!=null?i-1:i+1; if(j<0||j>=rows.length) return;
@@ -7490,7 +7490,7 @@ function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; try{ tipsA
   const store=()=>{ const v={}; box.querySelectorAll("[data-tk]").forEach(t=>{ const x=t.value.trim(); if(x&&x!==TIPS0[t.dataset.tk]) v[t.dataset.tk]=x.slice(0,2000); });
     const offN=[...box.querySelectorAll('.tipR[data-off="1"]')].filter(r=>{ const t=r.querySelector("[data-tk]"); return !t||!t.value.trim(); }).map(r=>r.dataset.k);   /* entfernt bleibt nur, solange kein neuer Text eingetragen ist */
     S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.tips=v; else delete S.modelStd.tips; if(offN.length) S.modelStd.tipsOff=offN; else delete S.modelStd.tipsOff; S.modelStdAt=Date.now(); save(); tipsApply();
-    const n=$("tipNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("tipNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich."; }); };
+    const n=$("tipNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("tipNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich ("+(window.FACT_ERR||"unbekannt")+")."; }); };
   box.querySelectorAll("[data-tk]").forEach(t=>{ t.onchange=store; t.addEventListener("focus",()=>{ if(!t.value.trim()&&TIPS0[t.dataset.tk]&&!t.disabled){ t.value=TIPS0[t.dataset.tk]; } }); t.addEventListener("blur",()=>{ if(t.value.trim()===TIPS0[t.dataset.tk]){ t.value=""; store(); } }); });   /* leeres Feld: Vorlage zum Bearbeiten einsetzen */
   box.querySelectorAll("[data-tv]").forEach(b=>b.onclick=()=>{ const t=box.querySelector(`[data-tk="${CSS.escape(b.dataset.tv)}"]`); if(!t) return; t.value=TIPS0[b.dataset.tv]; t.focus(); t.setSelectionRange(t.value.length,t.value.length); });
   const reKeep=()=>{ const op=[...box.querySelectorAll(".tipG")].map(d=>d.open); renderTipsAdm(); box.querySelectorAll(".tipG").forEach((d,i)=>d.open=op[i]); };
@@ -7545,7 +7545,7 @@ function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; LBL_MAN=null
   const store=()=>{ const v={}; box.querySelectorAll("[data-lk]").forEach(t=>{ const x=t.value.replace(/\s+/g," ").trim(); if(x&&x!==t.dataset.tx) v[t.dataset.lk]=x.slice(0,120); });
     for(const [k,x] of Object.entries(o)) if(!box.querySelector(`[data-lk="${CSS.escape(k)}"]`)) v[k]=x;
     S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.labels=v; else delete S.modelStd.labels; S.modelStdAt=Date.now(); save(); lblApply();
-    const n=$("lblNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("lblNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich."; }); };
+    const n=$("lblNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("lblNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich ("+(window.FACT_ERR||"unbekannt")+")."; }); };
   box.querySelectorAll("[data-lk]").forEach(t=>{ t.onchange=store; t.addEventListener("focus",()=>{ if(!t.value.trim()){ t.value=t.dataset.tx; t.select(); } }); t.addEventListener("blur",()=>{ if(t.value.trim()===t.dataset.tx){ t.value=""; } }); });
   const filt=()=>{ const q=$("lblQ").value.trim().toLowerCase(), ch=$("lblCh").checked; box.querySelectorAll(".lblG").forEach(d=>{ let any=false; d.querySelectorAll(".lblR").forEach(r=>{ const k=r.dataset.k, hit=(!ch||o[k])&&(!q||(txt(k)+" "+(o[k]||"")).toLowerCase().includes(q)); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q||ch) d.open=any; }); };
   $("lblQ").oninput=filt; $("lblCh").onchange=filt; filt(); }
@@ -8078,8 +8078,8 @@ async function admImportApply(){
   $("admImpOk").onclick=admImportApply; $("admImpNo").onclick=()=>{ admImpData=null; $("admImpAsk").hidden=true; $("admXferNote").textContent="Import abgebrochen."; };
 })();
 async function factorySave(){
-  if(!FACT_DB) return false;
-  try{ await FACT_DB.doc("settings/factory").set({vals:{...S.modelStd},at:S.modelStdAt}); return true; }catch(e){ return false; }
+  if(!FACT_DB){ window.FACT_ERR="kein zentraler Speicher in dieser Ansicht"; return false; }
+  try{ await FACT_DB.doc("settings/factory").set({vals:JSON.parse(JSON.stringify(S.modelStd||{})),at:S.modelStdAt}); window.FACT_ERR=""; return true; }catch(e){ window.FACT_ERR=String((e&&(e.code||e.message))||e||"unbekannt"); try{ console.warn("factorySave",e); }catch(_){} return false; }
 }
 
 /* Auswahllisten mit Suchfeld: Klick öffnet eine eigene Liste mit Suchzeile oben; Tippen auf einer geschlossenen Liste
