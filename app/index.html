@@ -4618,7 +4618,7 @@ function infoize(root=document){
     const b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tip=txt; b.setAttribute("aria-label","Info: "+txt);
     let host=p.previousElementSibling; if(host&&!/^(H2|H3|SUMMARY)$/.test(host.tagName)) host=host.querySelector(":scope>h2,:scope>h3")||host;   // Überschrift in einer Zeile mit Buttons
     if(!(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName))){ const h2=tipHead(p); if(h2&&!h2.matches("label.f")) host=h2; }   /* nächste Überschrift darüber */
-    if(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName)){ const ex=[...host.children].find(c=>c.classList&&c.classList.contains("infoBtn")&&!c.id); if(ex){ ex.dataset.tip+="\n\n"+txt; ex.setAttribute("aria-label","Info: "+ex.dataset.tip); p.hidden=true; return; } host.appendChild(b); }
+    if(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName)){ const ex=[...host.children].find(c=>c.classList&&c.classList.contains("infoBtn")&&!c.id); if(ex){ if(!ex.dataset.tip.split("\n\n").includes(txt)) ex.dataset.tip+="\n\n"+txt; /* beim erneuten Aufbau eines Bereichs nicht doppelt anhängen */ ex.setAttribute("aria-label","Info: "+ex.dataset.tip); p.hidden=true; return; } host.appendChild(b); }
     else { const d=document.createElement("div"); d.className="infoRow"; d.appendChild(b); p.before(d); }
     p.hidden=true;
   });
