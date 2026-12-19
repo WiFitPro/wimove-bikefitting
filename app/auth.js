@@ -186,13 +186,17 @@
     document.querySelectorAll(".wfWho").forEach(el => (el.textContent = who));
     document.querySelectorAll(".wfOut").forEach(b => (b.onclick = signOut));
     const pw = document.getElementById("acPwBtn");
+    const pwBox = document.getElementById("acPwBox");
+    const pwShow = on => { if (!pwBox) return; pwBox.hidden = !on; pw.textContent = on ? "Passwort speichern" : "Passwort ändern"; };
+    if (pw && pwBox) pwShow(false);
     if (pw) pw.onclick = async () => {
+      if (pwBox && pwBox.hidden) { pwShow(true); document.getElementById("acNote").textContent = ""; document.getElementById("acPw").focus(); return; }
       const a = document.getElementById("acPw").value, b = document.getElementById("acPw2").value, n = document.getElementById("acNote");
       if (a.length < 8) { n.textContent = "Mindestens 8 Zeichen."; return; }
       if (a !== b) { n.textContent = "Die Passwörter stimmen nicht überein."; return; }
       const { error } = await sb.auth.updateUser({ password: a });
       n.textContent = error ? "Fehler: " + error.message : "Passwort geändert.";
-      if (!error) { document.getElementById("acPw").value = ""; document.getElementById("acPw2").value = ""; }
+      if (!error) { document.getElementById("acPw").value = ""; document.getElementById("acPw2").value = ""; pwShow(false); }
     };
     if (WF.isAdmin) renderUsers();
   }
