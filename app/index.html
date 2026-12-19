@@ -1086,6 +1086,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc" id="admCfg" ontoggle="if(this.open)try{renderCfg()}catch(e){}"><summary id="admCfgSum">Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" data-admpg="bt" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
+      <details class="acc" data-admpg="all" id="admTips" ontoggle="if(this.open)try{renderTipsAdm()}catch(e){}"><summary>Infotexte</summary><div id="admTipsBox"></div></details>
       <details class="acc" data-admpg="all" id="admRpt" ontoggle="if(this.open)try{renderRptAdm()}catch(e){}"><summary>Bericht (PDF)</summary><div id="admRptBox"></div></details>
       <details class="acc" data-admpg="all" id="admVid" ontoggle="if(this.open)try{VID.adm()}catch(e){}"><summary>Videoanalyse</summary><div id="admVidBox"></div></details>
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
@@ -1237,6 +1238,7 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e
   for(const bt of Object.keys(D.angles)){ const a=C.angles&&C.angles[bt]; STEM_ANGLES_T[bt]=Array.isArray(a)&&a.length?a.slice():D.angles[bt].slice(); }
   try{ fldDefApply(); }catch(e){}
   try{ VID.cfg(); }catch(e){}   /* Videoanalyse: Admin-Einstellungen anwenden */
+  try{ tipsApply(); }catch(e){}   /* Infotexte aus dem Admin */
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
 function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
   const abt=admBt();
@@ -4636,7 +4638,8 @@ function infoize(root=document){
     const txt=p.textContent.replace(/\s+/g," ").trim(); if(!txt) return; p.dataset.done="1";
     const b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tip=txt; b.setAttribute("aria-label","Info: "+txt);
     let host=p.previousElementSibling; if(host&&!/^(H2|H3|SUMMARY)$/.test(host.tagName)) host=host.querySelector(":scope>h2,:scope>h3")||host;   // Überschrift in einer Zeile mit Buttons
-    if(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName)) host.appendChild(b);
+    if(!(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName))){ const h2=tipHead(p); if(h2&&!h2.matches("label.f")) host=h2; }   /* nächste Überschrift darüber */
+    if(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName)){ const ex=[...host.children].find(c=>c.classList&&c.classList.contains("infoBtn")&&!c.id); if(ex){ ex.dataset.tip+="\n\n"+txt; ex.setAttribute("aria-label","Info: "+ex.dataset.tip); p.hidden=true; return; } host.appendChild(b); }
     else { const d=document.createElement("div"); d.className="infoRow"; d.appendChild(b); p.before(d); }
     p.hidden=true;
   });
@@ -7439,6 +7442,36 @@ async function makePdf(){
     catch(e){ say("Download ist in diesem Browser nicht möglich."); }
   }
 }
+/* ================= Infotexte: feste Erklärtexte als ⓘ an der Überschrift, im Admin verwaltbar (modelStd.tips) ================= */
+const TIPS0={}, TIPS_LOC={};
+function tipHead(el){ for(let x=el.previousElementSibling;x;x=x.previousElementSibling){ if(x.matches("h2,h3,summary")) return x; if(x.querySelector&&x.matches("label.f")) return x; }
+  let p=el.parentElement; for(let i=0;i<2&&p;i++,p=p.parentElement){ const h=[...p.children].find(c=>c.matches("summary,h2,h3")&&c!==el); if(h) return h; } return null; }
+function infoStatic(){ document.querySelectorAll("aside p.note").forEach(n=>{ if(n.id||n.hidden||n.closest("[id$=Box]>div[id],#vVtHint,.ptools,.savebar")) return; const pe=n.parentElement; if(pe&&pe.id&&pe.tagName==="DIV"&&!/^tab-/.test(pe.id)) return;   /* von Code befüllte Listen nicht anfassen */
+    if([...n.querySelectorAll("*")].some(c=>!/^(B|I|EM|STRONG|KBD|BR|SMALL)$/.test(c.tagName))) return; const t=n.textContent.replace(/\s+/g," ").trim(); if(!t) return;
+    const h=tipHead(n); if(!h) return; let b=[...h.children].find(c=>c.classList&&c.classList.contains("infoBtn"));
+    if(b){ if(b.id) return; b.dataset.tip=(b.dataset.tip?b.dataset.tip+"\n\n":"")+t; }
+    else{ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tip=t; h.appendChild(b); }
+    b.setAttribute("aria-label","Info: "+b.dataset.tip); n.remove(); }); }
+function tipsInit(){ try{ infoStatic(); }catch(e){ console.error(e); } const seen={};
+  document.querySelectorAll("aside .infoBtn[data-tip]").forEach(b=>{ if(b.id||b.dataset.tipk) return; const h=b.closest("h2,h3,summary"); if(!h) return;
+    const tab=b.closest("[id^=tab-]"), tabName=tab?(document.querySelector(`[data-tab="${tab.id.slice(4)}"]`)||{}).textContent||tab.id.slice(4):"Allgemein";
+    const lab=h.textContent.replace(/i$/,"").replace(/\s+/g," ").trim().slice(0,70); let k=(tab?tab.id.slice(4):"x")+"|"+lab; if(seen[k]) k+="#"+(++seen[k]); else seen[k]=1;
+    b.dataset.tipk=k; TIPS0[k]=b.dataset.tip; TIPS_LOC[k]=[String(tabName).trim(),lab]; });
+  tipsApply(); }
+function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}; document.querySelectorAll(".infoBtn[data-tipk]").forEach(b=>{ const k=b.dataset.tipk, t=String(o[k]||"").trim()||TIPS0[k]||b.dataset.tip; b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); }); }
+function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; const o=(S.modelStd&&S.modelStd.tips)||{}, K=Object.keys(TIPS0), G={};
+  K.forEach(k=>{ const g=TIPS_LOC[k][0]; (G[g]=G[g]||[]).push(k); });
+  box.innerHTML=`<p class="note info" style="margin-top:0">Texte der ⓘ-Knöpfe an den Überschriften – zentral gespeichert, gelten für alle. Feld leeren = Standardtext. Beschreibungen einzelner Eingabefelder: unter „Felder verwalten“.</p>
+    <input class="bfi" id="tipQ" placeholder="Suchen …" style="max-width:320px;margin-bottom:8px">
+    ${Object.entries(G).map(([g,ks])=>`<details class="acc tipG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary>${ks.map(k=>`<div class="tipR" data-k="${esc(k)}" style="margin:8px 0 12px"><label class="f" style="margin:0 0 4px">${esc(TIPS_LOC[k][1])}${o[k]?` <small class="note" style="margin:0">· geändert</small>`:""}</label><textarea class="bfi" rows="3" style="width:100%" data-tk="${esc(k)}" placeholder="${esc(TIPS0[k])}">${esc(o[k]||"")}</textarea>${o[k]?`<button type="button" class="btn ghost small" data-tr="${esc(k)}" style="margin-top:4px">Standardtext</button>`:""}</div>`).join("")}</details>`).join("")}
+    <p class="note" id="tipNote"></p>`;
+  const store=()=>{ const v={}; box.querySelectorAll("[data-tk]").forEach(t=>{ const x=t.value.trim(); if(x&&x!==TIPS0[t.dataset.tk]) v[t.dataset.tk]=x.slice(0,2000); });
+    S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.tips=v; else delete S.modelStd.tips; S.modelStdAt=Date.now(); save(); tipsApply();
+    const n=$("tipNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("tipNote"); if(n) n.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich."; }); };
+  box.querySelectorAll("[data-tk]").forEach(t=>t.onchange=store);
+  box.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ const t=box.querySelector(`[data-tk="${CSS.escape(b.dataset.tr)}"]`); if(t) t.value=""; store(); const op=[...box.querySelectorAll(".tipG")].map(d=>d.open); renderTipsAdm(); box.querySelectorAll(".tipG").forEach((d,i)=>d.open=op[i]); });
+  $("tipQ").oninput=e=>{ const q=e.target.value.trim().toLowerCase(); box.querySelectorAll(".tipG").forEach(d=>{ let any=false; d.querySelectorAll(".tipR").forEach(r=>{ const k=r.dataset.k, hit=!q||(TIPS_LOC[k][1]+" "+TIPS0[k]+" "+(o[k]||"")).toLowerCase().includes(q); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q) d.open=any; }); }; }
+setTimeout(tipsInit,0);
 const fmtSu=x=>x===""||x==null||(typeof x==="number"&&!isFinite(x))?"":String(x);
 
 $("suLoadIst").onclick=()=>{ const h=loadComps("ist"); renderSetup(); $("suNote").textContent="Ist-Zustand übernommen"+(h?` – Rad: ${h.b} ${h.m} ${h.s}.`:"."); };
