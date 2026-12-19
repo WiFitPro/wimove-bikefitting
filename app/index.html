@@ -451,6 +451,9 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 /* Kurbel-Symbole */
 #vMarkBtns .vMarkB{padding:6px 11px 6px 8px}#vMarkBtns svg.vi.crI{width:24px;height:24px;stroke-width:1.7}
 .vMkB{display:inline-flex;align-items:center;gap:3px}.vMkB svg.vi.crS{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.vRecRow{display:flex;justify-content:flex-end;margin-top:12px}
+#tab-video .btn.vRecBig{width:240px;max-width:62%;justify-content:center;padding:13px 18px;font-size:17px;border-radius:10px}
+#tab-video .btn.vRecBig svg.vi{width:20px;height:20px}
 /* Videoanalyse: Symbole */
 #tab-video .btn{display:inline-flex;align-items:center;gap:6px}
 #tab-video svg.vi{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -883,7 +886,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="vRecCam" style="margin-top:0"></p>
         <div class="frow"><label class="f" for="vName">Bezeichnung</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
-        <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="vRecBtn">Aufnahme starten</button><span id="vRecStat" class="note" style="margin:0"></span></div>
+        <div class="vRecRow"><button class="btn vRecBig" type="button" id="vRecBtn">Aufnahme starten</button></div><p id="vRecStat" class="note" style="text-align:right;margin-top:4px"></p>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLiveView" hidden>Zurück zum Live-Bild</button></div>
         <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach wird sie abgespielt und der Reiter „Analyse“ öffnet sich – dort Situationen markieren und messen. Ältere Aufnahmen: in der Übersicht doppelklicken.</p>
       </section>
