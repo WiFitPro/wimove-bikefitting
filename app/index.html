@@ -674,8 +674,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <line id="dialArm" x1="0" y1="0" x2="0" y2="-14" stroke="var(--parts)" stroke-width="3.5" stroke-linecap="round"/><circle id="dialPedal" cx="0" cy="-14" r="4" fill="var(--frame)"/><circle r="3" fill="var(--parts)"/></svg>
         </span>
         <span id="crankV" style="min-width:3em"></span></span>
-      <button class="btn ghost small" id="crank3" title="Kurbel auf 3 Uhr stellen">3 Uhr</button>
-      <button class="btn ghost small" id="crank6" title="Kurbel auf 6 Uhr stellen">6 Uhr</button>
+      <button class="btn ghost small crBtn" id="crank3" title="Kurbel auf 3 Uhr stellen"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L20.2 12" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M17.60 12h5.2" stroke-width="2.8"/></svg>3 Uhr</button>
+      <button class="btn ghost small crBtn" id="crank6" title="Kurbel auf 6 Uhr stellen"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L12 20.2" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M9.40 20.2h5.2" stroke-width="2.8"/></svg>6 Uhr</button>
       <span style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><span class="note" id="loadNoteT" style="margin:0"></span><button class="btn small" id="loadBtnT" hidden>Excel-Datei wählen</button><span class="bikeTag"><p class="kicker" id="brandBig"></p><h1 id="modelBig"></h1><div class="size-big" id="sizeBig"></div></span></span>
     </div>
     <div class="legend" id="legend"></div>
@@ -8891,6 +8891,10 @@ svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-wi
 .lblR[hidden]{display:none!important}
 .lblO{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .lblR .bfi{max-width:none;width:100%}
+
+/* Kurbel-Knöpfe 3/6 Uhr mit Symbol */
+.btn.crBtn{display:inline-flex;align-items:center;gap:5px;padding-left:8px}
+svg.crB{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 /* Mobil: Auswahllisten mit vielen Einträgen öffnen eine Liste mit Suchfeld (die Systemauswahl auf dem Handy kann nicht per Tastatur suchen) */
