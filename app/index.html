@@ -7443,7 +7443,7 @@ async function makePdf(){
   }
 }
 /* ================= Infotexte: feste Erklärtexte als ⓘ an der Überschrift, im Admin verwaltbar (modelStd.tips) ================= */
-const TIPS0={}, TIPS_LOC={};
+const TIPS0={}, TIPS_LOC={}, TIPS_H={};
 function tipHead(el){ for(let x=el.previousElementSibling;x;x=x.previousElementSibling){ if(x.matches("h2,h3,summary")) return x; if(x.querySelector&&x.matches("label.f")) return x; }
   let p=el.parentElement; for(let i=0;i<2&&p;i++,p=p.parentElement){ const h=[...p.children].find(c=>c.matches("summary,h2,h3")&&c!==el); if(h) return h; } return null; }
 function infoStatic(){ document.querySelectorAll("aside p.note").forEach(n=>{ if(n.id||n.hidden||n.closest("[id$=Box]>div[id],#vVtHint,.ptools,.savebar")) return; const pe=n.parentElement; if(pe&&pe.id&&pe.tagName==="DIV"&&!/^tab-/.test(pe.id)) return;   /* von Code befüllte Listen nicht anfassen */
@@ -7453,26 +7453,34 @@ function infoStatic(){ document.querySelectorAll("aside p.note").forEach(n=>{ if
     else{ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tip=t; h.appendChild(b); }
     b.setAttribute("aria-label","Info: "+b.dataset.tip); n.remove(); }); }
 function tipsInit(){ try{ infoStatic(); }catch(e){ console.error(e); } const seen={};
-  document.querySelectorAll("aside .infoBtn[data-tip]").forEach(b=>{ if(b.id||b.dataset.tipk) return; const h=b.closest("h2,h3,summary"); if(!h) return;
-    const tab=b.closest("[id^=tab-]"), tabName=tab?(document.querySelector(`[data-tab="${tab.id.slice(4)}"]`)||{}).textContent||tab.id.slice(4):"Allgemein";
-    const lab=h.textContent.replace(/i$/,"").replace(/\s+/g," ").trim().slice(0,70); let k=(tab?tab.id.slice(4):"x")+"|"+lab; if(seen[k]) k+="#"+(++seen[k]); else seen[k]=1;
-    b.dataset.tipk=k; TIPS0[k]=b.dataset.tip; TIPS_LOC[k]=[String(tabName).trim(),lab,tab?tab.id.slice(4):""]; });
+  document.querySelectorAll("aside h2, aside h3, aside summary").forEach(h=>{ if(h.closest("#startScr,.vmPanel,[id$=Box]>div,#vVtHint")) return;
+    const b=[...h.children].find(c=>c.classList&&c.classList.contains("infoBtn")); if(b&&(b.id||b.dataset.tipk)) return;
+    const lab=h.textContent.replace(/i$/,"").replace(/\s+/g," ").trim().slice(0,70); if(!lab) return;
+    const tab=h.closest("[id^=tab-]"), tabName=tab?(document.querySelector(`[data-tab="${tab.id.slice(4)}"]`)||{}).textContent||tab.id.slice(4):"Allgemein";
+    let k=(tab?tab.id.slice(4):"x")+"|"+lab; if(seen[k]) k+="#"+(++seen[k]); else seen[k]=1;
+    TIPS0[k]=b?b.dataset.tip:""; TIPS_LOC[k]=[String(tabName).trim(),lab,tab?tab.id.slice(4):""]; TIPS_H[k]=h; if(b) b.dataset.tipk=k; });
   tipsApply(); }
-function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}; document.querySelectorAll(".infoBtn[data-tipk]").forEach(b=>{ const k=b.dataset.tipk, t=String(o[k]||"").trim()||TIPS0[k]||b.dataset.tip; b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); }); }
+function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{};
+  for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h) continue; const t=String(o[k]||"").trim()||TIPS0[k]||""; let b=h.querySelector(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`);
+    if(!t){ if(b) b.remove(); continue; }   /* neuer i-Knopf nur, solange ein Text da ist */
+    if(!b){ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tipk=k; h.appendChild(b); }
+    b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
 function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; const o=(S.modelStd&&S.modelStd.tips)||{}, K=Object.keys(TIPS0), G={};
   /* Gruppen in der Reihenfolge der Reiter */
   const TO=[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i), ti=k=>{ const i=TO.indexOf(TIPS_LOC[k][2]); return i<0?999:i; };
   K.slice().sort((a,b)=>ti(a)-ti(b)).forEach(k=>{ const g=TIPS_LOC[k][0]; (G[g]=G[g]||[]).push(k); });
   box.innerHTML=`<p class="note info" style="margin-top:0">Texte der ⓘ-Knöpfe an den Überschriften – zentral gespeichert, gelten für alle. Feld leeren = Standardtext. Beschreibungen einzelner Eingabefelder: unter „Felder verwalten“.</p>
-    <input class="bfi" id="tipQ" placeholder="Suchen …" style="max-width:320px;margin-bottom:8px">
-    ${Object.entries(G).map(([g,ks])=>`<details class="acc tipG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary>${ks.map(k=>`<div class="tipR" data-k="${esc(k)}" style="margin:8px 0 12px"><label class="f" style="margin:0 0 4px">${esc(TIPS_LOC[k][1])}${o[k]?` <small class="note" style="margin:0">· geändert</small>`:""}</label><textarea class="bfi" rows="3" style="width:100%" data-tk="${esc(k)}" placeholder="${esc(TIPS0[k])}">${esc(o[k]||"")}</textarea>${o[k]?`<button type="button" class="btn ghost small" data-tr="${esc(k)}" style="margin-top:4px">Standardtext</button>`:""}</div>`).join("")}</details>`).join("")}
+    <div class="row" style="margin-bottom:8px"><input class="bfi" id="tipQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="tipAll"> auch Überschriften ohne i</label></div>
+    ${Object.entries(G).map(([g,ks])=>`<details class="acc tipG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary>${ks.map(k=>`<div class="tipR${TIPS0[k]||o[k]?"":" tipNew"}" data-k="${esc(k)}" style="margin:8px 0 12px"><label class="f" style="margin:0 0 4px">${esc(TIPS_LOC[k][1])}${o[k]?` <small class="note" style="margin:0">· ${TIPS0[k]?"geändert":"neu"}</small>`:TIPS0[k]?"":` <small class="note" style="margin:0">· noch kein i</small>`}</label><textarea class="bfi" rows="3" style="width:100%" data-tk="${esc(k)}" placeholder="${esc(TIPS0[k]||"Text eingeben – dann erscheint hier ein i-Knopf")}">${esc(o[k]||"")}</textarea>${o[k]?`<button type="button" class="btn ghost small" data-tr="${esc(k)}" style="margin-top:4px">Standardtext</button>`:""}</div>`).join("")}</details>`).join("")}
     <p class="note" id="tipNote"></p>`;
   const store=()=>{ const v={}; box.querySelectorAll("[data-tk]").forEach(t=>{ const x=t.value.trim(); if(x&&x!==TIPS0[t.dataset.tk]) v[t.dataset.tk]=x.slice(0,2000); });
     S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.tips=v; else delete S.modelStd.tips; S.modelStdAt=Date.now(); save(); tipsApply();
     const n=$("tipNote"); if(n) n.textContent="Speichere …"; Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("tipNote"); if(n) n.textContent=ok?"Gespeichert – gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert – zentral nicht möglich."; }); };
   box.querySelectorAll("[data-tk]").forEach(t=>t.onchange=store);
   box.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ const t=box.querySelector(`[data-tk="${CSS.escape(b.dataset.tr)}"]`); if(t) t.value=""; store(); const op=[...box.querySelectorAll(".tipG")].map(d=>d.open); renderTipsAdm(); box.querySelectorAll(".tipG").forEach((d,i)=>d.open=op[i]); });
-  $("tipQ").oninput=e=>{ const q=e.target.value.trim().toLowerCase(); box.querySelectorAll(".tipG").forEach(d=>{ let any=false; d.querySelectorAll(".tipR").forEach(r=>{ const k=r.dataset.k, hit=!q||(TIPS_LOC[k][1]+" "+TIPS0[k]+" "+(o[k]||"")).toLowerCase().includes(q); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q) d.open=any; }); }; }
+  const filt=()=>{ const q=$("tipQ").value.trim().toLowerCase(), all=$("tipAll").checked; box.querySelectorAll(".tipG").forEach(d=>{ let any=false; d.querySelectorAll(".tipR").forEach(r=>{ const k=r.dataset.k, hit=(all||!r.classList.contains("tipNew"))&&(!q||(TIPS_LOC[k][1]+" "+TIPS0[k]+" "+(o[k]||"")).toLowerCase().includes(q)); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q) d.open=any; }); };
+  $("tipQ").oninput=filt; $("tipAll").onchange=()=>{ V_TIPALL=$("tipAll").checked; filt(); }; $("tipAll").checked=!!window.V_TIPALL; filt(); }
+var V_TIPALL=false;
 setTimeout(tipsInit,0);
 const fmtSu=x=>x===""||x==null||(typeof x==="number"&&!isFinite(x))?"":String(x);
 
