@@ -448,6 +448,9 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vNow b{font:600 22px "Barlow Condensed","Arial Narrow",sans-serif}.vNow small{font-size:11px;color:var(--muted)}
 @media (max-width:900px){.vBar{grid-template-columns:minmax(0,1fr)!important}.vCtl{align-items:stretch}.vCtlR{justify-content:center}.vRow{grid-template-columns:70px minmax(0,1fr) 5.5em}}
 .vBox canvas.vGl{object-fit:contain;pointer-events:none}
+/* Kurbel-Symbole */
+#vMarkBtns .vMarkB{padding:6px 11px 6px 8px}#vMarkBtns svg.vi.crI{width:24px;height:24px;stroke-width:1.7}
+.vMkB{display:inline-flex;align-items:center;gap:3px}.vMkB svg.vi.crS{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* Videoanalyse: Symbole */
 #tab-video .btn{display:inline-flex;align-items:center;gap:6px}
 #tab-video svg.vi{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -8045,6 +8048,10 @@ const VID=(()=>{
     rotl:SV('<path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1 1 6 18"/>'),rotr:SV('<path d="M20 4v6h-6"/><path d="M19.5 10A8 8 0 1 0 18 18"/>'),levv:SV('<path d="M12 3v18"/><path d="M8 7l4-4 4 4M8 17l4 4 4-4"/>'),levh:SV('<path d="M3 12h18"/><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/>'),
     knee:SV('<path d="M5 3l6 9-4 9M11 12h8"/>'),eraser:SV('<path d="M20 20H9l-6-6 10-10 8 8-7 8"/>'),
     angle:SV('<path d="M4 20L12 5l8 15"/><path d="M8.6 12.6a5 5 0 0 0 6.8 0"/>',"tI"),hor:SV('<path d="M3 18L21 7"/><path d="M3 18h18" stroke-dasharray="3 3"/>',"tI"),ver:SV('<path d="M8 3l7 18"/><path d="M8 3v18" stroke-dasharray="3 3"/>',"tI"),lot:SV('<circle cx="12" cy="6" r="3"/><path d="M12 9v12M8 21h8"/>',"tI")};
+  /* Kurbel-Symbol: Kettenblatt mit Kurbelarm in der Stellung der Uhrzeit (z. B. „Kurbel 3 Uhr“), sonst Fähnchen */
+  const crankIc=(n,cls)=>{ const m=/(\d{1,2})(?:[.:,](\d{2}))?\s*Uhr/i.exec(String(n)); if(!m) return SV('<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',cls);
+    const h=(+m[1]%12)+(+(m[2]||0))/60, a=h*Math.PI/6, x=(12+8.2*Math.sin(a)).toFixed(2), y=(12-8.2*Math.cos(a)).toFixed(2), px=(+x+(Math.sin(a)>=0?1:-1)*0).toFixed(2);
+    return SV(`<circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L${x} ${y}" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M${(x-2.6).toFixed(2)} ${y}h5.2" stroke-width="2.8"/>`,cls); };
   const setB=(b,ic,t)=>{ if(b) b.innerHTML=(IC[ic]||"")+`<span>${esc(t)}</span>`; };
   const CAM={}; PS.forEach(p=>CAM[p]={stream:null,set:null,mfps:0});
   const P={L:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null},R:{take:"",persp:"side",src:"",pts:[],ptool:"angle",lot:null}};   // ptool: Werkzeug, zu dem die Punkte gehören   // src: "" | "live" | Video-ID
@@ -8352,7 +8359,7 @@ const VID=(()=>{
     ks.forEach(x=>{ const c=clip(x), m=c&&(c.marks||[]).find(q=>q.n===n); if(m){ const v=el(x).vid; v.pause(); v.currentTime=m.t; hit++; } });
     $("vMarkNote").textContent=hit<ks.length&&ks.length>1?`„${n}“ ist nur in einem Video markiert.`:""; setTimeout(()=>{ tick(); drawAll(); },80); }
   function renderMarks(){ PANES.forEach(k=>{ const box=$("vMk_"+k), c=clip(k), v=el(k).vid, d=v.duration; if(!box) return;
-      box.innerHTML=c&&hasMedia(k)&&isFinite(d)&&d>0?(c.marks||[]).map(m=>`<button type="button" class="vMkB" data-mk="${esc(m.n)}" style="left:${Math.max(0,Math.min(100,m.t/d*100))}%" title="${esc(m.n)} · ${fmt(m.t,3)} s">${esc(m.n.replace("Kurbel ",""))}</button>`).join(""):""; });
+      box.innerHTML=c&&hasMedia(k)&&isFinite(d)&&d>0?(c.marks||[]).map(m=>`<button type="button" class="vMkB" data-mk="${esc(m.n)}" style="left:${Math.max(0,Math.min(100,m.t/d*100))}%" title="${esc(m.n)} · ${fmt(m.t,3)} s">${crankIc(m.n,"crS")}${esc(m.n.replace("Kurbel ",""))}</button>`).join(""):""; });
     const c=clip(V.act), L=$("vMarkList"); if(!L) return;
     L.innerHTML=c&&(c.marks||[]).length?c.marks.map((m,i)=>`<span class="vMarkI"><button type="button" class="btn ghost small" data-mgo="${i}">${esc(m.n)} · ${fmt(m.t,2)} s</button><button type="button" class="btn ghost small" data-mdel="${i}" aria-label="Marke löschen">✕</button></span>`).join(""):`<span class="note" style="margin:0">${c?"Noch keine Marken in diesem Video.":"Kein Video gewählt."}</span>`; }
 
@@ -8373,7 +8380,7 @@ const VID=(()=>{
   function applyVC(){ const c=VC(), T=c.tools||{};
     document.querySelectorAll("#vTool button").forEach(b=>{ const t=b.dataset.t; setB(b,t,(T[t]||"").trim()||TOOLS[t]); b.title=TOOLT[t]; });
     const sel=$("vJoint"), keep=sel.value; sel.innerHTML=joints().map(([n])=>`<option>${esc(n)}</option>`).join(""); if(joints().some(j=>j[0]===keep)) sel.value=keep;
-    $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small" data-mark="${esc(n)}">${esc(String(n).replace("Kurbel ",""))}</button>`).join("")+`<button type="button" class="btn ghost small" data-mark="">Eigene …</button>`;
+    $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small vMarkB" data-mark="${esc(n)}" title="${esc(n)}">${crankIc(n,"crI")}<span>${esc(String(n).replace("Kurbel ",""))}</span></button>`).join("")+`<button type="button" class="btn ghost small vMarkB" data-mark="">${IC.plus}<span>Eigene …</span></button>`;
     if(!V.rateSet){ const r=RATES.some(x=>+x[0]===+c.rate)?+c.rate:0.25; V.rate=r; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===r)); const rt=$("vRateT"); if(rt) rt.textContent=(RATES.find(x=>+x[0]===r)||[])[1]||""; PANES.forEach(k=>{ try{ el(k).vid.playbackRate=r; }catch(e){} }); }
     try{ camList(); if(hasCam) PANES.forEach(k=>{ if(isLive(k)) lensRefresh(k); }); }catch(e){}
     if(c.dur!==undefined&&!V.durSet&&[...$("vDur").options].some(o=>o.value===String(c.dur))) $("vDur").value=String(c.dur); }
