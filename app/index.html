@@ -8240,7 +8240,7 @@ const VID=(()=>{
       const st=cam.set, live$=st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}`:"";
       e.info.textContent=live?live$:med?`${e.vid.videoWidth} × ${e.vid.videoHeight}${c.fps?` · ${c.fps} fps`:""}`:""; });
     PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ setB(lb,live?"stop":"cam",live?"Live beenden":"Live starten"); lb.classList.toggle("ghost",live); }
-      const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}`:""; });
+      const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}${st.frameRate&&cam.want&&st.frameRate<cam.want*.9?` · ⚠ Kamera liefert in diesem Format nur ${Math.round(st.frameRate)} statt ${cam.want} fps – anderes Format wählen`:cam.mfps&&st.frameRate&&cam.mfps<st.frameRate*.8?` · ⚠ weniger Bilder als eingestellt – meist zu wenig Licht (Belichtungszeit zu lang) oder kein USB-3-Anschluss`:""}`:""; });
     const rec=!!V.rec; setB($("vRecBtn"),rec?"stop":"rec",rec?"Aufnahme stoppen":"Aufnahme starten"); $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
     dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); rc.innerHTML=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:`Noch keine Kamera live – im Reiter <a href="#" data-gocam>Kamera</a> starten.`; const a=rc.querySelector("[data-gocam]"); if(a) a.onclick=e=>{ e.preventDefault(); V.vt="cam"; vtApply(); }; } }
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
@@ -8288,7 +8288,8 @@ const VID=(()=>{
     stopLive(p); let s;
     try{ s=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:id},width:{ideal:wd},height:{ideal:ht},frameRate:{ideal:+f}}}); }
     catch(e){ $("vStat_"+p).textContent="Kamera ließ sich nicht starten ("+(e.name||"Fehler")+"). Läuft sie noch in einem anderen Programm?"; return; }
-    CAM[p].stream=s; CAM[p].set=s.getVideoTracks()[0].getSettings(); if(PS.every(x=>CAM[x].stream||!$("vDev_"+x).value)) $("vCamAcc").open=false;   // alle gewählten Kameras laufen: Bereich zuklappen
+    { const tr=s.getVideoTracks()[0], s0=tr.getSettings(); if(s0.frameRate&&s0.frameRate<+f*.9){ try{ await tr.applyConstraints({width:{ideal:wd},height:{ideal:ht},frameRate:{min:Math.floor(+f*.9),ideal:+f}}); }catch(e){} } }   /* Bildrate nur „ideal“ angefordert: liefert der Browser weniger, die gewünschte Rate ausdrücklich verlangen */
+    CAM[p].stream=s; CAM[p].set=s.getVideoTracks()[0].getSettings(); CAM[p].want=+f; if(PS.every(x=>CAM[x].stream||!$("vDev_"+x).value)) $("vCamAcc").open=false;   // alle gewählten Kameras laufen: Bereich zuklappen
     { const nm=camName(p), d=camDevs()[nm]; camSave(nm,{fmt:$("vFmt_"+p).value,...(d&&d.lens?{}:{lens:{...LENS0,...(camLensAll()[p]||{})}})}); const A=camLensAll(); A.use=A.use||{}; A.use[p]=nm; try{ localStorage.setItem(LKEY,JSON.stringify(A)); }catch(e){} }
     const v0=vs(); if(!v0.dev) v0.dev={}; v0.dev[p]=id; v0.fmt=v0.fmt||{}; v0.fmt[p]=$("vFmt_"+p).value; save();
     if(V.mode!=="rec"||V.review) await setMode("rec"); else { const k=p==="side"?"L":"R"; P[k].src=""; await setSrc(k,"live"); }
@@ -8537,11 +8538,62 @@ const VID=(()=>{
       let a=0,b=0,c=0; q.forEach(p=>{ const dx=p.x-mx, dy=p.y-my; a+=dx*dx; b+=dx*dy; c+=dy*dy; }); const lmin=(a+c)/2-Math.sqrt(((a-c)/2)**2+b*b), len=a+c||1; e+=lmin/len; } return e; }
   function calSolve(lines,W,H){ let best={k1:0,k2:0}, be=straightErr(lines,W,H,{...LENS0});
     for(let k1=-.85;k1<=.6;k1+=.02){ const e=straightErr(lines,W,H,{...LENS0,k1}); if(e<be){ be=e; best={k1,k2:0}; } }
-    let st=.01; for(let it=0;it<40;it++){ let imp=false; for(const [d1,d2] of [[st,0],[-st,0],[0,st],[0,-st]]){ const c={k1:Math.max(-.85,Math.min(.6,best.k1+d1)),k2:Math.max(-.5,Math.min(.8,best.k2+d2))}; if(1+c.k1+c.k2<.12) continue; const e=straightErr(lines,W,H,{...LENS0,...c}); if(e<be-1e-12){ be=e; best=c; imp=true; } } if(!imp) st/=2; if(st<1e-4) break; }
+    const R0=.5*Math.hypot(W,H), rmax=lines.reduce((m,l)=>l.reduce((mm,p)=>Math.max(mm,Math.hypot(p.x-W/2,p.y-H/2)/R0),m),0), lk2=rmax<.65;   /* Punkte nur in der Bildmitte: Randkorrektur (k2) ist daraus nicht bestimmbar → nur k1 */
+    let st=.01; for(let it=0;it<40;it++){ let imp=false; for(const [d1,d2] of (lk2?[[st,0],[-st,0]]:[[st,0],[-st,0],[0,st],[0,-st]])){ const c={k1:Math.max(-.85,Math.min(.6,best.k1+d1)),k2:Math.max(-.5,Math.min(.8,best.k2+d2))}; if(1+c.k1+c.k2<.12) continue; const e=straightErr(lines,W,H,{...LENS0,...c}); if(e<be-1e-12){ be=e; best=c; imp=true; } } if(!imp) st/=2; if(st<1e-4) break; }
     return {...best,err:be}; }
+    /* Schachbrett: die 4 äußeren inneren Ecken anklicken → alle Ecken werden automatisch gefunden (Sattelpunkte, subpixelgenau).
+     Reihen und Spalten des Bretts sind in Wirklichkeit gerade → sie gehen als Linien in dieselbe Kalibrierung wie die geklickten Kanten. */
+  const CB={on:false,clk:[],last:null};
+  function cbGray(v){ const W=v.videoWidth||v.width, H=v.videoHeight||v.height, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(v,0,0,W,H);
+    const d=x.getImageData(0,0,W,H).data, g=new Float32Array(W*H); for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]; return {g,W,H}; }
+  /* Ecke im Fenster verfeinern: Gradienten stehen senkrecht auf (Pixel − Ecke) → kleinste Quadrate */
+  function cbRefine(G,q,r){ const {g,W,H}=G; let x=q.x, y=q.y; r=Math.max(3,Math.min(40,Math.round(r))); const s2=2*(r*.6)**2;
+    for(let it=0;it<20;it++){ let a=0,b=0,c=0,bx=0,by=0; const cx=Math.round(x), cy=Math.round(y);
+      for(let v=-r;v<=r;v++){ const py=cy+v; if(py<1||py>=H-1) continue; for(let u=-r;u<=r;u++){ const px=cx+u; if(px<1||px>=W-1) continue;
+        const i=py*W+px, gx=(g[i+1]-g[i-1])*.5, gy=(g[i+W]-g[i-W])*.5, w=Math.exp(-(u*u+v*v)/s2), A=gx*gx*w, B=gx*gy*w, C=gy*gy*w; a+=A; b+=B; c+=C; bx+=A*px+B*py; by+=B*px+C*py; } }
+      const det=a*c-b*b; if(!(det>1e-6)) return null; const nx=(c*bx-b*by)/det, ny=(a*by-b*bx)/det, dd=Math.hypot(nx-x,ny-y); x=nx; y=ny; if(dd<.01) break; }
+    return isFinite(x)&&isFinite(y)?{x,y}:null; }
+  /* Sattelpunkt? (Schachbrett-Ecke: auf einem Kreis um die Ecke wechselt hell/dunkel genau 4-mal) */
+  function cbSaddle(G,p,r){ const {g,W,H}=G, n=32, s=[]; for(let i=0;i<n;i++){ const a=i/n*2*Math.PI, x=Math.round(p.x+r*Math.cos(a)), y=Math.round(p.y+r*Math.sin(a)); if(x<0||y<0||x>=W||y>=H) return false; s.push(g[y*W+x]); }
+    const lo=Math.min(...s), hi=Math.max(...s); if(hi-lo<20) return false; const m=(lo+hi)/2; let ch=0; for(let i=0;i<n;i++) if((s[i]>m)!==(s[(i+1)%n]>m)) ch++; return ch===4; }
+  /* Homographie aus 4 Punktpaaren */
+  function cbHom(src,dst){ const A=[], bb=[]; for(let i=0;i<4;i++){ const [x,y]=src[i], [u,v]=dst[i]; A.push([x,y,1,0,0,0,-u*x,-u*y]); bb.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); bb.push(v); }
+    for(let c=0;c<8;c++){ let p=c; for(let r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]]; [bb[c],bb[p]]=[bb[p],bb[c]]; if(Math.abs(A[c][c])<1e-12) return null;
+      for(let r=0;r<8;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; if(!f) continue; for(let k=c;k<8;k++) A[r][k]-=f*A[c][k]; bb[r]-=f*bb[c]; } }
+    const h=bb.map((v,i)=>v/A[i][i]); return (x,y)=>{ const w=h[6]*x+h[7]*y+1; return {x:(h[0]*x+h[1]*y+h[2])/w,y:(h[3]*x+h[4]*y+h[5])/w}; }; }
+  /* Ecken des ganzen Bretts finden – von den 4 Klickpunkten aus nach innen, Vorhersage mit der Verschiebung der schon gefundenen Nachbarn (folgt der Linsenverzeichnung) */
+  function cbFind(G,clk,nc,nr){ if(clk.length!==4) return null;
+    const m={x:clk.reduce((a,p)=>a+p.x,0)/4,y:clk.reduce((a,p)=>a+p.y,0)/4}, s=clk.slice().sort((a,b)=>Math.atan2(a.y-m.y,a.x-m.x)-Math.atan2(b.y-m.y,b.x-m.x));   // im Uhrzeigersinn (Bildkoordinaten)
+    let i0=0; s.forEach((p,i)=>{ if(p.x+p.y<s[i0].x+s[i0].y) i0=i; }); const o=[0,1,2,3].map(i=>s[(i0+i)%4]);   // oben links zuerst
+    const d01=Math.hypot(o[1].x-o[0].x,o[1].y-o[0].y)+Math.hypot(o[2].x-o[3].x,o[2].y-o[3].y), d03=Math.hypot(o[3].x-o[0].x,o[3].y-o[0].y)+Math.hypot(o[2].x-o[1].x,o[2].y-o[1].y);
+    const A=Math.max(nc,nr)-1, B=Math.min(nc,nr)-1, [ni,nj]=d01>=d03?[A,B]:[B,A];   // längere Seite = mehr Ecken
+    const Hm=cbHom([[0,0],[ni,0],[ni,nj],[0,nj]],o.map(p=>[p.x,p.y])); if(!Hm) return null;
+    const key=(i,j)=>i+","+j, got=new Map(), bad=new Set();
+    const sp=(i,j)=>{ const p=Hm(i,j), a=Hm(Math.min(i+1,ni),j), b=Hm(i,Math.min(j+1,nj)), c=Hm(Math.max(i-1,0),j), d=Hm(i,Math.max(j-1,0)); return Math.min(Math.hypot(a.x-c.x,a.y-c.y)/(i>0&&i<ni?2:1),Math.hypot(b.x-d.x,b.y-d.y)/(j>0&&j<nj?2:1))||20; };
+    const tryAt=(i,j,pred)=>{ const r=.35*sp(i,j), q=cbRefine(G,pred,r); if(q&&Math.hypot(q.x-pred.x,q.y-pred.y)<=r*.9&&cbSaddle(G,q,Math.max(3,r*.7))){ got.set(key(i,j),{i,j,...q}); return true; } bad.add(key(i,j)); return false; };
+    [[0,0],[ni,0],[ni,nj],[0,nj]].forEach(([i,j],t)=>tryAt(i,j,o[t]));
+    for(let pass=0;pass<(ni+1)*(nj+1);pass++){ let prog=false;
+      for(let j=0;j<=nj;j++) for(let i=0;i<=ni;i++){ const k=key(i,j); if(got.has(k)||bad.has(k)) continue; let dx=0,dy=0,n=0;
+        for(let v=-1;v<=1;v++) for(let u=-1;u<=1;u++){ const q=got.get(key(i+u,j+v)); if(!q) continue; const h=Hm(i+u,j+v); dx+=q.x-h.x; dy+=q.y-h.y; n++; }
+        if(!n) continue; const h=Hm(i,j); if(tryAt(i,j,{x:h.x+dx/n,y:h.y+dy/n})) prog=true; else prog=true; }
+      if(!prog) break; }
+    const lines=[]; for(let j=0;j<=nj;j++){ const l=[]; for(let i=0;i<=ni;i++){ const q=got.get(key(i,j)); if(q) l.push({x:q.x,y:q.y}); } if(l.length>=3) lines.push(l); }
+    for(let i=0;i<=ni;i++){ const l=[]; for(let j=0;j<=nj;j++){ const q=got.get(key(i,j)); if(q) l.push({x:q.x,y:q.y}); } if(l.length>=3) lines.push(l); }
+    return {n:got.size,total:(ni+1)*(nj+1),lines,pts:[...got.values()]}; }
+  function cbNote(t){ const n=$("vCbNote"); if(!n) return; if(t){ n.textContent=t; return; }
+    n.textContent=CB.on?`Die 4 äußersten inneren Ecken des Bretts anklicken (${CB.clk.length} von 4) – Reihenfolge egal. Das Brett flach und ruhig halten.`
+      :"Schneller als Kanten anklicken: ausgedrucktes Schachbrett ins Bild halten, „Schachbrett“ wählen und 4 Ecken anklicken – alle übrigen Ecken werden automatisch gefunden."; }
+  function cbClick(k,q){ CB.clk.push(q); if(CB.clk.length<4){ cbNote(); draw(k); return; }
+    const nc=Math.max(3,Math.min(30,Math.round(+$("vCbC").value)||9)), nr=Math.max(3,Math.min(30,Math.round(+$("vCbR").value)||6)), v=el(k).vid; let r=null;
+    try{ r=cbFind(cbGray(v),CB.clk,nc,nr); }catch(e){ r=null; } CB.clk=[];
+    if(!r||r.n<Math.max(9,r.total*.6)||!r.lines.length){ cbNote(`Brett nicht erkannt${r?` (${r.n} von ${r.total} Ecken)`:""} – Anzahl der inneren Ecken prüfen (${nc} × ${nr}) und die 4 Ecken genauer anklicken.`); draw(k); return; }
+    const C=(V.calLines||[]).filter(l=>l.length); V.calLines=C.concat(r.lines,[[]]); CB.boards=(CB.boards||0)+1;
+    cbNote(`${r.n} von ${r.total} Ecken gefunden → ${r.lines.length} gerade Linien übernommen. Für ein genaueres Ergebnis das Brett an eine andere Stelle halten – vor allem an den Bildrand – und wieder 4 Ecken anklicken; sonst „Berechnen“.`);
+    lensUi(); draw(k); }
   function lensOverlay(ctx,R,k){ const P2=p=>[R.ox+p.x*R.s,R.oy+p.y*R.s];
     if(V.lensMode==="cal"){ const cols=["#ff9f0a","#03A3DA","#2ecc71","#e5322d","#a855f7","#f1c40f"];
       (V.calLines||[]).forEach((ln,i)=>{ ctx.strokeStyle=ctx.fillStyle=cols[i%cols.length]; ctx.lineWidth=2; ctx.beginPath(); ln.forEach((p,j)=>{ const [x,y]=P2(p); j?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ln.forEach(p=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.arc(x,y,4.5,0,7); ctx.fill(); }); }); }
+    if(V.lensMode==="cal"&&CB.on&&CB.clk.length){ ctx.strokeStyle=ctx.fillStyle="#e5322d"; ctx.lineWidth=2; ctx.font="600 14px sans-serif"; CB.clk.forEach((p,i)=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x+10,y); ctx.moveTo(x,y-10); ctx.lineTo(x,y+10); ctx.stroke(); ctx.fillText(String(i+1),x+7,y-7); }); }   // Schachbrett: angeklickte Ecken
     if(V.lensMode==="crop"){ const L=lensOf(k)||LENS0; ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1; for(let i=1;i<3;i++){ ctx.beginPath(); ctx.moveTo(R.ox+R.vw*R.s*i/3,R.oy); ctx.lineTo(R.ox+R.vw*R.s*i/3,R.oy+R.vh*R.s); ctx.moveTo(R.ox,R.oy+R.vh*R.s*i/3); ctx.lineTo(R.ox+R.vw*R.s,R.oy+R.vh*R.s*i/3); ctx.stroke(); }
       const d=V.cropDrag; if(d){ ctx.fillStyle="rgba(3,163,218,.18)"; ctx.strokeStyle="#03A3DA"; ctx.lineWidth=2; const [x0,y0]=P2(d.a), [x1,y1]=P2(d.b); ctx.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0)); ctx.strokeRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0)); } }
     if(V.lensMode==="level"){ ctx.fillStyle=ctx.strokeStyle="#ff9f0a"; ctx.lineWidth=2; (V.lvl||[]).forEach(p=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); ctx.beginPath(); if(V.lvlDir==="h"){ ctx.moveTo(R.ox,y); ctx.lineTo(R.ox+R.vw*R.s,y); } else { ctx.moveTo(x,R.oy); ctx.lineTo(x,R.oy+R.vh*R.s); } ctx.stroke(); }); }
@@ -8557,7 +8609,7 @@ const VID=(()=>{
     if(V.lensMode==="level") $("vLensNote").textContent=`Zwei Punkte auf eine Kante klicken, die ${V.lvlDir==="h"?"waagerecht":"senkrecht"} sein soll${V.lvlDir==="h"?" (z. B. Boden, Tischkante, Oberrohr-Referenz)":" (z. B. Türrahmen, Lot, Ständer)"}.`; $("vCalBtn").setAttribute("aria-pressed",V.lensMode==="cal");
     $("vCalBox").hidden=V.lensMode!=="cal"; const n=(V.calLines||[]).filter(l=>l.length>=3).length; $("vCalGo").disabled=!n;
     if(V.lensMode==="cal") $("vCalNote").textContent=`${(V.calLines||[]).length} Linie(n), ${n} mit mindestens 3 Punkten. ${n?"„Berechnen“ oder weitere Linie.":"Punkte entlang einer geraden Kante klicken (mind. 3, besser 5–8, über die ganze Länge)."}`; }
-  function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
+  function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; CB.on=false; CB.clk=[]; { const b=$("vCbBtn"); if(b) b.setAttribute("aria-pressed","false"); } cbNote(); if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
   /* Unterreiter im Tab Video: Videoaufnahme · Analyse · Kamera · Download – zeigen die passenden Abschnitte der aktuellen Ansicht */
   const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
   function vtApply(){ const m=V.mode, t=V.vt||"rec"; let any=false;
@@ -8591,11 +8643,28 @@ const VID=(()=>{
       const r=calSolve(lines,W,H), L=lensOf(k); V.lensMode=null; lensSet(k,{...L,k1:Math.round(r.k1*1000)/1000,k2:Math.round(r.k2*1000)/1000});
       $("vLensNote").textContent=`Kalibriert: Korrektur ${Math.round(-r.k1*100)}${Math.abs(r.k2)>.005?` (Rand ${Math.round(-r.k2*100)})`:""} – Abweichung von der Geraden ${(Math.sqrt(r.err/lines.length)*100).toFixed(2)} %. Mit dem Gitter prüfen.`; PANES.forEach(lensRefresh); lensUi(); drawAll(); };
     $("vLensGrid").onchange=e=>{ V.lensGrid=e.target.checked; drawAll(); };
+    /* Schachbrett-Kalibrierung: Bedienelemente in den Kalibrier-Bereich */
+    { const box=$("vCalBox"); if(box&&!$("vCbBtn")){ const d=document.createElement("div"); d.id="vCbRow"; d.style.cssText="margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule)";
+        d.innerHTML=`<div class="row" style="gap:6px;align-items:center"><button type="button" class="btn small ghost" id="vCbBtn" aria-pressed="false">Schachbrett</button>`
+          +`<label style="font-size:13px;display:flex;gap:4px;align-items:center">Innere Ecken <input id="vCbC" type="number" min="3" max="30" step="1" value="9" style="width:52px;font:inherit;padding:2px 4px"> × <input id="vCbR" type="number" min="3" max="30" step="1" value="6" style="width:52px;font:inherit;padding:2px 4px"></label>`
+          +`<button type="button" class="btn small ghost" id="vCbTpl">Vorlage zum Drucken</button></div><p class="note" id="vCbNote" style="margin:6px 0 0"></p>`;
+        box.appendChild(d); }
+      const C0=$("vCbC"), R0=$("vCbR"); try{ const s=JSON.parse(localStorage.getItem("wifit-cb")||"null"); if(s&&s.c&&s.r){ C0.value=s.c; R0.value=s.r; } }catch(e){}
+      const keep=()=>{ try{ localStorage.setItem("wifit-cb",JSON.stringify({c:+C0.value,r:+R0.value})); }catch(e){} }; C0.onchange=R0.onchange=keep;
+      $("vCbBtn").onclick=()=>{ CB.on=!CB.on; CB.clk=[]; $("vCbBtn").setAttribute("aria-pressed",CB.on); cbNote(); draw(V.act); };
+      $("vCbTpl").onclick=()=>{ const nc=Math.max(3,Math.min(30,+C0.value||9)), nr=Math.max(3,Math.min(30,+R0.value||6)), s=Math.floor(Math.min(3300/(nc+1),2300/(nr+1))), m=Math.round(s*.6), c=document.createElement("canvas");
+        c.width=(nc+1)*s+2*m; c.height=(nr+1)*s+2*m; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#000";
+        for(let j=0;j<=nr;j++) for(let i=0;i<=nc;i++) if((i+j)%2===0) x.fillRect(m+i*s,m+j*s,s,s);
+        x.font=`${Math.round(m*.32)}px sans-serif`; x.fillText(`WiFitPro Kalibrier-Schachbrett · ${nc} × ${nr} innere Ecken · in Originalgröße (100 %) drucken und flach aufkleben`,m,m*.62);
+        c.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`Schachbrett_${nc}x${nr}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); },"image/png"); };
+      const u0=$("vCalUndo").onclick; $("vCalUndo").onclick=()=>{ if(CB.on&&CB.clk.length){ CB.clk.pop(); cbNote(); draw(V.act); return; } if(u0) u0(); };
+      cbNote(); }
+
     /* Klicks im Bild für Ausschnitt/Kalibrierung abfangen, bevor das Messwerkzeug sie bekommt */
     PANES.forEach(k=>{ const e=el(k), pos=ev=>{ const R=fit(k), r=e.can.getBoundingClientRect(); return R?{x:Math.max(0,Math.min(R.vw,(ev.clientX-r.left-R.ox)/R.s)),y:Math.max(0,Math.min(R.vh,(ev.clientY-r.top-R.oy)/R.s))}:null; };
       e.can.addEventListener("pointerdown",ev=>{ if(!V.lensMode) return; ev.stopImmediatePropagation(); ev.preventDefault(); if(V.act!==k){ V.act=k; if(V.lensMode==="cal") V.calLines=[[]]; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
         const q=pos(ev); if(!q) return;
-        if(V.lensMode==="cal"){ const C=V.calLines||(V.calLines=[[]]); C[C.length-1].push(q); lensUi(); draw(k); }
+        if(V.lensMode==="cal"){ if(CB.on){ cbClick(k,q); return; } const C=V.calLines||(V.calLines=[[]]); C[C.length-1].push(q); lensUi(); draw(k); }
         else if(V.lensMode==="level"){ V.lvl=(V.lvl||[]).concat([q]); if(V.lvl.length>=2){ const [p1,p2]=V.lvl, L=lensOf(k), dx=p2.x-p1.x, dy=p2.y-p1.y; let d=Math.atan2(dx,dy)*180/Math.PI; if(d>90) d-=180; if(d<-90) d+=180;
             const hz=V.lvlDir==="h"; if(hz){ d=Math.atan2(-dy,dx)*180/Math.PI; if(d>90) d-=180; if(d<-90) d+=180; }
             V.lvl=null; V.lensMode=null; lensSet(k,{...L,rot:(L.rot||0)-d*((L.qt||0)%2?1:1)}); $("vLensNote").textContent=`Ausgerichtet: ${fmt(-d,1)}° gedreht (${hz?"waagerecht":"senkrecht"}). Feinkorrektur mit dem Regler „Drehen“.`; PANES.forEach(lensRefresh); lensUi(); drawAll(); } else draw(k); }
