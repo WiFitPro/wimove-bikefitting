@@ -4091,7 +4091,7 @@ function renderAdmBt(){ const g=$("admBt"); if(!g) return; const b=admBt();
     +(ADM_ALL?"":`<div class="btGroup" role="group" aria-label="Radart" style="display:flex">${Object.entries(BTYPES).map(([k,l])=>`<button type="button" data-adm="${k}" aria-pressed="${k===b}" style="flex:1 1 auto"${k===btype()?' title="Radart des aktuellen Fittings"':""}>${l}${k===btype()?" •":""}</button>`).join("")}</div>`);
   /* jede Radart = eigene Seite; „Allgemein“ = gemeinsame Einstellungen */
   const pane=$("tab-admin"); if(pane) pane.querySelectorAll("[data-admpg]").forEach(el=>{ el.hidden=(el.dataset.admpg==="all")!==ADM_ALL; });
-  { const h=$("admPageH"); if(h) h.textContent=ADM_ALL?"Allgemein – gilt für alle Radarten":"Seite: "+BTYPES[b]; const cs=$("admCfgSum"); if(cs) cs.textContent=ADM_ALL?"Grundeinstellungen – alle Radarten":"Grundeinstellungen – "+BTYPES[b]; }
+  { const h=$("admPageH"); if(h){ h.textContent=ADM_ALL?"":"Seite: "+BTYPES[b]; h.hidden=ADM_ALL; }   /* bei „Allgemein“ keine eigene Überschriftszeile */ const cs=$("admCfgSum"); if(cs) cs.textContent=ADM_ALL?"Grundeinstellungen – alle Radarten":"Grundeinstellungen – "+BTYPES[b]; }
   g.querySelectorAll("[data-adm]").forEach(x=>x.onclick=()=>{ if(x.dataset.adm==="_all") ADM_ALL=true; else if(x.dataset.adm==="_bt") ADM_ALL=false; else { ADM_ALL=false; ADM_BT=x.dataset.adm; } try{ if($("admFld")&&$("admFld").open) renderAdmFld(); }catch(e){} try{ renderStyleStd(); }catch(e){} try{ renderFitModel(); }catch(e){} try{ renderSegStd(); }catch(e){} try{ if($("admCfg").open) renderCfg(); }catch(e){} $("admCopyNote").textContent=""; renderAdmBt(); });
   const cb=$("admCopy"); if(cb){ cb.textContent=`Änderungen von „${BTYPES[b]}“ für alle Radarten übernehmen`; cb.onclick=admCopyAll; } try{ renderSegStd(); }catch(e){} }
 const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: stem_comfort (Rennrad), tri_stem_comfort, mtb_stem_comfort …
@@ -8841,6 +8841,10 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
 .btn.ioB{display:inline-flex;align-items:center;gap:6px}
 svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .geoDrop svg.ioI{width:28px;height:28px;stroke-width:1.8;color:var(--frame)}
+
+/* Admin „Allgemein“: ohne Überschriftszeile keine Leerfläche */
+#admCopyNote:empty{display:none}
+#tab-admin>section:first-child:has(#admPageH[hidden]){padding-bottom:6px;margin-bottom:0;border-bottom:0}
 </style>
 <script>
 /* Mobil: Auswahllisten mit vielen Einträgen öffnen eine Liste mit Suchfeld (die Systemauswahl auf dem Handy kann nicht per Tastatur suchen) */
