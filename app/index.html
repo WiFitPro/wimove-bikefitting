@@ -8828,7 +8828,7 @@ svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-wi
 (function(){
   const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn","vLoad_side","vLoad_back","loadBtnT"];
   const svg=up=>'<svg class="ioI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'+(up?'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>':'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>')+'</svg>';
-  const put=(el,up)=>{ if(!el||el.querySelector(":scope>svg.ioI")) return; el.classList.add("ioB"); el.insertAdjacentHTML("afterbegin",svg(up)); };
+  const put=(el,up)=>{ if(!el||el.querySelector(":scope>svg")) return;   /* hat schon ein Symbol (z. B. Video) */ el.classList.add("ioB"); el.insertAdjacentHTML("afterbegin",svg(up)); };
   const run=()=>{ DL.forEach(id=>put(document.getElementById(id),false)); UL.forEach(id=>put(document.getElementById(id),true)); document.querySelectorAll(".geoDrop").forEach(l=>put(l,true)); };
   let t=0; const go=()=>{ run(); new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(run,40); }).observe(document.body,{childList:true,subtree:true}); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
