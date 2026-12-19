@@ -3208,27 +3208,32 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldScroll #dg main>section>p.lead{font-size:13px;margin:2px 0 10px}
 #ldScroll #dg main>section.ldAcc>h2::after{width:9px;height:9px;border-right-width:2.5px;border-bottom-width:2.5px;border-color:var(--mut)}
 #ldScroll label,#ldScroll .f>label{font-size:14px;font-weight:600}
-#ldScroll input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),#ldScroll select,#ldScroll textarea{font-size:15px!important;min-height:36px!important;padding:6px 9px!important;border-radius:6px!important}
+#ldScroll input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),#ldScroll select,#ldScroll textarea{font-size:13px!important;min-height:29px!important;height:auto;padding:4px 6px!important;border-radius:6px!important;line-height:1.35}
+#ldScroll select{padding-right:30px!important}
+#ldScroll #dg .who>label>input,#ldScroll #dg .who>label>select{font-size:14px!important;min-height:34px!important}
+#ldScroll #pp_region{font-size:15px!important;font-weight:500;min-height:33px!important;border:1.5px solid #03A3DA!important;border-radius:7px!important}
+#ldScroll textarea{min-height:64px!important}
 #ldScroll #dg button,#ldR button,#ldScroll #side button{font-size:15px}
 /* Befund wie im Bikefitting: Bezeichnung links, Feld rechts, Zwischenüberschriften mit Linie */
 #ldScroll #dg .g2{display:block!important}
 #ldScroll #dg h3{font-size:14px!important;font-weight:600!important;color:var(--ink)!important;margin:14px 0 6px!important;padding-bottom:3px;border-bottom:1px solid var(--line)}
-#ldScroll #dg .f{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:4px 0;min-height:42px}
+#ldScroll #dg .f{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:3px 0;min-height:0}
 #ldScroll #dg .f>label{margin:0!important;color:var(--ink)!important;font-size:14px!important;font-weight:600!important;flex:1 1 auto;min-width:0}
-#ldScroll #dg .f>input:not([type=hidden]),#ldScroll #dg .f>select{flex:0 0 auto;width:min(320px,58%)!important;margin-left:auto}
-#ldScroll #dg .f>input[placeholder^="z. B. "]:not([placeholder*=","]){width:min(140px,40%)!important}
+#ldScroll #dg .f>input:not([type=hidden]),#ldScroll #dg .f>select{flex:0 0 auto;width:min(270px,52%)!important;margin-left:auto}
+#ldScroll #dg .f>input[placeholder^="z. B. "]:not([placeholder*=","]){width:min(120px,40%)!important}
 #ldScroll #dg .f>textarea{flex:0 1 auto;width:min(480px,62%)!important;margin-left:auto}
 #ldScroll #dg .f.wide{flex-wrap:wrap}
 #ldScroll #dg .f.wide>.chips{flex:1 1 60%;justify-content:flex-end}
 #ldScroll #dg .f.wide>input[data-own]{flex:0 0 min(320px,58%);margin-left:auto;width:min(320px,58%)!important;max-width:none!important;margin-top:4px!important}
 #ldScroll #dg .f.wide:not(:has(.chips)){flex-wrap:nowrap}
 #ldScroll #dg .f.wide:has(.chips)>label{flex:0 0 auto}
-#ldScroll #anamnese .chips{gap:6px 14px}
+#ldScroll #anamnese .chips{gap:2px 14px}
+#ldScroll #anamnese .chips label{min-height:24px}
 #ldScroll #anamnese .chips label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 #ldScroll #anamnese .chips input{position:static!important;opacity:1!important;width:16px;height:16px;min-height:0!important;margin:0;accent-color:#03A3DA}
 #ldScroll #anamnese .chips span{min-height:0!important;padding:0!important;border:0!important;background:none!important;color:var(--ink)!important;font-weight:400!important;font-size:15px!important}
 #ldScroll #dg .who{display:block!important;max-width:none}
-#ldScroll #dg .who>label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;min-height:42px;color:var(--ink)!important;font-size:14px!important;font-weight:600!important}
+#ldScroll #dg .who>label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:3px 0;min-height:0;color:var(--ink)!important;font-size:14px!important;font-weight:600!important}
 #ldScroll #dg .who>label>input,#ldScroll #dg .who>label>select{width:min(320px,58%)!important;margin:0!important;border:1px solid var(--line)!important;font-weight:400}
 #ldScroll #dg .who>label>input[inputmode=decimal]{width:min(140px,40%)!important}
 #ldScroll #painNew{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
