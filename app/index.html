@@ -4545,7 +4545,7 @@ $("saveStd").onclick=()=>{
   { const c=$("admStdBox"), t=$("admBt"); if(c&&t&&t.parentNode){ t.parentNode.insertBefore(c,t); c.style.cssText="margin:6px 0 10px"; } if(box) box.style.cssText="border-top:0;border-bottom:0;padding:0;margin:0"; }   // Container steht oben, die Box wird beim Start hineingeschoben
   const leaves=o=>!o||typeof o!=="object"?0:Object.values(o).reduce((a,v)=>a+(v&&typeof v==="object"?leaves(v):1),0);
   const cnt=()=>{ let n=0; try{ n+=CFG_ACUTE.size+FLD_ACUTE.size+FLD_XF_ACUTE.size; }catch(e){} return n+leaves(S.segOvT)+leaves(S.styleOv)+leaves(S.styleOvT)+leaves(S.fitOv); };
-  const upd=()=>{ const n=cnt(), t=n?`Admin-Änderungen speichern (${n})`:"Admin-Änderungen speichern"; if(b.textContent!==t) b.textContent=t; b.classList.toggle("ghost",!n);
+  const upd=()=>{ const n=cnt(); if(b.dataset.n!==String(n)){ b.dataset.n=String(n); b.innerHTML=`<span>Admin-Änderungen speichern</span>${n?` <span class="admCnt">(${n})</span>`:""}`; }   /* nur bei geänderter Anzahl neu schreiben: eigene Beschriftung bleibt, kein Flackern */ b.classList.toggle("ghost",!n);
     b.title=n?`${n} Änderung${n>1?"en":""} gelten bisher nur in diesem Browser. Speichern, damit sie überall gelten`:"Keine ungespeicherten Admin-Änderungen";
     document.querySelectorAll("#tab-admin .note").forEach(p=>{ if(p.innerHTML.includes("Modellwerte als Standard speichern")) p.innerHTML=p.innerHTML.replace(/„Modellwerte als Standard speichern“ \(unten\)/g,"„Admin-Änderungen speichern“ (oben)").replace(/„Modellwerte als Standard speichern“/g,"„Admin-Änderungen speichern“"); }); };
   upd(); setInterval(upd,1000); })();
