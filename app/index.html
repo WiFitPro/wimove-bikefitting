@@ -4540,7 +4540,7 @@ $("saveStd").onclick=()=>{
      sonst rechnen sie bei einer neuen Excel-Datei weiter aus deren Messwerten. */
   const B=body(); S.modelStd=S.modelStd||{};
   const SEG=PERS.filter(d=>d.g==="Segmente").map(d=>d.key);
-  const keys=[...new Set([...MODEL_KEYS,...SEG])];
+  const keys=[];   /* Werte der gerade geöffneten Person werden nicht mehr übernommen – gespeichert werden nur Admin-Änderungen */
   let n=0;
   for(const k of keys){
     /* Modellwerte und von Hand geänderte Längen festschreiben; berechnete Längen bleiben von der Person abhängig */
@@ -4556,11 +4556,20 @@ $("saveStd").onclick=()=>{
   applyFitModel(); S.modelStd.fitModel=fitModelVals(); delete S.fitOv; renderFitModel(); CFG_ACUTE.clear(); FLD_ACUTE.clear(); FLD_XF_ACUTE.clear(); try{ renderAdmFld(); }catch(e){} try{ renderCfg(); }catch(e){}   // Bewertungsmodell mitspeichern   // Richtwerte je Fahrstil mitspeichern
   S.modelStdAt=Date.now();
   syncPerson(); syncComp(); render(); save();
-  $("stdNote").textContent=`Gespeichert als neue App-Grundwerte: ${n+1} Werte (Modellwerte, von Hand geänderte Längen, Cleatposition je Radart) …`;
+  $("stdNote").textContent=`Admin-Änderungen werden gespeichert …`;
   factorySave().then(ok=>{ $("stdNote").textContent=ok
-    ?`Als neue App-Grundwerte gespeichert: ${n+1} Werte (Modellwerte, von Hand geänderte Längen, Cleatposition je Radart). Sie gelten ab jetzt überall, wo die App geöffnet wird. Berechnete Längen richten sich weiter nach der Person.`
-    :`Als Werkseinstellung in diesem Browser gespeichert (${n+1} Werte). Für alle Geräte die App über ihren Link öffnen und erneut speichern.`; });
+    ?`Admin-Änderungen gespeichert – sie gelten ab jetzt überall, wo die App geöffnet wird. Werte der geöffneten Person bleiben bei der Person.`
+    :`Nur in diesem Browser gespeichert. Für alle Geräte die App über ihren Link öffnen und erneut speichern.`; });
 };
+/* „Admin-Änderungen speichern“: oben im Admin, mit Zähler der noch nicht gespeicherten Änderungen */
+(function(){ const box=$("stdBox"), b=$("saveStd"), ad=$("tab-admin"); if(!b) return;
+  { const c=$("admStdBox"), t=$("admBt"); if(c&&t&&t.parentNode){ t.parentNode.insertBefore(c,t); c.style.cssText="margin:6px 0 10px"; } if(box) box.style.cssText="border-top:0;border-bottom:0;padding:0;margin:0"; }   // Container steht oben, die Box wird beim Start hineingeschoben
+  const leaves=o=>!o||typeof o!=="object"?0:Object.values(o).reduce((a,v)=>a+(v&&typeof v==="object"?leaves(v):1),0);
+  const cnt=()=>{ let n=0; try{ n+=CFG_ACUTE.size+FLD_ACUTE.size+FLD_XF_ACUTE.size; }catch(e){} return n+leaves(S.segOvT)+leaves(S.styleOv)+leaves(S.styleOvT)+leaves(S.fitOv); };
+  const upd=()=>{ const n=cnt(), t=n?`Admin-Änderungen speichern (${n})`:"Admin-Änderungen speichern"; if(b.textContent!==t) b.textContent=t; b.classList.toggle("ghost",!n);
+    b.title=n?`${n} Änderung${n>1?"en":""} gelten bisher nur in diesem Browser – speichern, damit sie überall gelten`:"Keine ungespeicherten Admin-Änderungen";
+    document.querySelectorAll("#tab-admin .note").forEach(p=>{ if(p.innerHTML.includes("Modellwerte als Standard speichern")) p.innerHTML=p.innerHTML.replace(/„Modellwerte als Standard speichern“ \(unten\)/g,"„Admin-Änderungen speichern“ (oben)").replace(/„Modellwerte als Standard speichern“/g,"„Admin-Änderungen speichern“"); }); };
+  upd(); setInterval(upd,1000); })();
 $("resetStd").onclick=()=>{
   /* gespeicherte Segmentlängen verwerfen: Längen wieder aus den Messwerten, Modellwerte auf Werksstandard; Cleat bleibt */
   const keep=S.modelStd&&isFinite(S.modelStd.cleat)?{cleat:S.modelStd.cleat}:{}; if(S.modelStd&&S.modelStd.btLabels) keep.btLabels=S.modelStd.btLabels; if(S.modelStd&&S.modelStd.cfg) keep.cfg=S.modelStd.cfg;   // Namen der Radkategorien bleiben
