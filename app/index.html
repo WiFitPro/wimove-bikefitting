@@ -7504,7 +7504,7 @@ var V_TIPALL=false;
 /* ================= Beschriftungen: jede feste Beschriftung (Knöpfe, Überschriften, Bezeichnungen, Reiter) im Admin umbenennbar (modelStd.labels: Original → neu) ================= */
 var LBL_SEL="button,summary,h2,h3,h4,label,th,legend,.suh,.vmH,.su>span,.bfg>span,.startArea";
 var LBL_NOT=".chips,.chip,.normtag,#vTool,#vMarkBtns,#vMarkList,#vJoint,#vMeas,#pdfSecs,#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
-var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={}, LBL_FIRST={};   /* Schlüssel je Tab: "@tab|Text" – gleiche Wörter in verschiedenen Tabs getrennt umbenennbar */
+var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={}, LBL_FIRST={}, LBL_SEQ=0;   /* Schlüssel je Tab: "@tab|Text" – gleiche Wörter in verschiedenen Tabs getrennt umbenennbar */
 function lblMap(){ return (S.modelStd&&S.modelStd.labels)||{}; }
 function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;
   if(el!==own&&!/^(SPAN|B|STRONG|EM|I|SMALL)$/.test(el.tagName)) return null; return own; }
@@ -7522,7 +7522,7 @@ function lblNode(t,M,collect){ const own=lblOk(t); if(!own) return; const k=lblK
   if(lblManaged().has(k)||Object.values(BTYPES).some(b=>b&&k.includes(b))){   /* enthält den Namen der Radart → von der Radart abhängige Anzeige */
     const fv=LBL_FLD[k]; if(fv){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0]; if(t.nodeValue!==lead+fv+trail) t.nodeValue=lead+fv+trail; LBL_NODES.add(t); return; }   /* unter „Felder je Tab“ umbenannt: gleiche Beschriftung an anderer Stelle (z. B. Bereichstitel im Tab PDF) folgt */ if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } return; }
   const g=lblTab(own), ck="@"+g[1]+"|"+k;
-  if(collect){ if(!LBL_SEEN[ck]) LBL_SEEN[ck]=[g[0],g[1],k]; if(!(k in LBL_FIRST)) LBL_FIRST[k]=g[1]; }
+  if(collect){ if(!LBL_SEEN[ck]) LBL_SEEN[ck]=[g[0],g[1],k,++LBL_SEQ];   /* Reihenfolge wie in der App */ if(!(k in LBL_FIRST)) LBL_FIRST[k]=g[1]; }
   const v=M[ck]!==undefined?M[ck]:(M[k]!==undefined&&(LBL_FIRST[k]||g[1])===g[1]?M[k]:undefined);   /* ältere Einträge ohne Tab gelten nur an der ersten Stelle */
   if(v){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0], nv=lead+v+trail; if(t.nodeValue!==nv) t.nodeValue=nv; LBL_NODES.add(t); }
   else if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } }
@@ -7537,7 +7537,7 @@ function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; LBL_MAN=null
   for(const [k,x] of Object.entries(lblMap())){ if(k.startsWith("@")){ if(!lblManaged().has(txt(k))) o[k]=x; } else if(!lblManaged().has(k)) o["@"+(LBL_FIRST[k]||"~all")+"|"+k]=x; }
   const TO=["~start","~all",...[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i)], ti=k=>{ const i=TO.indexOf((LBL_SEEN[k]||["",""])[1]); return i<0?999:i; };
   const K=[...new Set([...Object.keys(LBL_SEEN),...Object.keys(o)])].sort((a,b)=>ti(a)-ti(b)||a.localeCompare(b,"de"));
-  K.sort((a,b)=>ti(a)-ti(b)||txt(a).localeCompare(txt(b),"de")); K.forEach(k=>{ const g=(LBL_SEEN[k]||["Sonstige"])[0]; (G[g]=G[g]||[]).push(k); });
+  const sq=k=>(LBL_SEEN[k]||[])[3]||1e9; K.sort((a,b)=>ti(a)-ti(b)||sq(a)-sq(b)); K.forEach(k=>{ const g=(LBL_SEEN[k]||["Sonstige"])[0]; (G[g]=G[g]||[]).push(k); });
   box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften, Feldnamen und Reiter. Zentral gespeichert, gelten für alle. Feld leeren = Standardbezeichnung. Gleiche Beschriftungen im selben Tab werden zusammen geändert, in anderen Tabs nicht. Nicht hier, sondern an ihrer eigenen Stelle: Radarten unter „Radkategorien“, Feldbezeichnungen unter „Felder je Tab“, Werkzeuge, Messungen und Situationen unter „Videoanalyse“.</p>
     <div class="row" style="margin-bottom:8px"><input class="bfi" id="lblQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="lblCh"> nur geänderte</label></div>
     ${Object.entries(G).map(([g,ks])=>`<details class="acc lblG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary><div class="lblList">${ks.map(k=>`<div class="lblR" data-k="${esc(k)}"><span class="lblO">${esc(txt(k))}</span><input class="bfi" data-lk="${esc(k)}" data-tx="${esc(txt(k))}" value="${esc(o[k]||"")}" placeholder="Standard"></div>`).join("")}</div></details>`).join("")}

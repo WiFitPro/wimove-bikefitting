@@ -3208,6 +3208,40 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldScroll label,#ldScroll .f>label{font-size:14px;font-weight:600}
 #ldScroll input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),#ldScroll select,#ldScroll textarea{font-size:15px!important;min-height:36px!important;padding:6px 9px!important;border-radius:6px!important}
 #ldScroll #dg button,#ldR button,#ldScroll #side button{font-size:15px}
+/* Befund wie im Bikefitting: Bezeichnung links, Feld rechts, Zwischenüberschriften mit Linie */
+#ldScroll #dg .g2{display:block!important}
+#ldScroll #dg h3{font-size:14px!important;font-weight:600!important;color:var(--ink)!important;margin:14px 0 6px!important;padding-bottom:3px;border-bottom:1px solid var(--line)}
+#ldScroll #dg .f{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:4px 0;min-height:42px}
+#ldScroll #dg .f>label{margin:0!important;color:var(--ink)!important;font-size:14px!important;font-weight:600!important;flex:1 1 auto;min-width:0}
+#ldScroll #dg .f>input:not([type=hidden]),#ldScroll #dg .f>select{flex:0 0 auto;width:min(320px,58%)!important;margin-left:auto}
+#ldScroll #dg .f>input[placeholder^="z. B. "]:not([placeholder*=","]){width:min(140px,40%)!important}
+#ldScroll #dg .f>textarea{flex:0 1 auto;width:min(480px,62%)!important;margin-left:auto}
+#ldScroll #dg .f.wide{flex-wrap:wrap}
+#ldScroll #dg .f.wide>.chips{flex:1 1 60%;justify-content:flex-end}
+#ldScroll #dg .f.wide>input[data-own]{flex:0 0 min(320px,58%);margin-left:auto;width:min(320px,58%)!important;max-width:none!important;margin-top:4px!important}
+#ldScroll #dg .f.wide:not(:has(.chips)){flex-wrap:nowrap}
+#ldScroll #dg .f.wide:has(.chips)>label{flex:0 0 auto}
+#ldScroll #anamnese .chips{gap:6px 14px}
+#ldScroll #anamnese .chips label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#ldScroll #anamnese .chips input{position:static!important;opacity:1!important;width:16px;height:16px;min-height:0!important;margin:0;accent-color:#03A3DA}
+#ldScroll #anamnese .chips span{min-height:0!important;padding:0!important;border:0!important;background:none!important;color:var(--ink)!important;font-weight:400!important;font-size:15px!important}
+#ldScroll #dg .who{display:block!important;max-width:none}
+#ldScroll #dg .who>label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;min-height:42px;color:var(--ink)!important;font-size:14px!important;font-weight:600!important}
+#ldScroll #dg .who>label>input,#ldScroll #dg .who>label>select{width:min(320px,58%)!important;margin:0!important;border:1px solid var(--line)!important;font-weight:400}
+#ldScroll #dg .who>label>input[inputmode=decimal]{width:min(140px,40%)!important}
+#ldScroll #painNew{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+#ldScroll #painNew>label{font-size:14px;font-weight:600;color:var(--ink)}
+#ldScroll #painNew>select{width:min(320px,58%)!important;max-width:none!important}
+#ldScroll #painNew>p{flex-basis:100%;font-size:13px}
+#ldScroll #dg main>section p.lead{display:none}
+#ldScroll #dg main>section>h2 .ldInfo{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin:0 auto 0 5px;padding:0;border-radius:50%;border:1.2px solid currentColor;background:transparent;color:#6B7785;font:italic 700 10px/1 Georgia,serif!important;cursor:help;vertical-align:top;position:relative;top:-.3em;min-height:0!important;flex:none}
+#ldScroll #dg .bfg{grid-template-columns:minmax(170px,1fr) minmax(90px,140px) minmax(90px,140px)!important;gap:6px 8px}
+#ldScroll #dg .bfg .bfl,#ldScroll #dg .bfg .bfl>span{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+#ldScroll #dg .bfg .bfl{grid-column:auto!important}
+#ldScroll #dg .bfg .span2{grid-column:2/4!important}
+#ldScroll #dg .bfg .full{grid-column:1/-1!important}
+#ldScroll #dg .bfg .nm{font-size:14px;font-weight:600}
+#ldInfoTip{position:fixed;z-index:300;max-width:min(340px,calc(100vw - 16px));background:#1F2A33;color:#fff;font:13px/1.45 Barlow,sans-serif;padding:9px 11px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;white-space:pre-line}
 @media (max-width:900px){body.ldShellOn{overflow:auto}#ldShell{position:static;display:block}#ldSplit{display:none}#ldStage{overflow:visible;padding:14px}#ldStage::before{display:none}#ldPanel{border-left:0}#ldScroll{overflow:visible}#ldS_la canvas#laChart{height:300px!important}}
 </style>
 <script>
@@ -3252,6 +3286,14 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
  /* Startseite nie verschoben anzeigen (Fokus auf einen Knopf darf sie nicht scrollen) */
  {const st=$('start');if(st){const z=()=>{if(st.scrollTop)st.scrollTop=0;if(st.scrollLeft)st.scrollLeft=0;if(scrollY||scrollX)window.scrollTo(0,0)};st.addEventListener('scroll',z,{passive:true});addEventListener('scroll',()=>{if(!st.hidden)z()},{passive:true});new MutationObserver(z).observe(st,{attributes:true,subtree:true,attributeFilter:['hidden','class']});z()}}
+ /* Beschreibungen der Abschnitte als i-Knopf an der Überschrift (wie im Bikefitting) */
+ {const tip=document.createElement('div');tip.id='ldInfoTip';tip.hidden=true;document.body.appendChild(tip);
+  const show=(b)=>{tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(r.bottom+6)+'px'},hide=()=>{tip.hidden=true};
+  const mk=()=>{document.querySelectorAll('#ldScroll #dg main>section').forEach(sec=>{const h=sec.querySelector(':scope>h2');if(!h)return;const ps=[...sec.querySelectorAll(':scope p.lead')].filter(p=>p.textContent.trim()&&!p.id);const t=ps.map(p=>p.textContent.trim()).join('\n\n');let b=h.querySelector('.ldInfo');
+    if(!t){if(b)b.remove();return}if(!b){b=document.createElement('button');b.type='button';b.className='ldInfo';b.textContent='i';b.setAttribute('aria-label','Info');const tn=[...h.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());tn?tn.after(b):h.appendChild(b);
+      b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',hide);b.addEventListener('click',e=>{e.stopPropagation();tip.hidden?show(b):hide()});b.addEventListener('blur',hide)}
+    if(b.dataset.tip!==t)b.dataset.tip=t})};
+  mk();setTimeout(mk,800);document.addEventListener('ld-pkg',()=>setTimeout(mk,300));}
  /* Befund-Abschnitte als aufklappbare Bereiche (wie im Bikefitting) */
  ['s-anamnese','s-beschwerden','s-statik','s-mobil','s-kraft'].forEach(id=>{const s=$(id);if(!s)return;const h=s.querySelector(':scope>h2');if(!h)return;s.classList.add('ldAcc','closed');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
    const t=()=>{const c=s.classList.toggle('closed');h.setAttribute('aria-expanded',String(!c));setTimeout(()=>window.dispatchEvent(new Event('resize')),30)};
