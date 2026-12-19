@@ -676,7 +676,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <span id="crankV" style="min-width:3em"></span></span>
       <button class="btn ghost small crBtn" id="crank3" title="Kurbel auf 3 Uhr stellen"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L20.2 12" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M17.60 12h5.2" stroke-width="2.8"/></svg>3 Uhr</button>
       <button class="btn ghost small crBtn" id="crank6" title="Kurbel auf 6 Uhr stellen"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L12 20.2" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M9.40 20.2h5.2" stroke-width="2.8"/></svg>6 Uhr</button>
-      <span style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><span class="note" id="loadNoteT" style="margin:0"></span><button class="btn small" id="loadBtnT" hidden>Excel-Datei wählen</button><span class="bikeTag"><p class="kicker" id="brandBig"></p><h1 id="modelBig"></h1><div class="size-big" id="sizeBig"></div></span></span>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><span class="note" id="loadNoteT" style="margin:0"></span><span class="bikeTag"><p class="kicker" id="brandBig"></p><h1 id="modelBig"></h1><div class="size-big" id="sizeBig"></div></span></span>
     </div>
     <div class="legend" id="legend"></div>
   </main>
@@ -834,7 +834,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <button class="btn ghost small" id="cmpIstBike">Mit Ist-Rad vergleichen</button>
         </div>
         <p class="note" id="cmpNote"></p>
-        <input type="file" id="fileIn" accept=".xlsx,.xls,.xlsm,.ods" hidden>
         <p class="note" id="loadNote"></p>
       </section>
       <details class="acc">
@@ -4384,26 +4383,6 @@ function sheetRows(wb,name,maxc){
   return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:"",blankrows:true,range}).map(r=>r.slice(0,maxc));
 }
 function findSheet(wb,test){ return wb.SheetNames.find(n=>test(norm(n))); }
-function readFile(file){
-  const note={set textContent(t){ document.getElementById("loadNote").textContent=t; const p=document.getElementById("loadNoteT"); if(p) p.textContent=t; }};
-  if(typeof XLSX==="undefined"){ note.textContent="Die Excel-Bibliothek konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu."; return; }
-  const fr=new FileReader();
-  fr.onload=()=>{
-    try{
-      const wb=XLSX.read(new Uint8Array(fr.result),{type:"array"});
-      let geoName=wb.SheetNames.find(n=>{ const r=sheetRows(wb,n,20); return r&&findHeader(r); });
-      if(!geoName) throw 0;
-      const geo=sheetRows(wb,geoName,30);
-      const get=(t,c)=>{ const n=findSheet(wb,t); return n?sheetRows(wb,n,c):[]; };
-      const fit={person:get(n=>n.startsWith("pe")&&n.includes("daten"),18),setup:get(n=>n==="bikesetup",7),bars:get(n=>n==="lenkervorbau",13),
-        levers:get(n=>n.includes("bremsgriff"),4),pedals:get(n=>n.includes("pedale"),2),shoes:get(n=>n.includes("schuhe"),3),saddles:get(n=>n==="sattel",1),cranks:get(n=>n==="kurbellange",1)};
-      S.uploadAt=Date.now();
-      if(!useData(geo,fit,file.name,"upload",false)) throw 0;
-      note.textContent=`„${file.name}“ geladen.`;
-    }catch(e){ note.textContent=`In „${file.name}“ wurde keine Geometrietabelle gefunden. Erwartet wird ein Blatt mit den Spalten Marke, Modell und Größe.`; }
-  };
-  fr.readAsArrayBuffer(file);
-}
 
 /* ================= Speichern ================= */
 let saveT;
@@ -4450,8 +4429,6 @@ function cmpSetupBike(which){
 }
 $("cmpOptBike").onclick=()=>cmpSetupBike("opt");
 $("cmpIstBike").onclick=()=>cmpSetupBike("ist");
-$("loadBtnT").onclick=()=>$("fileIn").click();
-$("fileIn").onchange=e=>{ const f=e.target.files[0]; if(f) readFile(f); e.target.value=""; };
 $("resetBtn").onclick=()=>{ S.edits={}; loadBike(); save(); };
 $("fitBtn").onclick=fitToTarget;
 for(const [id,k] of [["tKnee","knee"],["tKops","kops"],["tBack","back"],["tShoulder","shoulder"],["tElbow","elbow"]])
@@ -4629,7 +4606,7 @@ const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw","comment"];
 function markBasic(){
   const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
-  adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest("section"),$("loadBtnT"));   // Laden aus Set-up / Excel und Bauteile anpassen
+  adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest("section"));   // Laden aus Set-up / Excel und Bauteile anpassen
   document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>t.classList.add("basicOff"));   // in WiFitBasic standardmäßig aus; im Admin einschaltbar (tabsApply)
   /* Tab „Daten“ in WiFitBasic nur mit Konto (Passwort, Abmelden) und – für Admins – Benutzerverwaltung */
   $("exportBtn").closest("details,section").classList.add("adv");
@@ -7509,7 +7486,7 @@ var V_TIPALL=false;
 
 /* ================= Beschriftungen: jede feste Beschriftung (Knöpfe, Überschriften, Bezeichnungen, Reiter) im Admin umbenennbar (modelStd.labels: Original → neu) ================= */
 var LBL_SEL="button,summary,h2,h3,h4,label,th,legend,.suh,.vmH,.su>span,.bfg>span,.startArea";
-var LBL_NOT="#loadBtnT,#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
+var LBL_NOT="#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
 var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={};
 function lblMap(){ return (S.modelStd&&S.modelStd.labels)||{}; }
 function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;
@@ -8949,7 +8926,7 @@ svg.crB{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-wi
 <script>
 /* Download-/Upload-Symbole: an Knöpfen, die Dateien speichern oder einlesen */
 (function(){
-  const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn","vLoad_side","vLoad_back","loadBtnT"];
+  const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn","vLoad_side","vLoad_back"];
   const svg=up=>'<svg class="ioI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'+(up?'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>':'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>')+'</svg>';
   const put=(el,up)=>{ if(!el||el.querySelector(":scope>svg")) return;   /* hat schon ein Symbol (z. B. Video) */ el.classList.add("ioB"); el.insertAdjacentHTML("afterbegin",svg(up)); };
   const run=()=>{ DL.forEach(id=>put(document.getElementById(id),false)); UL.forEach(id=>put(document.getElementById(id),true)); document.querySelectorAll(".geoDrop").forEach(l=>put(l,true)); };
