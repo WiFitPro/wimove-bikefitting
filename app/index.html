@@ -1026,10 +1026,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section>
         <h2>PDF erstellen</h2>
         <p class="src-line" id="pdfWho"></p>
-        <details class="acc" id="pdfSecsBox" style="margin-top:12px" ontoggle="if(document.body.classList.contains('basic')&&!this.open)this.open=true"><summary>Inhalte auswählen <span class="note" id="pdfSecsCount" style="margin:0 auto 0 10px;font-weight:400"></span></summary>
-          <div class="row" style="margin-top:4px"><button class="btn ghost small" type="button" id="pdfToggle">Alle auswählen</button></div>
-          <div id="pdfSecs"></div>
-        </details>
       </section>
       <details class="acc"><summary>Videoanalyse (Vergleichsbilder)</summary>
         <p class="note info" style="margin-top:0">Vergleichsbilder aus der eigenen Videoanalyse (Tab „Video“ → „Vergleichsbild übernehmen“) oder aus einem Contemplas-PDF – links vorher, rechts nachher.</p>
@@ -1054,6 +1050,10 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <textarea class="bfi" id="pdfComment" rows="5" style="width:100%" placeholder="z. B. Sattel in zwei Wochen um 3 mm erhöhen, Rumpfstabilität trainieren …"></textarea>
       </details>
       <section>
+        <details class="acc" id="pdfSecsBox" style="margin:0 0 14px" ontoggle="if(document.body.classList.contains('basic')&&!this.open)this.open=true"><summary>Inhalte auswählen <span class="note" id="pdfSecsCount" style="margin:0 auto 0 10px;font-weight:400"></span></summary>
+          <div class="row" style="margin-top:4px"><button class="btn ghost small" type="button" id="pdfToggle">Alle auswählen</button></div>
+          <div id="pdfSecs"></div>
+        </details>
         <div class="adv" id="pdfTierBox" style="margin-bottom:12px"><label class="f" style="margin-top:0">Paket</label><div class="chips" id="pdfTiers"></div><p class="note" id="pdfTierNote"></p></div>
         <button class="btn" id="pdfBtn">PDF erstellen</button>
         <p class="note" id="pdfNote"></p>
