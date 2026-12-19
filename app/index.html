@@ -8912,6 +8912,12 @@ svg.glI{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 button.glX{display:inline-grid;place-items:center}
 button.glX svg.glI{width:14px;height:14px}
 button.glB{display:inline-flex;align-items:center;gap:6px}
+
+/* Knöpfe: so breit wie die Beschriftung, etwas größer, gleiche Schriftgröße wie der übrige Text */
+.btn{font-size:15px;padding:9px 16px;min-width:0;line-height:1.25}
+.btn.small{font-size:15px;padding:7px 13px}
+.nextbar .btn,.savebar .btn{min-width:0;width:auto}
+button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:center}
 </style>
 <script>
 /* Mobil: Auswahllisten mit vielen Einträgen öffnen eine Liste mit Suchfeld (die Systemauswahl auf dem Handy kann nicht per Tastatur suchen) */
