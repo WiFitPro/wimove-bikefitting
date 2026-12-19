@@ -3234,6 +3234,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const mv=ev=>setW(innerWidth-ev.clientX,false),up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(innerWidth-ev.clientX)};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
  sp.addEventListener('dblclick',()=>setW(0));
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
+ /* Startseite nie verschoben anzeigen (Fokus auf einen Knopf darf sie nicht scrollen) */
+ {const st=$('start');if(st){const z=()=>{if(st.scrollTop)st.scrollTop=0;if(st.scrollLeft)st.scrollLeft=0;if(scrollY||scrollX)window.scrollTo(0,0)};st.addEventListener('scroll',z,{passive:true});addEventListener('scroll',()=>{if(!st.hidden)z()},{passive:true});new MutationObserver(z).observe(st,{attributes:true,subtree:true,attributeFilter:['hidden','class']});z()}}
  /* Befund-Abschnitte als aufklappbare Bereiche (wie im Bikefitting) */
  ['s-anamnese','s-beschwerden','s-statik','s-mobil','s-kraft'].forEach(id=>{const s=$(id);if(!s)return;const h=s.querySelector(':scope>h2');if(!h)return;s.classList.add('ldAcc','closed');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
    const t=()=>{const c=s.classList.toggle('closed');h.setAttribute('aria-expanded',String(!c));setTimeout(()=>window.dispatchEvent(new Event('resize')),30)};
