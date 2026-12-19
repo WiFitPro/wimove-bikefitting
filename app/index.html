@@ -7573,7 +7573,7 @@ $("suClear").onclick=()=>{
     if(findBike({b:stdBike().b,m:stdBike().m,s:size})) selectMain(stdBike().b,stdBike().m,size);
     sugCache.key=""; sugApplyAuto(); }
   render(); save();
-  $("suNote").textContent=`Bike Set Up geleert. Der Vorschlag im Tab „Sitzposition“ ergibt sich jetzt nur aus Person und dem Rad im Tab „Rad“ (${(()=>{ const cb=findBike(S.sel); return cb?`${cb.b} ${cb.m} ${cb.s}`:"–"; })()}).`;
+  $("suNote").textContent="Bike Set Up leer. Vorschlag für Sitzposition wird aus Personendaten und Fahrstil errechnet.";
 };
 $("pdfBtn").onclick=makePdf;
 $("calAdd").onclick=()=>{
