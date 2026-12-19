@@ -7509,7 +7509,7 @@ var V_TIPALL=false;
 
 /* ================= Beschriftungen: jede feste Beschriftung (Knöpfe, Überschriften, Bezeichnungen, Reiter) im Admin umbenennbar (modelStd.labels: Original → neu) ================= */
 var LBL_SEL="button,summary,h2,h3,h4,label,th,legend,.suh,.vmH,.su>span,.bfg>span,.startArea";
-var LBL_NOT="#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
+var LBL_NOT="#loadBtnT,#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
 var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={};
 function lblMap(){ return (S.modelStd&&S.modelStd.labels)||{}; }
 function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;
