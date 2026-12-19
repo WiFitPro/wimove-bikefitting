@@ -7494,7 +7494,7 @@ function lblMap(){ return (S.modelStd&&S.modelStd.labels)||{}; }
 function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;
   if(el!==own&&!/^(SPAN|B|STRONG|EM|I|SMALL)$/.test(el.tagName)) return null; return own; }
 function lblKey(t){ return (LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue).replace(/\s+/g," ").trim(); }
-function lblTab(el){ const tab=el.closest("[id^=tab-]"); if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); return [b?lblKey(b.firstChild||document.createTextNode(tab.id.slice(4)))||tab.id.slice(4):tab.id.slice(4),tab.id.slice(4)]; }
+function lblTab(el){ const tab=el.closest("[id^=tab-]")||(el.closest("#vidStage")&&$("tab-video"))||(el.closest("#bfImgOv")&&$("tab-befund"));   /* Videobild links gehört zu Video, Bildansicht zu Befund */ if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); return [b?lblKey(b.firstChild||document.createTextNode(tab.id.slice(4)))||tab.id.slice(4):tab.id.slice(4),tab.id.slice(4)]; }
   if(el.closest("#startScr,#authScr")) return ["Startseiten","~start"]; return ["Allgemein","~all"]; }
 /* Texte, die schon woanders im Admin umbenannt werden: Radkategorien (Radarten), Felder je Tab (Feldbezeichnungen), Videoanalyse (Werkzeuge, Messungen, Situationen) */
 var LBL_MAN=null;
