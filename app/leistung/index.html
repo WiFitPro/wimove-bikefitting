@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WiMove Leistungsdiagnostik</title>
+<title>wimove</title>
+<link rel="icon" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
 <script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
@@ -3229,10 +3231,22 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldScroll #dg .who>label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;min-height:42px;color:var(--ink)!important;font-size:14px!important;font-weight:600!important}
 #ldScroll #dg .who>label>input,#ldScroll #dg .who>label>select{width:min(320px,58%)!important;margin:0!important;border:1px solid var(--line)!important;font-weight:400}
 #ldScroll #dg .who>label>input[inputmode=decimal]{width:min(140px,40%)!important}
-#ldScroll #painNew{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
-#ldScroll #painNew>label{font-size:14px;font-weight:600;color:var(--ink)}
-#ldScroll #painNew>select{width:min(320px,58%)!important;max-width:none!important}
-#ldScroll #painNew>p{flex-basis:100%;font-size:13px}
+#ldScroll #painNew{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#ldScroll #painNew>*{grid-column:1/-1}
+#ldScroll #painNew>label.plab:first-child,#ldScroll #painNew>label.plab[for=pp_text]{grid-column:1}
+#ldScroll #painNew>#pp_region{grid-column:2;width:min(320px,58vw)!important;max-width:none!important}
+#ldScroll #painNew>#pp_text{grid-column:2;width:min(360px,40vw)!important}
+#ldScroll #painNew .plab{font-size:14px!important;font-weight:600!important;color:var(--ink)!important;margin:6px 0 0!important}
+#ldScroll #painNew .plab small{font-size:13px;font-weight:500;color:var(--mut)}
+#ldScroll #painNew>p{font-size:13px;margin:0}
+#ldScroll #painNew .pchips{display:flex;flex-wrap:wrap;gap:6px}
+#ldScroll #painNew .pchips button{font-size:13px!important;font-weight:500!important;padding:4px 9px!important;min-height:0!important;border-radius:6px!important;border:1px solid var(--line)!important;background:var(--field,#fff)!important;color:var(--ink)!important;line-height:1.3}
+#ldScroll #painNew .pchips button[aria-pressed=true]{background:#03A3DA!important;border-color:#03A3DA!important;color:#fff!important}
+#ldScroll #painNew .pg2{display:block!important}
+#ldScroll #painNew .pg2>div{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:3px 0}
+#ldScroll #painNew .pg2 .plab{margin:0!important}
+#ldScroll #painNew #pp_vas{width:min(160px,40%)!important}#ldScroll #painNew #pp_when{width:min(320px,58%)!important}
+#ldScroll #painNew #pp_add{background:#03A3DA!important;border-color:#03A3DA!important;color:#fff!important;font-size:15px!important;font-weight:600!important;padding:7px 13px!important;min-height:0!important;border-radius:8px!important}
 #ldScroll #dg main>section p.lead{display:none}
 #ldScroll #dg main>section>h2 .ldInfo{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin:0 auto 0 5px;padding:0;border-radius:50%;border:1.2px solid currentColor;background:transparent;color:#6B7785;font:italic 700 10px/1 Georgia,serif!important;cursor:help;vertical-align:top;position:relative;top:-.3em;min-height:0!important;flex:none}
 #ldScroll #dg .bfg{grid-template-columns:minmax(170px,1fr) minmax(90px,140px) minmax(90px,140px)!important;gap:6px 8px}
@@ -3299,6 +3313,12 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
    const t=()=>{const c=s.classList.toggle('closed');h.setAttribute('aria-expanded',String(!c));setTimeout(()=>window.dispatchEvent(new Event('resize')),30)};
    h.addEventListener('click',e=>{if(e.target.closest('.infoBtn,button,a'))return;t()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
 })();
+</script>
+
+<script>
+/* Titel im Browser-Reiter: Startseite „wimove“, in der App „wimove Leistungsdiagnostik“ */
+(function(){ const st=document.getElementById("start"); const upd=()=>{ const t=st&&!st.hidden?"wimove":"wimove Leistungsdiagnostik"; if(document.title!==t) document.title=t; };
+  if(st) new MutationObserver(upd).observe(st,{attributes:true,attributeFilter:["hidden"]}); upd(); setTimeout(upd,500); })();
 </script>
 </body>
 </html>

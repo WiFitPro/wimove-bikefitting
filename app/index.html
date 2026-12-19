@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="brand/start_bg.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WiFitPro</title>
+<title>wimove</title>
 <meta name="theme-color" content="#F7FAFC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#182027" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WiFitPro">
@@ -8996,6 +8996,13 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
   const go=()=>{ run(document); let q=new Set(),tm=0; new MutationObserver(rs=>{ for(const r of rs){ if(r.type==="characterData"){ const b=r.target.parentElement&&r.target.parentElement.closest("button"); if(b){ delete b.dataset.gl; q.add(b); } } for(const n of r.addedNodes) if(n.nodeType===1) q.add(n); else if(n.nodeType===3&&n.parentElement){ const b=n.parentElement.closest("button"); if(b){ delete b.dataset.gl; q.add(b); } } } if(!tm) tm=setTimeout(()=>{ tm=0; const a=[...q]; q=new Set(); a.forEach(n=>n.isConnected&&run(n)); },20); }).observe(document.body,{childList:true,subtree:true}); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
 })();
+</script>
+
+<script>
+/* Titel im Browser-Reiter: Startseiten „wimove“, in der App „wimove Bikefitting“ */
+(function(){ const st=document.getElementById("startScr"), au=document.getElementById("authScr");
+  const upd=()=>{ const on=(st&&!st.hidden)||(au&&!au.hidden&&getComputedStyle(au).display!=="none"); const t=on?"wimove":"wimove Bikefitting"; if(document.title!==t) document.title=t; };
+  [st,au].forEach(e=>e&&new MutationObserver(upd).observe(e,{attributes:true,attributeFilter:["hidden","style","class"]})); upd(); setTimeout(upd,500); })();
 </script>
 </body>
 </html>
