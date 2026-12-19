@@ -3192,6 +3192,22 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldScroll #dg main>section.ldAcc:not(.closed)>h2::after{transform:rotate(-135deg) translate(-3px,-3px)}
 #ldScroll #dg main>section.ldAcc.closed>:not(h2):not(.next){display:none!important}
 #ldScroll #dg main>section.ldAcc:not(.closed)>h2{margin-bottom:8px}
+/* Eingabeseite wie im Bikefitting: Hintergrundbild, Schrift Barlow, Abstände */
+#ldPanel{background:var(--pane);background-image:linear-gradient(color-mix(in srgb,var(--pane) 95%,transparent),color-mix(in srgb,var(--pane) 95%,transparent)),url(../brand/panel_bg.jpg)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+#ldPanel .ldTabsRow,#ldScroll,#ldScroll #dg,#ldScroll #dg .wrap,#ldScroll #dg main,#ldPanel .bar{background:transparent!important}
+#ldPanel,#ldPanel *:not(svg):not(path){font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+#ldScroll{padding:14px 20px 32px;font-size:15px;line-height:1.45}
+#ldPanel .ldTabsRow{padding:6px 20px 0;margin:0}
+#ldPanel .ldTabsRow .ntab{font-size:14px!important;font-weight:600!important;padding:8px 10px!important}
+#ldScroll #dg main>section{padding:2px 0 12px!important;margin:0 0 14px!important}
+
+#ldScroll #dg main>section>h2,#ldScroll #side summary,#ldR summary{font-size:18px!important;font-weight:700!important;letter-spacing:0!important;padding:6px 0!important;margin:0!important;font-style:normal!important}
+#ldScroll #dg main>section:not(.ldAcc)>h2{margin-bottom:4px!important}
+#ldScroll #dg main>section>p.lead{font-size:13px;margin:2px 0 10px}
+#ldScroll #dg main>section.ldAcc>h2::after{width:9px;height:9px;border-right-width:2.5px;border-bottom-width:2.5px;border-color:var(--mut)}
+#ldScroll label,#ldScroll .f>label{font-size:14px;font-weight:600}
+#ldScroll input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),#ldScroll select,#ldScroll textarea{font-size:15px!important;min-height:36px!important;padding:6px 9px!important;border-radius:6px!important}
+#ldScroll #dg button,#ldR button,#ldScroll #side button{font-size:15px}
 @media (max-width:900px){body.ldShellOn{overflow:auto}#ldShell{position:static;display:block}#ldSplit{display:none}#ldStage{overflow:visible;padding:14px}#ldStage::before{display:none}#ldPanel{border-left:0}#ldScroll{overflow:visible}#ldS_la canvas#laChart{height:300px!important}}
 </style>
 <script>
