@@ -9059,6 +9059,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9204,6 +9205,12 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
  :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
 :root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
+/* Logo und Schriftzug als Glas (milchig-weiß, glänzend, Hintergrund schimmert durch) */
+.lgLogo{position:absolute;pointer-events:none;z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(150deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.72) 40%,rgba(255,255,255,.84) 68%,rgba(255,255,255,.97) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.3);backdrop-filter:blur(14px) saturate(100%) brightness(1.3)}
+.lgLogo[hidden]{display:none!important}
+img.lgLogoImg{opacity:0!important}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
 /* Auswahllisten mit Suchfeld (Desktop) und Auswahlblatt (Touch) als Glas-Menü */
 .selpop{background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
@@ -9232,5 +9239,24 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 .tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
 .tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
 </style>
+<script id="lgJs">
+/* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
+(function(){
+ const sel='#startLogo,#authScr .authLogo,#start>img';
+ const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
+  const o=document.createElement('span');o.className='lgLogo';o.setAttribute('aria-hidden','true');
+  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){o.hidden=true;return}
+   if(o.parentNode!==p)p.appendChild(o);if(getComputedStyle(p).position==='static')p.style.position='relative';
+   const u='url("'+(img.currentSrc||img.src).replace(/"/g,'%22')+'")';if(o.dataset.u!==u){o.dataset.u=u;o.style.webkitMaskImage=u;o.style.maskImage=u}
+   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect();
+   Object.assign(o.style,{left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'});o.hidden=false};
+  new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
+  new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
+  {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
+  set();setTimeout(set,300);setTimeout(set,1200)};
+ const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
+ run();setTimeout(run,600);
+})();
+</script>
 </body>
 </html>
