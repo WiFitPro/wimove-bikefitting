@@ -3692,6 +3692,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 })();
 </script>
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3837,13 +3838,6 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
  :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
 :root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
-/* Logo, Schriftzug und Bereichsname zusammen in einem Glaskasten mit Rahmen */
-.lgLogoBox,#authScr .authLogo{background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.22) 55%,rgba(255,255,255,.32));
-  -webkit-backdrop-filter:blur(20px) saturate(100%) brightness(1.22);backdrop-filter:blur(20px) saturate(100%) brightness(1.22);border:1px solid rgba(255,255,255,.55);
-  box-shadow:0 18px 50px rgba(0,40,70,.22),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.18)}
-.lgLogoBox{position:absolute;z-index:0;pointer-events:none;box-sizing:border-box}
-.lgLogoBox[hidden]{display:none!important}
-#authScr .authLogo{box-sizing:border-box;padding:5cqi 7cqi!important;border-radius:clamp(18px,4cqi,36px)}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
 /* Auswahllisten mit Suchfeld (Desktop) und Auswahlblatt (Touch) als Glas-Menü */
 .selpop{background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
@@ -3875,25 +3869,6 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 #ldPanel .ldTabsRow .tabs{flex-wrap:nowrap!important;overflow:visible!important}
 </style>
 <script id="lgJs">
-/* Glaskasten hinter Logo und Bereichsname (Bikefitting / Leistungsdiagnostik) auf der Startseite */
-(function(){
- const SETS=[['#startScr .startCard',['#startLogo','#startArea']],['#start',['#start>img','#start .stArea']]];
- const vis=e=>e&&!e.hidden&&e.offsetWidth>0&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]');
- const rectOf=e=>{if(e.tagName==='IMG')return e.getBoundingClientRect();const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.width?b:e.getBoundingClientRect()};
- SETS.forEach(([rs,ps])=>{const root=document.querySelector(rs);if(!root)return;
-  const box=document.createElement('div');box.className='lgLogoBox';box.setAttribute('aria-hidden','true');root.prepend(box);
-  if(getComputedStyle(root).position==='static')root.style.position='relative';
-  let raf=0;const place=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const P=ps.map(s=>document.querySelector(s)).filter(vis);
-   if(!P.length||!vis(root)){box.hidden=true;return}
-   const R=P.map(rectOf),q=root.getBoundingClientRect(),l=Math.min(...R.map(r=>r.left)),t=Math.min(...R.map(r=>r.top)),rr=Math.max(...R.map(r=>r.right)),b=Math.max(...R.map(r=>r.bottom));
-   const w=rr-l,px=Math.max(18,w*.09),py=Math.max(16,w*.07);
-   Object.assign(box.style,{left:(l-q.left-px)+'px',top:(t-q.top-py)+'px',width:(w+2*px)+'px',height:(b-t+2*py)+'px',borderRadius:Math.max(18,Math.min(40,w*.08))+'px'});box.hidden=false})};
-  new ResizeObserver(place).observe(root);addEventListener('resize',place);
-  new MutationObserver(place).observe(root,{attributes:true,subtree:true,childList:true,characterData:true,attributeFilter:['hidden','style','class']});
-  {const st=root.closest('#startScr')||root;new MutationObserver(place).observe(st,{attributes:true,attributeFilter:['hidden','class']})}
-  document.fonts&&document.fonts.ready.then(place);ps.forEach(s=>{const e=document.querySelector(s);e&&e.tagName==='IMG'&&e.addEventListener('load',place)});
-  place();setTimeout(place,400);setTimeout(place,1500)});
-})();
 /* aktiven Reiter in der Leiste sichtbar halten */
 (function(){const show=b=>{try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tab,.ntab');if(b)setTimeout(()=>show(b),30)});})();
