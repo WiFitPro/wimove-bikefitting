@@ -9054,15 +9054,16 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
   --lgBg1:#CFE9F6; --lgBg2:#EAF5FB; --lgTint:3,163,218;
-  --lgFill:rgba(255,255,255,.58); --lgFill2:rgba(255,255,255,.36); --lgFillHi:rgba(255,255,255,.86);
+  --lgFill:rgba(255,255,255,.66); --lgFill2:rgba(255,255,255,.46); --lgFillHi:rgba(255,255,255,.86);
   --lgEdge:rgba(255,255,255,.72); --lgEdge2:rgba(255,255,255,.38);
   --lgShadow:0 12px 40px rgba(0,48,78,.14),0 2px 6px rgba(0,48,78,.06);
   --lgHi:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.22);
-  --lgBlur:blur(24px) saturate(105%);
+  --lgBlur:blur(24px) saturate(100%) brightness(1.1);
   --lgField:rgba(255,255,255,.82); --lgFieldEdge:rgba(120,160,185,.35);
   --lgR:26px;
 }
@@ -9101,7 +9102,7 @@ body::before{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:non
 .btn:hover{box-shadow:0 6px 18px rgba(var(--lgTint),.36),inset 0 1px 0 rgba(255,255,255,.55)}
 .btn:active{transform:scale(.97)}
 .btn.ghost,.btn.ghost[aria-pressed="false"]{background-color:var(--lgFill)!important;background-image:none!important;border:1px solid var(--lgEdge)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(90%);backdrop-filter:blur(14px) saturate(90%);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
+  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
 .btn.ghost:hover{background-color:var(--lgFillHi)!important}
 .btn.ghost[aria-pressed="true"]{background-color:var(--lgFillHi)!important;box-shadow:0 0 0 2px rgba(var(--lgTint),.55),var(--lgHi)}
 
@@ -9123,8 +9124,8 @@ dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box
 dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
 /* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
-.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.14) 60%,rgba(255,255,255,.20))!important;color:#fff!important;
-  -webkit-backdrop-filter:blur(16px) saturate(60%) brightness(1.04);backdrop-filter:blur(16px) saturate(60%) brightness(1.04);border:1px solid rgba(255,255,255,.28)!important;
+.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.24) 60%,rgba(255,255,255,.32))!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.22);backdrop-filter:blur(16px) saturate(100%) brightness(1.22);border:1px solid rgba(255,255,255,.28)!important;
   box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
 .startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 60%,rgba(255,255,255,.24))!important;color:#fff!important}
 .startBack,#startScr>.startBack,#start .stBack{border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -9162,7 +9163,7 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 #ldScroll #dg main>section.ldAcc:not(.closed){background:var(--lgFill);padding-bottom:16px!important}
 #ldScroll #dg main>section:not(.ldAcc){border-bottom:0!important}
 #ldPanel :is(.ghost,.next button),#ldPanel .bar :is(button,label),#ldStage .ghost{border-radius:999px!important;background:var(--lgFill)!important;border:1px solid var(--lgEdge)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(90%);backdrop-filter:blur(14px) saturate(90%);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
+  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
 #ldPanel :is(.ghost,.next button):hover,#ldPanel .bar :is(button,label):hover{background:var(--lgFillHi)!important}
 #ldPanel .bar{border-top:1px solid var(--lgEdge2)!important;background:transparent!important}
 #ldS_la canvas#laChart,#ldS_la .res div{border-radius:20px!important;border-color:var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)}
@@ -9178,7 +9179,7 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 /* LD: Reiterleiste nur einmal umrahmen */
 #ldPanel .ldTabsRow .tabs{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:2px!important}
 /* Menü (☰) wie ein Glas-Menü */
-.vmPanel,#wmMenu{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(30px) saturate(90%);backdrop-filter:blur(30px) saturate(90%);
+.vmPanel,#wmMenu{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
   border:1px solid rgba(255,255,255,.8)!important;border-radius:24px!important;padding:14px 16px 16px!important;
   box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
 .vmPanel .vmH,#wmMenu h4{color:var(--muted)!important;font-size:12px!important;letter-spacing:.06em}
@@ -9200,8 +9201,8 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 :root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
 /* Logo, Schriftzug und Bereichsname zusammen in einem Glaskasten mit Rahmen */
-.lgLogoBox,#authScr .authLogo{background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.14) 55%,rgba(255,255,255,.22));
-  -webkit-backdrop-filter:blur(20px) saturate(60%) brightness(1.04);backdrop-filter:blur(20px) saturate(60%) brightness(1.04);border:1px solid rgba(255,255,255,.55);
+.lgLogoBox,#authScr .authLogo{background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.22) 55%,rgba(255,255,255,.32));
+  -webkit-backdrop-filter:blur(20px) saturate(100%) brightness(1.22);backdrop-filter:blur(20px) saturate(100%) brightness(1.22);border:1px solid rgba(255,255,255,.55);
   box-shadow:0 18px 50px rgba(0,40,70,.22),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.18)}
 .lgLogoBox{position:absolute;z-index:0;pointer-events:none;box-sizing:border-box}
 .lgLogoBox[hidden]{display:none!important}
