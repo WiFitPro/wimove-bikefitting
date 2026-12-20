@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="brand/start_bg.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>wimove</title><link rel="stylesheet" href="wimove-design.css"><!-- Design-Regeln (Liquid Glass, Buttons, Startseite) stehen jetzt gemeinsam für Bikefitting und Diagnostik in wimove-design.css; die alten Blöcke unten sind abgeschaltet (media="not all") --><style id="deepUI" media="not all">/* Mehr Tiefe für Buttons und Liquid-Design-Flächen (Glas): Licht oben, Schatten unten, beim Drücken eingedrückt */
+<title>wimove</title><!-- Design-Regeln (Liquid Glass, Buttons, Startseite) stehen jetzt gemeinsam für Bikefitting und Diagnostik in wimove-design.css; die alten Blöcke unten sind abgeschaltet (media="not all") --><style id="deepUI" media="not all">/* Mehr Tiefe für Buttons und Liquid-Design-Flächen (Glas): Licht oben, Schatten unten, beim Drücken eingedrückt */
 .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
 .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
 .btDeep:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
@@ -72,6 +72,16 @@ addEventListener("DOMContentLoaded",()=>{ const im=document.getElementById("star
 </script>
 
 
+<meta name="theme-color" content="#F7FAFC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#182027" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
+<link rel="apple-touch-icon" href="icons/wimove-touch.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WiFitPro">
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -8155,66 +8165,7 @@ async function factorySave(){
   try{ await FACT_DB.doc("settings/factory").set({vals:JSON.parse(JSON.stringify(S.modelStd||{})),at:S.modelStdAt}); window.FACT_ERR=""; return true; }catch(e){ window.FACT_ERR=String((e&&(e.code||e.message))||e||"unbekannt"); try{ console.warn("factorySave",e); }catch(_){} return false; }
 }
 
-/* Auswahllisten mit Suchfeld: Klick öffnet eine eigene Liste mit Suchzeile oben; Tippen auf einer geschlossenen Liste
-   öffnet sie direkt mit dem getippten Text. Alle Wörter müssen im Namen vorkommen (Reihenfolge egal), Treffer am Anfang zuerst.
-   Pfeiltasten wählen, Enter/Klick übernimmt, Esc bricht ab. Auf Touch-Geräten bleibt die normale Liste. */
-(()=>{
-  const coarse=matchMedia("(pointer:coarse)").matches;
-  const pop=document.createElement("div"); pop.className="selpop"; pop.hidden=true;
-  pop.innerHTML=`<input class="selq" type="text" placeholder="Suchen …" autocomplete="off" spellcheck="false"><div class="sellist" role="listbox"></div>`;
-  document.body.appendChild(pop);
-  const q=pop.querySelector(".selq"), list=pop.querySelector(".sellist");
-  let cur=null, items=[], act=0;
-  const norm2=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/^[–\-\s]+/,"");
-  const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  function place(){ if(!cur) return; const r=cur.getBoundingClientRect(), vh=innerHeight;
-    const w=Math.max(r.width,240), below=vh-r.bottom-8, up=r.top-8, h=Math.min(360,Math.max(below,up));
-    pop.style.left=Math.min(Math.max(4,r.left),innerWidth-w-4)+"px"; pop.style.width=w+"px";
-    list.style.maxHeight=(h-44)+"px";
-    if(below>=Math.min(260,up)){ pop.style.top=(r.bottom+2)+"px"; pop.style.bottom=""; } else { pop.style.top=""; pop.style.bottom=(vh-r.top+2)+"px"; } }
-  function filter(){
-    const words=norm2(q.value).split(/\s+/).filter(Boolean), qq=norm2(q.value).trim();
-    const opts=[...cur.options].filter(o=>!o.hidden&&!o.disabled);
-    items=words.length?opts.filter(o=>{ const t=norm2(o.text); return words.every(w=>t.includes(w)); }):opts;
-    if(qq) items=items.slice().sort((a,b)=>(norm2(b.text).startsWith(qq)?1:0)-(norm2(a.text).startsWith(qq)?1:0));
-    act=Math.max(0,words.length?0:items.findIndex(o=>o.value===cur.value));
-    list.innerHTML=items.length?items.map((o,i)=>`<div class="selit${i===act?" act":""}${o.value===cur.value?" sel":""}" data-i="${i}" role="option">${esc(o.text)}</div>`).join(""):`<div class="selnone">kein Treffer</div>`;
-    scrollAct(); }
-  function scrollAct(){ const el=list.querySelector(".selit.act"); if(el) el.scrollIntoView({block:"nearest"}); }
-  function setAct(i){ if(!items.length) return; act=(i+items.length)%items.length; list.querySelectorAll(".selit").forEach((d,k)=>d.classList.toggle("act",k===act)); scrollAct(); }
-  function open(el,text=""){ if(cur) close(false); cur=el; pop.hidden=false; q.value=text; place(); filter(); q.focus(); if(text) q.setSelectionRange(text.length,text.length); }
-  function close(apply){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
-    const key=el.id, su=el.dataset.su;
-    if(apply&&o&&o.value!==el.value){ el.value=o.value; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
-    const findEl=()=>(key&&document.getElementById(key))||(su&&document.querySelector(`select[data-su="${su}"]`))||el;
-    const back=findEl(), ae=document.activeElement; if(back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
-    return findEl; }
-  q.addEventListener("input",filter);
-  q.addEventListener("keydown",e=>{
-    if(e.key==="ArrowDown"){ e.preventDefault(); setAct(act+1); }
-    else if(e.key==="ArrowUp"){ e.preventDefault(); setAct(act-1); }
-    else if(e.key==="PageDown"){ e.preventDefault(); setAct(Math.min(items.length-1,act+8)); }
-    else if(e.key==="PageUp"){ e.preventDefault(); setAct(Math.max(0,act-8)); }
-    else if(e.key==="Enter"){ e.preventDefault(); close(true); }
-    else if(e.key==="Escape"){ e.preventDefault(); close(false); }
-    else if(e.key==="Tab"){ e.preventDefault(); const findEl=close(true), shift=e.shiftKey;
-      if(findEl) setTimeout(()=>{ const back=findEl(); back.focus({preventScroll:true}); const ev=new KeyboardEvent("keydown",{key:"Tab",shiftKey:shift,bubbles:true,cancelable:true});
-        if(!back.isConnected||back.dispatchEvent(ev)) moveFocus(back,shift); },0); } });
-  function moveFocus(from,back){   // normales Tab-Verhalten nachbilden
-    const f=[...document.querySelectorAll('input,select,textarea,button,[tabindex]')].filter(x=>x.tabIndex>=0&&!x.disabled&&x.offsetParent!==null&&!x.closest(".selpop"));
-    const i=f.indexOf(from), n=f[i+(back?-1:1)]; if(n) n.focus(); }
-  list.addEventListener("mousedown",e=>e.preventDefault());
-  list.addEventListener("click",e=>{ const d=e.target.closest(".selit"); if(!d) return; act=+d.dataset.i; close(true); });
-  list.addEventListener("mousemove",e=>{ const d=e.target.closest(".selit"); if(d&&+d.dataset.i!==act) setAct(+d.dataset.i); });
-  document.addEventListener("mousedown",e=>{ if(cur&&!pop.contains(e.target)) close(false);
-    const el=e.target; if(coarse||el.tagName!=="SELECT"||el.multiple||el.disabled||e.button!==0) return;
-    e.preventDefault(); el.focus({preventScroll:true}); open(el); },true);
-  document.addEventListener("keydown",e=>{
-    const el=e.target; if(el.tagName!=="SELECT"||el.multiple||e.ctrlKey||e.metaKey||e.altKey) return;
-    if(e.key.length===1&&e.key!==" "){ e.preventDefault(); open(el,e.key); }
-    else if(e.key===" "||(e.key==="ArrowDown"&&e.altKey)){ if(!coarse){ e.preventDefault(); open(el); } } },true);
-  addEventListener("resize",()=>place()); document.addEventListener("scroll",e=>{ if(cur&&!pop.contains(e.target)) place(); },true);
-})();
+/* Auswahllisten mit Suchfeld: siehe wimove-ui.js (gemeinsam mit der Diagnostik) */
 
 /* ================= Videoanalyse (Tab „Video“) ================= */
 const VID=(()=>{
@@ -9190,270 +9141,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<style id="lgCss">
-/* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
-:root{
-  --lgBg1:#CFE9F6; --lgBg2:#EAF5FB; --lgTint:3,163,218;
-  --lgFill:rgba(255,255,255,.66); --lgFill2:rgba(255,255,255,.46); --lgFillHi:rgba(255,255,255,.86);
-  --lgEdge:rgba(255,255,255,.72); --lgEdge2:rgba(255,255,255,.38);
-  --lgShadow:0 12px 40px rgba(0,48,78,.14),0 2px 6px rgba(0,48,78,.06);
-  --lgHi:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.22);
-  --lgBlur:blur(24px) saturate(100%) brightness(1.1);
-  --lgField:rgba(255,255,255,.82); --lgFieldEdge:rgba(120,160,185,.35);
-  --lgR:26px;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --lgBg1:#0B2330; --lgBg2:#0E161C;
-  --lgFill:rgba(28,40,50,.50); --lgFill2:rgba(28,40,50,.34); --lgFillHi:rgba(255,255,255,.16);
-  --lgEdge:rgba(255,255,255,.14); --lgEdge2:rgba(255,255,255,.08);
-  --lgShadow:0 12px 40px rgba(0,0,0,.40);
-  --lgHi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
-  --lgField:rgba(10,16,20,.55); --lgFieldEdge:rgba(255,255,255,.12)}}
-:root[data-theme="dark"]{
-  --lgBg1:#0B2330; --lgBg2:#0E161C;
-  --lgFill:rgba(28,40,50,.50); --lgFill2:rgba(28,40,50,.34); --lgFillHi:rgba(255,255,255,.16);
-  --lgEdge:rgba(255,255,255,.14); --lgEdge2:rgba(255,255,255,.08);
-  --lgShadow:0 12px 40px rgba(0,0,0,.40);
-  --lgHi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
-  --lgField:rgba(10,16,20,.55); --lgFieldEdge:rgba(255,255,255,.12)}
-
-/* Hintergrund: weich verschwommenes Foto mit Markenblau, liegt hinter allen Glasflächen */
-body{background:transparent!important}
-html{background:
-   radial-gradient(55% 50% at 8% 12%,rgba(var(--lgTint),.70),transparent 70%),
-   radial-gradient(45% 45% at 92% 8%,rgba(140,220,248,.85),transparent 70%),
-   radial-gradient(50% 55% at 80% 95%,rgba(var(--lgTint),.55),transparent 70%),
-   radial-gradient(40% 40% at 30% 80%,rgba(255,255,255,.9),transparent 70%),
-   linear-gradient(160deg,var(--lgBg1),var(--lgBg2)) fixed!important;min-height:100%}
-body::before{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
-  background:url(brand/panel_bg.jpg) center/cover no-repeat;filter:blur(26px) grayscale(1);opacity:.30;mix-blend-mode:soft-light}
-
-/* gemeinsame Glas-Bausteine */
-.lgGlass{background:var(--lgFill);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);box-shadow:var(--lgShadow),var(--lgHi)}
-
-/* Knöpfe: Pillen, Hauptknopf glänzend, Nebenknöpfe als Glas */
-.btn{border-radius:999px!important;box-shadow:0 2px 8px rgba(0,48,78,.12),inset 0 1px 0 rgba(255,255,255,.35);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
-.btn:hover{box-shadow:0 4px 12px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.45)}
-.btn:active{transform:scale(.97)}
-.btn.ghost,.btn.ghost[aria-pressed="false"]{background-color:var(--lgFill)!important;background-image:none!important;border:1px solid var(--lgEdge)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
-.btn.ghost:hover{background-color:var(--lgFillHi)!important}
-.btn.ghost[aria-pressed="true"]{background-color:var(--lgFillHi)!important;box-shadow:0 0 0 2px rgba(var(--lgTint),.55),var(--lgHi)}
-
-/* Eingabefelder: abgerundet, milchig */
-:is(aside,#ldPanel,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){
-  border-radius:10px!important;background-color:var(--lgField)!important;border-color:var(--lgFieldEdge)!important;box-shadow:inset 0 1px 2px rgba(0,40,70,.06)}
-:is(aside,#ldPanel,dialog) :is(input,select,textarea):focus{outline:none;border-color:rgba(var(--lgTint),.8)!important;box-shadow:0 0 0 3px rgba(var(--lgTint),.22)}
-
-/* Klappbereiche als Glas-Karten */
-details.acc,#ldPanel details.admAcc,#ldPanel .ldAcc{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px;
-  padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)}
-details.acc[open],#ldPanel details.admAcc[open],#ldPanel .ldAcc:not(.closed){padding-bottom:14px!important;background:var(--lgFill)}
-details.acc details.acc{background:var(--lgFill2);box-shadow:var(--lgHi)}
-
-/* Menü-Knopf, Hinweise, aufklappende Menüs */
-#viewMenu>summary,#ldStageBar .menuB,#wmMenu>summary,#wmMenuB{border-radius:16px!important;background:var(--lgFill)!important;
-  -webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
-dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
-dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-
-/* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
-.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.24) 60%,rgba(255,255,255,.32))!important;color:#fff!important;
-  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.22);backdrop-filter:blur(16px) saturate(100%) brightness(1.22);border:0!important;
-  box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 0 14px rgba(255,255,255,.18)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
-.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 60%,rgba(255,255,255,.24))!important;color:#fff!important}
-.startBack,#startScr>.startBack,#start .stBack{border:0!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-
-@media (min-width:901px){
-  /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
-  .app{padding:12px;gap:0;box-sizing:border-box}
-  .app>.stage{background:var(--lgFill2);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
-  .app>aside{-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
-    border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
-  .app>.splitter{background:transparent!important}
-  .app>.splitter::after{left:2px;width:4px;border-radius:4px;background:rgba(255,255,255,.9);opacity:.9;box-shadow:0 1px 4px rgba(0,40,70,.25)}
-  .app>.splitter:hover::after,.app>.splitter.drag::after{background:rgb(var(--lgTint))}
-  /* Leistungsdiagnostik */
-  #ldShell{padding:12px;box-sizing:border-box;background:transparent!important}
-  #ldStage{background:var(--lgFill2)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
-  #ldPanel{-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
-    border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi);overflow:hidden}
-  #ldSplit{background:transparent!important}
-}
-
-/* Reiter: Glas-Leiste, aktiver Reiter als helle Pille */
-.tabs,#ldPanel .ldTabsRow{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:2px!important;
-  box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
-.tab,#ldPanel .ldTabsRow .ntab{border:0!important;border-radius:18px!important;margin:0!important;padding:7px 12px!important;transition:background .15s,color .15s,box-shadow .15s}
-.tab:hover,#ldPanel .ldTabsRow .ntab:hover{background:rgba(255,255,255,.35)}
-.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;
-  box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
-#ldPanel .ldTabsRow{margin:14px 16px 6px!important;padding:4px!important}
-#ldStageBar .menuB{left:0;top:0}
-.riderHint,#libToast{border-radius:18px!important;background:var(--lgFill)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
-#libToast{color:var(--ink)!important}#libToast.err{background:rgba(196,58,46,.88)!important;color:#fff!important}#libToast.ok{background:rgba(46,125,79,.88)!important;color:#fff!important}
-/* Leistungsdiagnostik: Abschnitte, Knöpfe, Diagramm */
-#ldScroll #dg main>section.ldAcc{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px!important;padding:6px 18px 6px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)!important}
-#ldScroll #dg main>section.ldAcc:not(.closed){background:var(--lgFill);padding-bottom:16px!important}
-#ldScroll #dg main>section:not(.ldAcc){border-bottom:0!important}
-#ldPanel :is(.ghost,.next button),#ldPanel .bar :is(button,label),#ldStage .ghost{border-radius:999px!important;background:var(--lgFill)!important;border:1px solid var(--lgEdge)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
-#ldPanel :is(.ghost,.next button):hover,#ldPanel .bar :is(button,label):hover{background:var(--lgFillHi)!important}
-#ldPanel .bar{border-top:1px solid var(--lgEdge2)!important;background:transparent!important}
-#ldS_la canvas#laChart,#ldS_la .res div{border-radius:20px!important;border-color:var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)}
-#ldS_R .pvpg,#pvBox .pvpg{border-radius:6px}
-/* Umschalter (z. B. Admin: Allgemein / Radarten) als Glas-Segment */
-[role=group][aria-label="Admin-Bereich"]{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:4px!important;margin:6px 0 14px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
-[role=group][aria-label="Admin-Bereich"]>button{border-radius:18px!important;border:0!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;min-height:36px}
-[role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
-/* Eingabebereich: Hintergrundbild wie bisher, darüber leichtes Glas */
-.app>aside,#ldPanel{background:linear-gradient(rgba(247,250,252,.95),rgba(247,250,252,.95)),url(brand/panel_bg.jpg) center/cover no-repeat!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.app>aside,#ldPanel){background:linear-gradient(rgba(24,32,39,.92),rgba(24,32,39,.92)),url(brand/panel_bg.jpg) center/cover no-repeat!important}}
-:root[data-theme="dark"] :is(.app>aside,#ldPanel){background:linear-gradient(rgba(24,32,39,.92),rgba(24,32,39,.92)),url(brand/panel_bg.jpg) center/cover no-repeat!important}
-/* LD: Reiterleiste nur einmal umrahmen */
-#ldPanel .ldTabsRow .tabs{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:2px!important}
-/* Menü (☰) wie ein Glas-Menü */
-.vmPanel,#wmMenu{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
-  border:1px solid rgba(255,255,255,.8)!important;border-radius:24px!important;padding:14px 16px 16px!important;
-  box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
-.vmPanel .vmH,#wmMenu h4{color:var(--muted)!important;font-size:12px!important;letter-spacing:.06em}
-.vmPanel .btGroup,#wmMenu .mp{display:flex;gap:2px!important;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:3px!important;
-  box-shadow:inset 0 1px 3px rgba(0,40,70,.06)}
-.vmPanel .btGroup button,#wmMenu .mp button{background:transparent!important;border:0!important;border-radius:13px!important;color:var(--muted)!important;font-weight:600!important;
-  box-shadow:none!important;margin:0!important;transition:background .15s,color .15s}
-.vmPanel .btGroup button:hover,#wmMenu .mp button:hover{background:rgba(255,255,255,.45)!important;color:var(--ink)!important}
-.vmPanel .btGroup button[aria-pressed="true"],#wmMenu .mp button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;
-  box-shadow:0 2px 10px rgba(0,48,78,.15),inset 0 1px 0 rgba(255,255,255,1)!important}
-.vmPanel .vmChecks{gap:2px 12px!important}
-.vmPanel .vmChecks label{padding:6px 10px;border-radius:12px;transition:background .15s}
-.vmPanel .vmChecks label:hover{background:rgba(255,255,255,.45)}
-.vmPanel input[type=checkbox]{accent-color:rgb(var(--lgTint))}
-.viewMenu[open]>summary{background:#fff!important;color:var(--ink)!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
- :root:not([data-theme="light"]) :is(.vmPanel .btGroup,#wmMenu .mp){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
- :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
-:root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
-:root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
-/* Logo und Schriftzug wie die Glas-Knöpfe */
-.lgLogo,.lgLogoSh,.lgLogoRim{position:absolute;pointer-events:none;margin:0!important;padding:0!important;border:0!important;box-sizing:border-box;max-width:none!important}
-.lgLogoSh{z-index:1;filter:brightness(0) blur(9px)!important;opacity:.30!important;translate:0 9px}
-.lgLogo{z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  background:linear-gradient(160deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 45%,rgba(255,255,255,.48) 70%,rgba(255,255,255,.64) 100%);
-  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.15);backdrop-filter:blur(16px) saturate(100%) brightness(1.15)}
-.lgLogoRim{z-index:3;filter:url(#lgBevel)!important;opacity:1!important}   /* Tiefe ohne Rand: Licht oben, Schatten unten innerhalb der Form */
-:is(.lgLogo,.lgLogoSh,.lgLogoRim)[hidden]{display:none!important}
-img.lgLogoImg{opacity:0!important}
-.vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
-/* Auswahllisten mit Suchfeld (Desktop) und Auswahlblatt (Touch) als Glas-Menü */
-.selpop{background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
-  border:1px solid rgba(255,255,255,.85)!important;border-radius:20px!important;padding:8px!important;gap:6px!important;
-  box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
-.selq{border-radius:12px!important;border:1px solid rgba(255,255,255,.9)!important;background:rgba(255,255,255,.7)!important;padding:8px 12px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.08)}
-.selq:focus{outline:none!important;box-shadow:0 0 0 3px rgba(var(--lgTint),.22),inset 0 1px 3px rgba(0,40,70,.08)!important}
-.selit{border-radius:12px!important;padding:8px 12px!important;transition:background .12s}
-.selit:hover{background:rgba(255,255,255,.6)}
-.selit.act{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 #fff}
-.selit.sel{color:rgb(var(--lgTint))}
-.selSheet{background:rgba(10,30,45,.25)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.selSheet .box{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(30px) brightness(1.1);backdrop-filter:blur(30px) brightness(1.1);border-radius:0 0 24px 24px!important;
-  border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 60px rgba(0,48,78,.22),inset 0 -1px 0 rgba(255,255,255,.9)!important}
-.selSheet input{border-radius:14px!important;background:rgba(255,255,255,.75)!important;border-color:rgba(255,255,255,.9)!important}
-.selSheet li{border-top:0!important;border-radius:12px;margin:0 8px}
-.selSheet li.on{background:#fff;box-shadow:0 2px 10px rgba(0,48,78,.12)}
-.selSheet li.grp{background:transparent!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
- :root:not([data-theme="light"]) :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
- :root:not([data-theme="light"]) :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}}
-:root[data-theme="dark"] :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
-:root[data-theme="dark"] :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
-:root[data-theme="dark"] :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}
-/* Reiter: bei Platzmangel Umbruch in die nächste Zeile (Fitting und Diagnostik gleich) */
-.tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
-.tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
-/* Kurbel-Bedienung unter der Zeichnung im Glas-Design */
-.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;
-  box-shadow:0 3px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
-.toolbar .play:active{transform:scale(.94)}
-.toolbar .dial{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1);
-  border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,48,78,.12),inset 0 1px 0 #fff}
-.toolbar .dial svg>circle:first-child{fill:transparent!important;stroke:transparent!important}
-.toolbar .dial svg>circle:nth-child(2){stroke:rgba(120,160,185,.45)!important}
-.toolbar .crBtn{background-color:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;
-  box-shadow:0 4px 14px rgba(0,48,78,.10),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1)}
-.toolbar .crBtn:hover{background-color:rgba(255,255,255,.8)!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}}
-:root[data-theme="dark"] .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}
-/* Modellbezeichnung (Marke, Modell, Größe) in einem Glasrahmen */
-.toolbar .bikeTag{padding:10px 16px 10px 18px;border-radius:18px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) brightness(1.1);backdrop-filter:blur(14px) brightness(1.1);
-  border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,48,78,.12),inset 0 1px 0 #fff}
-.toolbar .bikeTag:empty,.toolbar .bikeTag:not(:has(:not(:empty))){display:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}}
-:root[data-theme="dark"] .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
-/* LD Reiter Report: „Report“ und „Standardwerte“ als Glaskarten wie „Eigene Pakete“, Pfeil überall sichtbar */
-#ldPanel #ldR>details,#ldPanel #ldR>*>details:not(details details){background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px!important;
-  padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)}
-#ldPanel #ldR>details[open],#ldPanel #ldR>*>details:not(details details)[open]{background:var(--lgFill);padding-bottom:14px!important}
-#ldPkWrap details.admAcc>summary::after{content:""!important;border:0!important;border-right:2.5px solid var(--ink)!important;border-bottom:2.5px solid var(--ink)!important;width:9px;height:9px}
-/* ===== Knöpfe wie in den Liquid-Glass-Vorlagen: durchsichtiges Glas, heller Rand rundum, Licht von oben, weicher Schatten ===== */
-:root{--lgBtnRim:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.20)}
-/* Hauptknöpfe: blaues Glas statt Vollfarbe */
-.btn:not(.ghost),#ldPanel div.next>button:not(.ldBack),#ldPanel #ldGoEnd button.go,.toolbar .play{
-  background:linear-gradient(180deg,rgba(60,190,236,.80) 0%,rgba(3,163,218,.72) 55%,rgba(3,150,205,.80) 100%)!important;
-  -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);border:0!important;color:#fff!important;
-  box-shadow:var(--lgBtnRim),0 6px 16px rgba(0,48,78,.16)!important;text-shadow:0 1px 2px rgba(0,60,90,.25)}
-.btn:not(.ghost):hover,#ldPanel div.next>button:not(.ldBack):hover,#ldPanel #ldGoEnd button.go:hover{background:linear-gradient(180deg,rgba(80,200,240,.85),rgba(3,163,218,.78) 55%,rgba(3,150,205,.85))!important}
-/* Nebenknöpfe: helles, klares Glas */
-.btn.ghost,#ldPanel .ghost,#ldPanel .next>.ldBack,#ldPanel .bar :is(button,label),.toolbar .crBtn,.toolbar .dial,#viewMenu>summary,#ldStageBar .menuB{
-  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.34) 60%,rgba(255,255,255,.48) 100%)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:0!important;
-  box-shadow:var(--lgBtnRim),0 5px 14px rgba(0,48,78,.12)!important}
-.btn.ghost:hover,#ldPanel .ghost:hover,#ldPanel .next>.ldBack:hover,#ldPanel .bar :is(button,label):hover,.toolbar .crBtn:hover{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.5) 60%,rgba(255,255,255,.66))!important}
-.btn.ghost[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.75))!important;box-shadow:var(--lgBtnRim),0 5px 14px rgba(0,48,78,.12)!important;color:rgb(var(--lgTint))!important}
-/* aktiver Reiter / Segment: helle Glaslinse */
-.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"],[role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],.vmPanel .btGroup button[aria-pressed="true"],#wmMenu .mp button[aria-pressed="true"]{
-  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.78))!important;box-shadow:var(--lgBtnRim),0 4px 12px rgba(0,48,78,.14)!important}
-.btn:active,#ldPanel button:active,.toolbar .crBtn:active{transform:scale(.97)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lgBtnRim:inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 12px rgba(255,255,255,.05)}
- :root:not([data-theme="light"]) :is(.btn.ghost,#ldPanel .ghost,#ldPanel .next>.ldBack,#ldPanel .bar button,#ldPanel .bar label,.toolbar .crBtn,.toolbar .dial,#viewMenu>summary,#ldStageBar .menuB){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;border-color:rgba(255,255,255,.16)!important}
- :root:not([data-theme="light"]) :is(.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"]){background:rgba(255,255,255,.16)!important}}
-:root[data-theme="dark"]{--lgBtnRim:inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 12px rgba(255,255,255,.05)}
-:root[data-theme="dark"] :is(.btn.ghost,#ldPanel .ghost,#ldPanel .next>.ldBack,#ldPanel .bar button,#ldPanel .bar label,.toolbar .crBtn,.toolbar .dial,#viewMenu>summary,#ldStageBar .menuB){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;border-color:rgba(255,255,255,.16)!important}
-</style>
-<script id="lgJs">
-/* Logo und Schriftzug wie die Glas-Knöpfe: Schatten darunter, milchige Glasfüllung, helle Lichtkante entlang der Form */
-(function(){
- const sel='#startLogo,#authScr .authLogo,#start>img';
- if(!document.getElementById('lgRimSvg')){const d=document.createElement('div');d.id='lgRimSvg';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
-  d.innerHTML='<svg width="0" height="0" aria-hidden="true"><filter id="lgRim" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="edge"/><feFlood flood-color="#ffffff" flood-opacity=".95"/><feComposite in2="edge" operator="in"/></filter><filter id="lgBevel" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/><feOffset in="b" dx="-1" dy="3" result="bd"/><feComposite in="SourceAlpha" in2="bd" operator="out" result="hi"/><feFlood flood-color="#ffffff" flood-opacity=".9"/><feComposite in2="hi" operator="in" result="hiC"/><feOffset in="b" dx="1" dy="-3" result="bu"/><feComposite in="SourceAlpha" in2="bu" operator="out" result="lo"/><feFlood flood-color="#00324e" flood-opacity=".32"/><feComposite in2="lo" operator="in" result="loC"/><feMerge><feMergeNode in="loC"/><feMergeNode in="hiC"/></feMerge></filter></svg>';
-  document.body.appendChild(d)}
- const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
-  const mk=(tag,c)=>{const e=document.createElement(tag);e.className=c;e.setAttribute('aria-hidden','true');if(tag==='img')e.alt='';return e};
-  const sh=mk('img','lgLogoSh'),gl=mk('span','lgLogo'),rim=mk('img','lgLogoRim'),L=[sh,gl,rim];
-  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){L.forEach(e=>{if(!e.hidden)e.hidden=true});return}
-   if(gl.parentNode!==p){L.forEach(e=>p.appendChild(e))}if(getComputedStyle(p).position==='static')p.style.position='relative';
-   const src=img.currentSrc||img.src,u='url("'+src.replace(/"/g,'%22')+'")';if(gl.dataset.u!==u){gl.dataset.u=u;gl.style.webkitMaskImage=u;gl.style.maskImage=u;sh.src=src;rim.src=src}
-   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect(),st={left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'};
-   const key=JSON.stringify(st);if(gl.dataset.k===key&&!gl.hidden)return;gl.dataset.k=key;L.forEach(e=>{for(const k in st)e.style.setProperty(k,st[k],'important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('position','absolute','important');e.style.setProperty('margin','0','important');e.style.setProperty('padding','0','important');e.style.setProperty('border','0','important');e.style.setProperty('transform','none','important');e.style.setProperty('max-width','none','important');if(e.hidden)e.hidden=false})};
-  new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
-  new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
-  {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
-  set();setTimeout(set,300);setTimeout(set,1200)};
- const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&!i.classList.contains('lgLogoSh')&&!i.classList.contains('lgLogoRim')&&add(i));
- run();setTimeout(run,600);
-})();
-/* Sicherung: je Überschrift höchstens ein i-Knopf (der zum aktuellen Text passende) */
-(function(){const lab=h=>{let s='';h.childNodes.forEach(n=>{if(n.nodeType===3)s+=n.nodeValue});return s.replace(/\s+/g,' ').trim()};
- const run=()=>{const seen=new Set();document.querySelectorAll('.infoBtn').forEach(b=>{const h=b.parentElement;if(!h||seen.has(h))return;seen.add(h);
-  const bs=[...h.querySelectorAll(':scope>.infoBtn')].filter(x=>!x.hidden);if(bs.length<2)return;const t=lab(h);
-  const keep=bs.find(x=>(x.dataset.tipk||'').split('|').slice(1).join('|').trim()===t)||bs[0];bs.forEach(x=>{if(x!==keep)x.remove()})})};
- let t=0;const go=()=>{run();new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true})};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
-/* Leistungsdiagnostik: Menü immer unter dem Menü-Knopf öffnen (nicht überlappend) */
-(function(){const m=document.getElementById('wmMenu');if(!m)return;
- const place=()=>{if(m.hidden)return;const b=document.querySelector('#ldStageBar .menuB,.menuB');if(!b||!b.offsetWidth)return;const r=b.getBoundingClientRect();
-  m.style.setProperty('top',Math.round(r.bottom+10)+'px','important');m.style.setProperty('left',Math.round(r.left)+'px','important')};
- new MutationObserver(place).observe(m,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',place);place();})();
-</script>
+<link rel="stylesheet" href="wimove-design.css">
+<script src="wimove-ui.js"></script>
 </body>
 </html>

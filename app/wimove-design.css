@@ -1,7 +1,256 @@
-/* wimove – gemeinsames Design für Bikefitting (index.html) und Leistungsdiagnostik (leistung/index.html)
-   Liquid Glass: keine weißen Ränder, weiche Lichtkante oben, diffuse Schatten.
-   Titel des Artefakts: „wimove“ (Vorgabe des Besitzers, nicht ändern). */
+/* ==========================================================================
+   wimove – EINE gemeinsame Design-Datei für Bikefitting (index.html) und
+   Leistungsdiagnostik (leistung/index.html). Wird von beiden Seiten am ENDE
+   des <body> geladen (überschreibt die Grundstile der Seiten).
+   Reihenfolge: 1) Liquid Glass (Flächen, Knöpfe, Reiter, Menü, Logo)
+                2) Auswahllisten mit Suchfeld
+                3) Feinabstimmung (Tiefe, Ränder, Startseite)
+   Änderungen am gemeinsamen Aussehen NUR hier vornehmen, nicht in den Seiten.
+   Titel des Artefakts: „wimove“ (Vorgabe des Besitzers, nicht ändern).
+   ========================================================================== */
 
+/* ---------- 1) Liquid Glass ---------- */
+/* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
+:root{
+  --lgBg1:#CFE9F6; --lgBg2:#EAF5FB; --lgTint:3,163,218;
+  --lgFill:rgba(255,255,255,.66); --lgFill2:rgba(255,255,255,.46); --lgFillHi:rgba(255,255,255,.86);
+  --lgEdge:rgba(255,255,255,.72); --lgEdge2:rgba(255,255,255,.38);
+  --lgShadow:0 12px 40px rgba(0,48,78,.14),0 2px 6px rgba(0,48,78,.06);
+  --lgHi:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.22);
+  --lgBlur:blur(24px) saturate(100%) brightness(1.1);
+  --lgField:rgba(255,255,255,.82); --lgFieldEdge:rgba(120,160,185,.35);
+  --lgR:26px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --lgBg1:#0B2330; --lgBg2:#0E161C;
+  --lgFill:rgba(28,40,50,.50); --lgFill2:rgba(28,40,50,.34); --lgFillHi:rgba(255,255,255,.16);
+  --lgEdge:rgba(255,255,255,.14); --lgEdge2:rgba(255,255,255,.08);
+  --lgShadow:0 12px 40px rgba(0,0,0,.40);
+  --lgHi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
+  --lgField:rgba(10,16,20,.55); --lgFieldEdge:rgba(255,255,255,.12)}}
+:root[data-theme="dark"]{
+  --lgBg1:#0B2330; --lgBg2:#0E161C;
+  --lgFill:rgba(28,40,50,.50); --lgFill2:rgba(28,40,50,.34); --lgFillHi:rgba(255,255,255,.16);
+  --lgEdge:rgba(255,255,255,.14); --lgEdge2:rgba(255,255,255,.08);
+  --lgShadow:0 12px 40px rgba(0,0,0,.40);
+  --lgHi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
+  --lgField:rgba(10,16,20,.55); --lgFieldEdge:rgba(255,255,255,.12)}
+
+/* Hintergrund: weich verschwommenes Foto mit Markenblau, liegt hinter allen Glasflächen */
+body{background:transparent!important}
+html{background:
+   radial-gradient(55% 50% at 8% 12%,rgba(var(--lgTint),.70),transparent 70%),
+   radial-gradient(45% 45% at 92% 8%,rgba(140,220,248,.85),transparent 70%),
+   radial-gradient(50% 55% at 80% 95%,rgba(var(--lgTint),.55),transparent 70%),
+   radial-gradient(40% 40% at 30% 80%,rgba(255,255,255,.9),transparent 70%),
+   linear-gradient(160deg,var(--lgBg1),var(--lgBg2)) fixed!important;min-height:100%}
+body::before{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
+  background:url(brand/panel_bg.jpg) center/cover no-repeat;filter:blur(26px) grayscale(1);opacity:.30;mix-blend-mode:soft-light}
+
+/* gemeinsame Glas-Bausteine */
+.lgGlass{background:var(--lgFill);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);box-shadow:var(--lgShadow),var(--lgHi)}
+
+/* Knöpfe: Pillen, Hauptknopf glänzend, Nebenknöpfe als Glas */
+.btn{border-radius:999px!important;box-shadow:0 2px 8px rgba(0,48,78,.12),inset 0 1px 0 rgba(255,255,255,.35);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
+.btn:hover{box-shadow:0 4px 12px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:active{transform:scale(.97)}
+.btn.ghost,.btn.ghost[aria-pressed="false"]{background-color:var(--lgFill)!important;background-image:none!important;border:1px solid var(--lgEdge)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
+.btn.ghost:hover{background-color:var(--lgFillHi)!important}
+.btn.ghost[aria-pressed="true"]{background-color:var(--lgFillHi)!important;box-shadow:0 0 0 2px rgba(var(--lgTint),.55),var(--lgHi)}
+
+/* Eingabefelder: abgerundet, milchig */
+:is(aside,#ldPanel,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){
+  border-radius:10px!important;background-color:var(--lgField)!important;border-color:var(--lgFieldEdge)!important;box-shadow:inset 0 1px 2px rgba(0,40,70,.06)}
+:is(aside,#ldPanel,dialog) :is(input,select,textarea):focus{outline:none;border-color:rgba(var(--lgTint),.8)!important;box-shadow:0 0 0 3px rgba(var(--lgTint),.22)}
+
+/* Klappbereiche als Glas-Karten */
+details.acc,#ldPanel details.admAcc,#ldPanel .ldAcc{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px;
+  padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)}
+details.acc[open],#ldPanel details.admAcc[open],#ldPanel .ldAcc:not(.closed){padding-bottom:14px!important;background:var(--lgFill)}
+details.acc details.acc{background:var(--lgFill2);box-shadow:var(--lgHi)}
+
+/* Menü-Knopf, Hinweise, aufklappende Menüs */
+#viewMenu>summary,#ldStageBar .menuB,#wmMenu>summary,#wmMenuB{border-radius:16px!important;background:var(--lgFill)!important;
+  -webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
+dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
+dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
+.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.24) 60%,rgba(255,255,255,.32))!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.22);backdrop-filter:blur(16px) saturate(100%) brightness(1.22);border:0!important;
+  box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 0 14px rgba(255,255,255,.18)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
+.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 60%,rgba(255,255,255,.24))!important;color:#fff!important}
+.startBack,#startScr>.startBack,#start .stBack{border:0!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+@media (min-width:901px){
+  /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
+  .app{padding:12px;gap:0;box-sizing:border-box}
+  .app>.stage{background:var(--lgFill2);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
+  .app>aside{-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
+    border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
+  .app>.splitter{background:transparent!important}
+  .app>.splitter::after{left:2px;width:4px;border-radius:4px;background:rgba(255,255,255,.9);opacity:.9;box-shadow:0 1px 4px rgba(0,40,70,.25)}
+  .app>.splitter:hover::after,.app>.splitter.drag::after{background:rgb(var(--lgTint))}
+  /* Leistungsdiagnostik */
+  #ldShell{padding:12px;box-sizing:border-box;background:transparent!important}
+  #ldStage{background:var(--lgFill2)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
+  #ldPanel{-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
+    border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi);overflow:hidden}
+  #ldSplit{background:transparent!important}
+}
+
+/* Reiter: Glas-Leiste, aktiver Reiter als helle Pille */
+.tabs,#ldPanel .ldTabsRow{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:2px!important;
+  box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
+.tab,#ldPanel .ldTabsRow .ntab{border:0!important;border-radius:18px!important;margin:0!important;padding:7px 12px!important;transition:background .15s,color .15s,box-shadow .15s}
+.tab:hover,#ldPanel .ldTabsRow .ntab:hover{background:rgba(255,255,255,.35)}
+.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;
+  box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
+#ldPanel .ldTabsRow{margin:14px 16px 6px!important;padding:4px!important}
+#ldStageBar .menuB{left:0;top:0}
+.riderHint,#libToast{border-radius:18px!important;background:var(--lgFill)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
+#libToast{color:var(--ink)!important}#libToast.err{background:rgba(196,58,46,.88)!important;color:#fff!important}#libToast.ok{background:rgba(46,125,79,.88)!important;color:#fff!important}
+/* Leistungsdiagnostik: Abschnitte, Knöpfe, Diagramm */
+#ldScroll #dg main>section.ldAcc{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px!important;padding:6px 18px 6px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)!important}
+#ldScroll #dg main>section.ldAcc:not(.closed){background:var(--lgFill);padding-bottom:16px!important}
+#ldScroll #dg main>section:not(.ldAcc){border-bottom:0!important}
+#ldPanel :is(.ghost,.next button),#ldPanel .bar :is(button,label),#ldStage .ghost{border-radius:999px!important;background:var(--lgFill)!important;border:1px solid var(--lgEdge)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
+#ldPanel :is(.ghost,.next button):hover,#ldPanel .bar :is(button,label):hover{background:var(--lgFillHi)!important}
+#ldPanel .bar{border-top:1px solid var(--lgEdge2)!important;background:transparent!important}
+#ldS_la canvas#laChart,#ldS_la .res div{border-radius:20px!important;border-color:var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)}
+#ldS_R .pvpg,#pvBox .pvpg{border-radius:6px}
+/* Umschalter (z. B. Admin: Allgemein / Radarten) als Glas-Segment */
+[role=group][aria-label="Admin-Bereich"]{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:4px!important;margin:6px 0 14px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
+[role=group][aria-label="Admin-Bereich"]>button{border-radius:18px!important;border:0!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;min-height:36px}
+[role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
+/* Eingabebereich: Hintergrundbild wie bisher, darüber leichtes Glas */
+.app>aside,#ldPanel{background:linear-gradient(rgba(247,250,252,.95),rgba(247,250,252,.95)),url(brand/panel_bg.jpg) center/cover no-repeat!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.app>aside,#ldPanel){background:linear-gradient(rgba(24,32,39,.92),rgba(24,32,39,.92)),url(brand/panel_bg.jpg) center/cover no-repeat!important}}
+:root[data-theme="dark"] :is(.app>aside,#ldPanel){background:linear-gradient(rgba(24,32,39,.92),rgba(24,32,39,.92)),url(brand/panel_bg.jpg) center/cover no-repeat!important}
+/* LD: Reiterleiste nur einmal umrahmen */
+#ldPanel .ldTabsRow .tabs{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:2px!important}
+/* Menü (☰) wie ein Glas-Menü */
+.vmPanel,#wmMenu{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
+  border:1px solid rgba(255,255,255,.8)!important;border-radius:24px!important;padding:14px 16px 16px!important;
+  box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.vmPanel .vmH,#wmMenu h4{color:var(--muted)!important;font-size:12px!important;letter-spacing:.06em}
+.vmPanel .btGroup,#wmMenu .mp{display:flex;gap:2px!important;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:3px!important;
+  box-shadow:inset 0 1px 3px rgba(0,40,70,.06)}
+.vmPanel .btGroup button,#wmMenu .mp button{background:transparent!important;border:0!important;border-radius:13px!important;color:var(--muted)!important;font-weight:600!important;
+  box-shadow:none!important;margin:0!important;transition:background .15s,color .15s}
+.vmPanel .btGroup button:hover,#wmMenu .mp button:hover{background:rgba(255,255,255,.45)!important;color:var(--ink)!important}
+.vmPanel .btGroup button[aria-pressed="true"],#wmMenu .mp button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;
+  box-shadow:0 2px 10px rgba(0,48,78,.15),inset 0 1px 0 rgba(255,255,255,1)!important}
+.vmPanel .vmChecks{gap:2px 12px!important}
+.vmPanel .vmChecks label{padding:6px 10px;border-radius:12px;transition:background .15s}
+.vmPanel .vmChecks label:hover{background:rgba(255,255,255,.45)}
+.vmPanel input[type=checkbox]{accent-color:rgb(var(--lgTint))}
+.viewMenu[open]>summary{background:#fff!important;color:var(--ink)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
+ :root:not([data-theme="light"]) :is(.vmPanel .btGroup,#wmMenu .mp){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+ :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
+:root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
+/* Logo und Schriftzug wie die Glas-Knöpfe */
+.lgLogo,.lgLogoSh,.lgLogoRim{position:absolute;pointer-events:none;margin:0!important;padding:0!important;border:0!important;box-sizing:border-box;max-width:none!important}
+.lgLogoSh{z-index:1;filter:brightness(0) blur(9px)!important;opacity:.30!important;translate:0 9px}
+.lgLogo{z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(160deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 45%,rgba(255,255,255,.48) 70%,rgba(255,255,255,.64) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.15);backdrop-filter:blur(16px) saturate(100%) brightness(1.15)}
+.lgLogoRim{z-index:3;filter:url(#lgBevel)!important;opacity:1!important}   /* Tiefe ohne Rand: Licht oben, Schatten unten innerhalb der Form */
+:is(.lgLogo,.lgLogoSh,.lgLogoRim)[hidden]{display:none!important}
+img.lgLogoImg{opacity:0!important}
+.vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
+/* Auswahllisten mit Suchfeld (Desktop) und Auswahlblatt (Touch) als Glas-Menü */
+.selpop{background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
+  border:1px solid rgba(255,255,255,.85)!important;border-radius:20px!important;padding:8px!important;gap:6px!important;
+  box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.selq{border-radius:12px!important;border:1px solid rgba(255,255,255,.9)!important;background:rgba(255,255,255,.7)!important;padding:8px 12px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.08)}
+.selq:focus{outline:none!important;box-shadow:0 0 0 3px rgba(var(--lgTint),.22),inset 0 1px 3px rgba(0,40,70,.08)!important}
+.selit{border-radius:12px!important;padding:8px 12px!important;transition:background .12s}
+.selit:hover{background:rgba(255,255,255,.6)}
+.selit.act{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 #fff}
+.selit.sel{color:rgb(var(--lgTint))}
+.selSheet{background:rgba(10,30,45,.25)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.selSheet .box{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(30px) brightness(1.1);backdrop-filter:blur(30px) brightness(1.1);border-radius:0 0 24px 24px!important;
+  border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 60px rgba(0,48,78,.22),inset 0 -1px 0 rgba(255,255,255,.9)!important}
+.selSheet input{border-radius:14px!important;background:rgba(255,255,255,.75)!important;border-color:rgba(255,255,255,.9)!important}
+.selSheet li{border-top:0!important;border-radius:12px;margin:0 8px}
+.selSheet li.on{background:#fff;box-shadow:0 2px 10px rgba(0,48,78,.12)}
+.selSheet li.grp{background:transparent!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
+ :root:not([data-theme="light"]) :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
+ :root:not([data-theme="light"]) :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}}
+:root[data-theme="dark"] :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
+:root[data-theme="dark"] :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}
+/* Reiter: bei Platzmangel Umbruch in die nächste Zeile (Fitting und Diagnostik gleich) */
+.tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
+.tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
+/* Kurbel-Bedienung unter der Zeichnung im Glas-Design */
+.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;
+  box-shadow:0 3px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
+.toolbar .play:active{transform:scale(.94)}
+.toolbar .dial{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,48,78,.12),inset 0 1px 0 #fff}
+.toolbar .dial svg>circle:first-child{fill:transparent!important;stroke:transparent!important}
+.toolbar .dial svg>circle:nth-child(2){stroke:rgba(120,160,185,.45)!important}
+.toolbar .crBtn{background-color:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 4px 14px rgba(0,48,78,.10),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1)}
+.toolbar .crBtn:hover{background-color:rgba(255,255,255,.8)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}}
+:root[data-theme="dark"] .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}
+/* Modellbezeichnung (Marke, Modell, Größe) in einem Glasrahmen */
+.toolbar .bikeTag{padding:10px 16px 10px 18px;border-radius:18px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) brightness(1.1);backdrop-filter:blur(14px) brightness(1.1);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,48,78,.12),inset 0 1px 0 #fff}
+.toolbar .bikeTag:empty,.toolbar .bikeTag:not(:has(:not(:empty))){display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}}
+:root[data-theme="dark"] .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+/* LD Reiter Report: „Report“ und „Standardwerte“ als Glaskarten wie „Eigene Pakete“, Pfeil überall sichtbar */
+#ldPanel #ldR>details,#ldPanel #ldR>*>details:not(details details){background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px!important;
+  padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)}
+#ldPanel #ldR>details[open],#ldPanel #ldR>*>details:not(details details)[open]{background:var(--lgFill);padding-bottom:14px!important}
+#ldPkWrap details.admAcc>summary::after{content:""!important;border:0!important;border-right:2.5px solid var(--ink)!important;border-bottom:2.5px solid var(--ink)!important;width:9px;height:9px}
+/* ===== Knöpfe wie in den Liquid-Glass-Vorlagen: durchsichtiges Glas, heller Rand rundum, Licht von oben, weicher Schatten ===== */
+:root{--lgBtnRim:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.20)}
+/* Hauptknöpfe: blaues Glas statt Vollfarbe */
+.btn:not(.ghost),#ldPanel div.next>button:not(.ldBack),#ldPanel #ldGoEnd button.go,.toolbar .play{
+  background:linear-gradient(180deg,rgba(60,190,236,.80) 0%,rgba(3,163,218,.72) 55%,rgba(3,150,205,.80) 100%)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);border:0!important;color:#fff!important;
+  box-shadow:var(--lgBtnRim),0 6px 16px rgba(0,48,78,.16)!important;text-shadow:0 1px 2px rgba(0,60,90,.25)}
+.btn:not(.ghost):hover,#ldPanel div.next>button:not(.ldBack):hover,#ldPanel #ldGoEnd button.go:hover{background:linear-gradient(180deg,rgba(80,200,240,.85),rgba(3,163,218,.78) 55%,rgba(3,150,205,.85))!important}
+/* Nebenknöpfe: helles, klares Glas */
+.btn.ghost,#ldPanel .ghost,#ldPanel .next>.ldBack,#ldPanel .bar :is(button,label),.toolbar .crBtn,.toolbar .dial,#viewMenu>summary,#ldStageBar .menuB{
+  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.34) 60%,rgba(255,255,255,.48) 100%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:0!important;
+  box-shadow:var(--lgBtnRim),0 5px 14px rgba(0,48,78,.12)!important}
+.btn.ghost:hover,#ldPanel .ghost:hover,#ldPanel .next>.ldBack:hover,#ldPanel .bar :is(button,label):hover,.toolbar .crBtn:hover{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.5) 60%,rgba(255,255,255,.66))!important}
+.btn.ghost[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.75))!important;box-shadow:var(--lgBtnRim),0 5px 14px rgba(0,48,78,.12)!important;color:rgb(var(--lgTint))!important}
+/* aktiver Reiter / Segment: helle Glaslinse */
+.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"],[role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],.vmPanel .btGroup button[aria-pressed="true"],#wmMenu .mp button[aria-pressed="true"]{
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.78))!important;box-shadow:var(--lgBtnRim),0 4px 12px rgba(0,48,78,.14)!important}
+.btn:active,#ldPanel button:active,.toolbar .crBtn:active{transform:scale(.97)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lgBtnRim:inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 12px rgba(255,255,255,.05)}
+ :root:not([data-theme="light"]) :is(.btn.ghost,#ldPanel .ghost,#ldPanel .next>.ldBack,#ldPanel .bar button,#ldPanel .bar label,.toolbar .crBtn,.toolbar .dial,#viewMenu>summary,#ldStageBar .menuB){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;border-color:rgba(255,255,255,.16)!important}
+ :root:not([data-theme="light"]) :is(.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"]){background:rgba(255,255,255,.16)!important}}
+:root[data-theme="dark"]{--lgBtnRim:inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 12px rgba(255,255,255,.05)}
+:root[data-theme="dark"] :is(.btn.ghost,#ldPanel .ghost,#ldPanel .next>.ldBack,#ldPanel .bar button,#ldPanel .bar label,.toolbar .crBtn,.toolbar .dial,#viewMenu>summary,#ldStageBar .menuB){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;border-color:rgba(255,255,255,.16)!important}
+
+/* ---------- 2) Auswahllisten mit Suchfeld (Grundform; Glas-Stil oben) ---------- */
+.selpop{position:fixed;z-index:200;background:var(--pane,#F7FAFC);border:1px solid var(--line,#CBD8E0);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:4px;font:15px Barlow,system-ui,sans-serif;color:var(--ink,#18222B)}
+.selpop[hidden]{display:none}
+.selq{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line,#CBD8E0);border-radius:6px;background:var(--bg,#EAF1F5);color:inherit}
+.selq:focus{outline:2px solid #03A3DA;outline-offset:0}
+.sellist{overflow-y:auto}
+.selit{padding:5px 8px;border-radius:5px;cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selit.sel{font-weight:600}
+.selit.act{background:#03A3DA;color:#fff}
+.selnone{padding:6px 8px;color:var(--mut,#5B6873);font-size:13px}
+
+/* ---------- 3) Feinabstimmung ---------- */
 /* ---------- Glas-Flächen: keine weiße Kante ---------- */
 :root{--lgEdge:transparent!important}
 html body .app>.stage,html body .app>aside,html body #ldStage,html body #ldPanel{box-shadow:var(--lgShadow,0 12px 40px rgba(0,48,78,.14))!important}
