@@ -3700,6 +3700,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3930,6 +3931,11 @@ img.lgLogoImg{opacity:0!important}
   const keep=bs.find(x=>(x.dataset.tipk||'').split('|').slice(1).join('|').trim()===t)||bs[0];bs.forEach(x=>{if(x!==keep)x.remove()})})};
  let t=0;const go=()=>{run();new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+/* Leistungsdiagnostik: Menü immer unter dem Menü-Knopf öffnen (nicht überlappend) */
+(function(){const m=document.getElementById('wmMenu');if(!m)return;
+ const place=()=>{if(m.hidden)return;const b=document.querySelector('#ldStageBar .menuB,.menuB');if(!b||!b.offsetWidth)return;const r=b.getBoundingClientRect();
+  m.style.setProperty('top',Math.round(r.bottom+10)+'px','important');m.style.setProperty('left',Math.round(r.left)+'px','important')};
+ new MutationObserver(place).observe(m,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',place);place();})();
 </script>
 </body>
 </html>
