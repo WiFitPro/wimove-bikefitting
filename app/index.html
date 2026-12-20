@@ -9056,6 +9056,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9232,6 +9233,11 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 :root[data-theme="dark"] :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
 :root[data-theme="dark"] :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}
+/* Reiter immer in einer Zeile (wie Leistungsdiagnostik); bei Platzmangel seitlich wischen */
+.tabs,#ldPanel .ldTabsRow{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 8px}
+.tabs::-webkit-scrollbar,#ldPanel .ldTabsRow::-webkit-scrollbar{display:none}
+.tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
+#ldPanel .ldTabsRow .tabs{flex-wrap:nowrap!important;overflow:visible!important}
 </style>
 <script id="lgJs">
 /* Glaskasten hinter Logo und Bereichsname (Bikefitting / Leistungsdiagnostik) auf der Startseite */
@@ -9253,6 +9259,9 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
   document.fonts&&document.fonts.ready.then(place);ps.forEach(s=>{const e=document.querySelector(s);e&&e.tagName==='IMG'&&e.addEventListener('load',place)});
   place();setTimeout(place,400);setTimeout(place,1500)});
 })();
+/* aktiven Reiter in der Leiste sichtbar halten */
+(function(){const show=b=>{try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tab,.ntab');if(b)setTimeout(()=>show(b),30)});})();
 </script>
 </body>
 </html>
