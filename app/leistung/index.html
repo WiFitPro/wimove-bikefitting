@@ -3333,7 +3333,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  sp.addEventListener('dblclick',()=>setW(0));
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
  /* Startseite nie verschoben anzeigen (Fokus auf einen Knopf darf sie nicht scrollen) */
- {const st=$('start');if(st){const z=()=>{if(st.scrollTop)st.scrollTop=0;if(st.scrollLeft)st.scrollLeft=0;if(scrollY||scrollX)window.scrollTo(0,0)};st.addEventListener('scroll',z,{passive:true});addEventListener('scroll',()=>{if(!st.hidden)z()},{passive:true});new MutationObserver(z).observe(st,{attributes:true,subtree:true,attributeFilter:['hidden','class']});z()}}
+ {const st=$('start');if(st){const z=()=>{if(st.hidden)return;if(st.scrollTop)st.scrollTop=0;if(st.scrollLeft)st.scrollLeft=0;if(scrollY||scrollX)window.scrollTo(0,0)};   /* nur solange die Startseite sichtbar ist */st.addEventListener('scroll',z,{passive:true});addEventListener('scroll',()=>{if(!st.hidden)z()},{passive:true});new MutationObserver(z).observe(st,{attributes:true,subtree:true,attributeFilter:['hidden','class']});z()}}
  /* Beschreibungen der Abschnitte als i-Knopf an der Überschrift (wie im Bikefitting) */
  {const tip=document.createElement('div');tip.id='ldInfoTip';tip.hidden=true;document.body.appendChild(tip);
   const show=(b)=>{tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(r.bottom+6)+'px'},hide=()=>{tip.hidden=true};
@@ -3701,6 +3701,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3912,11 +3913,11 @@ img.lgLogoImg{opacity:0!important}
  const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
   const mk=(tag,c)=>{const e=document.createElement(tag);e.className=c;e.setAttribute('aria-hidden','true');if(tag==='img')e.alt='';return e};
   const sh=mk('img','lgLogoSh'),gl=mk('span','lgLogo'),rim=mk('img','lgLogoRim'),L=[sh,gl,rim];
-  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){L.forEach(e=>e.hidden=true);return}
+  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){L.forEach(e=>{if(!e.hidden)e.hidden=true});return}
    if(gl.parentNode!==p){L.forEach(e=>p.appendChild(e))}if(getComputedStyle(p).position==='static')p.style.position='relative';
    const src=img.currentSrc||img.src,u='url("'+src.replace(/"/g,'%22')+'")';if(gl.dataset.u!==u){gl.dataset.u=u;gl.style.webkitMaskImage=u;gl.style.maskImage=u;sh.src=src;rim.src=src}
    const r=img.getBoundingClientRect(),q=p.getBoundingClientRect(),st={left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'};
-   L.forEach(e=>{for(const k in st)e.style.setProperty(k,st[k],'important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('position','absolute','important');e.style.setProperty('margin','0','important');e.style.setProperty('padding','0','important');e.style.setProperty('border','0','important');e.style.setProperty('transform','none','important');e.style.setProperty('max-width','none','important');e.hidden=false})};
+   const key=JSON.stringify(st);if(gl.dataset.k===key&&!gl.hidden)return;gl.dataset.k=key;L.forEach(e=>{for(const k in st)e.style.setProperty(k,st[k],'important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('position','absolute','important');e.style.setProperty('margin','0','important');e.style.setProperty('padding','0','important');e.style.setProperty('border','0','important');e.style.setProperty('transform','none','important');e.style.setProperty('max-width','none','important');if(e.hidden)e.hidden=false})};
   new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
   new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
   {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}

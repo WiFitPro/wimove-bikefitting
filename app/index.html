@@ -9052,6 +9052,11 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 #admFldBox tr[data-dnd-id]>td:not(.lgCompact)>small,#admFldBox tr[data-dnd-id]>td:not(.lgCompact)>.note{flex:1 1 100%;max-width:none!important;margin:0!important}
 #admFldBox tr[data-dnd-id]>td:empty{display:none}
 #admFldBox tr[data-dnd-id] .dndGrip{padding:4px 6px!important;text-align:center}
+/* Beschriftungen und Infotexte: Gruppen wie in der Leistungsdiagnostik als schlichte Unterabschnitte (kleinere Überschrift, ohne eigene Karte) */
+#admLblBox details.lblG,#admTipsBox details.tipG{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 16px 12px!important;margin:0!important;border-bottom:1px solid var(--rule)!important}
+#admLblBox details.lblG:last-of-type,#admTipsBox details.tipG:last-of-type{border-bottom:0!important}
+#admLblBox details.lblG>summary,#admTipsBox details.tipG>summary{font-size:15px!important;font-weight:600!important;padding:6px 0!important}
+#admLblBox details.lblG>summary small,#admTipsBox details.tipG>summary small{font-size:13px}
 </style>
 <script id="fldCardJs">
 /* Spaltenköpfe als Beschriftung an jede Zelle hängen (für den Zeilen-Aufbau) */
@@ -9063,6 +9068,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
         td.classList.toggle("lgCompact",!!only&&(only.type==="checkbox"||only.inputMode==="decimal"||/^(min|max|st|step|def|split)$/.test((only.dataset.fld||only.dataset.xfr||"").split("|")[1]||""))); }); }); }); };
   window.renderAdmFld=renderAdmFld=function(){ const r=orig.apply(this,arguments); try{ card(); }catch(e){} return r; }; })();
 </script>
+
 
 
 
@@ -9290,11 +9296,11 @@ img.lgLogoImg{opacity:0!important}
  const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
   const mk=(tag,c)=>{const e=document.createElement(tag);e.className=c;e.setAttribute('aria-hidden','true');if(tag==='img')e.alt='';return e};
   const sh=mk('img','lgLogoSh'),gl=mk('span','lgLogo'),rim=mk('img','lgLogoRim'),L=[sh,gl,rim];
-  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){L.forEach(e=>e.hidden=true);return}
+  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){L.forEach(e=>{if(!e.hidden)e.hidden=true});return}
    if(gl.parentNode!==p){L.forEach(e=>p.appendChild(e))}if(getComputedStyle(p).position==='static')p.style.position='relative';
    const src=img.currentSrc||img.src,u='url("'+src.replace(/"/g,'%22')+'")';if(gl.dataset.u!==u){gl.dataset.u=u;gl.style.webkitMaskImage=u;gl.style.maskImage=u;sh.src=src;rim.src=src}
    const r=img.getBoundingClientRect(),q=p.getBoundingClientRect(),st={left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'};
-   L.forEach(e=>{for(const k in st)e.style.setProperty(k,st[k],'important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('position','absolute','important');e.style.setProperty('margin','0','important');e.style.setProperty('padding','0','important');e.style.setProperty('border','0','important');e.style.setProperty('transform','none','important');e.style.setProperty('max-width','none','important');e.hidden=false})};
+   const key=JSON.stringify(st);if(gl.dataset.k===key&&!gl.hidden)return;gl.dataset.k=key;L.forEach(e=>{for(const k in st)e.style.setProperty(k,st[k],'important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('position','absolute','important');e.style.setProperty('margin','0','important');e.style.setProperty('padding','0','important');e.style.setProperty('border','0','important');e.style.setProperty('transform','none','important');e.style.setProperty('max-width','none','important');if(e.hidden)e.hidden=false})};
   new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
   new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
   {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
