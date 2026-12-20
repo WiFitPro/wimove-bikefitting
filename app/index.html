@@ -1911,7 +1911,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   if(false) h=`<p class="note info" style="margin-top:0">Gilt nur für <b>${esc(BTYPES[bt]||bt)}</b>. Leere Felder = Standard (grau vorgegeben). „Eingabebereich %“ legt je Tab fest, wie breit der rechte Bereich ist (20–80 %, der Rest ist die Zeichnung). Bei Bike Set Up erzeugen Min/Max/Schritt die Auswahlliste. Die Häkchen Pro/Basic zeigen, was bei dieser Radart angezeigt wird; Maße einer anderen Lenkerform (z. B. Armpads beim Rennrad) sind standardmäßig aus und lassen sich hier einschalten. Bei Auswahlfeldern steht unter der Bezeichnung ein zweites Feld mit den Auswahlmöglichkeiten (mit Komma trennen, leer = Standard).</p>`;
   h+=`<div class="suh fG" style="font-size:14px">Tabs anzeigen</div><div class="fldTab fG" style="overflow-x:auto;margin:6px 0 18px"><table class="bmtab"><thead><tr><th>Tab</th><th>Pro</th><th>Basic</th><th title="Anteil des rechten Bereichs (Eingaben) an der Fensterbreite; der Rest ist die Zeichnung">Eingabebereich %</th></tr></thead><tbody>${TAB_OPT.map(([k,l])=>{ const o=F["tab:"+k]||{}; return `<tr><td>${esc(l)}${fldChg(bt,"tab:"+k)}</td><td style="text-align:center"><input type="checkbox" data-fldvis="tab:${k}|hide"${o.hide?"":" checked"} aria-label="Tab ${esc(l)} in WiFitPro"></td><td style="text-align:center">${PRO_ONLY.includes(k)?'<span class="note" title="nur in WiFitPro">–</span>':document.querySelector(`.tab[data-tab="${k}"]`)?.classList.contains("basicOff")?`<input type="checkbox" data-fldshow="tab:${k}"${o.showB?" checked":""} aria-label="Tab ${esc(l)} in WiFitBasic">`:`<input type="checkbox" data-fldvis="tab:${k}|hideB"${o.hideB?"":" checked"} aria-label="Tab ${esc(l)} in WiFitBasic">`}</td><td><input class="bfi" data-fld="tab:${k}|split" value="${o.split===undefined||o.split===null?"":esc(String(o.split))}" placeholder="${Math.round((TAB_SPLIT[k]||0.4)*100)}" inputmode="decimal" aria-label="Eingabebereich in Prozent bei Tab ${esc(l)}" style="width:64px;max-width:64px"></td></tr>`; }).join("")}</tbody></table></div>
     <div class="suh" style="font-size:14px">Felder</div>
-    <div class="btGroup" role="group" aria-label="Tab" style="display:flex;margin:10px 0 10px">${TABS.map(([k,l])=>`<button type="button" data-fldtab="${k}" aria-pressed="${k===ADM_FLD_TAB}">${l}</button>`).join("")}</div>`;
+    <div class="fldTabSel"><label for="fldTabSel">Tab</label><select class="bfi" id="fldTabSel">${TABS.map(([k,l])=>`<option value="${k}"${k===ADM_FLD_TAB?" selected":""}>${l}</option>`).join("")}</select></div>`;
   for(const [title,ns,rows] of G){ if(!rows.length) continue;
     const ord=rows.map((r,i)=>{ const o=F[(r[8]||ns)+":"+r[0]], od=fldNum(o,"ord"); return {r,o:od!==undefined?od:i,i}; }).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.r);
     h+=`<div class="suh" style="font-size:14px">${esc(title)}</div><div class="fldTab" style="overflow-x:auto"><table class="bmtab"><thead><tr><th class="fG"></th><th class="fBt">Feld</th>${noPB?'<th title="Feld anzeigen (Tab gibt es nur in WiFitPro)">Anzeigen</th>':'<th class="fBt" title="sichtbar in WiFitPro">Pro</th><th class="fBt" title="sichtbar in WiFitBasic">Basic</th>'}${ns==="su"&&title!==XF_SUSEC[0]?'<th class="fBt" title="im aufklappbaren Bereich „Gekoppelte Maße“">Gekoppelt</th>':""}<th class="fG">Bezeichnung</th><th class="fG">Beschreibung</th>${rows.some(r=>r[3]||(r[6]&&r[6].t==="rng"))?'<th class="fBt">Min</th><th class="fBt">Max</th><th class="fBt">Schritt</th>'+(ns==="su"?"":'<th class="fBt">Start</th>'):""}</tr></thead><tbody>`;
@@ -1947,7 +1947,7 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   box.querySelectorAll("[data-xfsec]").forEach(el=>el.onchange=()=>{ const id=el.dataset.xfsec, v=el.value; xfPut(A=>A.map(d=>d.id===id?{...d,sec:v}:d)); });
   box.querySelectorAll("[data-xfdel]").forEach(b=>b.onclick=()=>{ const id=b.dataset.xfdel; if(!confirm("Feld entfernen? Bereits eingetragene Werte bleiben in den Fittings gespeichert, werden aber nicht mehr angezeigt.")) return; xfPut(A=>A.filter(d=>d.id!==id)); });
   $("fldCopy").onclick=()=>{ window.FLD_NOTE_PRE=""; const msg=k=>k?`${k} geänderte Einstellungen von „${BTYPES[bt]||bt}“ auf alle Radarten übertragen.`:`Bei „${BTYPES[bt]||bt}“ gibt es keine geänderten Einstellungen (markiert mit „geändert“) zum Übertragen.`; const k0=[...FLD_ACUTE].some(x=>x.startsWith(bt+"|"))||FLD_XF_ACUTE.has(bt); if(k0) window.FLD_NOTE_PRE=""; const k=fldCopyAcute(bt); if(k) window.FLD_NOTE_PRE=msg(k)+" "; const n=$("fldNote"); if(n) n.textContent=msg(k); };
-  box.querySelectorAll("[data-fldtab]").forEach(b=>b.onclick=()=>{ ADM_FLD_TAB=b.dataset.fldtab; renderAdmFld(); });
+  if($("fldTabSel")) $("fldTabSel").onchange=e=>{ ADM_FLD_TAB=e.target.value; renderAdmFld(); };
   box.querySelectorAll("[data-fld]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fld.split("|"), raw=el.value.trim();
     let v=raw; if(["min","max","step","def","split"].includes(f)){ if(raw===""){ v=""; } else { const x=num(raw); if(!isFinite(x)){ el.value=""; return; } v=x; } }
     if(ADM_ALL&&fldIsG(id,f)) fldStoreG(id,{[f]:v===""?"":v}); else fldStore(bt,id,{[f]:v}); });
@@ -1956,13 +1956,13 @@ function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=adm
   box.querySelectorAll("[data-fldshow]").forEach(el=>el.onchange=()=>{ if(ADM_ALL) fldStoreG(el.dataset.fldshow,{showB:el.checked||""}); else fldStore(bt,el.dataset.fldshow,{showB:el.checked}); });
   box.querySelectorAll("[data-fldvis]").forEach(el=>el.onchange=()=>{ const [id,f]=el.dataset.fldvis.split("|"); if(ADM_ALL&&fldIsG(id,f)) fldStoreG(id,{[f]:el.checked?"":true}); else fldStore(bt,id,{[f]:!el.checked}); });
   { /* Drag & Drop: Zeilen am Griff ⋮⋮ ziehen; innerhalb der Kategorie umsortieren, eigene Felder auch in eine andere Kategorie */
-    let drag=null; const rowsAll=()=>box.querySelectorAll("tr[data-dnd-id]"), clr=()=>rowsAll().forEach(x=>{ for(const td of x.children){ td.style.borderTop=""; td.style.borderBottom=""; } });   // Markierung über die Zellen (Zeilen-Schatten zeigen Safari/Chrome nicht)
+    let drag=null; const rowsAll=()=>box.querySelectorAll("tr[data-dnd-id]"), clr=()=>rowsAll().forEach(x=>{ x.style.boxShadow=""; });   // Markierung über die Zellen (Zeilen-Schatten zeigen Safari/Chrome nicht)
     box.querySelectorAll(".dndGrip").forEach(gp=>{ const tr=gp.closest("tr"); gp.onmousedown=()=>{ tr.draggable=true; }; gp.onmouseup=()=>{ tr.draggable=false; }; });
     rowsAll().forEach(tr=>{
       tr.ondragstart=e=>{ drag=tr; tr.style.opacity=".5"; try{ e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",tr.dataset.dndId); e.dataTransfer.setDragImage(tr,20,tr.offsetHeight/2); }catch(_){} };   // Griff ist ziehbar, gezeigt wird die ganze Zeile
       tr.ondragend=()=>{ tr.style.opacity=""; tr.draggable=false; clr(); drag=null; };
       tr.ondragover=e=>{ if(!drag||drag===tr) return; const same=drag.dataset.dndGrp===tr.dataset.dndGrp; if(!same&&!(drag.dataset.dndXf&&xfSecOk(G,tr.dataset.dndGrp))) return;
-        e.preventDefault(); const rc=tr.getBoundingClientRect(), after=e.clientY>rc.top+rc.height/2; clr(); for(const td of tr.children){ if(after) td.style.borderBottom="3px solid var(--dim)"; else td.style.borderTop="3px solid var(--dim)"; } tr.dataset.dndAfter=after?"1":""; };
+        e.preventDefault(); const rc=tr.getBoundingClientRect(), after=e.clientY>rc.top+rc.height/2; clr(); tr.style.boxShadow=after?"inset 0 -3px 0 var(--frame)":"inset 0 3px 0 var(--frame)"; tr.dataset.dndAfter=after?"1":""; };
       tr.ondrop=e=>{ e.preventDefault(); if(!drag||drag===tr) return; const id=drag.dataset.dndId, tg=tr.dataset.dndGrp, same=drag.dataset.dndGrp===tg;
         if(!same&&!(drag.dataset.dndXf&&xfSecOk(G,tg))) return;
         const keys=[...tr.parentNode.querySelectorAll("tr[data-dnd-id]")].map(x=>x.dataset.dndId).filter(k=>k!==id); keys.splice(keys.indexOf(tr.dataset.dndId)+(tr.dataset.dndAfter?1:0),0,id);
@@ -9014,6 +9014,44 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+<style id="fldCardCss">
+/* Admin „Felder je Tab“: Aufbau wie „Felder verwalten“ der Leistungsdiagnostik – je Feld eine Zeile, Pfeile und Griff links, Eingaben rechts */
+#admFldBox .fldTabSel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:10px 0 14px}
+#admFldBox .fldTabSel label{font-weight:600}
+#admFldBox .fldTabSel select{font-size:15px!important;padding:8px 10px!important;max-width:none!important}
+#admFldBox .fldTab:has(tr[data-dnd-id]){overflow:visible!important}
+#admFldBox table.bmtab:has(tr[data-dnd-id]),#admFldBox table.bmtab:has(tr[data-dnd-id])>tbody{display:block;width:100%}
+#admFldBox table.bmtab:has(tr[data-dnd-id])>thead{display:none}
+#admFldBox tr[data-dnd-id]{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;position:relative;padding:12px 0;border-bottom:1px solid var(--rule)}
+#admFldBox.fldAllPg tr[data-dnd-id]{padding-left:58px;min-height:110px}
+#admFldBox tr[data-dnd-id]>td{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0!important;border:0!important;flex:1 1 100%;min-width:0}
+#admFldBox tr[data-dnd-id]>td[data-th]::before{content:attr(data-th);flex:1 1 100%;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:-2px}
+#admFldBox tr[data-dnd-id]>td:first-child{position:absolute;left:0;top:12px;width:46px;flex-direction:column;flex-wrap:nowrap;gap:4px}
+#admFldBox tr[data-dnd-id]>td:first-child::before{display:none}
+#admFldBox tr[data-dnd-id]>td:first-child>*{margin:0!important}
+#admFldBox:not(.fldAllPg) tr[data-dnd-id]>td.fBt:first-of-type,#admFldBox:not(.fldAllPg) tr[data-dnd-id]>td[data-th="Feld"]{font-weight:700;font-size:15px}
+#admFldBox tr[data-dnd-id]>td[data-th="Feld"]::before{display:none}
+#admFldBox tr[data-dnd-id]>td.lgCompact{flex:0 0 auto;flex-wrap:nowrap}
+#admFldBox tr[data-dnd-id]>td.lgCompact[data-th]::before{flex:0 0 auto}
+#admFldBox tr[data-dnd-id]>td:not(.lgCompact) :is(input.bfi,select.bfi,textarea){width:100%!important;max-width:none!important;flex:1 1 100%;min-width:0}
+#admFldBox tr[data-dnd-id]>td:not(.lgCompact)>br{display:none}
+#admFldBox tr[data-dnd-id]>td:not(.lgCompact)>small,#admFldBox tr[data-dnd-id]>td:not(.lgCompact)>.note{flex:1 1 100%;max-width:none!important;margin:0!important}
+#admFldBox tr[data-dnd-id]>td:empty{display:none}
+#admFldBox tr[data-dnd-id] .dndGrip{padding:4px 6px!important;text-align:center}
+</style>
+<script id="fldCardJs">
+/* Spaltenköpfe als Beschriftung an jede Zelle hängen (für den Zeilen-Aufbau) */
+(function(){ if(typeof renderAdmFld!=="function") return; const orig=renderAdmFld;
+  const card=()=>{ const box=document.getElementById("admFldBox"); if(!box) return;
+    box.querySelectorAll("table.bmtab").forEach(t=>{ if(!t.querySelector("tr[data-dnd-id]")) return; const ths=[...t.querySelectorAll("thead th")].map(th=>th.textContent.trim());
+      t.querySelectorAll("tr[data-dnd-id]").forEach(tr=>{ [...tr.children].forEach((td,i)=>{ const h=ths[i]||""; if(h&&i>0) td.dataset.th=h; else delete td.dataset.th;
+        const ins=td.querySelectorAll("input,select,textarea"), only=ins.length===1?ins[0]:null;
+        td.classList.toggle("lgCompact",!!only&&(only.type==="checkbox"||only.inputMode==="decimal"||/^(min|max|st|step|def|split)$/.test((only.dataset.fld||only.dataset.xfr||"").split("|")[1]||""))); }); }); }); };
+  window.renderAdmFld=renderAdmFld=function(){ const r=orig.apply(this,arguments); try{ card(); }catch(e){} return r; }; })();
+</script>
+
+
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9083,11 +9121,11 @@ dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box
 dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
 /* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
-.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:rgba(255,255,255,.10)!important;color:#fff!important;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.9)!important;
-  box-shadow:0 8px 24px rgba(0,40,70,.16),inset 0 1px 0 rgba(255,255,255,.5)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
-.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:rgba(255,255,255,.22)!important;color:#fff!important}
-.startBack,#startScr>.startBack,#start .stBack{border-radius:999px!important;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.08) 60%,rgba(255,255,255,.14))!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
+.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 60%,rgba(255,255,255,.24))!important;color:#fff!important}
+.startBack,#startScr>.startBack,#start .stBack{border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 @media (min-width:901px){
   /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
@@ -9159,32 +9197,14 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
  :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
 :root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
-/* Logo und Schriftzug als Glas */
-.lgLogo{position:absolute;pointer-events:none;z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  background:linear-gradient(150deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.62) 42%,rgba(255,255,255,.78) 70%,rgba(255,255,255,.95) 100%);
-  -webkit-backdrop-filter:blur(14px) brightness(1.35) saturate(1.3);backdrop-filter:blur(14px) brightness(1.35) saturate(1.3)}
-.lgLogo[hidden]{display:none!important}
-img.lgLogoImg{opacity:0!important}
+/* Logo und Schriftzug in einem Glaskasten mit Rahmen */
+#startLogo,#authScr .authLogo,#start>img{box-sizing:border-box;padding:5cqi 7cqi!important;border-radius:clamp(18px,4cqi,36px);
+  background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 18px 50px rgba(0,40,70,.22),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.18)}
+#start>img{padding:18px 22px!important;border-radius:22px}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
+#start>img{translate:0 -12px}
 </style>
-<script id="lgJs">
-/* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
-(function(){
- const sel='#startLogo,#authScr .authLogo,#start>img';
- const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
-  const o=document.createElement('span');o.className='lgLogo';o.setAttribute('aria-hidden','true');
-  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){o.hidden=true;return}
-   if(o.parentNode!==p)p.appendChild(o);if(getComputedStyle(p).position==='static')p.style.position='relative';
-   const u='url("'+(img.currentSrc||img.src).replace(/"/g,'%22')+'")';if(o.dataset.u!==u){o.dataset.u=u;o.style.webkitMaskImage=u;o.style.maskImage=u}
-   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect();
-   Object.assign(o.style,{left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'});o.hidden=false};
-  new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
-  new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
-  {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
-  set();setTimeout(set,300);setTimeout(set,1200)};
- const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
- run();setTimeout(run,600);
-})();
-</script>
 </body>
 </html>

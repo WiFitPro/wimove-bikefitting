@@ -177,7 +177,12 @@ button{cursor:pointer}
 #dg #msg.err{color:var(--warn)}
 #dg .ldfRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
 #dg .ldfRow.off .ldfF>*:not(.ldfVis){opacity:.45}
-#dg .ldfMv{display:flex;flex-direction:column;gap:4px}
+#dg .ldfMv{display:flex;flex-direction:column;gap:4px;align-items:center}
+#dg .ldfGrip{cursor:grab;color:var(--mute,var(--mut));user-select:none;font-size:16px;letter-spacing:-3px;line-height:1;padding:4px 6px}
+#dg .ldfRow.drag{opacity:.5}
+#dg .ldfTabs{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px!important;margin:0 0 10px!important}
+#dg .ldfTabs label{font-weight:600}
+#dg .ldfTabs select{min-height:40px;font:inherit;font-size:15px;padding:0 10px}
 #dg .ldfMv button{min-height:30px;padding:0 9px}
 #dg .ldfF{display:grid;gap:6px;min-width:0}
 #dg .ldfF input,#dg .ldfF textarea,#dg .ldfF select,#dg .ldfAdd input,#dg .ldfAdd textarea,#dg .ldfAdd select{min-height:38px;padding:6px 10px;font-size:15px}
@@ -2976,12 +2981,12 @@ function rows(s){const def=ldfArr(s,LDF_DEF).map(r=>({k:r[0],own:false,base:ldfG
  const all=[...def,...own],ord=(D.ord||{})[s];if(Array.isArray(ord)){const ix=k=>{const i=ord.indexOf(k);return i<0?1e3:i};const b=all.slice();all.sort((p,q)=>ix(p.k)-ix(q.k)||b.indexOf(p)-b.indexOf(q))}return all}
 const cur=(s,r)=>{if(r.own)return ldfGet(s,ldfMake(r.x));const v=(D.f||{})[kOf(s,r.k)]||{};return{l:v.l||r.base.l,d:v.d!=null?v.d:r.base.d,o:v.o&&v.o.length?v.o:r.base.o}};
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
-function renderL(){L.innerHTML=LDF_SECS.map(([k,l])=>`<button type="button" data-sec="${esc(k)}" aria-pressed="${k===sec}">${esc(l)}</button>`).join('')}
+function renderL(){L.innerHTML=`<label for="ldfSecSel">Bereich</label><select id="ldfSecSel">${LDF_SECS.map(([k,l])=>`<option value="${esc(k)}"${k===sec?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
 function renderE(){const t=ldfT(sec),R=rows(sec),H=D.h||{};let h='';
  if(t==='a'&&sec!=='a:Gesundheit'){const g=sec.slice(2);h+=`<div class="ldfF" style="margin-bottom:6px"><label for="ldfG">Überschrift</label><input id="ldfG" value="${esc((D.g||{})[g]||g)}"><small>Standard: ${esc(g)}</small></div>`}
  if(t==='mobil'||t==='kraft'){const dv=t==='mobil'?LDF_DEF.MOB_OPTS:LDF_DEF.KRAFT_OPTS,cv=(t==='mobil'?D.mo:D.ko)||[];
   h+=`<div class="ldfF" style="margin-bottom:6px"><label>Bewertungsstufen (grün · orange · rot)</label>${dv.map((x,i)=>`<input data-lv="${i}" value="${esc(cv[i]||x)}" aria-label="Stufe ${i+1}">`).join('')}<small>Gelten für alle Tests dieses Abschnitts.</small></div>`}
- h+=R.map((r,i)=>{const v=cur(sec,r),off=!!H[kOf(sec,r.k)];return `<div class="ldfRow${off?' off':''}" data-rk="${esc(r.k)}"><div class="ldfMv"><button type="button" class="ghost" data-mv="-1" aria-label="nach oben"${i?'':' disabled'}>▲</button><button type="button" class="ghost" data-mv="1" aria-label="nach unten"${i<R.length-1?'':' disabled'}>▼</button></div>
+ h+=R.map((r,i)=>{const v=cur(sec,r),off=!!H[kOf(sec,r.k)];return `<div class="ldfRow${off?' off':''}" data-rk="${esc(r.k)}"><div class="ldfMv"><span class="ldfGrip" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span><button type="button" class="ghost" data-mv="-1" aria-label="nach oben"${i?'':' disabled'}>▲</button><button type="button" class="ghost" data-mv="1" aria-label="nach unten"${i<R.length-1?'':' disabled'}>▼</button></div>
   <div class="ldfF"><input data-f="l" value="${esc(v.l)}" aria-label="Bezeichnung">${r.own?'<span class="ldfTag">eigenes Feld</span>':v.l!==r.base.l?`<small>Standard: ${esc(r.base.l)}</small>`:''}
   ${v.d!=null?`<input data-f="d" value="${esc(v.d)}" placeholder="${t==='a'?'Platzhalter / Hinweis im Feld':'Beschreibung (z. B. Muskelgruppe)'}" aria-label="Beschreibung">`:''}
   ${v.o?`<textarea data-f="o" rows="${Math.min(8,Math.max(2,v.o.length))}" aria-label="Auswahl, eine pro Zeile">${esc(v.o.join('\n'))}</textarea><small>Auswahl: eine pro Zeile${t==='statik'?' – die erste gilt als unauffällig (grün)':''}. Bereits erfasste Werte bleiben gespeichert, auch wenn du einen Eintrag umbenennst.</small>`:''}
@@ -2996,7 +3001,16 @@ function fix(r){const s=sec,F=D.f=D.f||{},k=kOf(s,r.k),row=E.querySelector(`.ldf
  if(r.own){const x=r.x;if(l)x.l=l;if(d!=null)x.d=d.trim();if(o)x.o=o;return}
  const v={};if(l&&l!==r.base.l)v.l=l;if(d!=null&&d.trim()!==(r.base.d||''))v.d=d.trim();if(o&&o.length&&!eqA(o,r.base.o))v.o=o;
  if(Object.keys(v).length)F[k]=v;else delete F[k]}
-L.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;sec=b.dataset.sec;note('');renderL();renderE()});
+L.addEventListener('change',e=>{const t=e.target;if(t.id!=='ldfSecSel')return;sec=t.value;note('');renderE()});
+/* Drag & Drop: Zeilen am Griff ⋮⋮ ziehen */
+{let drag=null;const clr=()=>E.querySelectorAll('.ldfRow').forEach(x=>{x.style.boxShadow='';delete x.dataset.after});
+ E.addEventListener('mousedown',e=>{const g=e.target.closest('.ldfGrip');if(g)g.closest('.ldfRow').draggable=true});
+ E.addEventListener('touchstart',e=>{const g=e.target.closest('.ldfGrip');if(g)g.closest('.ldfRow').draggable=true},{passive:true});
+ E.addEventListener('mouseup',()=>E.querySelectorAll('.ldfRow[draggable=true]').forEach(x=>{if(x!==drag)x.draggable=false}));
+ E.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.ldfRow');if(!r||!r.draggable)return;drag=r;r.classList.add('drag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',r.dataset.rk)}catch(_){}});
+ E.addEventListener('dragend',()=>{if(drag){drag.classList.remove('drag');drag.draggable=false}drag=null;clr()});
+ E.addEventListener('dragover',e=>{const r=e.target.closest&&e.target.closest('.ldfRow');if(!drag||!r||r===drag)return;e.preventDefault();const rc=r.getBoundingClientRect(),af=e.clientY>rc.top+rc.height/2;clr();r.dataset.after=af?1:'';r.style.boxShadow=af?'inset 0 -3px 0 var(--brand)':'inset 0 3px 0 var(--brand)'});
+ E.addEventListener('drop',e=>{const r=e.target.closest&&e.target.closest('.ldfRow');if(!drag||!r||r===drag)return;e.preventDefault();const id=drag.dataset.rk,K=rows(sec).map(x=>x.k).filter(k=>k!==id);K.splice(K.indexOf(r.dataset.rk)+(r.dataset.after?1:0),0,id);setOrd(K);drag=null;renderE();note('Reihenfolge geändert – zum Übernehmen „Speichern“.')});}
 E.addEventListener('input',e=>{const t=e.target;
  if(t.id==='ldfG'){const g=sec.slice(2),v=t.value.trim();D.g=D.g||{};if(v&&v!==g)D.g[g]=v;else delete D.g[g];return}
  if(t.dataset.lv!=null){const dv=ldfT(sec)==='mobil'?LDF_DEF.MOB_OPTS:LDF_DEF.KRAFT_OPTS,key=ldfT(sec)==='mobil'?'mo':'ko',a=dv.map((x,i)=>{const v=E.querySelector(`[data-lv="${i}"]`).value.trim();return v&&v!==x?v:''});if(a.some(Boolean))D[key]=a;else delete D[key];return}
@@ -3628,6 +3642,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 
 
 
+
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3697,11 +3713,11 @@ dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box
 dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
 /* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
-.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:rgba(255,255,255,.10)!important;color:#fff!important;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.9)!important;
-  box-shadow:0 8px 24px rgba(0,40,70,.16),inset 0 1px 0 rgba(255,255,255,.5)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
-.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:rgba(255,255,255,.22)!important;color:#fff!important}
-.startBack,#startScr>.startBack,#start .stBack{border-radius:999px!important;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.08) 60%,rgba(255,255,255,.14))!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
+.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 60%,rgba(255,255,255,.24))!important;color:#fff!important}
+.startBack,#startScr>.startBack,#start .stBack{border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 @media (min-width:901px){
   /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
@@ -3773,32 +3789,14 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
  :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
 :root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
-/* Logo und Schriftzug als Glas */
-.lgLogo{position:absolute;pointer-events:none;z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  background:linear-gradient(150deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.62) 42%,rgba(255,255,255,.78) 70%,rgba(255,255,255,.95) 100%);
-  -webkit-backdrop-filter:blur(14px) brightness(1.35) saturate(1.3);backdrop-filter:blur(14px) brightness(1.35) saturate(1.3)}
-.lgLogo[hidden]{display:none!important}
-img.lgLogoImg{opacity:0!important}
+/* Logo und Schriftzug in einem Glaskasten mit Rahmen */
+#startLogo,#authScr .authLogo,#start>img{box-sizing:border-box;padding:5cqi 7cqi!important;border-radius:clamp(18px,4cqi,36px);
+  background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 18px 50px rgba(0,40,70,.22),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.18)}
+#start>img{padding:18px 22px!important;border-radius:22px}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
+#start>img{translate:0 -12px}
 </style>
-<script id="lgJs">
-/* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
-(function(){
- const sel='#startLogo,#authScr .authLogo,#start>img';
- const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
-  const o=document.createElement('span');o.className='lgLogo';o.setAttribute('aria-hidden','true');
-  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){o.hidden=true;return}
-   if(o.parentNode!==p)p.appendChild(o);if(getComputedStyle(p).position==='static')p.style.position='relative';
-   const u='url("'+(img.currentSrc||img.src).replace(/"/g,'%22')+'")';if(o.dataset.u!==u){o.dataset.u=u;o.style.webkitMaskImage=u;o.style.maskImage=u}
-   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect();
-   Object.assign(o.style,{left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'});o.hidden=false};
-  new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
-  new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
-  {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
-  set();setTimeout(set,300);setTimeout(set,1200)};
- const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
- run();setTimeout(run,600);
-})();
-</script>
 </body>
 </html>
