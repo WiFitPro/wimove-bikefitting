@@ -9132,6 +9132,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9279,11 +9280,11 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
 /* Logo und Schriftzug wie die Glas-Knöpfe */
 .lgLogo,.lgLogoSh,.lgLogoRim{position:absolute;pointer-events:none;margin:0!important;padding:0!important;border:0!important;box-sizing:border-box;max-width:none!important}
-.lgLogoSh{z-index:1;filter:brightness(0) blur(10px)!important;opacity:.22!important;translate:0 8px}
+.lgLogoSh{z-index:1;filter:brightness(0) blur(9px)!important;opacity:.30!important;translate:0 9px}
 .lgLogo{z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   background:linear-gradient(160deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 45%,rgba(255,255,255,.48) 70%,rgba(255,255,255,.64) 100%);
   -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.15);backdrop-filter:blur(16px) saturate(100%) brightness(1.15)}
-.lgLogoRim{display:none!important}   /* Logo ohne Lichtkante (Rand) */
+.lgLogoRim{z-index:3;filter:url(#lgBevel)!important;opacity:1!important}   /* Tiefe ohne Rand: Licht oben, Schatten unten innerhalb der Form */
 :is(.lgLogo,.lgLogoSh,.lgLogoRim)[hidden]{display:none!important}
 img.lgLogoImg{opacity:0!important}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
@@ -9367,7 +9368,7 @@ img.lgLogoImg{opacity:0!important}
 (function(){
  const sel='#startLogo,#authScr .authLogo,#start>img';
  if(!document.getElementById('lgRimSvg')){const d=document.createElement('div');d.id='lgRimSvg';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
-  d.innerHTML='<svg width="0" height="0" aria-hidden="true"><filter id="lgRim" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="edge"/><feFlood flood-color="#ffffff" flood-opacity=".95"/><feComposite in2="edge" operator="in"/></filter></svg>';
+  d.innerHTML='<svg width="0" height="0" aria-hidden="true"><filter id="lgRim" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="edge"/><feFlood flood-color="#ffffff" flood-opacity=".95"/><feComposite in2="edge" operator="in"/></filter><filter id="lgBevel" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/><feOffset in="b" dx="-1" dy="3" result="bd"/><feComposite in="SourceAlpha" in2="bd" operator="out" result="hi"/><feFlood flood-color="#ffffff" flood-opacity=".9"/><feComposite in2="hi" operator="in" result="hiC"/><feOffset in="b" dx="1" dy="-3" result="bu"/><feComposite in="SourceAlpha" in2="bu" operator="out" result="lo"/><feFlood flood-color="#00324e" flood-opacity=".32"/><feComposite in2="lo" operator="in" result="loC"/><feMerge><feMergeNode in="loC"/><feMergeNode in="hiC"/></feMerge></filter></svg>';
   document.body.appendChild(d)}
  const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
   const mk=(tag,c)=>{const e=document.createElement(tag);e.className=c;e.setAttribute('aria-hidden','true');if(tag==='img')e.alt='';return e};
