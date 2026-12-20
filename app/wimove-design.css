@@ -1,0 +1,41 @@
+/* wimove – gemeinsames Design für Bikefitting (index.html) und Leistungsdiagnostik (leistung/index.html)
+   Liquid Glass: keine weißen Ränder, weiche Lichtkante oben, diffuse Schatten.
+   Titel des Artefakts: „wimove“ (Vorgabe des Besitzers, nicht ändern). */
+
+/* ---------- Glas-Flächen: keine weiße Kante ---------- */
+:root{--lgEdge:transparent!important}
+html body .app>.stage,html body .app>aside,html body #ldStage,html body #ldPanel{box-shadow:var(--lgShadow,0 12px 40px rgba(0,48,78,.14))!important}
+html body .tabs,html body .ldTabsRow,html body #ldPanel .ldTabsRow{box-shadow:none!important}
+html body :is(.startBtn,#startScr>.startBack,.vPick,.vmPanel,#wmMenu,.vmPanel .btGroup,#wmMenu .mp,.selpop,.selSheet .box,.toolbar .play,.toolbar .dial,.toolbar .crBtn,.toolbar .bikeTag){border-color:transparent!important}
+
+/* Aufklappbare Karten (Bikefitting) und Abschnitte (Diagnostik): Tiefe nur über den Schatten */
+details.acc{border-color:transparent!important;outline:0!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+:root[data-theme="dark"] details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
+html body #dg section{box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+
+/* ---------- Buttons als Liquid Glass ---------- */
+/* Bikefitting */
+html body#body :is(.btn,.chip,#startScr button){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
+html body#body #startScr button{border-color:transparent!important;outline:0!important}
+html body#body :is(.btn,.chip,#startScr button):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
+html body#body :is(.btn,.chip,#startScr button):active:not(:disabled),html body#body :is(.btn,.chip)[aria-pressed="true"]{transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
+:root[data-theme="dark"] body#body :is(.btn,.chip){box-shadow:inset 0 1px 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.4)!important}
+
+/* Leistungsdiagnostik */
+html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
+html body #start#start .sk button{border-color:transparent!important;outline:0!important}
+html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
+html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file):active:not(:disabled),html body :is(#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button)[aria-pressed="true"]{transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
+:root[data-theme="dark"] body :is(#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,.top .file){box-shadow:inset 0 1px 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.4)!important}
+
+@media (prefers-reduced-motion:reduce){html body :is(.btn,.chip,#startScr button,#start .sk button,#dg .go,#dg .ghost){transition:none!important;transform:none!important}}
+
+/* ---------- Startseiten: Logo und Bereichsname ---------- */
+/* Logo rein weiß, deckend, weicher Schatten (Bikefitting: Bild und alte Hintergrund-Variante; Diagnostik: Bild) */
+html body #startScr img.startLogo,#start img.wmLogoW{opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
+.startCard::before{opacity:1!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
+
+/* Bereichsname (Bikefitting / Leistungsdiagnostik) wie das Logo: weiß mit weicher Prägung und weichem Schatten */
+html body#body #startScr .startIn>.startArea{font:italic 800 6.5cqi/1 "Barlow",system-ui,sans-serif!important;letter-spacing:.005em!important;margin-top:1.2cqi!important}
+html body#body #startScr .startIn>.startArea,html body #start#start .stArea{font-style:italic!important;font-weight:800!important;color:transparent!important;background:linear-gradient(180deg,#fff 0%,#f6f9fc 50%,#d6e3ec 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,40,70,.20)) drop-shadow(0 8px 18px rgba(0,40,70,.28))!important;padding:.2em .15em!important}

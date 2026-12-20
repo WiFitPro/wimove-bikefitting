@@ -4,17 +4,74 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="brand/start_bg.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>wimove</title>
-<meta name="theme-color" content="#F7FAFC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#182027" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="favicon.ico?v=2">
-<link rel="apple-touch-icon" href="icons/wimove-touch.png?v=2">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="WiFitPro">
-<script src="vendor/supabase.js"></script>
-<script src="config.js"></script>
-<script src="auth.js"></script>
+<title>wimove</title><link rel="stylesheet" href="wimove-design.css"><!-- Design-Regeln (Liquid Glass, Buttons, Startseite) stehen jetzt gemeinsam für Bikefitting und Diagnostik in wimove-design.css; die alten Blöcke unten sind abgeschaltet (media="not all") --><style id="deepUI" media="not all">/* Mehr Tiefe für Buttons und Liquid-Design-Flächen (Glas): Licht oben, Schatten unten, beim Drücken eingedrückt */
+.lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
+.btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
+.btDeep:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
+.btDeep:active:not(:disabled),.btDeep[aria-pressed="true"],.btDeep[aria-selected="true"]{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(10,30,45,.1)!important;transform:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
+ :root:not([data-theme="light"]) .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}}
+:root[data-theme="dark"] .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
+:root[data-theme="dark"] .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
+@media (prefers-reduced-motion:reduce){.btDeep{transition:none}.btDeep:hover:not(:disabled){transform:none}}
+</style>
+<style id="deepUI2" media="not all">/* Mehr Tiefe (feste Regeln, ohne Skript) – Titel des Artefakts: „wimove“ (Vorgabe des Besitzers, nicht ändern): Buttons mit Lichtkante oben, Schatten unten, eingedrückt beim Drücken/Auswählen; Glas-Karten mit tieferem Schatten */
+.btn,.chip,#startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
+.btn:hover:not(:disabled),.chip:hover:not(:disabled),#startScr button:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
+.btn:active:not(:disabled),.chip:active:not(:disabled),#startScr button:active,.btn[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(10,30,45,.1)!important;transform:none}
+details.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
+:root[data-theme="dark"] .btn,:root[data-theme="dark"] .chip,:root[data-theme="dark"] #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
+:root[data-theme="dark"] details.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn,:root:not([data-theme="light"]) .chip,:root:not([data-theme="light"]) #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
+ :root:not([data-theme="light"]) details.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
+@media (prefers-reduced-motion:reduce){.btn,.chip,#startScr button{transition:none}.btn:hover,.chip:hover,#startScr button:hover{transform:none!important}}
+</style>
+<style id="deepUI3" media="not all">/* noch mehr Tiefe für Buttons */
+.btn,.chip,#startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 3px rgba(10,30,45,.24),0 8px 18px rgba(10,30,45,.24)!important}
+.btn:hover:not(:disabled),.chip:hover:not(:disabled),#startScr button:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(0,0,0,.16),0 4px 6px rgba(10,30,45,.24),0 14px 28px rgba(10,30,45,.26)!important;transform:translateY(-2px)}
+.btn:active:not(:disabled),.chip:active:not(:disabled),#startScr button:active:not(:disabled),.btn[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 3px 8px rgba(0,0,0,.30),inset 0 -1px 0 rgba(255,255,255,.3),0 1px 1px rgba(10,30,45,.12)!important;transform:translateY(1px)}
+:root[data-theme="dark"] .btn,:root[data-theme="dark"] .chip,:root[data-theme="dark"] #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.5)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn,:root:not([data-theme="light"]) .chip,:root:not([data-theme="light"]) #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.5)!important}}
+@media (prefers-reduced-motion:reduce){.btn:hover,.chip:hover,#startScr button:hover,.btn:active,.chip:active,#startScr button:active{transform:none!important}}
+/* Logo auf der Startseite: rein weiß, halbdurchsichtige Stellen durch weiße Kopien deckend */
+.startCard::before{opacity:1!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
+/* Glas-Karten (aufklappbare Bereiche): kein weißer Rand mehr, Tiefe nur über den Schatten */
+details.acc{border-color:transparent!important;outline:0!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+:root[data-theme="dark"] details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
+/* Kein weißer Rand an Glas-Flächen in der ganzen App: Glas-Kante unsichtbar, keine weißen Innenkanten an den großen Feldern */
+:root{--lgEdge:transparent!important}
+html body .app>.stage,html body .app>aside,html body #ldStage,html body #ldPanel{box-shadow:var(--lgShadow)!important}
+html body .tabs,html body #ldPanel .ldTabsRow{box-shadow:none!important}
+html body :is(.startBtn,#startScr>.startBack,.vPick,.vmPanel,#wmMenu,.vmPanel .btGroup,#wmMenu .mp,.selpop,.selSheet .box,.toolbar .play,.toolbar .dial,.toolbar .crBtn,.toolbar .bikeTag){border-color:transparent!important}
+/* Startseite: Buttons ohne helle Kante, Tiefe nur über Schatten */
+html body #startScr button{border-color:transparent!important;outline:0!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 2px 3px rgba(10,30,45,.22),0 8px 18px rgba(10,30,45,.22)!important}
+html body #startScr button:hover:not(:disabled){box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 4px 6px rgba(10,30,45,.24),0 14px 28px rgba(10,30,45,.26)!important}
+html body #startScr button:active:not(:disabled){box-shadow:inset 0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(10,30,45,.12)!important}
+/* Hervorheben beim Überfahren mit der Maus dezenter: kaum Anheben, Schatten nur leicht stärker */
+html body :is(.btn,.chip):hover:not(:disabled){transform:translateY(-1px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 4px rgba(10,30,45,.24),0 9px 20px rgba(10,30,45,.25)!important}
+html body #startScr button:hover:not(:disabled){transform:translateY(-1px)!important;filter:none!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 3px 4px rgba(10,30,45,.23),0 9px 20px rgba(10,30,45,.23)!important}
+:root[data-theme="dark"] body :is(.btn,.chip):hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.55),0 9px 20px rgba(0,0,0,.5)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body :is(.btn,.chip):hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.55),0 9px 20px rgba(0,0,0,.5)!important}}
+/* Buttons als Liquid Glass: keine harte Unterkante, weiche Lichtkante oben, diffuser Schatten; Überfahren hebt leicht an, Drücken staucht minimal */
+html body#body :is(.btn,.chip,#startScr button){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
+html body#body :is(.btn,.chip,#startScr button):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
+html body#body :is(.btn,.chip,#startScr button):active:not(:disabled),html body#body :is(.btn,.chip)[aria-pressed="true"]{transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
+:root[data-theme="dark"] body#body :is(.btn,.chip){box-shadow:inset 0 1px 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.4)!important}
+/* Bereichsname wie das Logo: weiß mit weicher Prägung (heller oben, leicht grau unten) und weichem Schatten, keine harten Kanten */
+html body#body #startScr .startIn>.startArea{color:transparent!important;background:linear-gradient(180deg,#fff 0%,#f6f9fc 50%,#d6e3ec 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,40,70,.20)) drop-shadow(0 8px 18px rgba(0,40,70,.28))!important;font-weight:800!important;padding:.2em .15em!important}
+/* Startseite wie in der Leistungsdiagnostik: Logo rein weiß mit weichem Schatten, Bereichsname (Bikefitting/Leistungsdiagnostik) im gleichen Stil */
+html body #startScr img.startLogo{opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
+html body #startScr#startScr .startIn>.startArea{font:italic 800 6.5cqi/1 "Barlow",system-ui,sans-serif!important;letter-spacing:.005em!important;color:#f7fafc!important;margin-top:1.2cqi!important;text-shadow:0 1px 0 #dfeaf1,0 2px 0 #c9d9e3,0 3px 0 #b7cbd8,0 4px 2px rgba(0,40,70,.25),0 9px 20px rgba(0,40,70,.35)!important}
+</style>
+<script>/* Startlogo wie in der Leistungsdiagnostik: alle Bildpunkte weiß und deckender, Hintergrund bleibt durchsichtig */
+addEventListener("DOMContentLoaded",()=>{ const im=document.getElementById("startLogo"); if(!im) return; let done="";
+  const run=()=>{ try{ if(!im.naturalWidth||im.src===done) return; const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext("2d"); x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,c.width,c.height), p=d.data; for(let i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=255; p[i+3]=Math.min(255,p[i+3]*3); } x.putImageData(d,0,0); done=c.toDataURL("image/png"); im.src=done; }catch(e){} };
+  if(im.complete&&im.naturalWidth) run(); else im.addEventListener("load",run,{once:true}); });
+</script>
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -588,7 +645,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 }
 </style>
 </head>
-<body>
+<body id="body">
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
     <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><div class="startArea" id="startArea" style="visibility:hidden">Bikefitting</div><h2 id="startT" hidden>Bikefitting</h2>
@@ -5688,11 +5745,11 @@ const PAIN_CAT={
 };
 const PAIN_QUAL=["ziehend","stechend","brennend","dumpf","drückend","kribbelnd","taub","krampfartig","pochend","ausstrahlend"];
 const PAIN_WHEN=["–","sofort beim Fahren","nach weniger als 1 h","nach mehr als 1 h","nach der Fahrt","dauerhaft"];
-let painDraft={region:"knie",items:[],qual:[],vas:"",when:"–"};
+let painDraft={region:"",items:[],qual:[],vas:"",when:"–"};
 const painRegions=()=>BF_PAIN.flatMap(([k,l,lr])=>lr?[[k,l],[k+"_l",l+" links"],[k+"_r",l+" rechts"],[k+"_b",l+" beidseitig"]]:[[k,l]]);
 const PAIN_SIDES=[["l","links"],["r","rechts"],["b","beidseitig"]];   // Seite wird nach der Körperregion gewählt
 /* „Keine Beschwerden“ ist vorausgewählt, solange nichts eingetragen und das Häkchen nicht entfernt wurde */
-const noPainOn=()=>{ const B=bf(); return !(B.painList||[]).length&&B.noPain!==false; };
+const noPainOn=()=>{ const B=bf(); return !(B.painList||[]).length&&B.noPain===true; };   // wie in der Diagnostik: anfangs „Bereich wählen …“, „Keine Beschwerden“ nur, wenn ausdrücklich gewählt
 function renderPainPicker(){
   const box=$("bfPainPick"); if(!box) return;
   const hasList=(bf().painList||[]).length>0, none=noPainOn();
@@ -7251,7 +7308,7 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
 
   if(pdfOn("pain")){ migratePain(); H2("Beschwerden");
     const L=[...(Bf.painList||[])]; for(const [k,l] of painRegions()) if(String(Bf["p_"+k]||"").trim()&&!L.some(e=>e.region===k)) L.push({regionLabel:l,region:k,items:[],qual:[],vas:"",when:""});
-    if(!L.length) T(Bf.noPain!==false?"Keine Beschwerden.":"Keine Beschwerden angegeben.",9.5,false,C.mute);
+    if(!L.length) T(Bf.noPain===true?"Keine Beschwerden.":"Keine Beschwerden angegeben.",9.5,false,C.mute);
     for(const e of L){   // je Bereich eine Karte mit Schmerzskala
       const lines=[]; if(e.items.length) lines.push(e.items.join(", ")); if(e.qual.length) lines.push("Schmerzqualität: "+e.qual.join(", ")); if(e.when&&e.when!=="–") lines.push("Auftreten: "+e.when);
       const ft=String(Bf["p_"+e.region]||"").trim(); font(9); const wrap=lines.concat(ft?[ft]:[]).flatMap(t=>doc.splitTextToSize(pdfTxt(t),PW-60));
