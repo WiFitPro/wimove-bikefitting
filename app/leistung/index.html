@@ -3623,6 +3623,11 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 
 
 
+
+
+
+
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3691,16 +3696,18 @@ details.acc details.acc{background:var(--lgFill2);box-shadow:var(--lgHi)}
 dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
 dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
-/* Startseite: Glas-Knöpfe über dem Foto */
-.startBtn{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
-  border-color:rgba(255,255,255,.78)!important;box-shadow:0 10px 30px rgba(0,40,70,.18),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.2)}
-.startBtn:hover,.startBtn:focus-visible{background:rgba(255,255,255,.26)!important}
+/* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
+.startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:rgba(255,255,255,.10)!important;color:#fff!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.9)!important;
+  box-shadow:0 8px 24px rgba(0,40,70,.16),inset 0 1px 0 rgba(255,255,255,.5)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
+.startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.startBack,#startScr>.startBack,#start .stBack{border-radius:999px!important;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 @media (min-width:901px){
   /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
   .app{padding:12px;gap:0;box-sizing:border-box}
   .app>.stage{background:var(--lgFill2);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
-  .app>aside{background:var(--lgFill)!important;background-image:none!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
+  .app>aside{-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
     border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
   .app>.splitter{background:transparent!important}
   .app>.splitter::after{left:2px;width:4px;border-radius:4px;background:rgba(255,255,255,.9);opacity:.9;box-shadow:0 1px 4px rgba(0,40,70,.25)}
@@ -3708,7 +3715,7 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
   /* Leistungsdiagnostik */
   #ldShell{padding:12px;box-sizing:border-box;background:transparent!important}
   #ldStage{background:var(--lgFill2)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
-  #ldPanel{background:var(--lgFill)!important;background-image:none!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
+  #ldPanel{-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
     border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi);overflow:hidden}
   #ldSplit{background:transparent!important}
 }
@@ -3734,14 +3741,64 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 #ldPanel .bar{border-top:1px solid var(--lgEdge2)!important;background:transparent!important}
 #ldS_la canvas#laChart,#ldS_la .res div{border-radius:20px!important;border-color:var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)}
 #ldS_R .pvpg,#pvBox .pvpg{border-radius:6px}
-.startBtn.basic{background:rgba(255,255,255,.86)!important}
-.startBtn.basic:hover,.startBtn.basic:focus-visible{background:rgba(255,255,255,.95)!important}
-.startBack,#startScr>.startBack{border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 /* Umschalter (z. B. Admin: Allgemein / Radarten) als Glas-Segment */
 [role=group][aria-label="Admin-Bereich"]{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:4px!important;margin:6px 0 14px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
 [role=group][aria-label="Admin-Bereich"]>button{border-radius:18px!important;border:0!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;min-height:36px}
 [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
-.app>aside,#ldPanel{background-color:var(--lgFill)!important;background-image:none!important}
+/* Eingabebereich: Hintergrundbild wie bisher, darüber leichtes Glas */
+.app>aside,#ldPanel{background:linear-gradient(rgba(247,250,252,.95),rgba(247,250,252,.95)),url(../brand/panel_bg.jpg) center/cover no-repeat!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.app>aside,#ldPanel){background:linear-gradient(rgba(24,32,39,.92),rgba(24,32,39,.92)),url(../brand/panel_bg.jpg) center/cover no-repeat!important}}
+:root[data-theme="dark"] :is(.app>aside,#ldPanel){background:linear-gradient(rgba(24,32,39,.92),rgba(24,32,39,.92)),url(../brand/panel_bg.jpg) center/cover no-repeat!important}
+/* LD: Reiterleiste nur einmal umrahmen */
+#ldPanel .ldTabsRow .tabs{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:2px!important}
+/* Menü (☰) wie ein Glas-Menü */
+.vmPanel,#wmMenu{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.8)!important;border-radius:24px!important;padding:14px 16px 16px!important;
+  box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.vmPanel .vmH,#wmMenu h4{color:var(--muted)!important;font-size:12px!important;letter-spacing:.06em}
+.vmPanel .btGroup,#wmMenu .mp{display:flex;gap:2px!important;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:3px!important;
+  box-shadow:inset 0 1px 3px rgba(0,40,70,.06)}
+.vmPanel .btGroup button,#wmMenu .mp button{background:transparent!important;border:0!important;border-radius:13px!important;color:var(--muted)!important;font-weight:600!important;
+  box-shadow:none!important;margin:0!important;transition:background .15s,color .15s}
+.vmPanel .btGroup button:hover,#wmMenu .mp button:hover{background:rgba(255,255,255,.45)!important;color:var(--ink)!important}
+.vmPanel .btGroup button[aria-pressed="true"],#wmMenu .mp button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;
+  box-shadow:0 2px 10px rgba(0,48,78,.15),inset 0 1px 0 rgba(255,255,255,1)!important}
+.vmPanel .vmChecks{gap:2px 12px!important}
+.vmPanel .vmChecks label{padding:6px 10px;border-radius:12px;transition:background .15s}
+.vmPanel .vmChecks label:hover{background:rgba(255,255,255,.45)}
+.vmPanel input[type=checkbox]{accent-color:rgb(var(--lgTint))}
+.viewMenu[open]>summary{background:#fff!important;color:var(--ink)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
+ :root:not([data-theme="light"]) :is(.vmPanel .btGroup,#wmMenu .mp){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+ :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
+:root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
+/* Logo und Schriftzug als Glas */
+.lgLogo{position:absolute;pointer-events:none;z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(150deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.62) 42%,rgba(255,255,255,.78) 70%,rgba(255,255,255,.95) 100%);
+  -webkit-backdrop-filter:blur(14px) brightness(1.35) saturate(1.3);backdrop-filter:blur(14px) brightness(1.35) saturate(1.3)}
+.lgLogo[hidden]{display:none!important}
+img.lgLogoImg{opacity:0!important}
+.vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
 </style>
+<script id="lgJs">
+/* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
+(function(){
+ const sel='#startLogo,#authScr .authLogo,#start>img';
+ const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
+  const o=document.createElement('span');o.className='lgLogo';o.setAttribute('aria-hidden','true');
+  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){o.hidden=true;return}
+   if(o.parentNode!==p)p.appendChild(o);if(getComputedStyle(p).position==='static')p.style.position='relative';
+   const u='url("'+(img.currentSrc||img.src).replace(/"/g,'%22')+'")';if(o.dataset.u!==u){o.dataset.u=u;o.style.webkitMaskImage=u;o.style.maskImage=u}
+   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect();
+   Object.assign(o.style,{left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'});o.hidden=false};
+  new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
+  new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
+  {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
+  set();setTimeout(set,300);setTimeout(set,1200)};
+ const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
+ run();setTimeout(run,600);
+})();
+</script>
 </body>
 </html>
