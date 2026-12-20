@@ -3106,13 +3106,18 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   new MutationObserver(()=>{if(dgTab==='pdf'&&curV()==='D'&&WM.has()){WM.go('R')}}).observe(document.getElementById('tsel'),{attributes:true,childList:true});}
  {const ts=document.getElementById('tsel');new MutationObserver(()=>setTimeout(lab,0)).observe(ts,{attributes:true,childList:true,subtree:true});(document.getElementById('fin')||{addEventListener(){}}).addEventListener('change',()=>setTimeout(lab,4000));}
  /* Weiter-Knöpfe: im Befund zum nächsten Abschnitt, am Ende zum nächsten Reiter */
- secs.forEach(s=>{const d=document.createElement('div');d.className='next';const bt=document.createElement('button');bt.type='button';d.appendChild(bt);s.appendChild(d)});
+ secs.forEach(s=>{const d=document.createElement('div');d.className='next';const bt=document.createElement('button');bt.type='button';d.appendChild(bt);s.after(d);s._next=d});   /* Weiter-Knopf steht unter dem Abschnitt, nicht darin */
  const grpOf=s=>Object.keys(GR).find(g=>GR[g].includes(s.id));
  const nxt=s=>{const g=grpOf(s);if(g==='pdf'||g==='optionen')return null;const inG=GR[g].map(id=>document.getElementById(id)),n=inG.slice(inG.indexOf(s)+1).find(x=>!x.hidden);if(n)return g==='befund'?null:['s',n,n.querySelector('h2')?.textContent||''];   /* Befund: nur am Ende ein Weiter-Knopf */
   const i=TB.findIndex(x=>x[0]===g),t=TB.slice(i+1).find(x=>vis(x[0]));return t?['t',t[0],t[1]]:null};
- secs.forEach(s=>s.querySelector('.next button').addEventListener('click',()=>{const n=nxt(s);if(!n)return;if(n[0]==='s')n[1].scrollIntoView({behavior:'smooth',block:'start'});else open(n[1])}));
- const lab=()=>{secs.forEach(s=>{const n=nxt(s),bt=s.querySelector('.next button');if(bt.parentNode.hidden!==!n)bt.parentNode.hidden=!n;const tx=n?'Weiter zu '+n[2]:'';if(n&&bt.textContent!==tx)bt.textContent=tx});sync()};
+ secs.forEach(s=>s._next.querySelector('button').addEventListener('click',()=>{const n=nxt(s);if(!n)return;if(n[0]==='s')n[1].scrollIntoView({behavior:'smooth',block:'start'});else open(n[1])}));
+ const lab=()=>{secs.forEach(s=>{const n=s.hidden?null:nxt(s),bt=s._next.querySelector('button'),cn='next '+[...s.classList].filter(c=>/^tb-/.test(c)).join(' ');if(s._next.className!==cn)s._next.className=cn;if(bt.parentNode.hidden!==!n)bt.parentNode.hidden=!n;const tx=n?'Weiter zu '+n[2]:'';if(n&&bt.textContent!==tx)bt.textContent=tx});sync()};
  lab();new MutationObserver(lab).observe(main,{subtree:true,attributes:true,attributeFilter:['hidden']});
+ /* Spiro-Analyse: Weiter-Knopf zum nächsten Reiter */
+ {const sd=document.getElementById('side');if(sd){const d=document.createElement('div');d.className='next ldNextA';const bt=document.createElement('button');bt.type='button';d.appendChild(bt);
+  let tg=null;bt.addEventListener('click',()=>{if(tg)open(tg)});
+  const upd=()=>{if(d.parentNode!==sd||sd.lastElementChild!==d)sd.appendChild(d);const i=TB.findIndex(x=>x[0]==='A'),t=TB.slice(i+1).find(x=>vis(x[0]));tg=t?t[0]:null;if(d.hidden!==!t)d.hidden=!t;if(t){const tx='Weiter zu '+t[1];if(bt.textContent!==tx)bt.textContent=tx}};
+  upd();new MutationObserver(upd).observe(main,{subtree:true,attributes:true,attributeFilter:['hidden']});new MutationObserver(()=>{if(sd.lastElementChild!==d)upd()}).observe(sd,{childList:true})}}
  K.addEventListener('click',()=>{dgTab='befund';sync()},true);
 
  /* Einstellungen der Analyse ein- und ausklappen */
@@ -3648,6 +3653,44 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 
 
 
+
+<style id="ldIcoCss">
+/* Symbole an den Knöpfen (wie im Bikefitting) */
+.ldIcoB{display:inline-flex!important;align-items:center;justify-content:center;gap:7px}
+svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Weiter-Knöpfe wie im Bikefitting: blau, mit Pfeil */
+#ldPanel .next{display:flex;justify-content:flex-start;margin:16px 0 6px!important}
+#ldPanel .next[hidden]{display:none!important}
+#dg[data-tab=befund] main>.next:not(.tb-befund),#dg[data-tab=laktat] main>.next:not(.tb-laktat),#dg[data-tab=grafik] main>.next:not(.tb-grafik),#dg[data-tab=optionen] main>.next:not(.tb-optionen),#dg[data-tab=pdf] main>.next:not(.tb-pdf){display:none!important}
+#ldPanel div.next>button.ldIcoB,#ldPanel div.next>button,#ldPanel div.next>button:hover{background:#03A3DA!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;color:#fff!important;border:0!important;
+  font-weight:600!important;border-radius:999px!important;padding:0 18px!important;min-height:40px;box-shadow:0 4px 14px rgba(3,163,218,.28),inset 0 1px 0 rgba(255,255,255,.45)!important}
+#ldPanel div.next>button:hover{box-shadow:0 6px 18px rgba(3,163,218,.36),inset 0 1px 0 rgba(255,255,255,.55)!important}
+</style>
+<script id="ldIcoJs">
+(function(){
+ const P={dl:'<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>',
+  ul:'<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',next:'<path d="m9 6 6 6-6 6"/>',
+  del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',save:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
+ const ID={saveJ:'dl',ldfExp:'dl',goP:'dl',rPdf:'dl',rGes:'dl',neu:'plus',pkNew:'plus',ldfAddB:'plus',pkDel:'del',rmLogo:'del',pkDup:'copy',
+  ldfReset:'reset',stdLoad:'reset',ldaStdLoad:'reset',pkIntroClr:'reset',pkUmfClr:'reset',rstTh:'reset',
+  ldfSave:'save',stdSave:'save',ldaStdSave:'save',ldaPkStd:'save',pkUse:'save',pkRepTake:'save',pkIntroDef:'doc',pkUmfAuto:'doc'};
+ const kind=b=>{if(ID[b.id])return ID[b.id];if(b.closest('.next'))return 'next';const t=(b.textContent||'').trim();
+  if(b.matches('label.fileb')||/hochladen|importieren|Rohdaten laden|Datei wählen|Kundendaten laden/i.test(t))return 'ul';
+  if(/PDF|exportieren|herunterladen|sichern$/i.test(t))return 'dl';if(/^\+\s|hinzufügen|^Neu/i.test(t))return 'plus';if(/löschen|entfernen/i.test(t))return 'del';return ''};
+ const put=b=>{if(b.querySelector(':scope>svg.ldIco'))return;const k=kind(b);if(!k)return;
+  const f=b.firstChild;if(f&&f.nodeType===3&&/^\s*\+\s*/.test(f.nodeValue))f.nodeValue=f.nodeValue.replace(/^\s*\+\s*/,'');
+  const svg='<svg class="ldIco" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';b.classList.add('ldIcoB');
+  if(k==='next')b.insertAdjacentHTML('beforeend',svg);else b.insertAdjacentHTML('afterbegin',svg)};
+ const SEL='#ldPanel button,#ldPanel label.fileb,#ldStage button,#ldStage label.fileb,#ldStage .drop';
+ const run=()=>document.querySelectorAll(SEL).forEach(b=>{if(b.closest('.ldTabsRow,#wmMenu,.ldfMv')||b.classList.contains('ldInfo')||b.classList.contains('ldaX'))return;put(b)});
+ let t=0;const go=()=>{run();new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);
+})();
+</script>
 
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
