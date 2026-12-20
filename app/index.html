@@ -9055,6 +9055,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9208,6 +9209,29 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 .lgLogoBox[hidden]{display:none!important}
 #authScr .authLogo{box-sizing:border-box;padding:5cqi 7cqi!important;border-radius:clamp(18px,4cqi,36px)}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
+/* Auswahllisten mit Suchfeld (Desktop) und Auswahlblatt (Touch) als Glas-Menü */
+.selpop{background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
+  border:1px solid rgba(255,255,255,.85)!important;border-radius:20px!important;padding:8px!important;gap:6px!important;
+  box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.selq{border-radius:12px!important;border:1px solid rgba(255,255,255,.9)!important;background:rgba(255,255,255,.7)!important;padding:8px 12px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.08)}
+.selq:focus{outline:none!important;box-shadow:0 0 0 3px rgba(var(--lgTint),.22),inset 0 1px 3px rgba(0,40,70,.08)!important}
+.selit{border-radius:12px!important;padding:8px 12px!important;transition:background .12s}
+.selit:hover{background:rgba(255,255,255,.6)}
+.selit.act{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 #fff}
+.selit.sel{color:rgb(var(--lgTint))}
+.selSheet{background:rgba(10,30,45,.25)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.selSheet .box{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(30px) brightness(1.1);backdrop-filter:blur(30px) brightness(1.1);border-radius:0 0 24px 24px!important;
+  border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 60px rgba(0,48,78,.22),inset 0 -1px 0 rgba(255,255,255,.9)!important}
+.selSheet input{border-radius:14px!important;background:rgba(255,255,255,.75)!important;border-color:rgba(255,255,255,.9)!important}
+.selSheet li{border-top:0!important;border-radius:12px;margin:0 8px}
+.selSheet li.on{background:#fff;box-shadow:0 2px 10px rgba(0,48,78,.12)}
+.selSheet li.grp{background:transparent!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
+ :root:not([data-theme="light"]) :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
+ :root:not([data-theme="light"]) :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}}
+:root[data-theme="dark"] :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
+:root[data-theme="dark"] :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}
 </style>
 <script id="lgJs">
 /* Glaskasten hinter Logo und Bereichsname (Bikefitting / Leistungsdiagnostik) auf der Startseite */
