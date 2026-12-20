@@ -3702,6 +3702,8 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 
 
 
+
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3902,6 +3904,11 @@ img.lgLogoImg{opacity:0!important}
 .toolbar .bikeTag:empty,.toolbar .bikeTag:not(:has(:not(:empty))){display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}}
 :root[data-theme="dark"] .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+/* LD Reiter Report: „Report“ und „Standardwerte“ als Glaskarten wie „Eigene Pakete“, Pfeil überall sichtbar */
+#ldPanel #ldR>details,#ldPanel #ldR>*>details:not(details details){background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px!important;
+  padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)}
+#ldPanel #ldR>details[open],#ldPanel #ldR>*>details:not(details details)[open]{background:var(--lgFill);padding-bottom:14px!important}
+#ldPkWrap details.admAcc>summary::after{content:""!important;border:0!important;border-right:2.5px solid var(--ink)!important;border-bottom:2.5px solid var(--ink)!important;width:9px;height:9px}
 </style>
 <script id="lgJs">
 /* Logo und Schriftzug wie die Glas-Knöpfe: Schatten darunter, milchige Glasfüllung, helle Lichtkante entlang der Form */
