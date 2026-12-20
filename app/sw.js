@@ -1,7 +1,7 @@
 /* Offline-Unterstützung: App-Dateien zwischenspeichern.
    Seiten und Skripte: zuerst aus dem Netz (immer aktuell), offline aus dem Zwischenspeicher.
    Bilder: aus dem Zwischenspeicher. Anfragen an Supabase werden nie zwischengespeichert. */
-const CACHE = "wifitpro-v11";   // bei geänderten Bildern hochzählen
+const CACHE = "wifitpro-v12";   // bei geänderten Bildern hochzählen
 const CORE = ["./", "index.html", "auth.js", "config.js", "vendor/supabase.js", "manifest.webmanifest",
   "brand/start.jpg", "brand/start_full.jpg", "brand/start_logo.png", "brand/logo_stack.png", "brand/start_bg.jpg", "brand/panel_bg.jpg", "brand/cover_plus.jpg", "brand/cover_advanced.jpg", "brand/cover_professional.jpg", "brand/cover_basic.jpg",
   "brand/back.jpg", "brand/back_basic.jpg", "brand/footer.png", "brand/footer_basic.png", "icons/icon-192.png", "icons/icon-512.png"];
@@ -13,6 +13,6 @@ self.addEventListener("fetch", e => {
   if (url.hostname.endsWith("supabase.co")) return;
   const isImg = /\.(jpg|png|webp|svg)$/i.test(url.pathname);
   if (isImg) { e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); return res; }))); return; }
-  e.respondWith(fetch(req).then(res => { if (res.ok && (url.origin === location.origin || /cdnjs|fonts\.g/.test(url.hostname))) { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); } return res; })
+  e.respondWith(fetch(req, url.origin === location.origin ? { cache: "no-cache" } : undefined).then(res => { if (res.ok && (url.origin === location.origin || /cdnjs|fonts\.g/.test(url.hostname))) { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); } return res; })
     .catch(() => caches.match(req).then(r => r || caches.match("index.html"))));
 });
