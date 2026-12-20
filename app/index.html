@@ -9055,6 +9055,10 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 #admFldBox tr[data-dnd-id]>td:empty{display:none}
 #admFldBox tr[data-dnd-id] .dndGrip{padding:4px 6px!important;text-align:center}
 /* Beschriftungen und Infotexte: Gruppen wie in der Leistungsdiagnostik als schlichte Unterabschnitte (kleinere Überschrift, ohne eigene Karte) */
+/* Trennlinie und Abstand vor dem ersten Klappbereich wie in den übrigen Reitern (Bike Set Up, Befund) */
+aside .su:has(+details.acc){border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:16px!important}
+#tab-befund>.ptools:has(+[hidden]+details.acc){position:static;max-width:none;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:16px}
+#tab-befund:has(>.ptools+[hidden]+details.acc){padding-top:0!important}
 #admLblBox details.lblG,#admTipsBox details.tipG{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 16px 12px!important;margin:0!important;border-bottom:1px solid var(--rule)!important}
 #admLblBox details.lblG:last-of-type,#admTipsBox details.tipG:last-of-type{border-bottom:0!important}
 #admLblBox details.lblG>summary,#admTipsBox details.tipG>summary{font-size:15px!important;font-weight:600!important;padding:6px 0!important}
