@@ -9065,6 +9065,9 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
+
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9210,11 +9213,14 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
  :root:not([data-theme="light"]) :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}}
 :root[data-theme="dark"] :is(.vmPanel,#wmMenu){background:rgba(28,40,50,.62)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.vmPanel .btGroup button,#wmMenu .mp button)[aria-pressed="true"]{background:rgba(255,255,255,.18)!important}
-/* Logo und Schriftzug als Glas (milchig-weiß, glänzend, Hintergrund schimmert durch) */
-.lgLogo{position:absolute;pointer-events:none;z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  background:linear-gradient(150deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.72) 40%,rgba(255,255,255,.84) 68%,rgba(255,255,255,.97) 100%);
-  -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.3);backdrop-filter:blur(14px) saturate(100%) brightness(1.3)}
-.lgLogo[hidden]{display:none!important}
+/* Logo und Schriftzug wie die Glas-Knöpfe */
+.lgLogo,.lgLogoSh,.lgLogoRim{position:absolute;pointer-events:none;margin:0!important;padding:0!important;border:0!important;box-sizing:border-box;max-width:none!important}
+.lgLogoSh{z-index:1;filter:brightness(0) blur(10px)!important;opacity:.22!important;translate:0 8px}
+.lgLogo{z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(160deg,rgba(255,255,255,.50) 0%,rgba(255,255,255,.26) 45%,rgba(255,255,255,.18) 70%,rgba(255,255,255,.34) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.15);backdrop-filter:blur(16px) saturate(100%) brightness(1.15)}
+.lgLogoRim{z-index:3;filter:url(#lgRim)!important;opacity:1!important}
+:is(.lgLogo,.lgLogoSh,.lgLogoRim)[hidden]{display:none!important}
 img.lgLogoImg{opacity:0!important}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
 /* Auswahllisten mit Suchfeld (Desktop) und Auswahlblatt (Touch) als Glas-Menü */
@@ -9256,23 +9262,33 @@ img.lgLogoImg{opacity:0!important}
 .toolbar .crBtn:hover{background-color:rgba(255,255,255,.8)!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}}
 :root[data-theme="dark"] .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}
+/* Modellbezeichnung (Marke, Modell, Größe) in einem Glasrahmen */
+.toolbar .bikeTag{padding:10px 16px 10px 18px;border-radius:18px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) brightness(1.1);backdrop-filter:blur(14px) brightness(1.1);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,48,78,.12),inset 0 1px 0 #fff}
+.toolbar .bikeTag:empty,.toolbar .bikeTag:not(:has(:not(:empty))){display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}}
+:root[data-theme="dark"] .toolbar .bikeTag{background:rgba(28,40,50,.55);border-color:rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
 </style>
 <script id="lgJs">
-/* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
+/* Logo und Schriftzug wie die Glas-Knöpfe: Schatten darunter, milchige Glasfüllung, helle Lichtkante entlang der Form */
 (function(){
  const sel='#startLogo,#authScr .authLogo,#start>img';
+ if(!document.getElementById('lgRimSvg')){const d=document.createElement('div');d.id='lgRimSvg';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML='<svg width="0" height="0" aria-hidden="true"><filter id="lgRim" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="edge"/><feFlood flood-color="#ffffff" flood-opacity=".95"/><feComposite in2="edge" operator="in"/></filter></svg>';
+  document.body.appendChild(d)}
  const add=img=>{if(img.dataset.lg)return;img.dataset.lg=1;img.classList.add('lgLogoImg');
-  const o=document.createElement('span');o.className='lgLogo';o.setAttribute('aria-hidden','true');
-  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){o.hidden=true;return}
-   if(o.parentNode!==p)p.appendChild(o);if(getComputedStyle(p).position==='static')p.style.position='relative';
-   const u='url("'+(img.currentSrc||img.src).replace(/"/g,'%22')+'")';if(o.dataset.u!==u){o.dataset.u=u;o.style.webkitMaskImage=u;o.style.maskImage=u}
-   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect();
-   Object.assign(o.style,{left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'});o.hidden=false};
+  const mk=(tag,c)=>{const e=document.createElement(tag);e.className=c;e.setAttribute('aria-hidden','true');if(tag==='img')e.alt='';return e};
+  const sh=mk('img','lgLogoSh'),gl=mk('span','lgLogo'),rim=mk('img','lgLogoRim'),L=[sh,gl,rim];
+  const set=()=>{const p=img.offsetParent;if(!p||img.hidden||!img.offsetWidth){L.forEach(e=>e.hidden=true);return}
+   if(gl.parentNode!==p){L.forEach(e=>p.appendChild(e))}if(getComputedStyle(p).position==='static')p.style.position='relative';
+   const src=img.currentSrc||img.src,u='url("'+src.replace(/"/g,'%22')+'")';if(gl.dataset.u!==u){gl.dataset.u=u;gl.style.webkitMaskImage=u;gl.style.maskImage=u;sh.src=src;rim.src=src}
+   const r=img.getBoundingClientRect(),q=p.getBoundingClientRect(),st={left:(r.left-q.left+p.scrollLeft-p.clientLeft)+'px',top:(r.top-q.top+p.scrollTop-p.clientTop)+'px',width:r.width+'px',height:r.height+'px'};
+   L.forEach(e=>{for(const k in st)e.style.setProperty(k,st[k],'important');['right','bottom'].forEach(k=>e.style.setProperty(k,'auto','important'));e.style.setProperty('position','absolute','important');e.style.setProperty('margin','0','important');e.style.setProperty('padding','0','important');e.style.setProperty('border','0','important');e.style.setProperty('transform','none','important');e.style.setProperty('max-width','none','important');e.hidden=false})};
   new ResizeObserver(set).observe(img);addEventListener('resize',set);img.addEventListener('load',set);
   new MutationObserver(set).observe(img,{attributes:true,attributeFilter:['hidden','src','class','style']});
   {const s=img.closest('#startScr,#authScr,#start');s&&new MutationObserver(()=>requestAnimationFrame(set)).observe(s,{attributes:true,subtree:true,attributeFilter:['hidden','class']})}
   set();setTimeout(set,300);setTimeout(set,1200)};
- const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
+ const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&!i.classList.contains('lgLogoSh')&&!i.classList.contains('lgLogoRim')&&add(i));
  run();setTimeout(run,600);
 })();
 /* Sicherung: je Überschrift höchstens ein i-Knopf (der zum aktuellen Text passende) */
