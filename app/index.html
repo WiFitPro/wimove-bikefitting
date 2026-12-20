@@ -9058,6 +9058,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9157,7 +9158,7 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 .tab:hover,#ldPanel .ldTabsRow .ntab:hover{background:rgba(255,255,255,.35)}
 .tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;
   box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
-#ldPanel .ldTabsRow{margin:14px 16px 6px!important;padding:4px!important;overflow-x:auto}
+#ldPanel .ldTabsRow{margin:14px 16px 6px!important;padding:4px!important}
 #ldStageBar .menuB{left:0;top:0}
 .riderHint,#libToast{border-radius:18px!important;background:var(--lgFill)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
 #libToast{color:var(--ink)!important}#libToast.err{background:rgba(196,58,46,.88)!important;color:#fff!important}#libToast.ok{background:rgba(46,125,79,.88)!important;color:#fff!important}
@@ -9227,16 +9228,9 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 :root[data-theme="dark"] :is(.selpop,.selSheet .box){background:rgba(28,40,50,.86)!important;border-color:rgba(255,255,255,.14)!important}
 :root[data-theme="dark"] :is(.selit.act,.selSheet li.on){background:rgba(255,255,255,.16)!important;color:var(--ink)!important}
 :root[data-theme="dark"] :is(.selq,.selSheet input){background:rgba(10,16,20,.55)!important;border-color:rgba(255,255,255,.12)!important}
-/* Reiter immer in einer Zeile (wie Leistungsdiagnostik); bei Platzmangel seitlich wischen */
-.tabs,#ldPanel .ldTabsRow{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 8px}
-.tabs::-webkit-scrollbar,#ldPanel .ldTabsRow::-webkit-scrollbar{display:none}
+/* Reiter: bei Platzmangel Umbruch in die nächste Zeile (Fitting und Diagnostik gleich) */
+.tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
 .tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
-#ldPanel .ldTabsRow .tabs{flex-wrap:nowrap!important;overflow:visible!important}
 </style>
-<script id="lgJs">
-/* aktiven Reiter in der Leiste sichtbar halten */
-(function(){const show=b=>{try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}};
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tab,.ntab');if(b)setTimeout(()=>show(b),30)});})();
-</script>
 </body>
 </html>
