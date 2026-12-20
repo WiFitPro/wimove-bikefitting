@@ -3695,6 +3695,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -3873,6 +3874,19 @@ img.lgLogoImg{opacity:0!important}
 /* Reiter: bei Platzmangel Umbruch in die nächste Zeile (Fitting und Diagnostik gleich) */
 .tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
 .tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
+/* Kurbel-Bedienung unter der Zeichnung im Glas-Design */
+.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%)!important;
+  box-shadow:0 6px 18px rgba(var(--lgTint),.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,60,90,.18)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
+.toolbar .play:active{transform:scale(.94)}
+.toolbar .dial{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,48,78,.12),inset 0 1px 0 #fff}
+.toolbar .dial svg>circle:first-child{fill:transparent!important;stroke:transparent!important}
+.toolbar .dial svg>circle:nth-child(2){stroke:rgba(120,160,185,.45)!important}
+.toolbar .crBtn{background-color:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 4px 14px rgba(0,48,78,.10),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1)}
+.toolbar .crBtn:hover{background-color:rgba(255,255,255,.8)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}}
+:root[data-theme="dark"] .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}
 </style>
 <script id="lgJs">
 /* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
@@ -3892,6 +3906,13 @@ img.lgLogoImg{opacity:0!important}
  const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
  run();setTimeout(run,600);
 })();
+/* Sicherung: je Überschrift höchstens ein i-Knopf (der zum aktuellen Text passende) */
+(function(){const lab=h=>{let s='';h.childNodes.forEach(n=>{if(n.nodeType===3)s+=n.nodeValue});return s.replace(/\s+/g,' ').trim()};
+ const run=()=>{const seen=new Set();document.querySelectorAll('.infoBtn').forEach(b=>{const h=b.parentElement;if(!h||seen.has(h))return;seen.add(h);
+  const bs=[...h.querySelectorAll(':scope>.infoBtn')].filter(x=>!x.hidden);if(bs.length<2)return;const t=lab(h);
+  const keep=bs.find(x=>(x.dataset.tipk||'').split('|').slice(1).join('|').trim()===t)||bs[0];bs.forEach(x=>{if(x!==keep)x.remove()})})};
+ let t=0;const go=()=>{run();new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 </script>
 </body>
 </html>

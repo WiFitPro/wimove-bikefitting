@@ -4092,7 +4092,7 @@ function renderAdmBt(){ const g=$("admBt"); if(!g) return; const b=admBt();
     +(ADM_ALL?"":`<div class="btGroup" role="group" aria-label="Radart" style="display:flex">${Object.entries(BTYPES).map(([k,l])=>`<button type="button" data-adm="${k}" aria-pressed="${k===b}" style="flex:1 1 auto"${k===btype()?' title="Radart des aktuellen Fittings"':""}>${l}${k===btype()?" •":""}</button>`).join("")}</div>`);
   /* jede Radart = eigene Seite; „Allgemein“ = gemeinsame Einstellungen */
   const pane=$("tab-admin"); if(pane) pane.querySelectorAll("[data-admpg]").forEach(el=>{ el.hidden=(el.dataset.admpg==="all")!==ADM_ALL; });
-  { const h=$("admPageH"); if(h){ h.textContent=ADM_ALL?"":"Seite: "+BTYPES[b]; h.hidden=ADM_ALL; }   /* bei „Allgemein“ keine eigene Überschriftszeile */ const cs=$("admCfgSum"); if(cs) cs.textContent=ADM_ALL?"Grundeinstellungen für alle Radarten":"Grundeinstellungen – "+BTYPES[b]; }
+  { const h=$("admPageH"); if(h){ h.textContent=ADM_ALL?"":"Seite: "+BTYPES[b]; h.hidden=ADM_ALL; }   /* bei „Allgemein“ keine eigene Überschriftszeile */ const cs=$("admCfgSum"); if(cs){ const nt=ADM_ALL?"Grundeinstellungen für alle Radarten":"Grundeinstellungen – "+BTYPES[b]; if(tipLab(cs).trim()!==nt){ cs.textContent=nt; try{ tipsApply(); }catch(e){} } } }
   g.querySelectorAll("[data-adm]").forEach(x=>x.onclick=()=>{ if(x.dataset.adm==="_all") ADM_ALL=true; else if(x.dataset.adm==="_bt") ADM_ALL=false; else { ADM_ALL=false; ADM_BT=x.dataset.adm; } try{ if($("admFld")&&$("admFld").open) renderAdmFld(); }catch(e){} try{ renderStyleStd(); }catch(e){} try{ renderFitModel(); }catch(e){} try{ renderSegStd(); }catch(e){} try{ if($("admCfg").open) renderCfg(); }catch(e){} $("admCopyNote").textContent=""; renderAdmBt(); });
   const cb=$("admCopy"); if(cb){ cb.textContent=`Änderungen von „${BTYPES[b]}“ für alle Radarten übernehmen`; cb.onclick=admCopyAll; } try{ renderSegStd(); }catch(e){} }
 const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: stem_comfort (Rennrad), tri_stem_comfort, mtb_stem_comfort …
@@ -7473,7 +7473,11 @@ function tipsAllBt(){ if(typeof ADM_BT==="undefined") return; const keep=[ADM_BT
   try{ for(const bt of Object.keys(BTYPES)){ ADM_BT=bt; ADM_ALL=false; for(const f of [renderFitModel,renderStyleStd,renderSegStd]) try{ f(); }catch(e){} try{ infoize(document); }catch(e){} tipsReg(); } }
   finally{ ADM_BT=keep[0]; ADM_ALL=keep[1]; for(const f of [renderFitModel,renderStyleStd,renderSegStd]) try{ f(); }catch(e){} try{ infoize(document); }catch(e){} tipsReg(); tipsApply(); } }
 function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd&&S.modelStd.tipsOff)||[];
-  for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h) continue; const t=off.includes(k)?"":String(o[k]||"").trim()||TIPS0[k]||"";
+  /* Mehrere Einträge für dieselbe Überschrift (z. B. „Grundeinstellungen für alle Radarten“ und „… – Rennrad“): nur der zum aktuellen Text passende bekommt einen i-Knopf */
+  const byH=new Map(); for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h||h.classList.contains("infoBtn")) continue; (byH.get(h)||byH.set(h,[]).get(h)).push(k); }
+  const skip=new Set(); byH.forEach((ks,h)=>{ if(ks.length<2) return; let cur=""; try{ cur=tipLab(h).trim(); }catch(e){} const lab=k=>k.slice(k.indexOf("|")+1).trim();
+    const win=ks.find(k=>lab(k)===cur)||ks.find(k=>k===h.dataset.tipk)||ks[0]; ks.forEach(k=>{ if(k!==win){ skip.add(k); h.querySelectorAll(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`).forEach(b=>b.remove()); } }); });
+  for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h||skip.has(k)) continue; const t=off.includes(k)?"":String(o[k]||"").trim()||TIPS0[k]||"";
     if(h.classList.contains("infoBtn")){ h.hidden=!t; if(t){ h.dataset.tip=t; h.setAttribute("aria-label","Info: "+t); } continue; }   /* i-Knopf neben einem Knopf: aus- bzw. einblenden */
     let b=h.querySelector(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`);
     if(!t){ if(b) b.remove(); continue; }   /* neuer i-Knopf nur, solange ein Text da ist */
@@ -9060,6 +9064,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9238,6 +9243,19 @@ img.lgLogoImg{opacity:0!important}
 /* Reiter: bei Platzmangel Umbruch in die nächste Zeile (Fitting und Diagnostik gleich) */
 .tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
 .tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
+/* Kurbel-Bedienung unter der Zeichnung im Glas-Design */
+.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%)!important;
+  box-shadow:0 6px 18px rgba(var(--lgTint),.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,60,90,.18)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
+.toolbar .play:active{transform:scale(.94)}
+.toolbar .dial{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,48,78,.12),inset 0 1px 0 #fff}
+.toolbar .dial svg>circle:first-child{fill:transparent!important;stroke:transparent!important}
+.toolbar .dial svg>circle:nth-child(2){stroke:rgba(120,160,185,.45)!important}
+.toolbar .crBtn{background-color:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 4px 14px rgba(0,48,78,.10),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1)}
+.toolbar .crBtn:hover{background-color:rgba(255,255,255,.8)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}}
+:root[data-theme="dark"] .toolbar :is(.dial,.crBtn){background-color:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important}
 </style>
 <script id="lgJs">
 /* Logo und Schriftzug als Glas: über dem (unsichtbaren) Bild liegt eine milchige, glänzende Fläche in Logo-Form */
@@ -9257,6 +9275,13 @@ img.lgLogoImg{opacity:0!important}
  const run=()=>document.querySelectorAll(sel).forEach(i=>i.tagName==='IMG'&&add(i));
  run();setTimeout(run,600);
 })();
+/* Sicherung: je Überschrift höchstens ein i-Knopf (der zum aktuellen Text passende) */
+(function(){const lab=h=>{let s='';h.childNodes.forEach(n=>{if(n.nodeType===3)s+=n.nodeValue});return s.replace(/\s+/g,' ').trim()};
+ const run=()=>{const seen=new Set();document.querySelectorAll('.infoBtn').forEach(b=>{const h=b.parentElement;if(!h||seen.has(h))return;seen.add(h);
+  const bs=[...h.querySelectorAll(':scope>.infoBtn')].filter(x=>!x.hidden);if(bs.length<2)return;const t=lab(h);
+  const keep=bs.find(x=>(x.dataset.tipk||'').split('|').slice(1).join('|').trim()===t)||bs[0];bs.forEach(x=>{if(x!==keep)x.remove()})})};
+ let t=0;const go=()=>{run();new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 </script>
 </body>
 </html>
