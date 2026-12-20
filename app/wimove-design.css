@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Barlow:wght@700&display=swap");   /* Nunito: runde Schrift für den Bereichsnamen unter dem Logo; Barlow 700 aufrecht für die Startknöpfe */
 /* ==========================================================================
    wimove – EINE gemeinsame Design-Datei für Bikefitting (index.html) und
    Leistungsdiagnostik (leistung/index.html). Wird von beiden Seiten am ENDE
@@ -261,7 +262,9 @@ html body :is(.startBtn,#startScr>.startBack,.vPick,.vmPanel,#wmMenu,.vmPanel .b
 details.acc{border-color:transparent!important;outline:0!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
 :root[data-theme="dark"] details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
-html body #dg section{box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+/* Schatten nur an den Karten (aufklappbare Abschnitte); Abschnitte ohne eigene Fläche, z. B. die Zeile mit Zurück/Weiter, bekommen keinen rechteckigen Schatten */
+html body #dg section{box-shadow:none!important}
+html body #dg section.ldAcc,html body #ldScroll #dg main>section.ldAcc{box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
 
 /* ---------- Buttons als Liquid Glass ---------- */
 /* Bikefitting */
@@ -278,6 +281,12 @@ html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button
 html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file):active:not(:disabled),html body :is(#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button)[aria-pressed="true"]{transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
 :root[data-theme="dark"] body :is(#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,.top .file){box-shadow:inset 0 1px 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.4)!important}
 
+/* Diagnostik: „Zurück zu …“ verhält sich wie „Weiter zu …“ (gleicher Schatten, gleiches Anheben, gleiches Drücken) */
+html body :is(#ldPanel#ldPanel .next>.ldBack,#dg#dg .next>.ldBack){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
+html body :is(#ldPanel#ldPanel .next>.ldBack,#dg#dg .next>.ldBack):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
+html body :is(#ldPanel#ldPanel .next>.ldBack,#dg#dg .next>.ldBack):active:not(:disabled){transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
+/* Zeile mit Zurück/Weiter selbst ohne Fläche und ohne Schatten */
+html body :is(#ldPanel,#dg) .next{box-shadow:none!important;background:transparent!important}
 @media (prefers-reduced-motion:reduce){html body :is(.btn,.chip,#startScr button,#start .sk button,#dg .go,#dg .ghost){transition:none!important;transform:none!important}}
 
 /* ---------- Startseiten: Logo und Bereichsname ---------- */
@@ -285,6 +294,12 @@ html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button
 html body #startScr img.startLogo,#start img.wmLogoW{opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
 .startCard::before{opacity:1!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
 
-/* Bereichsname (Bikefitting / Leistungsdiagnostik) wie das Logo: weiß mit weicher Prägung und weichem Schatten */
-html body#body #startScr .startIn>.startArea{font:italic 800 6.5cqi/1 "Barlow",system-ui,sans-serif!important;letter-spacing:.005em!important;margin-top:1.2cqi!important}
-html body#body #startScr .startIn>.startArea,html body #start#start .stArea{font-style:italic!important;font-weight:800!important;color:transparent!important;background:linear-gradient(180deg,#fff 0%,#f6f9fc 50%,#d6e3ec 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,40,70,.20)) drop-shadow(0 8px 18px rgba(0,40,70,.28))!important;padding:.2em .15em!important}
+/* Bereichsname (Bikefitting / Leistungsdiagnostik) komplett wie das Logo: aufrecht, kräftig-runde Schrift,
+   milchig-weiße Glasfüllung wie .lgLogo, Prägung (Licht oben links, Schatten unten) und weicher Schatten darunter (Filter #lgText aus wimove-ui.js) */
+html body#body #startScr .startIn>.startArea{font:normal 900 6.5cqi/1 "Nunito","Barlow",system-ui,sans-serif!important;letter-spacing:.005em!important;margin-top:1.2cqi!important}
+html body#body #startScr .startIn>.startArea,html body #start#start .stArea{font-family:"Nunito","Barlow",system-ui,sans-serif!important;font-style:normal!important;font-weight:900!important;color:transparent!important;background:linear-gradient(160deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.84) 45%,rgba(255,255,255,.78) 70%,rgba(255,255,255,.90) 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:url(#lgText)!important;padding:.2em .15em .35em!important}
+/* Startseiten: Schrift der Auswahlknöpfe nicht kursiv, dicker und als Glas-Schrift wie das Logo (Text steckt in span.lgTxt, siehe wimove-ui.js) */
+html body :is(#startScr .startBtn,#startScr .startBtn small,#start .sk button,#start .sk .sm){font-style:normal!important}
+html body :is(#startScr .startBtn,#start .sk button){font-family:"Barlow",system-ui,sans-serif!important;font-weight:700!important;text-shadow:none!important}   /* gleiche Schrift wie im Rest der App */
+/* dezenter: fast deckendes Weiß, nur ein Hauch Verlauf, leichter Schatten statt voller Logo-Prägung */
+html body :is(#startScr .startBtn,#start .sk button)>span.lgTxt{display:inline-block;font:inherit;color:transparent!important;background:linear-gradient(170deg,#fff 0%,#fff 55%,rgba(255,255,255,.90) 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none!important;filter:drop-shadow(0 1px 1px rgba(0,50,80,.16)) drop-shadow(0 3px 8px rgba(0,50,80,.16));padding:.08em .06em .2em;margin:-.08em -.06em -.2em}
