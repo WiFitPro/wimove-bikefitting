@@ -7509,10 +7509,19 @@ var V_TIPALL=false;
 var LBL_SEL="button,summary,h2,h3,h4,label,th,legend,.suh,.vmH,.su>span,.bfg>span,.startArea";
 var LBL_NOT=".chips,.chip,.normtag,#vTool,#vMarkBtns,#vMarkList,#vJoint,#vMeas,#pdfSecs,#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
 var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={}, LBL_FIRST={}, LBL_SEQ=0;   /* Schlüssel je Tab: "@tab|Text" – gleiche Wörter in verschiedenen Tabs getrennt umbenennbar */
-function lblMap(){ return (S.modelStd&&S.modelStd.labels)||{}; }
+/* Pfeile ←/→ in Knöpfen werden als Symbol gezeichnet: Schlüssel und Werte ohne diese Zeichen, ältere Einträge mit Pfeil werden zusammengeführt */
+const lblNorm=x=>String(x||"").replace(/^\s*[←⟵]\s*/,"").replace(/\s*[→⟶]\s*$/,"").replace(/\s+/g," ").trim();
+let LBL_MC=null, LBL_MS=null;
+function lblMap(){ const L=(S.modelStd&&S.modelStd.labels)||{}; if(LBL_MS===L&&LBL_MC) return LBL_MC; const M={}, own={};
+  for(const [k,v] of Object.entries(L)){ const i=k.startsWith("@")?k.indexOf("|"):-1, nk=i>0?k.slice(0,i+1)+lblNorm(k.slice(i+1)):lblNorm(k), nv=String(v).trim()==="-"?"-":lblNorm(v); if(!nv) continue;
+    if(nk===k){ M[nk]=nv; own[nk]=1; } else if(!own[nk]) M[nk]=nv; }
+  LBL_MS=L; LBL_MC=M; return M; }
 function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;
   if(el!==own&&!/^(SPAN|B|STRONG|EM|I|SMALL)$/.test(el.tagName)) return null; return own; }
-function lblKey(t){ return (LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue).replace(/\s+/g," ").trim(); }
+/* Pfeil des Originals behalten, solange er noch nicht als Symbol gezeichnet ist */
+function lblArr(t,v){ const o=LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue, b=t.parentElement&&t.parentElement.closest("button"), g=b&&b.querySelector("svg.glI"); v=lblNorm(v)||v;
+  return (!g&&/^\s*←/.test(o)?"← ":"")+v+(!g&&/→\s*$/.test(o)?" →":""); }
+function lblKey(t){ return lblNorm(LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue); }
 function lblTab(el){ const tab=el.closest("[id^=tab-]")||(el.closest("#vidStage")&&$("tab-video"))||(el.closest("#bfImgOv")&&$("tab-befund"));   /* Videobild links gehört zu Video, Bildansicht zu Befund */ if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); return [b?lblKey(b.firstChild||document.createTextNode(tab.id.slice(4)))||tab.id.slice(4):tab.id.slice(4),tab.id.slice(4)]; }
   if(el.closest("#startScr,#authScr")) return ["Startseiten","~start"]; return ["Allgemein","~all"]; }
 /* Texte, die schon woanders im Admin umbenannt werden: Radkategorien (Radarten), Felder je Tab (Feldbezeichnungen), Videoanalyse (Werkzeuge, Messungen, Situationen) */
@@ -7524,11 +7533,11 @@ function lblManaged(){ if(LBL_MAN) return LBL_MAN; const m=new Set(); LBL_FLD={}
   return LBL_MAN=m; }
 function lblNode(t,M,collect){ const own=lblOk(t); if(!own) return; const k=lblKey(t); if(k.length<2||k.length>90||!/[A-Za-zÄÖÜäöüß]/.test(k)||/[·●]|\d{2,}|^[\d−+-]/.test(k)) return;   /* Messwerte und Zustandsanzeigen sind keine Beschriftungen */
   if(lblManaged().has(k)||Object.values(BTYPES).some(b=>b&&k.includes(b))){   /* enthält den Namen der Radart → von der Radart abhängige Anzeige */
-    const fv=LBL_FLD[k]; if(fv){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0]; if(t.nodeValue!==lead+fv+trail) t.nodeValue=lead+fv+trail; LBL_NODES.add(t); return; }   /* unter „Felder je Tab“ umbenannt: gleiche Beschriftung an anderer Stelle (z. B. Bereichstitel im Tab PDF) folgt */ if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } return; }
+    const fv=LBL_FLD[k]; if(fv){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0]; const fv2=lead+lblArr(t,fv)+trail; if(t.nodeValue!==fv2) t.nodeValue=fv2; LBL_NODES.add(t); return; }   /* unter „Felder je Tab“ umbenannt: gleiche Beschriftung an anderer Stelle (z. B. Bereichstitel im Tab PDF) folgt */ if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } return; }
   const g=lblTab(own), ck="@"+g[1]+"|"+k;
   if(collect){ if(!LBL_SEEN[ck]) LBL_SEEN[ck]=[g[0],g[1],k,++LBL_SEQ];   /* Reihenfolge wie in der App */ if(!(k in LBL_FIRST)) LBL_FIRST[k]=g[1]; }
   const v=M[ck]!==undefined?M[ck]:(M[k]!==undefined&&(LBL_FIRST[k]||g[1])===g[1]?M[k]:undefined);   /* ältere Einträge ohne Tab gelten nur an der ersten Stelle */
-  if(v){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0], hide=String(v).trim()==="-", nv=hide?"":lead+v+trail; if(t.nodeValue!==nv) t.nodeValue=nv; LBL_NODES.add(t);   /* „-“ = keine Beschriftung, nur der Knopf bzw. das Symbol */
+  if(v){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0], hide=String(v).trim()==="-", nv=hide?"":lead+lblArr(t,v)+trail; if(t.nodeValue!==nv) t.nodeValue=nv; LBL_NODES.add(t);   /* „-“ = keine Beschriftung, nur der Knopf bzw. das Symbol */
     const pe=t.parentElement, bt=pe&&pe.closest("button,.btn,summary,label,a"); if(bt){ if(hide){ if(!bt.hasAttribute("aria-label")){ bt.setAttribute("aria-label",k); bt.dataset.lblAria="1"; } if(!bt.title){ bt.title=k; bt.dataset.lblTitle="1"; } } else { if(bt.dataset.lblAria){ bt.removeAttribute("aria-label"); delete bt.dataset.lblAria; } if(bt.dataset.lblTitle){ bt.removeAttribute("title"); delete bt.dataset.lblTitle; } } } }
   else if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); const bt=t.parentElement&&t.parentElement.closest("button,.btn,summary,label,a"); if(bt){ if(bt.dataset.lblAria){ bt.removeAttribute("aria-label"); delete bt.dataset.lblAria; } if(bt.dataset.lblTitle){ bt.removeAttribute("title"); delete bt.dataset.lblTitle; } } } }
 function lblScan(root,collect){ const M=lblMap(); lblManaged(); if(!collect&&!Object.keys(M).length&&!LBL_NODES.size&&!Object.keys(LBL_FLD).length) return;
