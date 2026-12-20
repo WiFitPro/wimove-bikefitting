@@ -3138,9 +3138,9 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldShell{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 8px var(--ldPW,560px);background:var(--bg);z-index:1}
 #ldStage{position:relative;overflow:auto;min-width:0;padding:20px 24px;isolation:isolate}
 #ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(36vw,560px);aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
-#ldShell:not([data-k=befund]):not([data-k=grafik]):not([data-k=optionen]) #ldStage::before{display:none}
+#ldShell:not([data-k=befund]):not([data-k=optionen]) #ldStage::before{display:none}
 #ldStage>.ldS{display:none;min-height:100%}
-#ldShell[data-k=laktat] #ldS_la,#ldShell[data-k=A] #ldS_A,#ldShell[data-k=R] #ldS_R{display:block}
+#ldShell[data-k=laktat] #ldS_la,#ldShell[data-k=A] #ldS_A,#ldShell[data-k=R] #ldS_R,#ldShell[data-k=grafik] #ldS_R{display:block}
 #ldS_la{display:flex!important;flex-direction:column;gap:12px}#ldShell:not([data-k=laktat]) #ldS_la{display:none!important}
 #ldS_la canvas#laChart{width:100%!important;height:min(62vh,640px)!important;background:#fff;border:1px solid var(--line);border-radius:14px}
 #ldS_la .ldSh{font-size:22px;font-weight:800;margin:0 0 4px}
@@ -3169,7 +3169,7 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldR details{border-bottom:1px solid var(--line);padding:4px 0 12px}#ldR summary{font-weight:800;padding:10px 0 6px;cursor:pointer;font-size:14px}
 #ldPanel .bar{position:static!important;flex:none;box-shadow:none;border-top:1px solid var(--line);padding:10px 18px}
 #ldPanel .bar .in{max-width:none;padding:0;margin:0}
-#ldS_R .pvWrap{max-width:900px;margin:0 auto}
+#ldS_R .pvWrap{max-width:900px;margin:0 auto}#ldS_R #pvInfo{padding-left:56px;min-height:28px;display:flex;align-items:center}
 #ldShell[data-v=R] #ldS_R .pvWrap{display:none}
 #ldS_R .pvpg{display:block;width:100%;max-width:900px;margin:0 auto 18px;box-shadow:0 4px 20px rgba(0,30,50,.15);background:#fff}
 #ldS_A #empty .drop{margin:10px auto}
@@ -3298,7 +3298,9 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const view=()=>($('tabA')||{}).getAttribute&&$('tabA').getAttribute('aria-selected')==='true'?'A':($('tabR')&&$('tabR').getAttribute('aria-selected')==='true')?'R':'D';
  let lastK='';
  const sync=()=>{const k=cur(),v=view();if(sh.dataset.k!==k)sh.dataset.k=k;if(sh.dataset.v!==v)sh.dataset.v=v;
-   if(k!==lastK){lastK=k;scroll.scrollTop=0;$('ldStage').scrollTop=0;setTimeout(()=>window.dispatchEvent(new Event('resize')),30);if(k==='R'&&v==='D'&&window.__pv)setTimeout(()=>window.__pv(),60)}};
+   if(k!==lastK){lastK=k;scroll.scrollTop=0;$('ldStage').scrollTop=0;setTimeout(()=>window.dispatchEvent(new Event('resize')),30);if((k==='R'&&v==='D'||k==='grafik')&&window.__pv)setTimeout(()=>window.__pv(),60)}};
+ /* Grafiken: Report-Vorschau nach Uploads/Änderungen aktualisieren */
+ {const g=$('s-grafik');if(g){let t=0;const go=()=>{if(cur()!=='grafik'||!window.__pv)return;clearTimeout(t);t=setTimeout(()=>window.__pv(),400)};g.addEventListener('change',go);new MutationObserver(m=>{if(m.some(x=>!(x.target.closest&&x.target.closest('#pvBox'))))go()}).observe(g,{subtree:true,childList:true});document.addEventListener('ld-pkg',go)}}
  new MutationObserver(sync).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden']});
  ['tabA','tabR','tabD'].forEach(id=>{const e=$(id);e&&new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['aria-selected']})});
  sync();
