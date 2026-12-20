@@ -9129,6 +9129,9 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
+
+
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9199,10 +9202,10 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 
 /* Startseite: zurückhaltende Glas-Knöpfe, Schrift bleibt gut lesbar; alle Knöpfe gleich */
 .startBtn,.startBtn.basic,.startBtn.pro,#start .sk button,#start .sk .sm{background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.24) 60%,rgba(255,255,255,.32))!important;color:#fff!important;
-  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.22);backdrop-filter:blur(16px) saturate(100%) brightness(1.22);border:1px solid rgba(255,255,255,.28)!important;
-  box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
+  -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.22);backdrop-filter:blur(16px) saturate(100%) brightness(1.22);border:0!important;
+  box-shadow:0 10px 30px rgba(0,40,70,.20),inset 0 0 14px rgba(255,255,255,.18)!important;text-shadow:0 1px 10px rgba(0,50,80,.35)}
 .startBtn:hover,.startBtn:focus-visible,#start .sk button:hover,#start .sk button:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 60%,rgba(255,255,255,.24))!important;color:#fff!important}
-.startBack,#startScr>.startBack,#start .stBack{border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.startBack,#startScr>.startBack,#start .stBack{border:0!important;border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 @media (min-width:901px){
   /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
@@ -9278,9 +9281,9 @@ dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px)
 .lgLogo,.lgLogoSh,.lgLogoRim{position:absolute;pointer-events:none;margin:0!important;padding:0!important;border:0!important;box-sizing:border-box;max-width:none!important}
 .lgLogoSh{z-index:1;filter:brightness(0) blur(10px)!important;opacity:.22!important;translate:0 8px}
 .lgLogo{z-index:2;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  background:linear-gradient(160deg,rgba(255,255,255,.50) 0%,rgba(255,255,255,.26) 45%,rgba(255,255,255,.18) 70%,rgba(255,255,255,.34) 100%);
+  background:linear-gradient(160deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.56) 45%,rgba(255,255,255,.48) 70%,rgba(255,255,255,.64) 100%);
   -webkit-backdrop-filter:blur(16px) saturate(100%) brightness(1.15);backdrop-filter:blur(16px) saturate(100%) brightness(1.15)}
-.lgLogoRim{z-index:3;filter:url(#lgRim)!important;opacity:1!important}
+.lgLogoRim{display:none!important}   /* Logo ohne Lichtkante (Rand) */
 :is(.lgLogo,.lgLogoSh,.lgLogoRim)[hidden]{display:none!important}
 img.lgLogoImg{opacity:0!important}
 .vmPanel,#wmMenu{background:rgba(255,255,255,.84)!important}
