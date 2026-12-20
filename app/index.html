@@ -690,7 +690,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <button class="tab" role="tab" data-tab="comp">Bauteile</button>
       <button class="tab" role="tab" data-tab="fit">Sitzposition</button>
       <button class="tab basicOff" role="tab" data-tab="video">Video</button>
-      <button class="tab" role="tab" data-tab="pdf">PDF</button>
+      <button class="tab" role="tab" data-tab="pdf">Report</button>
       <button class="tab" role="tab" data-tab="data">Daten</button>
       <button class="tab adminOnly" role="tab" data-tab="admin">Admin</button>
     </div>
@@ -1020,9 +1020,9 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
     </div>
 
     <div class="panel" id="tab-pdf" hidden>
-      <div class="ptools"><button class="btn ghost small" id="pdfClear">PDF-Auswahl leeren</button></div>
+      <div class="ptools"><button class="btn ghost small" id="pdfClear">Report-Auswahl leeren</button></div>
       <section>
-        <h2>PDF erstellen</h2>
+        <h2>Report</h2>
         <p class="src-line" id="pdfWho"></p>
       </section>
       <details class="acc"><summary>Videoanalyse (Vergleichsbilder)</summary>
@@ -1053,7 +1053,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <div id="pdfSecs"></div>
         </details>
         <div class="adv" id="pdfTierBox" style="margin-bottom:12px"><label class="f" style="margin-top:0">Paket</label><div class="chips" id="pdfTiers"></div><p class="note" id="pdfTierNote"></p></div>
-        <button class="btn" id="pdfBtn">PDF erstellen</button>
+        <button class="btn" id="pdfBtn">Report erstellen</button>
         <p class="note" id="pdfNote"></p>
       </section>
       <details class="acc adv" id="pkgDetails"><summary>Eigene Pakete und Voreinstellung</summary><div id="pkgMgr"></div></details>
@@ -1903,7 +1903,7 @@ function xfSecOk(G,t){ const secs=xfSections(ADM_FLD_TAB); return t===XF_OWN||se
 function xfNbr(G,title,dir){ const ok=t=>xfSecOk(G,t);
   for(let gi=G.findIndex(x=>x[0]===title)+dir; gi>=0&&gi<G.length; gi+=dir) if(ok(G[gi][0])) return G[gi]; return null; }
 function renderAdmFld(){ const box=$("admFldBox"); if(!box) return; const bt=admBt(), F=fldAll(bt), G=fldRegistry(ADM_FLD_TAB);
-  const TABS=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","PDF"]];
+  const TABS=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["pdf","Report"]];
   const PRO_ONLY=[], noPB=false;   // Pro/Basic-Häkchen bei allen Tabs und Feldern (auch Befund und Bike Set Up)
   const inp=(id,f,v,ph,w,t)=>`<input class="bfi" data-fld="${esc(id)}|${f}" value="${v===undefined||v===null?"":esc(String(v))}" placeholder="${ph===undefined||ph===null?"":esc(String(ph))}"${t?' inputmode="decimal"':""} style="width:${w}px;max-width:${w}px">`;
   const fldDev=(id,p)=>{ const C=cfgOf(), L=[]; for(const b of Object.keys(BTYPES)){ const v=((((C.byT||{})[b]||{}).fld||{})[id]||{})[p]; if(v!==undefined&&v!=="") L.push(`${esc(BTYPES[b])}: „${esc(String(v))}“`); } return L.length?`<small class="note" style="display:block;margin:3px 0 0;max-width:220px" title="Ältere Einstellung je Radart. Eine Eingabe hier ersetzt sie für alle Radarten.">abweichend: ${L.join("; ")}</small>`:""; };
@@ -3521,7 +3521,7 @@ function calc(){
   const kops={knee:k3.knee,pedal:k3.pedal,dx:k3.knee.x-k3.pedal.x};
   return {c,B,g,R,J,cyc,kops};
 }
-const TAB_OPT=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["video","Video"],["pdf","PDF"],["data","Daten"]];
+const TAB_OPT=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],["bike","Rad"],["comp","Bauteile"],["fit","Sitzposition"],["video","Video"],["pdf","Report"],["data","Daten"]];
 /* Tabs je Radart in WiFitPro/WiFitBasic ausblenden (Admin „Felder je Tab“) */
 function tabsApply(){ let cur=false; document.querySelectorAll(".tab[data-tab]").forEach(b=>{ const t=b.dataset.tab, o=fldOv("tab",t), h=t!=="admin"&&(S.basic&&b.classList.contains("basicOff")?!(o&&o.showB):fldHid(o)); b.classList.toggle("fldHide",h); if(h&&b.getAttribute("aria-selected")==="true") cur=true; });
   if(cur){ const nx=[...document.querySelectorAll(".tab[data-tab]")].find(t=>getComputedStyle(t).display!=="none"); if(nx) showTab(nx.dataset.tab); } }
@@ -4652,7 +4652,7 @@ function renderNext(){
   const tabs=[...document.querySelectorAll(".tab")].filter(t=>getComputedStyle(t).display!=="none");
   document.querySelectorAll(".nextbar").forEach(n=>n.remove());
   const go=t=>{ t.click(); const a=document.querySelector("aside"); if(a) a.scrollTop=0; t.scrollIntoView({block:"nearest"}); };
-  const nxTxt=t=>t.dataset.tab==="bike"?"Weiter zur Radauswahl":t.dataset.tab==="comp"?"Weiter zur Bauteilauswahl":t.dataset.tab==="fit"?"Weiter zur Sitzposition":t.dataset.tab==="pdf"?"Weiter zum PDF Report":"Weiter zu "+t.textContent;
+  const nxTxt=t=>t.dataset.tab==="bike"?"Weiter zur Radauswahl":t.dataset.tab==="comp"?"Weiter zur Bauteilauswahl":t.dataset.tab==="fit"?"Weiter zur Sitzposition":t.dataset.tab==="pdf"?"Weiter zum Report":"Weiter zu "+t.textContent;
   tabs.forEach((t,i)=>{ const pv=tabs[i-1], nx=tabs[i+1], pan=$("tab-"+t.dataset.tab); if((!nx&&!pv)||!pan) return;
     const d=document.createElement("div"); d.className="nextbar";
     if(pv){ const b=document.createElement("button"); b.className="btn ghost small"; b.textContent="← Zurück zu "+pv.textContent; b.onclick=()=>go(pv); d.appendChild(b); }
@@ -6820,7 +6820,7 @@ function guideBuiltin(){   // Vorlage: Docs-Dokument „Anleitung WiFitPro und W
        ["Rad","Marke, Modell und Größe wählen oder die Empfehlung (grüne Größe) übernehmen. Ein fehlendes Rad legst du mit „Geometrie aus Bild“ an."],
        ["Bauteile","Lenker, Vorbau, Griffe, Pedale und Schuhe wählen, soweit bekannt."],
        ["Sitzposition","Vorschlag prüfen, mit der aktuellen Einstellung vergleichen und „Vorschlag übernehmen“."],
-       ["PDF","Die Inhalte sind immer offen; zur Wahl stehen {BASIC_PDF}. „PDF erstellen“ erzeugt den Bericht mit der Überschrift WiFitBasic."]]),
+       ["Report","Die Inhalte sind immer offen; zur Wahl stehen {BASIC_PDF}. „Report erstellen“ erzeugt den Bericht mit der Überschrift WiFitBasic."]]),
      P("Zu WiFitPro wechselst du über das Menü (drei Striche links oben).")]},
     {h:"WiFitPro: das ausführliche Bikefitting",blocks:[P("In WiFitPro gehst du die Tabs von links nach rechts durch ({TABS}); „Weiter“ am Ende jedes Tabs führt zum nächsten, „Zurück“ zum vorigen."),
      OL([["Befund",["Unter „Kunde“ Name und Datum eintragen. Sie erscheinen auf dem PDF.","Anamnese ausfüllen, z. B. Umfang als Jahreskilometer oder km/Woche.","Beschwerden: erst die Körperregion wählen, dann die Seite (bei Bedarf abwählbar, z. B. Gesäß) und die Art der Beschwerde.","Statikbefund, Dynamischer Befund, Mobilitätstests und Krafttests nach Bedarf. Das kleine Bild neben einem Test zeigt, wie er durchgeführt wird."]],
@@ -6829,7 +6829,7 @@ function guideBuiltin(){   // Vorlage: Docs-Dokument „Anleitung WiFitPro und W
        ["Rad",["Marke, Modell und Größe wählen; der Haken „alle Radkategorien“ neben „Fahrrad“ zeigt auch Räder anderer Radarten. Die Größen sind eingefärbt: grün passt, orange bedingt, rot passt nicht; die Empfehlung steht darunter.","Mit „+ Rahmen hinzufügen“ andere Räder oder Größen zum Vergleich einblenden.","Fehlt ein Rad, legst du es unter „Räder verwalten“ mit „+ Rad anlegen“ an, von Hand oder per „Geometrie aus Bild“ aus einem Screenshot der Herstellertabelle."]],
        ["Bauteile",["„Ist-Zustand laden“ oder „Optimierte Position laden“ übernimmt die Werte aus dem Bike Set Up.","Lenker, Vorbau, Schalt-/Bremsgriffe, Pedale und Schuhe aus den Listen wählen. Angezeigt werden die Teile zur Radmarke; mit „alle Lenker“ bzw. „alle Vorbauten“ siehst du alle.","Fehlende Maße direkt eintragen; neue Teile unter „Teile verwalten“ anlegen und Radmarken zuordnen."]],
        ["Sitzposition",["Die App rechnet einen Vorschlag für Sattelhöhe, Setback, Vorbau und Spacer aus Körpermaßen, Fahrstil und Rad. Die Spalte „Ideal“ zeigt die Zielposition aus Messwerten, Fahrstil, Kurbel, Pedalen, Schuh und Cleatposition (für jedes Rad gleich), „Vorschlag“ das mit diesem Rad und den verfügbaren Teilen Erreichbare; darunter steht, wie weit der Griff von der Idealposition abweicht. Vorbaulänge, -winkel und Spacer wählt die App passend zu den gewählten Bauteilen (Lenker, Griffe) so, dass der Griff dem Idealpunkt möglichst nahe kommt; reicht das nicht, erscheint ein Hinweis zur Rahmengröße.","Unter „Idealposition vergleichen mit“ die aktuelle Einstellung, die Ist- oder die optimierte Position daneben stellen; Δ zeigt, wie viel bis zur Idealposition fehlt.","„Vorschlag übernehmen“ setzt die Werte; Sattel- und Griffposition kannst du danach fein anpassen. Die Gelenkwinkel zeigen Bereich und Richtwerte über eine Kurbelumdrehung."]],
-       ["PDF",["Ein Paket antippen ({PAKETE}) oder Inhalte einzeln anhaken. Eigene Pakete können unter „Eigene Pakete und Voreinstellung“ angelegt und bearbeitet werden.","Bei Bedarf das PDF der Videoanalyse (Contemplas) und der Satteldruckmessung (Everve) hinzufügen; die App übernimmt nur deren Bilder. „PDF entfernen“ nimmt ein hinzugefügtes PDF wieder heraus.","Unter „Bericht: Logo und Kontaktdaten“ kann das eigene Logo hochgeladen und die Kontaktdaten eingefügt werden.","„PDF erstellen“ erzeugt den Bericht mit Deckblatt, den ausgewählten Inhalten, deinem Logo und deinen Kontaktdaten."]],
+       ["Report",["Ein Paket antippen ({PAKETE}) oder Inhalte einzeln anhaken. Eigene Pakete können unter „Eigene Pakete und Voreinstellung“ angelegt und bearbeitet werden.","Bei Bedarf das PDF der Videoanalyse (Contemplas) und der Satteldruckmessung (Everve) hinzufügen; die App übernimmt nur deren Bilder. „PDF entfernen“ nimmt ein hinzugefügtes PDF wieder heraus.","Unter „Bericht: Logo und Kontaktdaten“ kann das eigene Logo hochgeladen und die Kontaktdaten eingefügt werden.","„Report erstellen“ erzeugt den Bericht mit Deckblatt, den ausgewählten Inhalten, deinem Logo und deinen Kontaktdaten."]],
        ["Daten",["Unter „Konto“ das Passwort ändern oder abmelden.","„Bedienungsanleitung herunterladen“ erzeugt diese Anleitung als PDF.","Mit „Daten sichern (.json)“ alles archivieren oder auf ein anderes Gerät mitnehmen; „Sicherung laden“ spielt es wieder ein."]]])]},
     {h:"Bedienung",blocks:[P("Diese Elemente gelten in beiden Ansichten."),
      {t:"table",rows:[["Element","Wo","Was es tut"],
@@ -7513,7 +7513,8 @@ var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={}, LBL_FIRST={}, LBL_
 const lblNorm=x=>String(x||"").replace(/^\s*[←⟵]\s*/,"").replace(/\s*[→⟶]\s*$/,"").replace(/\s+/g," ").trim();
 let LBL_MC=null, LBL_MS=null;
 function lblMap(){ const L=(S.modelStd&&S.modelStd.labels)||{}; if(LBL_MS===L&&LBL_MC) return LBL_MC; const M={}, own={};
-  for(const [k,v] of Object.entries(L)){ const i=k.startsWith("@")?k.indexOf("|"):-1, nk=i>0?k.slice(0,i+1)+lblNorm(k.slice(i+1)):lblNorm(k), nv=String(v).trim()==="-"?"-":lblNorm(v); if(!nv) continue;
+  const AL={"PDF":"Report","PDF erstellen":"Report erstellen","PDF-Auswahl leeren":"Report-Auswahl leeren","Weiter zum PDF Report":"Weiter zum Report"};   /* frühere Standardtexte */
+  for(const [k,v] of Object.entries(L)){ const i=k.startsWith("@")?k.indexOf("|"):-1, t0=lblNorm(i>0?k.slice(i+1):k), nk=(i>0?k.slice(0,i+1):"")+(AL[t0]||t0), nv=String(v).trim()==="-"?"-":lblNorm(v); if(!nv) continue;
     if(nk===k){ M[nk]=nv; own[nk]=1; } else if(!own[nk]) M[nk]=nv; }
   LBL_MS=L; LBL_MC=M; return M; }
 function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.closest(LBL_SEL); if(!own||el.closest(LBL_NOT)) return null;

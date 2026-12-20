@@ -681,7 +681,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
 
 
 <div class="bar"><div class="in">
- <button class="go" id="goP">Gesamt-PDF erstellen</button>
+ <button class="go" id="goP">Report erstellen</button>
  <button class="ghost" id="saveJ">Kundendaten sichern</button>
  <label class="ghost fileb">Kundendaten laden<input type="file" id="loadJ" accept=".json"></label>
  <button class="ghost" id="neu">Neu</button>
@@ -3102,7 +3102,7 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  window.WMT={open};
  let pkPT=0;document.addEventListener('ld-pkg',()=>{clearTimeout(pkPT);pkPT=setTimeout(()=>{if(curV()==='D'&&dgTab==='pdf'&&window.__pv)__pv()},250)});   /* Report-Vorschau ohne Spiro-Daten ebenso */
  {const f=document.getElementById('rFull');if(f&&!f.checked){f.checked=true;f.dispatchEvent(new Event('change'))}if(f)f.closest('label').hidden=true;
-  const g=document.getElementById('rGes');if(g)g.textContent='Gesamt-PDF erstellen';const p=document.getElementById('rPdf');if(p)p.textContent='Nur Spiro-Seiten als PDF';
+  const g=document.getElementById('rGes');if(g)g.textContent='Report erstellen';const p=document.getElementById('rPdf');if(p)p.textContent='Nur Spiro-Seiten als PDF';
   new MutationObserver(()=>{if(dgTab==='pdf'&&curV()==='D'&&WM.has()){WM.go('R')}}).observe(document.getElementById('tsel'),{attributes:true,childList:true});}
  {const ts=document.getElementById('tsel');new MutationObserver(()=>setTimeout(lab,0)).observe(ts,{attributes:true,childList:true,subtree:true});(document.getElementById('fin')||{addEventListener(){}}).addEventListener('change',()=>setTimeout(lab,4000));}
  /* Weiter-Knöpfe: im Befund zum nächsten Abschnitt, am Ende zum nächsten Reiter */
@@ -3656,6 +3656,13 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 
 
 <style id="ldIcoCss">
+#ldGoEnd{padding:6px 0 18px}
+#ldShell:not([data-k=R]) #ldGoEnd{display:none}
+#ldGoEnd .pdfgo{margin:0}
+#ldPanel #ldGoEnd button.go{background:#03A3DA!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;color:#fff!important;border:0!important;font:inherit;font-size:16px;
+  font-weight:600!important;border-radius:999px!important;padding:0 22px!important;min-height:44px;cursor:pointer;box-shadow:0 4px 14px rgba(3,163,218,.28),inset 0 1px 0 rgba(255,255,255,.45)!important}
+#ldPanel #ldGoEnd button.go:hover{box-shadow:0 6px 18px rgba(3,163,218,.36),inset 0 1px 0 rgba(255,255,255,.55)!important}
+#ldPanel #ldGoEnd button.go:disabled{opacity:.6;cursor:wait}
 /* Symbole an den Knöpfen (wie im Bikefitting) */
 .ldIcoB{display:inline-flex!important;align-items:center;justify-content:center;gap:7px}
 svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -3668,6 +3675,12 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 #ldPanel div.next>button:hover{box-shadow:0 6px 18px rgba(3,163,218,.36),inset 0 1px 0 rgba(255,255,255,.55)!important}
 </style>
 <script id="ldIcoJs">
+/* Reiter Report: „Report erstellen“ steht am Ende der Seite (unter Eigene Pakete, Report, Standardwerte) */
+(function(){const mv=()=>{const sc=document.getElementById('ldScroll'),g=document.querySelector('.pdfgo');if(!sc||!g)return false;
+  let w=document.getElementById('ldGoEnd');if(!w){w=document.createElement('div');w.id='ldGoEnd';sc.appendChild(w)}
+  if(g.parentNode!==w)w.appendChild(g);if(sc.lastElementChild!==w)sc.appendChild(w);return true};
+ const go=()=>{if(!mv())return setTimeout(go,300);const sc=document.getElementById('ldScroll');new MutationObserver(()=>{if(sc.lastElementChild&&sc.lastElementChild.id!=='ldGoEnd')mv()}).observe(sc,{childList:true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,200));else setTimeout(go,200)})();
 (function(){
  const P={dl:'<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>',
   ul:'<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>',
