@@ -3110,14 +3110,21 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  const grpOf=s=>Object.keys(GR).find(g=>GR[g].includes(s.id));
  const nxt=s=>{const g=grpOf(s);if(g==='pdf'||g==='optionen')return null;const inG=GR[g].map(id=>document.getElementById(id)),n=inG.slice(inG.indexOf(s)+1).find(x=>!x.hidden);if(n)return g==='befund'?null:['s',n,n.querySelector('h2')?.textContent||''];   /* Befund: nur am Ende ein Weiter-Knopf */
   const i=TB.findIndex(x=>x[0]===g),t=TB.slice(i+1).find(x=>vis(x[0]));return t?['t',t[0],t[1]]:null};
- secs.forEach(s=>s._next.querySelector('button').addEventListener('click',()=>{const n=nxt(s);if(!n)return;if(n[0]==='s')n[1].scrollIntoView({behavior:'smooth',block:'start'});else open(n[1])}));
- const lab=()=>{secs.forEach(s=>{const n=s.hidden?null:nxt(s),bt=s._next.querySelector('button'),cn='next '+[...s.classList].filter(c=>/^tb-/.test(c)).join(' ');if(s._next.className!==cn)s._next.className=cn;if(bt.parentNode.hidden!==!n)bt.parentNode.hidden=!n;const tx=n?'Weiter zu '+n[2]:'';if(n&&bt.textContent!==tx)bt.textContent=tx});sync()};
+ secs.forEach(s=>s._next.querySelector('button:not(.ldBack)').addEventListener('click',()=>{const n=nxt(s);if(!n)return;if(n[0]==='s')n[1].scrollIntoView({behavior:'smooth',block:'start'});else open(n[1])}));
+ const lab=()=>{secs.forEach(s=>{const n=s.hidden?null:nxt(s),bt=s._next.querySelector('button:not(.ldBack)'),cn='next '+[...s.classList].filter(c=>/^tb-/.test(c)).join(' ');if(s._next.className!==cn)s._next.className=cn;if(bt.parentNode.hidden!==!n)bt.parentNode.hidden=!n;const tx=n?'Weiter zu '+n[2]:'';if(n&&bt.textContent!==tx)bt.textContent=tx});sync()};
  lab();new MutationObserver(lab).observe(main,{subtree:true,attributes:true,attributeFilter:['hidden']});
  /* Spiro-Analyse: Weiter-Knopf zum nächsten Reiter */
  {const sd=document.getElementById('side');if(sd){const d=document.createElement('div');d.className='next ldNextA';const bt=document.createElement('button');bt.type='button';d.appendChild(bt);
   let tg=null;bt.addEventListener('click',()=>{if(tg)open(tg)});
   const upd=()=>{if(d.parentNode!==sd||sd.lastElementChild!==d)sd.appendChild(d);const i=TB.findIndex(x=>x[0]==='A'),t=TB.slice(i+1).find(x=>vis(x[0]));tg=t?t[0]:null;if(d.hidden!==!t)d.hidden=!t;if(t){const tx='Weiter zu '+t[1];if(bt.textContent!==tx)bt.textContent=tx}};
   upd();new MutationObserver(upd).observe(main,{subtree:true,attributes:true,attributeFilter:['hidden']});new MutationObserver(()=>{if(sd.lastElementChild!==d)upd()}).observe(sd,{childList:true})}}
+ /* Zurück-Knöpfe links neben Weiter (wie im Bikefitting) */
+ {const prevOf=g=>{const i=TB.findIndex(x=>x[0]===g);return TB.slice(0,i).reverse().find(x=>x[0]!=='optionen'&&vis(x[0]))||null};
+  const addBack=(d,g)=>{if(!d)return;let b=d.querySelector(':scope>.ldBack');const t=prevOf(g);if(!t){if(b)b.remove();return}
+   if(!b){b=document.createElement('button');b.type='button';b.className='ghost ldBack';d.prepend(b);b.addEventListener('click',()=>{if(b._t)open(b._t)})}
+   b._t=t[0];const tx='Zurück zu '+t[1];if(b.textContent.trim()!==tx){b.textContent=tx}};
+  const upd=()=>{secs.forEach(s=>{const g=grpOf(s);if(g&&s._next)addBack(s._next,g)});addBack(document.querySelector('.ldNextA'),'A');addBack(document.getElementById('ldGoEnd'),'R')};
+  upd();new MutationObserver(upd).observe(main,{subtree:true,attributes:true,attributeFilter:['hidden']});setTimeout(upd,900);setTimeout(upd,2500)}
  K.addEventListener('click',()=>{dgTab='befund';sync()},true);
 
  /* Einstellungen der Analyse ein- und ausklappen */
@@ -3657,22 +3664,24 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 
 <style id="ldIcoCss">
 #ldGoEnd{padding:6px 0 18px}
+@media (max-width:900px){#ldShell{min-height:100vh;min-height:100dvh;display:flex!important;flex-direction:column}#ldShell>#ldPanel{flex:1 1 auto}}
 #ldShell:not([data-k=R]) #ldGoEnd{display:none}
 #ldGoEnd .pdfgo{margin:0}
-#ldPanel #ldGoEnd button.go{background:#03A3DA!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;color:#fff!important;border:0!important;font:inherit;font-size:16px;
-  font-weight:600!important;border-radius:999px!important;padding:0 22px!important;min-height:44px;cursor:pointer;box-shadow:0 4px 14px rgba(3,163,218,.28),inset 0 1px 0 rgba(255,255,255,.45)!important}
-#ldPanel #ldGoEnd button.go:hover{box-shadow:0 6px 18px rgba(3,163,218,.36),inset 0 1px 0 rgba(255,255,255,.55)!important}
+#ldPanel #ldGoEnd button.go{background:#03A3DA!important;background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)!important;color:#fff!important;border:0!important;font:inherit;font-size:16px;
+  font-weight:600!important;border-radius:999px!important;padding:0 22px!important;min-height:44px;cursor:pointer;box-shadow:0 2px 8px rgba(0,48,78,.12),inset 0 1px 0 rgba(255,255,255,.35)!important}
+#ldPanel #ldGoEnd button.go:hover{box-shadow:0 4px 12px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.45)!important}
 #ldPanel #ldGoEnd button.go:disabled{opacity:.6;cursor:wait}
 /* Symbole an den Knöpfen (wie im Bikefitting) */
 .ldIcoB{display:inline-flex!important;align-items:center;justify-content:center;gap:7px}
 svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* Weiter-Knöpfe wie im Bikefitting: blau, mit Pfeil */
-#ldPanel .next{display:flex;justify-content:flex-start;margin:16px 0 6px!important}
+#ldPanel .next,#ldGoEnd{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0 6px!important}
+#ldPanel .next>.ldBack,#ldGoEnd>.ldBack{min-height:40px;padding:0 16px 0 12px!important;font-weight:500;color:var(--ink)!important}
 #ldPanel .next[hidden]{display:none!important}
 #dg[data-tab=befund] main>.next:not(.tb-befund),#dg[data-tab=laktat] main>.next:not(.tb-laktat),#dg[data-tab=grafik] main>.next:not(.tb-grafik),#dg[data-tab=optionen] main>.next:not(.tb-optionen),#dg[data-tab=pdf] main>.next:not(.tb-pdf){display:none!important}
-#ldPanel div.next>button.ldIcoB,#ldPanel div.next>button,#ldPanel div.next>button:hover{background:#03A3DA!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;color:#fff!important;border:0!important;
-  font-weight:600!important;border-radius:999px!important;padding:0 18px!important;min-height:40px;box-shadow:0 4px 14px rgba(3,163,218,.28),inset 0 1px 0 rgba(255,255,255,.45)!important}
-#ldPanel div.next>button:hover{box-shadow:0 6px 18px rgba(3,163,218,.36),inset 0 1px 0 rgba(255,255,255,.55)!important}
+#ldPanel div.next>button.ldIcoB:not(.ldBack),#ldPanel div.next>button:not(.ldBack),#ldPanel div.next>button:not(.ldBack):hover{background:#03A3DA!important;background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)!important;color:#fff!important;border:0!important;
+  font-weight:600!important;border-radius:999px!important;padding:0 18px!important;min-height:40px;box-shadow:0 2px 8px rgba(0,48,78,.12),inset 0 1px 0 rgba(255,255,255,.35)!important}
+#ldPanel div.next>button:not(.ldBack):hover{box-shadow:0 4px 12px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.45)!important}
 </style>
 <script id="ldIcoJs">
 /* Reiter Report: „Report erstellen“ steht am Ende der Seite (unter Eigene Pakete, Report, Standardwerte) */
@@ -3684,7 +3693,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 (function(){
  const P={dl:'<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>',
   ul:'<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',next:'<path d="m9 6 6 6-6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',next:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',
   del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',save:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -3692,7 +3701,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  const ID={saveJ:'dl',ldfExp:'dl',goP:'dl',rPdf:'dl',rGes:'dl',neu:'plus',pkNew:'plus',ldfAddB:'plus',pkDel:'del',rmLogo:'del',pkDup:'copy',
   ldfReset:'reset',stdLoad:'reset',ldaStdLoad:'reset',pkIntroClr:'reset',pkUmfClr:'reset',rstTh:'reset',
   ldfSave:'save',stdSave:'save',ldaStdSave:'save',ldaPkStd:'save',pkUse:'save',pkRepTake:'save',pkIntroDef:'doc',pkUmfAuto:'doc'};
- const kind=b=>{if(ID[b.id])return ID[b.id];if(b.closest('.next'))return 'next';const t=(b.textContent||'').trim();
+ const kind=b=>{if(ID[b.id])return ID[b.id];if(b.classList.contains('ldBack'))return 'back';if(b.closest('.next'))return 'next';const t=(b.textContent||'').trim();
   if(b.matches('label.fileb')||/hochladen|importieren|Rohdaten laden|Datei wählen|Kundendaten laden/i.test(t))return 'ul';
   if(/PDF|exportieren|herunterladen|sichern$/i.test(t))return 'dl';if(/^\+\s|hinzufügen|^Neu/i.test(t))return 'plus';if(/löschen|entfernen/i.test(t))return 'del';return ''};
  const put=b=>{if(b.querySelector(':scope>svg.ldIco'))return;const k=kind(b);if(!k)return;
@@ -3705,6 +3714,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);
 })();
 </script>
+
 
 
 
@@ -3759,9 +3769,9 @@ body::before{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:non
 .lgGlass{background:var(--lgFill);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);box-shadow:var(--lgShadow),var(--lgHi)}
 
 /* Knöpfe: Pillen, Hauptknopf glänzend, Nebenknöpfe als Glas */
-.btn{border-radius:999px!important;box-shadow:0 4px 14px rgba(var(--lgTint),.28),inset 0 1px 0 rgba(255,255,255,.45);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
-.btn:hover{box-shadow:0 6px 18px rgba(var(--lgTint),.36),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn{border-radius:999px!important;box-shadow:0 2px 8px rgba(0,48,78,.12),inset 0 1px 0 rgba(255,255,255,.35);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
+.btn:hover{box-shadow:0 4px 12px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn:active{transform:scale(.97)}
 .btn.ghost,.btn.ghost[aria-pressed="false"]{background-color:var(--lgFill)!important;background-image:none!important;border:1px solid var(--lgEdge)!important;
   -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
@@ -3899,8 +3909,8 @@ img.lgLogoImg{opacity:0!important}
 .tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
 .tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
 /* Kurbel-Bedienung unter der Zeichnung im Glas-Design */
-.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%)!important;
-  box-shadow:0 6px 18px rgba(var(--lgTint),.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,60,90,.18)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
+.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;
+  box-shadow:0 3px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
 .toolbar .play:active{transform:scale(.94)}
 .toolbar .dial{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1);
   border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,48,78,.12),inset 0 1px 0 #fff}

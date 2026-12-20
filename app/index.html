@@ -9088,6 +9088,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 
 
 
+
 <style id="lgCss">
 /* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
 :root{
@@ -9130,9 +9131,9 @@ body::before{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:non
 .lgGlass{background:var(--lgFill);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);box-shadow:var(--lgShadow),var(--lgHi)}
 
 /* Knöpfe: Pillen, Hauptknopf glänzend, Nebenknöpfe als Glas */
-.btn{border-radius:999px!important;box-shadow:0 4px 14px rgba(var(--lgTint),.28),inset 0 1px 0 rgba(255,255,255,.45);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
-.btn:hover{box-shadow:0 6px 18px rgba(var(--lgTint),.36),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn{border-radius:999px!important;box-shadow:0 2px 8px rgba(0,48,78,.12),inset 0 1px 0 rgba(255,255,255,.35);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
+.btn:hover{box-shadow:0 4px 12px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn:active{transform:scale(.97)}
 .btn.ghost,.btn.ghost[aria-pressed="false"]{background-color:var(--lgFill)!important;background-image:none!important;border:1px solid var(--lgEdge)!important;
   -webkit-backdrop-filter:blur(14px) saturate(100%) brightness(1.1);backdrop-filter:blur(14px) saturate(100%) brightness(1.1);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
@@ -9270,8 +9271,8 @@ img.lgLogoImg{opacity:0!important}
 .tabs,#ldPanel .ldTabsRow,#ldPanel .ldTabsRow .tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px!important}
 .tab,#ldPanel .ldTabsRow .ntab{flex:none!important;white-space:nowrap}
 /* Kurbel-Bedienung unter der Zeichnung im Glas-Design */
-.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%)!important;
-  box-shadow:0 6px 18px rgba(var(--lgTint),.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,60,90,.18)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
+.toolbar .play{background:rgb(var(--lgTint))!important;background-image:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;
+  box-shadow:0 3px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.5)!important;transition:transform .12s}
 .toolbar .play:active{transform:scale(.94)}
 .toolbar .dial{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) brightness(1.1);backdrop-filter:blur(12px) brightness(1.1);
   border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,48,78,.12),inset 0 1px 0 #fff}
