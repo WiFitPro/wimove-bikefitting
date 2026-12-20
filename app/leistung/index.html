@@ -11,7 +11,7 @@
 <script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f7,#0f1316);--pane:light-dark(#fff,#171c20);--ink:light-dark(#101418,#e8ecef);--mut:light-dark(#5b6570,#9aa5ae);--line:light-dark(#dde2e6,#2a3238);--ac:#03A3DA;--ac2:light-dark(#e1f4fb,#0e3240);--y:#E2323C}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -3478,7 +3478,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap .ldfVis button{min-height:30px;padding:0 10px;font-size:14px}
 #ldPkWrap .ldfAdd{display:grid;gap:8px;margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px}
 #ldPkWrap details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 14px;margin-top:6px;scroll-margin-top:96px}
-#ldPkWrap details.admAcc>summary{list-style:none;cursor:pointer;font-size:18px;font-weight:700;padding:10px 0;display:flex;justify-content:space-between;align-items:center}
+#ldPkWrap details.admAcc>summary{list-style:none;cursor:pointer;font-size:18px;font-weight:700;padding:6px 0;display:flex;justify-content:space-between;align-items:center}
 #ldPkWrap details.admAcc>summary::-webkit-details-marker{display:none}
 #ldPkWrap details.admAcc>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
 #ldPkWrap details.admAcc[open]>summary::after{transform:rotate(-135deg)}
@@ -3537,8 +3537,9 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
 <style id="ldAdmCss">
-#s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 6px}
-#s-optionen details.admAcc>summary{font-size:16px;font-weight:700;padding:8px 0;cursor:pointer}
+#s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
+#s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
+#ldPanel .ldTabsRow .ntab,#ldPanel details.admAcc>summary,#ldPanel details>summary{line-height:1.45}
 .ldaRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}
 .ldaRow>span{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .ldaRow[hidden]{display:none!important}
