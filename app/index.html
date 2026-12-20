@@ -9004,5 +9004,130 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
   const upd=()=>{ const on=(st&&!st.hidden)||(au&&!au.hidden&&getComputedStyle(au).display!=="none"); const t=on?"wimove":"wimove Bikefitting"; if(document.title!==t) document.title=t; };
   [st,au].forEach(e=>e&&new MutationObserver(upd).observe(e,{attributes:true,attributeFilter:["hidden","style","class"]})); upd(); setTimeout(upd,500); })();
 </script>
+
+
+
+
+
+<style id="lgCss">
+/* ===== Liquid Glass (wimove) – eigene Stilschicht, entfernbar ===== */
+:root{
+  --lgBg1:#CFE9F6; --lgBg2:#EAF5FB; --lgTint:3,163,218;
+  --lgFill:rgba(255,255,255,.58); --lgFill2:rgba(255,255,255,.36); --lgFillHi:rgba(255,255,255,.86);
+  --lgEdge:rgba(255,255,255,.72); --lgEdge2:rgba(255,255,255,.38);
+  --lgShadow:0 12px 40px rgba(0,48,78,.14),0 2px 6px rgba(0,48,78,.06);
+  --lgHi:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.22);
+  --lgBlur:blur(24px) saturate(175%);
+  --lgField:rgba(255,255,255,.82); --lgFieldEdge:rgba(120,160,185,.35);
+  --lgR:26px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --lgBg1:#0B2330; --lgBg2:#0E161C;
+  --lgFill:rgba(28,40,50,.50); --lgFill2:rgba(28,40,50,.34); --lgFillHi:rgba(255,255,255,.16);
+  --lgEdge:rgba(255,255,255,.14); --lgEdge2:rgba(255,255,255,.08);
+  --lgShadow:0 12px 40px rgba(0,0,0,.40);
+  --lgHi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
+  --lgField:rgba(10,16,20,.55); --lgFieldEdge:rgba(255,255,255,.12)}}
+:root[data-theme="dark"]{
+  --lgBg1:#0B2330; --lgBg2:#0E161C;
+  --lgFill:rgba(28,40,50,.50); --lgFill2:rgba(28,40,50,.34); --lgFillHi:rgba(255,255,255,.16);
+  --lgEdge:rgba(255,255,255,.14); --lgEdge2:rgba(255,255,255,.08);
+  --lgShadow:0 12px 40px rgba(0,0,0,.40);
+  --lgHi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
+  --lgField:rgba(10,16,20,.55); --lgFieldEdge:rgba(255,255,255,.12)}
+
+/* Hintergrund: weich verschwommenes Foto mit Markenblau, liegt hinter allen Glasflächen */
+body{background:transparent!important}
+html{background:
+   radial-gradient(55% 50% at 8% 12%,rgba(var(--lgTint),.70),transparent 70%),
+   radial-gradient(45% 45% at 92% 8%,rgba(140,220,248,.85),transparent 70%),
+   radial-gradient(50% 55% at 80% 95%,rgba(var(--lgTint),.55),transparent 70%),
+   radial-gradient(40% 40% at 30% 80%,rgba(255,255,255,.9),transparent 70%),
+   linear-gradient(160deg,var(--lgBg1),var(--lgBg2)) fixed!important;min-height:100%}
+body::before{content:"";position:fixed;inset:-60px;z-index:-1;pointer-events:none;
+  background:url(brand/panel_bg.jpg) center/cover no-repeat;filter:blur(26px) grayscale(1);opacity:.30;mix-blend-mode:soft-light}
+
+/* gemeinsame Glas-Bausteine */
+.lgGlass{background:var(--lgFill);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);box-shadow:var(--lgShadow),var(--lgHi)}
+
+/* Knöpfe: Pillen, Hauptknopf glänzend, Nebenknöpfe als Glas */
+.btn{border-radius:999px!important;box-shadow:0 4px 14px rgba(var(--lgTint),.28),inset 0 1px 0 rgba(255,255,255,.45);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;transition:transform .12s,box-shadow .15s,background-color .15s}
+.btn:hover{box-shadow:0 6px 18px rgba(var(--lgTint),.36),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn:active{transform:scale(.97)}
+.btn.ghost,.btn.ghost[aria-pressed="false"]{background-color:var(--lgFill)!important;background-image:none!important;border:1px solid var(--lgEdge)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
+.btn.ghost:hover{background-color:var(--lgFillHi)!important}
+.btn.ghost[aria-pressed="true"]{background-color:var(--lgFillHi)!important;box-shadow:0 0 0 2px rgba(var(--lgTint),.55),var(--lgHi)}
+
+/* Eingabefelder: abgerundet, milchig */
+:is(aside,#ldPanel,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){
+  border-radius:10px!important;background-color:var(--lgField)!important;border-color:var(--lgFieldEdge)!important;box-shadow:inset 0 1px 2px rgba(0,40,70,.06)}
+:is(aside,#ldPanel,dialog) :is(input,select,textarea):focus{outline:none;border-color:rgba(var(--lgTint),.8)!important;box-shadow:0 0 0 3px rgba(var(--lgTint),.22)}
+
+/* Klappbereiche als Glas-Karten */
+details.acc,#ldPanel details.admAcc,#ldPanel .ldAcc{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px;
+  padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)}
+details.acc[open],#ldPanel details.admAcc[open],#ldPanel .ldAcc:not(.closed){padding-bottom:14px!important;background:var(--lgFill)}
+details.acc details.acc{background:var(--lgFill2);box-shadow:var(--lgHi)}
+
+/* Menü-Knopf, Hinweise, aufklappende Menüs */
+#viewMenu>summary,#ldStageBar .menuB,#wmMenu>summary,#wmMenuB{border-radius:16px!important;background:var(--lgFill)!important;
+  -webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
+dialog{border-radius:24px!important;border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
+dialog::backdrop{background:rgba(10,30,45,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* Startseite: Glas-Knöpfe über dem Foto */
+.startBtn{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-color:rgba(255,255,255,.78)!important;box-shadow:0 10px 30px rgba(0,40,70,.18),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.2)}
+.startBtn:hover,.startBtn:focus-visible{background:rgba(255,255,255,.26)!important}
+
+@media (min-width:901px){
+  /* Bikefitting: Bühne und Eingabeseite als schwebende Glasflächen */
+  .app{padding:12px;gap:0;box-sizing:border-box}
+  .app>.stage{background:var(--lgFill2);-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
+  .app>aside{background:var(--lgFill)!important;background-image:none!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
+    border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
+  .app>.splitter{background:transparent!important}
+  .app>.splitter::after{left:2px;width:4px;border-radius:4px;background:rgba(255,255,255,.9);opacity:.9;box-shadow:0 1px 4px rgba(0,40,70,.25)}
+  .app>.splitter:hover::after,.app>.splitter.drag::after{background:rgb(var(--lgTint))}
+  /* Leistungsdiagnostik */
+  #ldShell{padding:12px;box-sizing:border-box;background:transparent!important}
+  #ldStage{background:var(--lgFill2)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge);border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi)}
+  #ldPanel{background:var(--lgFill)!important;background-image:none!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);
+    border:1px solid var(--lgEdge)!important;border-radius:var(--lgR);box-shadow:var(--lgShadow),var(--lgHi);overflow:hidden}
+  #ldSplit{background:transparent!important}
+}
+
+/* Reiter: Glas-Leiste, aktiver Reiter als helle Pille */
+.tabs,#ldPanel .ldTabsRow{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:2px!important;
+  box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
+.tab,#ldPanel .ldTabsRow .ntab{border:0!important;border-radius:18px!important;margin:0!important;padding:7px 12px!important;transition:background .15s,color .15s,box-shadow .15s}
+.tab:hover,#ldPanel .ldTabsRow .ntab:hover{background:rgba(255,255,255,.35)}
+.tab[aria-selected="true"],#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;
+  box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
+#ldPanel .ldTabsRow{margin:14px 16px 6px!important;padding:4px!important;overflow-x:auto}
+#ldStageBar .menuB{left:0;top:0}
+.riderHint,#libToast{border-radius:18px!important;background:var(--lgFill)!important;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);border:1px solid var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)!important}
+#libToast{color:var(--ink)!important}#libToast.err{background:rgba(196,58,46,.88)!important;color:#fff!important}#libToast.ok{background:rgba(46,125,79,.88)!important;color:#fff!important}
+/* Leistungsdiagnostik: Abschnitte, Knöpfe, Diagramm */
+#ldScroll #dg main>section.ldAcc{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:20px!important;padding:6px 18px 6px!important;margin:0 0 10px!important;box-shadow:0 2px 10px rgba(0,48,78,.05),var(--lgHi)!important}
+#ldScroll #dg main>section.ldAcc:not(.closed){background:var(--lgFill);padding-bottom:16px!important}
+#ldScroll #dg main>section:not(.ldAcc){border-bottom:0!important}
+#ldPanel :is(.ghost,.next button),#ldPanel .bar :is(button,label),#ldStage .ghost{border-radius:999px!important;background:var(--lgFill)!important;border:1px solid var(--lgEdge)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:0 2px 10px rgba(0,48,78,.08),var(--lgHi)}
+#ldPanel :is(.ghost,.next button):hover,#ldPanel .bar :is(button,label):hover{background:var(--lgFillHi)!important}
+#ldPanel .bar{border-top:1px solid var(--lgEdge2)!important;background:transparent!important}
+#ldS_la canvas#laChart,#ldS_la .res div{border-radius:20px!important;border-color:var(--lgEdge)!important;box-shadow:var(--lgShadow),var(--lgHi)}
+#ldS_R .pvpg,#pvBox .pvpg{border-radius:6px}
+.startBtn.basic{background:rgba(255,255,255,.86)!important}
+.startBtn.basic:hover,.startBtn.basic:focus-visible{background:rgba(255,255,255,.95)!important}
+.startBack,#startScr>.startBack{border-radius:999px!important;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* Umschalter (z. B. Admin: Allgemein / Radarten) als Glas-Segment */
+[role=group][aria-label="Admin-Bereich"]{background:var(--lgFill2);border:1px solid var(--lgEdge)!important;border-radius:22px;padding:4px!important;gap:4px!important;margin:6px 0 14px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)}
+[role=group][aria-label="Admin-Bereich"]>button{border-radius:18px!important;border:0!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;min-height:36px}
+[role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.app>aside,#ldPanel{background-color:var(--lgFill)!important;background-image:none!important}
+</style>
 </body>
 </html>
