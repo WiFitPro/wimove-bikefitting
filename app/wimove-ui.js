@@ -240,6 +240,71 @@
   addEventListener("resize",later);
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{ setTimeout(fix,900); setTimeout(fix,2600); }); else { setTimeout(fix,900); setTimeout(fix,2600); } })();
 
+/* ===== Einheitliches Design: das Bikefitting ist die Vorlage =====
+   Im Bikefitting werden die tatsächlich berechneten Stile der Bausteine gemessen (Überschriften, Karten, Knöpfe, Chips, Felder,
+   Beschriftungen, Hinweise, i-Knopf, Symbole) und unter „wm-design-tokens“ gespeichert. Die Leistungsdiagnostik liest sie und
+   setzt ihre entsprechenden Bausteine exakt gleich. So bleiben beide gleich, auch wenn sich das Bikefitting-Design ändert. */
+(()=>{ const KEY="wm-design-tokens";
+  const PROPS=["font-family","font-size","font-weight","font-style","line-height","letter-spacing","text-transform","color","background-color","background-image","border-top-width","border-top-style","border-top-color","border-top-left-radius","box-shadow","padding-top","padding-right","padding-bottom","padding-left","height","min-height","width","margin-bottom","gap","stroke-width"];
+  const vis=e=>!!e&&e.getClientRects().length>0;
+  const pick=(doc,sel)=>{ const all=[...doc.querySelectorAll(sel)]; return all.find(vis)||all[0]||null; };
+  const read=(el,keep)=>{ if(!el) return null; const cs=getComputedStyle(el), o={_v:vis(el)}; for(const p of keep||PROPS){ const v=cs.getPropertyValue(p); if(v&&v!=="auto"&&v!=="normal"&&v!=="none"||p==="box-shadow"||p==="background-image") o[p]=v; }
+    if(o._v){ o["height"]=el.getBoundingClientRect().height.toFixed(1)+"px"; } return o; };
+  const SAMPLES={
+    tabH:"aside .wmTabHead h2, aside h2.wmTabHead, aside [id^=tab-] h2",
+    secH:"aside [id^=tab-] h3:not(details h3):not(summary h3)",
+    card:"aside details.acc",
+    sum:"aside details.acc>summary",
+    btnP:"aside .btn:not(.ghost):not(.small):not(.chip)",
+    btnG:"aside .btn.ghost:not(.small)",
+    btnS:"aside .btn.small",
+    chip:"aside .chip:not([aria-pressed=true])",
+    input:"aside input.bfi:not([type=checkbox]):not([type=radio]):not([type=range]), aside .param input[type=number]",
+    select:"aside select.bfi",
+    label:"aside label.f, aside .param label.lbl",
+    note:"aside p.note",
+    info:"aside .infoBtn",
+    ico:"aside .btn svg",
+    root:"aside" };
+  const collect=doc=>{ let old={}; try{ old=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){}
+    const out={...old,_at:Date.now()}; for(const [k,s] of Object.entries(SAMPLES)){ const o=read(pick(doc,s)); if(!o) continue; if(o._v||!old[k]||!old[k]._v) out[k]=o; }
+    try{ localStorage.setItem(KEY,JSON.stringify(out)); }catch(e){} return out; };
+  const isFit=()=>!!document.querySelector("aside>.tabs");
+  const isLd=()=>!!document.getElementById("ldPanel");
+  /* Bikefitting: messen (beim Laden und nach jedem Tab-Wechsel, damit sichtbare Muster gemessen werden) */
+  const fitGo=()=>{ const run=()=>{ try{ collect(document); }catch(e){} }; setTimeout(run,2500); setTimeout(run,6000);
+    document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".tab[data-tab],details.acc>summary")) setTimeout(run,400); },true); };
+  /* Diagnostik: anwenden */
+  const css=(o,keys,extra)=>{ if(!o) return ""; const r=[]; for(const k of keys){ if(o[k]!=null&&o[k]!=="") r.push(`${k}:${o[k]}!important`); } if(extra) r.push(extra); return r.join(";"); };
+  const TYPO=["font-family","font-size","font-weight","font-style","line-height","letter-spacing","text-transform","color"];
+  const BOX=["background-color","background-image","border-top-left-radius","box-shadow"];
+  const PAD=["padding-top","padding-right","padding-bottom","padding-left"];
+  const BRD=o=>o&&o["border-top-width"]?`border:${o["border-top-width"]} ${o["border-top-style"]||"solid"} ${o["border-top-color"]||"transparent"}!important`:"";
+  const RAD=o=>o&&o["border-top-left-radius"]?`border-radius:${o["border-top-left-radius"]}!important`:"";
+  const H=o=>o&&o.height&&o._v?`height:${o.height}!important;min-height:${o.height}!important`:"";
+  const ldApply=()=>{ let T=null; try{ T=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){} if(!T) return;
+    const X="html:root body #ldPanel#ldPanel "; const R=[];
+    const add=(sels,body)=>{ if(body) R.push(sels.split(",").map(s=>X+s.trim()).join(",")+"{"+body+"}"); };
+    if(T.root) add("#dg, #wmLdData, #wmLdHead",css(T.root,["font-family"]));
+    add("#wmLdHead>h2, #wmLdDataH",css(T.tabH,TYPO));
+    add("#dg section:not(.ldAcc)>h2, #dg section:not(.ldAcc)>h3, #wmLdData>h3, #wmLdData div>h3",css(T.secH||T.tabH,TYPO));
+    add("#dg section.ldAcc, #wmLdData details.wmAccLd, #wmLdRepSet>section, #wmLdRepSet>details, #side>details",[css(T.card,["background-color","background-image","box-shadow","padding-left","padding-right","margin-bottom"]),RAD(T.card),BRD(T.card)].filter(Boolean).join(";"));
+    add("#dg section.ldAcc>:is(h2,h3,header,summary):first-child, details>summary, #wmLdRepSet>section>:is(h2,h3,header):first-child",css(T.sum,[...TYPO,"padding-top","padding-bottom"]));
+    add(".go:not(.ghost), .next>button:not(.ldBack):not(.ghost), #ldGoEnd .pdfgo, button.wmPrim",[css(T.btnP,[...TYPO,...BOX,...PAD]),BRD(T.btnP),RAD(T.btnP),H(T.btnP)].filter(Boolean).join(";"));
+    add(".ghost, .ldBack, .wmLdBack, .wmLdClr",[css(T.btnG||T.btnP,[...TYPO,...BOX,...PAD]),BRD(T.btnG),RAD(T.btnG||T.btnP),H(T.btnG||T.btnP)].filter(Boolean).join(";"));
+    add("#wmPkRow button:not([aria-pressed=true]):not(.on):not(.sel), #dg .pk button:not([aria-pressed=true]):not(.on):not(.sel), #dg .pchips button:not([aria-pressed=true]):not(.on):not(.sel)",[css(T.chip,[...TYPO,...BOX,...PAD]),BRD(T.chip),RAD(T.chip),H(T.chip)].filter(Boolean).join(";"));
+    add("#wmPkRow button, #dg .pk button, #dg .pchips button",[css(T.chip,["font-family","font-size","font-weight","line-height",...PAD]),RAD(T.chip),H(T.chip)].filter(Boolean).join(";"));
+    add("input:is([type=text],[type=number],[type=date],[type=email],[type=tel],[type=search],:not([type])), textarea",[css(T.input,[...TYPO,"background-color","box-shadow",...PAD]),BRD(T.input),RAD(T.input),T.input&&T.input._v?`height:${T.input.height}!important`:""].filter(Boolean).join(";"));
+    add("select",[css(T.select||T.input,[...TYPO,"background-color","box-shadow","padding-top","padding-bottom","padding-left"]),BRD(T.select||T.input),RAD(T.select||T.input),(T.select||T.input)&&(T.select||T.input)._v?`height:${(T.select||T.input).height}!important`:""].filter(Boolean).join(";"));
+    add("textarea","height:auto!important;min-height:72px!important");
+    add("#dg label:not(:has(input[type=checkbox])):not(:has(input[type=radio])), #dg .lbl, #wmLdData label",css(T.label,["font-family","font-size","font-weight","color","letter-spacing"]));
+    add("p.note, .note, .hint, #wmLdData p",css(T.note,["font-family","font-size","font-weight","line-height","color"]));
+    add(":is(.infoBtn,.ib,.info,.ldInfo)",[css(T.info,["font-family","font-size","font-weight","font-style","line-height","color","background-color","width","height","padding-top","padding-right","padding-bottom","padding-left"]),BRD(T.info),RAD(T.info),T.info&&T.info._v?`min-width:${T.info.height}!important;min-height:${T.info.height}!important`:""].filter(Boolean).join(";"));
+    add(":is(button,a) svg:not(.wmTabIco):not(.ntab svg)",css(T.ico,["width","height","stroke-width"],"flex:none"));
+    let st=document.getElementById("wmTokCss"); if(!st){ st=document.createElement("style"); st.id="wmTokCss"; } st.textContent="/* aus dem Bikefitting gemessen (wimove-ui.js) */\n"+R.join("\n"); document.body.appendChild(st); };
+  const go=()=>{ if(isFit()) fitGo(); else if(isLd()){ ldApply(); addEventListener("storage",e=>{ if(e.key===KEY) ldApply(); }); } };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
+
 /* Bikefitting: Tab-Leiste immer mit Symbolen, auch bei breitem Fenster keine Beschriftung (Klasse wmIcoTabs bleibt fest gesetzt) */
 (()=>{ let n=0; const go=()=>{ const t=document.querySelector("aside>.tabs"); if(!t){ if(++n<20) setTimeout(go,300); return; }
   const fix=()=>{ if(!t.classList.contains("wmIcoTabs")) t.classList.add("wmIcoTabs"); }; fix();

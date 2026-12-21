@@ -3961,7 +3961,12 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
           f.dispatchEvent(new Event("input",{bubbles:true})); f.dispatchEvent(new Event("change",{bubbles:true})); })); }); }
     const t=[...document.querySelectorAll(".ldTabsRow .ntab")].find(x=>x.getAttribute("aria-selected")==="true"||x.classList.contains("on")||x.classList.contains("active"));
     const nt=t?(t.dataset.nt||""):"", name=t?(t.getAttribute("aria-label")||t.getAttribute("title")||t.textContent||"").replace(/\s+/g," ").trim():"";
-    hd.querySelector("h2").textContent=nt==="optionen"?"Admin":name; const b=hd.querySelector(".wmLdClr"); if(!b.dataset.ask) b.textContent=CLR[nt]||""; b.hidden=!CLR[nt]; hd.hidden=!name; };
+    const title=nt==="optionen"?"Admin":name; hd.querySelector("h2").textContent=title; const b=hd.querySelector(".wmLdClr"); if(!b.dataset.ask) b.textContent=CLR[nt]||""; b.hidden=!CLR[nt]; hd.hidden=!name;
+    /* doppelte Überschriften vermeiden: gleichlautende Bereichsüberschrift ausblenden, gleichlautenden Kartentitel präzisieren */
+    const norm=s=>(s||"").replace(/\s+/g," ").trim().toLowerCase(), tn=norm(title);
+    document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3).wmDupH").forEach(h=>{ if(norm(h.textContent)!==tn) h.classList.remove("wmDupH"); });
+    if(tn) document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3)").forEach(h=>{ if(norm(h.textContent)===tn) h.classList.add("wmDupH"); });
+    if(tn) document.querySelectorAll("#ldPanel :is(section.ldAcc>:is(h2,h3,header,button):first-child, details>summary)").forEach(s=>{ if(!s.getClientRects().length) return; const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(norm(n.nodeValue)===tn){ n.nodeValue=n.nodeValue.replace(/\S.*\S|\S/,m=>m+"-Einstellungen"); break; } } }); };
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(()=>{ try{ mkHead(); }catch(err){} },40); },true);
   setTimeout(()=>{ try{ mkHead(); }catch(e){} },700); setInterval(()=>{ try{ mkHead(); }catch(e){} },2500);
   /* Tab-Überschrift „Daten“ ganz oben, im Stil der Bereichsüberschriften (z. B. „Personendaten“) */

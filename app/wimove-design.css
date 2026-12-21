@@ -506,6 +506,8 @@ html body #ldPanel #wmLdHead[hidden],html.wmLdDataOn body #ldPanel #wmLdHead{dis
 html body #ldPanel #wmLdHead>h2{margin:0!important}
 html body #ldPanel #wmLdHead .wmLdClr{height:32px!important;min-height:32px!important;padding:0 16px!important;font-size:15px!important;border-radius:999px!important;white-space:nowrap;background:#fff!important;color:var(--ink,#18222b)!important;border:0!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important}
 html body #ldPanel #wmLdHead .wmLdClr[hidden]{display:none!important}
+/* Bereichsüberschrift, die genau wie die Tab-Überschrift heißt, nicht doppelt zeigen */
+html body #ldPanel #dg .wmDupH{display:none!important}
 /* Diagnostik: i-Knopf dicht an der Überschrift wie im Bikefitting */
 html body #ldPanel :is(section.ldAcc,details)>:is(summary,h2,h3,header,button){gap:2px!important;justify-content:flex-start!important}
 /* Pfeil zum Aufklappen bleibt rechts, das i rückt direkt an den Titel */
