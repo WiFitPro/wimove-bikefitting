@@ -2873,7 +2873,7 @@ const custLine=()=>{const k=$('#kunde').value.trim(),d=$('#datum').value;return 
 const fname=ext=>{const s=x=>x.replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'_');return `Leistungsdiagnostik_${s(cur()?.name||'')||'Report'}_${s($('#kunde').value)||'Kunde'}_${$('#datum').value||today()}.${ext}`};
 
 /* ---------- PDF im Stil der Vorlage ---------- */
-let assets=null;
+let assets=null;window.LD_ASSETS_RESET=()=>{assets=null};   /* nach Änderung der Fußzeile neu laden */
 const toURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 /* Deckblatt und Rückseite: Schriftzug „powered by Wildrad“ unter dem wimove-Logo entfernen. Er steckt im Bild; gesucht wird im unteren Bildteil (Mitte)
    die unterste helle Schriftzeile unter dem Logo und mit dem Hintergrund direkt darunter bzw. darüber überdeckt. Ohne zweite Zeile (nur Logo) bleibt das Bild unverändert. */
@@ -2891,6 +2891,7 @@ async function loadAssets(){if(assets)return assets;
  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  const L=[...['cover','back','footer','picto','picto_run'].map(n=>[n,`pdf/${n}.jpg`,n]),...Object.entries(IMGF).map(([k,[f]])=>[k,`tests/${f}.jpg`,'t_'+f])],a={};
  await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);if(n==='cover'||n==='back')u=await wmNoPowered(u);a[n]={u,w,h,al}}));
+ if(window.LD_FOOTER)try{const fu=await window.LD_FOOTER();if(fu){const[fw,fh]=await dims(fu);a.footer={...a.footer,u:fu,w:fw,h:fh}}}catch(e){}   /* Fußzeile mit eigenen Kontaktdaten/Logo (wie im Bikefitting) */
  return assets=a}
 const ok1252=new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
 const san=s=>String(s).replace(/[≥]/g,'>=').replace(/[≤]/g,'<=').replace(/[→]/g,'->').replace(/[^\n\x20-\xff]/g,c=>ok1252.has(c)?c:'?');
@@ -3877,6 +3878,64 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  const arrows=()=>document.querySelectorAll('#ldfDlg .ldfMv button[data-mv]').forEach(b=>{ const t=b.dataset.mv==='-1'?'↑':'↓'; if(b.textContent!==t) b.textContent=t; });
  const watch=()=>{ const f=$('ldfDlg'); if(!f) return setTimeout(watch,500); arrows(); new MutationObserver(arrows).observe(f,{childList:true,subtree:true}); };
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{ setTimeout(go,600); watch(); }); else { setTimeout(go,600); watch(); }
+})();
+</script>
+<script id="ldBrand">
+/* Bericht: Logo und Kontaktdaten – wie im Bikefitting. Eigene Karte im Reiter „Report“ mit Akzentfarbe, Logo im Report-Kopf und bearbeitbarer Fußzeile
+   (drei Zeilen Kontaktdaten und Logo rechts). Gespeichert wie im Bikefitting (Browser „wifit-branding“, im Artefakt zusätzlich je Konto),
+   daher gelten dieselben Kontaktdaten in beiden Apps. */
+(function(){
+ const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const LS='wifit-branding'; let B=null, DBP=null;
+ const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+ const active=b=>!!(b&&(b.logo||(b.lines||[]).some(x=>String(x||'').trim())));
+ async function path(){try{const u=window.claude&&claude.use?await claude.use('user'):null;const id=u&&u.id?await u.id():null;return id?`data/users/${id}/branding`:null}catch(e){return null}}
+ async function load(){try{B=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  try{const db=window.claude&&claude.use?await claude.use('db'):null,p=await path();if(db&&p){DBP={db,p};const s=await db.doc(p).get();if(s&&s.exists){const d=JSON.parse(JSON.stringify(s.data()||null));if(d&&(!B||!(B.at>d.at)))B=d}}}catch(e){}
+  B=B||{lines:['','',''],logo:null,logoWhite:true};B.lines=[0,1,2].map(i=>(B.lines||[])[i]||'');apply()}
+ async function save(d){d.at=Date.now();B=d;let w='in diesem Browser';try{localStorage.setItem(LS,JSON.stringify(d))}catch(e){}
+  if(DBP){try{await DBP.db.doc(DBP.p).set(d);w='für dein Konto'}catch(e){w='nur in diesem Browser (Kontospeicher nicht erreichbar)'}}apply();return w}
+ async function prepLogo(file){const src=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(file)});
+  const im=await img(src),w0=im.naturalWidth||600,h0=im.naturalHeight||240,s=Math.min(1,700/w0,280/h0),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*s));c.height=Math.max(1,Math.round(h0*s));
+  const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let tr=false;for(let i=3;i<p.length;i+=4)if(p[i]<250){tr=true;break}
+  if(!tr)for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);if(m>235)p[i+3]=0;else if(m>205)p[i+3]=Math.round(255*(235-m)/30)}x.putImageData(d,0,0);return c.toDataURL('image/png')}
+ async function drawLogo(ctx,logo,white,bx,by,bw,bh){const im=await img(logo),s=Math.min(bw/im.naturalWidth,bh/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);
+  const x=c.getContext('2d');x.drawImage(im,0,0,w,h);if(white){x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}ctx.drawImage(c,bx+(bw-w)/2,by+(bh-h)/2)}
+ /* gleiche Aufteilung wie im Bikefitting: wimove-Logo links bleibt, Kontaktdaten in der Mitte, Logo rechts */
+ async function footer(b){const im=await img('pdf/footer.jpg'),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const W=c.width,H=c.height,k=W/1654,bg=x.getImageData(5,5,1,1).data,BG=`rgb(${bg[0]},${bg[1]},${bg[2]})`,L=(b.lines||[]).map(s=>String(s||'').trim()).filter(Boolean);
+  try{await document.fonts.load(`400 ${Math.round(28*k)}px Barlow`)}catch(e){}
+  if(L.length){x.fillStyle=BG;x.fillRect(520*k,0,640*k,H);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';const ys=L.length===1?[92]:L.length===2?[70,114]:[48,92,137],sy=H/(183*k);
+   L.slice(0,3).forEach((t,i)=>{let f=Math.round(28*k);x.font=`400 ${f}px Barlow, Arial, sans-serif`;while(x.measureText(t).width>620*k&&f>10){f--;x.font=`400 ${f}px Barlow, Arial, sans-serif`}x.fillText(t,827*k,ys[i]*k*sy)})}
+  if(b.logo){x.fillStyle=BG;x.fillRect(1320*k,0,W-1320*k,H);await drawLogo(x,b.logo,b.logoWhite!==false,1350*k,24*k*(H/(183*k)),250*k,H-48*k*(H/(183*k)))}
+  return c.toDataURL('image/jpeg',.92)}
+ window.LD_FOOTER=()=>active(B)?footer(B):Promise.resolve(null);
+ let st=null; async function apply(){try{window.LD_ASSETS_RESET&&LD_ASSETS_RESET()}catch(e){}
+  if(!st){st=document.createElement('style');st.id='ldBrandCss';document.head.appendChild(st)}
+  try{st.textContent=active(B)?`.page .pf{background-image:url(${await footer(B)})!important}`:''}catch(e){st.textContent=''}}
+ /* Karte im Reiter „Report“ */
+ function card(){const ac=$('rAc'),rep=ac&&ac.closest('details');if(!rep||$('ldBrandCard'))return!!$('ldBrandCard');
+  const d=document.createElement('details');d.id='ldBrandCard';d.innerHTML='<summary>Bericht: Logo und Kontaktdaten</summary><div id="ldBrandBox"></div>';rep.after(d);
+  const box=d.querySelector('#ldBrandBox');const acRow=ac.closest('.f'),lg=$('lgPrev')&&$('lgPrev').closest('.lg');if(acRow)box.appendChild(acRow);if(lg){box.appendChild(lg);const l=lg.querySelector('.lgl');if(l)l.textContent='Logo im Report-Kopf'}
+  const f=document.createElement('div');f.id='ldBrandFoot';box.appendChild(f);d.addEventListener('toggle',()=>{if(d.open)form()});return true}
+ let draft=null;
+ function form(){const f=$('ldBrandFoot');if(!f)return;const D=draft||(draft=JSON.parse(JSON.stringify(B||{lines:['','',''],logo:null,logoWhite:true})));D.lines=[0,1,2].map(i=>(D.lines||[])[i]||'');
+  f.innerHTML=`<h3 class="ldBrH">Fußzeile</h3>${['Zeile 1 (Name / Firma)','Zeile 2 (E-Mail / Telefon)','Zeile 3 (Web / Adresse)'].map((l,i)=>`<div class="f"><label for="ldBrL${i}">${l}</label><input id="ldBrL${i}" value="${esc(D.lines[i])}" placeholder="${['Patrick Mayer','patrick.mayer@wildrad.eu','www.wildrad.eu'][i]}"></div>`).join('')}
+   <div class="ldBrRow"><button type="button" class="ghost" id="ldBrLogo">${D.logo?'Logo ersetzen':'Logo hochladen'}</button>${D.logo?'<button type="button" class="ghost" id="ldBrLogoDel">Logo entfernen</button>':''}<input type="file" id="ldBrLogoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+   <label class="ck"><input type="checkbox" id="ldBrWhite"${D.logoWhite!==false?' checked':''}> Logo weiß darstellen</label></div>
+   <p class="hint">Vorschau Fußzeile:</p><img id="ldBrPrev" alt="Vorschau der Fußzeile" style="width:100%;border-radius:6px;display:block;margin-top:4px">
+   <div class="ldBrRow"><button type="button" class="wmPrim" id="ldBrSave">Speichern</button><button type="button" class="ghost" id="ldBrReset">Standard (wimove / Wildrad)</button></div><p class="hint" id="ldBrNote">Gilt auch im Bikefitting.</p>`;
+  const note=t=>$('ldBrNote').textContent=t,prev=async()=>{try{$('ldBrPrev').src=active(D)?await footer(D):'pdf/footer.jpg'}catch(e){$('ldBrPrev').src='pdf/footer.jpg'}};
+  [0,1,2].forEach(i=>{$('ldBrL'+i).oninput=e=>{D.lines[i]=e.target.value;clearTimeout(form.t);form.t=setTimeout(prev,250);note('Noch nicht gespeichert.')}});
+  $('ldBrWhite').onchange=e=>{D.logoWhite=e.target.checked;prev();note('Noch nicht gespeichert.')};
+  $('ldBrLogo').onclick=()=>$('ldBrLogoIn').click();
+  $('ldBrLogoIn').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{D.logo=await prepLogo(fl);form();note('Logo geladen, noch nicht gespeichert.')}catch(err){note('Das Bild konnte nicht gelesen werden.')}};
+  if($('ldBrLogoDel'))$('ldBrLogoDel').onclick=()=>{D.logo=null;form();note('Logo entfernt, noch nicht gespeichert.')};
+  $('ldBrSave').onclick=async()=>{note('Speichere …');const w=await save(JSON.parse(JSON.stringify({...(B||{}),...D})));note(`Gespeichert ${w}. Gilt für die Fußzeile im PDF – auch im Bikefitting.`)};
+  $('ldBrReset').onclick=async()=>{draft={...(B||{}),lines:['','',''],logo:null,logoWhite:true};const w=await save(JSON.parse(JSON.stringify(draft)));form();note(`Standard wiederhergestellt (${w}).`)};
+  prev()}
+ const go=()=>{if(!card())return setTimeout(go,500)};
+ load();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,700));else setTimeout(go,700);
 })();
 </script>
 <script id="ldDataTab">
