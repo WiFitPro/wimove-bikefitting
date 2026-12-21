@@ -704,3 +704,11 @@ html:root body #ldPanel#ldPanel#ldPanel #ldBrandCard :is(.lg,.f)[hidden]{display
 html:root body#body aside #tab-pdf section:has(>#pdfSecsBox){border-top:1px solid var(--rule)!important;padding-top:18px!important;margin-top:18px!important}
 /* Diagnostik, Report: „Eigene Pakete“ über der Paket-Auswahl, Abstand wie im Bikefitting */
 html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd>#dlg{order:-1!important;flex:0 0 100%!important;margin:0 0 22px!important;width:100%!important;box-sizing:border-box!important}
+/* Diagnostik, Report: Hinweis „Name · Datum“ mit Trennlinie darunter, wie im Bikefitting */
+html:root body #ldPanel#ldPanel#ldPanel #wmLdRepWho{font:400 13px/1.45 var(--wmFont)!important;color:var(--wmMute)!important;margin:-28px 6px 18px!important;padding:0 0 18px!important;border-bottom:1px solid var(--rule,#CBD8E0)!important;word-break:break-word}
+html:root body #ldPanel#ldPanel#ldPanel #wmLdRepWho[hidden]{display:none!important}
+/* Diagnostik, Report: Abstand zwischen „Bericht: Logo und Kontaktdaten“ und „Eigene Pakete“ wie zwischen den übrigen Karten (10 px) */
+html:root body #ldPanel#ldPanel#ldPanel #ldR>details:last-of-type{margin-bottom:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd.wmLdEndFlex{margin-top:4px!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldR{padding-top:0!important;margin-top:0!important}html:root body #ldPanel#ldPanel#ldPanel #ldR>details:first-of-type{margin-top:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldR>div{margin-top:0!important;margin-bottom:0!important}

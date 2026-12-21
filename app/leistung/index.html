@@ -3862,6 +3862,16 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  load();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,700));else setTimeout(go,700);
 })();
 </script>
+<script id="ldRepWho">
+/* Report: Hinweis unter der Überschrift wie im Bikefitting – „Name · Datum“ bzw. „Kein Name eingetragen (Tab „Befund“)“ */
+(function(){const upd=()=>{const hd=document.getElementById('wmLdHead');if(!hd)return;let p=document.getElementById('wmLdRepWho');
+ if(!p){p=document.createElement('p');p.id='wmLdRepWho';p.className='src-line'}const rr=document.getElementById('ldR');if(rr&&p.nextElementSibling!==rr)rr.before(p);else if(!rr&&p.previousElementSibling!==hd)hd.after(p);
+ const t0=document.querySelector('#ldPanel .ntab[data-nt="R"]'),on=!!t0&&t0.getAttribute('aria-selected')==='true'&&!document.documentElement.classList.contains('wmLdDataOn');if(p.hidden===on)p.hidden=!on;
+ const n=((document.getElementById('kunde')||{}).value||'').trim(),d=(document.getElementById('datum')||{}).value||'';
+ const t=`${n||'Kein Name eingetragen (Tab „Befund“)'} · ${d?new Date(d+'T12:00').toLocaleDateString('de-DE'):''}`;if(p.textContent!==t)p.textContent=t};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ntab'))setTimeout(upd,60)},true);document.addEventListener('input',e=>{if(e.target&&(e.target.id==='kunde'||e.target.id==='datum'))upd()},true);document.addEventListener('change',e=>{if(e.target&&(e.target.id==='kunde'||e.target.id==='datum'))upd()},true);
+ setTimeout(upd,900);setInterval(upd,2000);})();
+</script>
 <script id="ldDataTab">
 /* Reiter „Daten“ wie im Bikefitting: Datensicherung (Kundendaten sichern / laden / Neu, aus der unteren Leiste hierher verschoben) und Konto (An- und Abmelden, nur in der Web-App) */
 (function(){const $=id=>document.getElementById(id);
