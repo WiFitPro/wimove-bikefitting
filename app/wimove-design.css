@@ -645,7 +645,6 @@ html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{background:var(--wmCar
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details[open]{padding-bottom:14px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details>summary{font:700 18px/1.45 var(--wmFont)!important;color:var(--wmInk)!important;padding:6px 0!important;min-height:0!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>.next{border:0!important;margin:0!important;padding:18px 0 4px!important;display:flex!important;flex-wrap:wrap!important;gap:10px!important}
-html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{margin-bottom:22px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:has(+.next),html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:last-of-type{border-bottom:0!important;padding-bottom:0!important;margin-bottom:0!important}
 /* Diagnostik: Abstand zwischen Hinweistext und Knopfzeile in Karten (wie im Bikefitting) */
 html:root body #ldPanel#ldPanel#ldPanel :is(details,section.ldAcc)>div:has(>button,>label.file){margin-top:12px!important;margin-bottom:12px!important;gap:10px!important;flex-wrap:wrap!important}
@@ -723,3 +722,9 @@ html:root body #startScr .startIn .startBtns{margin-top:.6cqi!important}
 html:root body #start#start>div.sb>.sk:first-of-type,html:root body #start#start>div.sb>.sk{margin-top:.6cqi!important}
 html:root body #start#start>div.sb>.sk button{width:100%!important;box-sizing:border-box!important;min-height:0!important}
 html:root body #start#start>div.sb>.sk button{font-size:5.1cqi!important}
+/* Reiter „Daten“ (Fitting und Diagnostik): Karten mit 10 px Abstand wie überall */
+html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{margin-bottom:10px!important}
+html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:has(>details){margin:0!important;padding:0!important;border:0!important}
+html:root body#body aside #tab-data>section:has(>details.acc:only-child),html:root body#body aside #tab-data>details.acc{margin-top:0!important}
+html:root body#body aside #tab-data details.acc{margin-bottom:10px!important}
+html:root body #ldPanel#ldPanel#ldPanel #wmLdData>.next{padding-top:30px!important}
