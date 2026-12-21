@@ -3916,11 +3916,11 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  /* Karte im Reiter „Report“ */
  function card(){const ac=$('rAc'),rep=ac&&ac.closest('details');if(!rep||$('ldBrandCard'))return!!$('ldBrandCard');
   const d=document.createElement('details');d.id='ldBrandCard';d.innerHTML='<summary>Bericht: Logo und Kontaktdaten</summary><div id="ldBrandBox"></div>';rep.after(d);
-  const box=d.querySelector('#ldBrandBox');const acRow=ac.closest('.f'),lg=$('lgPrev')&&$('lgPrev').closest('.lg');if(acRow)box.appendChild(acRow);if(lg){box.appendChild(lg);const l=lg.querySelector('.lgl');if(l)l.textContent='Logo im Report-Kopf'}
+  const box=d.querySelector('#ldBrandBox');const acRow=ac.closest('.f'),lg=$('lgPrev')&&$('lgPrev').closest('.lg');if(acRow){acRow.hidden=true;box.appendChild(acRow)}if(lg){lg.hidden=true;box.appendChild(lg)}   /* Akzentfarbe und Logo im Report-Kopf ausgeblendet (Wunsch des Besitzers); Werte bleiben unverändert */
   const f=document.createElement('div');f.id='ldBrandFoot';box.appendChild(f);d.addEventListener('toggle',()=>{if(d.open)form()});return true}
  let draft=null;
  function form(){const f=$('ldBrandFoot');if(!f)return;const D=draft||(draft=JSON.parse(JSON.stringify(B||{lines:['','',''],logo:null,logoWhite:true})));D.lines=[0,1,2].map(i=>(D.lines||[])[i]||'');
-  f.innerHTML=`<h3 class="ldBrH">Fußzeile</h3>${['Zeile 1 (Name / Firma)','Zeile 2 (E-Mail / Telefon)','Zeile 3 (Web / Adresse)'].map((l,i)=>`<div class="f"><label for="ldBrL${i}">${l}</label><input id="ldBrL${i}" value="${esc(D.lines[i])}" placeholder="${['Patrick Mayer','patrick.mayer@wildrad.eu','www.wildrad.eu'][i]}"></div>`).join('')}
+  f.innerHTML=`<h3 class="ldBrH" style="margin-top:4px">Fußzeile</h3>${['Zeile 1 (Name / Firma)','Zeile 2 (E-Mail / Telefon)','Zeile 3 (Web / Adresse)'].map((l,i)=>`<div class="f"><label for="ldBrL${i}">${l}</label><input id="ldBrL${i}" value="${esc(D.lines[i])}" placeholder="${['Patrick Mayer','patrick.mayer@wildrad.eu','www.wildrad.eu'][i]}"></div>`).join('')}
    <div class="ldBrRow"><button type="button" class="ghost" id="ldBrLogo">${D.logo?'Logo ersetzen':'Logo hochladen'}</button>${D.logo?'<button type="button" class="ghost" id="ldBrLogoDel">Logo entfernen</button>':''}<input type="file" id="ldBrLogoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
    <label class="ck"><input type="checkbox" id="ldBrWhite"${D.logoWhite!==false?' checked':''}> Logo weiß darstellen</label></div>
    <p class="hint">Vorschau Fußzeile:</p><img id="ldBrPrev" alt="Vorschau der Fußzeile" style="width:100%;border-radius:6px;display:block;margin-top:4px">
