@@ -37,12 +37,16 @@
       }; }
     };
     if (!window.claude) window.claude = { use: function (n) { return Promise.resolve(n === "db" ? DB : null); } };
+    /* Konto für den Reiter „Daten“: angemeldete E-Mail, Abmelden bzw. mit anderem Konto anmelden (Anmeldeseite der Web-App) */
+    window.LD_HOST.auth = { email: "", signOut: function () { return sb.auth.signOut().catch(function () {}).then(function () { location.replace("../index.html"); }); } };
     sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session; if (!s) return back(); window.LD_HOST.uid = s.user.id; setUid(s.user.id);
+      window.LD_HOST.auth.email = (s.user && s.user.email) || ""; document.dispatchEvent(new Event("ld-auth"));
       return sb.from("profiles").select("*").eq("id", s.user.id).maybeSingle().then(function (q) {
         var p = q && q.data;
         if (p && p.approved && (p.role === "admin" || p.ld === true)) { root.style.visibility = ""; setAdmin(p.role === "admin");
-          if (p.role !== "admin") { var st = document.createElement("style"); st.textContent = "#ldfDlg{display:none!important}"; document.head.appendChild(st); } }   // Felder ändern nur Admins; eigene Pakete darf jeder else back();   // nur freigeschaltete Konten
+          if (p.role !== "admin") { var st = document.createElement("style"); st.textContent = "#ldfDlg{display:none!important}"; document.head.appendChild(st); } }   /* Felder ändern nur Admins; eigene Pakete darf jeder */
+        else back();   /* nur freigeschaltete Konten (stand vorher versehentlich im Kommentar und wirkte nicht) */
       });
     }).catch(back);
   } catch (e) { back(); }

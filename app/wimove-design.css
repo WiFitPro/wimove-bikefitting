@@ -633,3 +633,10 @@ html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{padding:8px 4px!importa
 /* Pfeil der Karten: gleiche Form, Größe, Farbe und Abstand zum Rand wie im Bikefitting */
 html:root body #ldPanel#ldPanel#ldPanel :is(section.ldAcc>h2,details.admAcc>summary)::after{content:""!important;width:9px!important;height:9px!important;border:0!important;border-right:2.5px solid var(--wmMute)!important;border-bottom:2.5px solid var(--wmMute)!important;transform:rotate(45deg)!important;margin-right:4px!important;flex:none!important;transition:transform .15s!important}
 html:root body #ldPanel#ldPanel#ldPanel :is(section.ldAcc:not(.closed)>h2,details.admAcc[open]>summary)::after{transform:rotate(-135deg)!important}
+/* Diagnostik, Grafiken: Upload-Felder beider Spalten auf gleicher Höhe, Hinweis „Noch keine Spiro-Rohdaten“ unter dem Upload-Feld (Klassen aus leistung/index.html) */
+html:root body #ldPanel#ldPanel#ldPanel .wmGrafRow{align-items:start!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol{display:flex!important;flex-direction:column!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafHead{order:0;box-sizing:border-box}
+html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafDrop{order:1;margin-top:12px!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafHint{order:2;margin-top:12px!important;margin-bottom:0!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>:not(.wmGrafHead):not(.wmGrafDrop):not(.wmGrafHint){order:3}

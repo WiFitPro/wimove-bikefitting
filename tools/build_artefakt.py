@@ -12,6 +12,7 @@ Ergebnis im ZIELORDNER:
     leistung/index.html   Leistungsdiagnostik (unverändert aus app/)
     wimove-design.css     gemeinsames Design
     wimove-ui.js          gemeinsame Funktionen
+    leistung/guard.js     Anmeldeprüfung der Diagnostik (wirkt nur in der Web-App)
 
 Bricht ab, wenn der Patch nicht sauber passt oder ein Skript einen Syntaxfehler hat.
 Nach einer Änderung der Artefakt-Besonderheiten den Patch neu erzeugen:
@@ -52,7 +53,7 @@ def main():
     r = subprocess.run(["patch", "--no-backup-if-mismatch", "-r", "-", "-s", tgt, PATCH], capture_output=True, text=True)
     if r.returncode:
         sys.exit("Patch passt nicht sauber:\n" + r.stdout + r.stderr)
-    for rel in ["leistung/index.html", "wimove-design.css", "wimove-ui.js"]:
+    for rel in ["leistung/index.html", "leistung/guard.js", "wimove-design.css", "wimove-ui.js"]:
         shutil.copyfile(os.path.join(APP, rel), os.path.join(out, rel))
     bad = sum(check_scripts(os.path.join(out, rel)) for rel in ["index.html", "leistung/index.html", "wimove-ui.js"])
     if bad:

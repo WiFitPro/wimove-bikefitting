@@ -3948,6 +3948,18 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
       const cell=[...row.children].find(c=>!c.querySelector("img,select,input")&&!/^(IMG|SELECT|INPUT)$/.test(c.tagName)&&(c.textContent||"").trim()); if(!cell||cell.classList.contains("wmTCell")) return;
       cell.classList.add("wmTCell"); const parts=[...cell.children].filter(c=>(c.textContent||"").trim()); if(parts.length>=2){ parts[0].classList.add("wmTName"); parts.slice(1).forEach(p=>p.classList.add("wmTSub")); } }); };
   setTimeout(()=>{ try{ mkTests(); }catch(e){} },800); setInterval(()=>{ try{ mkTests(); }catch(e){} },1500);
+  /* Grafiken-Tab: beide Upload-Felder auf gleicher Höhe, blauer Hinweis bei Spiro unter das Upload-Feld (nur Klassen/Reihenfolge, Stil in wimove-design.css) */
+  const mkGraf=()=>{ const txt=[...document.querySelectorAll("#dg *")].filter(e=>!e.children.length&&/Grafik hierher ziehen/.test(e.textContent||"")); if(txt.length<2) return;
+    const zone=t=>{ let z=t; while(z.parentElement&&(z.parentElement.textContent||"").trim()===(t.textContent||"").trim()) z=z.parentElement; return z; };
+    const z1=zone(txt[0]), z2=zone(txt[1]); let P=z1.parentElement; while(P&&!P.contains(z2)) P=P.parentElement; if(!P) return;
+    const top=(el,root)=>{ while(el&&el.parentElement!==root) el=el.parentElement; return el; }, c1=top(z1,P), c2=top(z2,P); if(!c1||!c2||c1===c2) return;
+    P.classList.add("wmGrafRow"); [c1,c2].forEach(c=>c.classList.add("wmGrafCol"));
+    [[c1,z1],[c2,z2]].forEach(([c,z])=>{ const d=top(z,c); if(d) d.classList.add("wmGrafDrop"); const h=[...c.children].find(x=>x!==d&&/^H[1-6]$/.test(x.tagName))||c.firstElementChild; if(h&&h!==d) h.classList.add("wmGrafHead"); });
+    const hintTxt=[...c1.querySelectorAll("*")].find(e=>/^Noch keine Spiro-Rohdaten/.test((e.textContent||"").trim())); if(hintTxt){ const d1=c1.querySelector(".wmGrafDrop"); let hb=top(hintTxt,c1);
+      if(hb&&hb!==d1) hb.classList.add("wmGrafHint"); else if(d1){ let b=hintTxt; while(b.parentElement&&b.parentElement!==d1&&!b.parentElement.contains(z1)) b=b.parentElement; if(b&&!b.contains(z1)&&b.nextElementSibling!==null&&z1.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_PRECEDING) z1.after(b); } }
+    /* Überschriften gleich hoch, damit die Upload-Felder auf einer Linie beginnen */
+    const hs=[c1,c2].map(c=>c.querySelector(".wmGrafHead")).filter(Boolean); hs.forEach(h=>h.style.minHeight=""); if(hs.length===2&&getComputedStyle(P).display!=="block"){ const m=Math.max(...hs.map(h=>h.getBoundingClientRect().height)); hs.forEach(h=>h.style.minHeight=m+"px"); } };
+  setTimeout(()=>{ try{ mkGraf(); }catch(e){} },900); setInterval(()=>{ try{ mkGraf(); }catch(e){} },1500); addEventListener("resize",()=>{ try{ mkGraf(); }catch(e){} });
   /* Jeder Tab: Kopfzeile wie im Bikefitting – Tab-Name als Überschrift, rechts „… leeren“ (Befund, Laktattest) */
   const CLR={befund:"Befund leeren",laktat:"Laktattest leeren"};
   const mkHead=()=>{ const sc=document.getElementById("ldScroll"); if(!sc) return; let hd=document.getElementById("wmLdHead");
