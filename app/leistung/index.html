@@ -3953,15 +3953,15 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const mkHead=()=>{ const sc=document.getElementById("ldScroll"); if(!sc) return; let hd=document.getElementById("wmLdHead");
     if(!hd){ hd=document.createElement("div"); hd.id="wmLdHead"; const ref=document.querySelector("#dg section:not(.ldAcc)>h2, #dg h2"); const h=document.createElement("h2"); if(ref) h.className=ref.className; hd.appendChild(h);
       const b=document.createElement("button"); b.type="button"; b.className="ghost wmLdClr"; hd.appendChild(b); sc.insertBefore(hd,sc.firstChild);
-      b.addEventListener("click",()=>{ if(!b.dataset.ask){ b.dataset.ask="1"; b.dataset.t=b.textContent; b.textContent="Wirklich leeren?"; setTimeout(()=>{ if(b.dataset.ask){ delete b.dataset.ask; b.textContent=b.dataset.t; } },3500); return; }
-        delete b.dataset.ask; b.textContent=b.dataset.t; const root=document.querySelector("#dg main")||document.getElementById("dg"); if(!root) return;
+      b.addEventListener("click",()=>{   /* wie im Bikefitting: ein Klick leert sofort */
+        const root=document.querySelector("#dg main")||document.getElementById("dg"); if(!root) return;
         const blocks=[...root.children].filter(e=>e.getClientRects().length&&e!==hd&&!e.contains(hd));
         blocks.forEach(bl=>bl.querySelectorAll("input,textarea,select").forEach(f=>{ const t=(f.type||"").toLowerCase(); if(f.disabled||f.readOnly||/^(button|submit|reset|hidden|file|color|range)$/.test(t)) return;
           if(t==="checkbox"||t==="radio"){ if(!f.checked) return; f.checked=false; } else if(f.tagName==="SELECT"){ if(f.selectedIndex===0) return; f.selectedIndex=0; } else { if(f.value==="") return; f.value=""; }
           f.dispatchEvent(new Event("input",{bubbles:true})); f.dispatchEvent(new Event("change",{bubbles:true})); })); }); }
     const t=[...document.querySelectorAll(".ldTabsRow .ntab")].find(x=>x.getAttribute("aria-selected")==="true"||x.classList.contains("on")||x.classList.contains("active"));
     const nt=t?(t.dataset.nt||""):"", name=t?(t.getAttribute("aria-label")||t.getAttribute("title")||t.textContent||"").replace(/\s+/g," ").trim():"";
-    const title=nt==="optionen"?"Admin":name; hd.querySelector("h2").textContent=title; const b=hd.querySelector(".wmLdClr"); if(!b.dataset.ask) b.textContent=CLR[nt]||""; b.hidden=!CLR[nt]; hd.hidden=!name;
+    const title=nt==="optionen"?"Admin":name; hd.querySelector("h2").textContent=title; const b=hd.querySelector(".wmLdClr"); { const want=CLR[nt]||""; let cur=""; b.childNodes.forEach(n=>{ if(n.nodeType===3) cur+=n.nodeValue; }); if(cur.trim()!==want) b.textContent=want; }   /* nur bei Änderung neu setzen, sonst flackert das Symbol */ b.hidden=!CLR[nt]; hd.hidden=!name;
     /* doppelte Überschriften vermeiden: gleichlautende Bereichsüberschrift ausblenden, gleichlautenden Kartentitel präzisieren */
     const norm=s=>(s||"").replace(/\s+/g," ").trim().toLowerCase(), tn=norm(title);
     document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3).wmDupH").forEach(h=>{ if(norm(h.textContent)!==tn) h.classList.remove("wmDupH"); });
