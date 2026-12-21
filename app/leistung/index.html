@@ -3863,17 +3863,32 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const t=document.createElement('button');t.type='button';t.id='wmLdDataTab';t.className='ntab';t.setAttribute('role','tab');t.dataset.nt='daten';t.setAttribute('aria-selected','false');t.title='Daten';t.setAttribute('aria-label','Daten');t.innerHTML=ICO+'<span class="wmTabLab">Daten</span>';
   const adm=bar.querySelector('.ntab[data-nt="optionen"]');adm?bar.insertBefore(t,adm):bar.appendChild(t);
   const p=document.createElement('div');p.id='wmLdData';p.hidden=true;
-  p.innerHTML='<section class="wmLdSec"><h2>Datensicherung</h2><p class="wmLdNote">Kundendaten dieser Diagnostik als Datei sichern, eine Sicherung laden oder eine neue Diagnostik beginnen.</p><div id="wmLdBarSlot"></div></section><section class="wmLdSec" id="wmLdKonto"><h2>Konto</h2><p class="wmLdNote" id="wmLdWho"></p><div class="wmLdRow" id="wmLdAuthB"></div></section>';
+  p.innerHTML='<section class="wmLdSec" id="wmLdKonto"><h2>Konto</h2><p class="wmLdNote" id="wmLdWho"></p><div class="wmLdRow" id="wmLdAuthB"></div></section><section class="wmLdSec"><h2>Datensicherung</h2><p class="wmLdNote">Kundendaten dieser Diagnostik als Datei sichern, eine Sicherung laden oder eine neue Diagnostik beginnen.</p><div id="wmLdBarSlot"></div></section>';   /* Konto oben wie im Bikefitting */
   sc.appendChild(p);
+  /* Zurück/Weiter wie in den anderen Tabs und im Bikefitting */
+  const nx=document.createElement('div');nx.className='next';
+  const mkB=(cls,txt,nt)=>{const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=txt;b.onclick=()=>{const x=bar.querySelector('.ntab[data-nt="'+nt+'"]');if(x)x.click()};return b};
+  const bk=mkB('ldBack','Zurück zu Report','R'), fw=mkB('','Weiter zu Admin','optionen'); nx.append(bk,fw); p.appendChild(nx);
+  const nxSync=()=>{const a=bar.querySelector('.ntab[data-nt="optionen"]');fw.hidden=!a||a.hidden||!a.offsetParent};
   const lb=document.querySelector('#ldPanel .bar');if(lb)$('wmLdBarSlot').appendChild(lb);
-  const auth=()=>{const A=window.LD_HOST&&window.LD_HOST.auth,w=$('wmLdWho'),bx=$('wmLdAuthB');bx.innerHTML='';
+  const auth=()=>{const A=window.LD_HOST&&window.LD_HOST.auth,w=$('wmLdWho'),bx=$('wmLdAuthB');bx.innerHTML='';document.querySelectorAll('#wmLdKonto .wmLdPw,#wmLdKonto>p.note').forEach(e=>e.remove());
    if(!A){w.textContent='An- und Abmelden gibt es in der Web-App. In dieser Ansicht bist du über Claude angemeldet.';return}
-   w.textContent=A.email?'Angemeldet als '+A.email:'Angemeldet.';
-   [['Abmelden'],['Mit anderem Konto anmelden']].forEach(([x])=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=x;b.onclick=()=>A.signOut();bx.appendChild(b)})};
+   /* wie im Bikefitting: „Name (E-Mail)“, darunter „Passwort ändern“ (blau) und „Abmelden“ */
+   w.textContent=A.name?A.name+' ('+A.email+')':(A.email||'');
+   const box=document.createElement('div');box.className='wmLdPw';box.hidden=true;
+   box.innerHTML='<div class="frow"><label class="f" for="wmLdPw1">Neues Passwort</label><input id="wmLdPw1" type="password" autocomplete="new-password"></div><div class="frow"><label class="f" for="wmLdPw2">Wiederholen</label><input id="wmLdPw2" type="password" autocomplete="new-password"></div>';
+   const note=document.createElement('p');note.className='note';
+   const pb=document.createElement('button');pb.type='button';pb.className='wmPrim';pb.textContent='Passwort ändern';
+   const ob=document.createElement('button');ob.type='button';ob.className='ghost';ob.textContent='Abmelden';ob.onclick=()=>A.signOut();
+   pb.onclick=()=>{ if(box.hidden){ box.hidden=false; pb.textContent='Passwort speichern'; note.textContent=''; $('wmLdPw1').focus(); return; }
+     const a=$('wmLdPw1').value,b=$('wmLdPw2').value; if(a.length<8){ note.textContent='Mindestens 8 Zeichen.'; return; } if(a!==b){ note.textContent='Die Passwörter stimmen nicht überein.'; return; }
+     A.changePw(a).then(()=>{ note.textContent='Passwort geändert.'; $('wmLdPw1').value=''; $('wmLdPw2').value=''; box.hidden=true; pb.textContent='Passwort ändern'; },e=>{ note.textContent='Fehler: '+(e&&e.message||e); }); };
+   w.after(box); bx.append(pb,ob); bx.after(note);
+   if(!A.changePw) pb.remove();};
   auth();document.addEventListener('ld-auth',auth);
   const others=()=>[...bar.querySelectorAll('.ntab[data-nt]')].filter(x=>x!==t);
   const off=()=>{t.setAttribute('aria-selected','false');p.hidden=true;root.classList.remove('wmLdDataOn')};
-  t.onclick=()=>{others().forEach(x=>x.setAttribute('aria-selected','false'));t.setAttribute('aria-selected','true');p.hidden=false;root.classList.add('wmLdDataOn');sc.scrollTop=0};
+  t.onclick=()=>{others().forEach(x=>x.setAttribute('aria-selected','false'));t.setAttribute('aria-selected','true');p.hidden=false;nxSync();root.classList.add('wmLdDataOn');sc.scrollTop=0};
   bar.addEventListener('click',e=>{const x=e.target.closest('.ntab[data-nt]');if(!x||x===t)return;off();setTimeout(()=>{if(!others().some(o=>o.getAttribute('aria-selected')==='true'))x.setAttribute('aria-selected','true')},0)},true)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,500));else setTimeout(go,500);
 })();

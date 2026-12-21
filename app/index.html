@@ -3807,7 +3807,7 @@ function idealToFit(){
   const ref=document.querySelector("#tab-setup h2")||[...document.querySelectorAll("aside [id^=tab-] h2")].find(h=>!p.contains(h));
   const first=[...p.children].find(c=>c.offsetParent!==null||c.tagName!=="SCRIPT")||p.firstElementChild;
   /* Konto: vorhandenen sichtbaren Bereich nach oben holen, sonst Hinweis wie in der Diagnostik */
-  const kh=[...p.querySelectorAll("h2,h3,h4")].find(h=>/^\s*Konto/.test(h.textContent||"")&&h.getClientRects().length);
+  const kh=[...p.querySelectorAll("h2,h3,h4")].find(h=>/^\s*Konto/.test(h.textContent||""));   /* auch bei verborgenem Tab finden, sonst erscheint in der Web-App zusätzlich der Artefakt-Hinweis */
   let konto=null;
   if(kh){ let a=kh; while(a.parentElement&&a.parentElement!==p) a=a.parentElement; konto=a!==kh?a:null;
     if(!konto){ const w=document.createElement("div"); w.id="wmKonto"; const nodes=[kh]; let x=kh.nextElementSibling; while(x&&!/^(H2|H3|H4|DETAILS|HR)$/.test(x.tagName)&&!x.querySelector("h2,h3,h4,details")){ nodes.push(x); x=x.nextElementSibling; } kh.before(w); nodes.forEach(e=>w.appendChild(e)); konto=w; } }
