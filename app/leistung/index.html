@@ -3,66 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wimove</title><!-- Design-Regeln stehen jetzt gemeinsam mit dem Bikefitting in ../wimove-design.css; die alten Blöcke unten sind abgeschaltet (media="not all") --><style media="not all">/* WiMove-Logo auf dem Startbild weiß, Hintergrund durchsichtig */ #start img.wmLogoW{opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0) invert(1) drop-shadow(0 6px 18px rgba(0,50,80,.28))!important}</style><style id="deepUI" media="not all">/* Mehr Tiefe für Buttons und Liquid-Design-Flächen (Glas): Licht oben, Schatten unten, beim Drücken eingedrückt */
-.lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
-.btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
-.btDeep:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
-.btDeep:active:not(:disabled),.btDeep[aria-pressed="true"],.btDeep[aria-selected="true"]{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(10,30,45,.1)!important;transform:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
- :root:not([data-theme="light"]) .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}}
-:root[data-theme="dark"] .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
-:root[data-theme="dark"] .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
-@media (prefers-reduced-motion:reduce){.btDeep{transition:none}.btDeep:hover:not(:disabled){transform:none}}
-</style>
-<style id="deepUI2L" media="not all">/* Mehr Tiefe (feste Regeln, ohne Skript): Buttons mit Lichtkante oben, Schatten unten, eingedrückt beim Drücken/Auswählen; Karten mit tieferem Schatten */
-#start button,#dg .go,#dg .ghost,#dg .pk button,#dg .pchips button,#dg .ldfTabs button,.top .file{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
-#start button:hover:not(:disabled),#dg .go:hover:not(:disabled),#dg .ghost:hover:not(:disabled),#dg .pk button:hover:not(:disabled),#dg .pchips button:hover:not(:disabled),#dg .ldfTabs button:hover:not(:disabled),.top .file:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
-#start button:active:not(:disabled),#dg .go:active:not(:disabled),#dg .ghost:active:not(:disabled),#dg .pk button:active:not(:disabled),#dg .pchips button:active:not(:disabled),#dg .ldfTabs button:active:not(:disabled),.top .file:active:not(:disabled),#dg .pk button[aria-pressed="true"],#dg .pchips button[aria-pressed="true"],#dg .ldfTabs button[aria-pressed="true"]{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(10,30,45,.1)!important;transform:none}
-#dg section{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
-:root[data-theme="dark"] #start button,:root[data-theme="dark"] #dg .go,:root[data-theme="dark"] #dg .ghost,:root[data-theme="dark"] #dg .pk button,:root[data-theme="dark"] #dg .pchips button,:root[data-theme="dark"] #dg .ldfTabs button,:root[data-theme="dark"] .top .file{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important} :root[data-theme="dark"] #dg section{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #start button,:root:not([data-theme="light"]) #dg .go,:root:not([data-theme="light"]) #dg .ghost,:root:not([data-theme="light"]) #dg .pk button,:root:not([data-theme="light"]) #dg .pchips button,:root:not([data-theme="light"]) #dg .ldfTabs button,:root:not([data-theme="light"]) .top .file{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important} :root:not([data-theme="light"]) #dg section{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
-@media (prefers-reduced-motion:reduce){#start button,#dg .go,#dg .ghost,#dg .pk button,#dg .pchips button,#dg .ldfTabs button,.top .file{transition:none}#start button:hover,#dg .go:hover,#dg .ghost:hover,#dg .pk button:hover,#dg .pchips button:hover,#dg .ldfTabs button:hover,.top .file:hover{transform:none!important}}
-</style>
-<style id="deepUI3L" media="not all">/* noch mehr Tiefe für Buttons */
-#start button,#dg .go,#dg .ghost,#dg .pk button,#dg .pchips button,#dg .ldfTabs button,.top .file{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 3px rgba(10,30,45,.24),0 8px 18px rgba(10,30,45,.24)!important}
-#start button:hover:not(:disabled),#dg .go:hover:not(:disabled),#dg .ghost:hover:not(:disabled),#dg .pk button:hover:not(:disabled),#dg .pchips button:hover:not(:disabled),#dg .ldfTabs button:hover:not(:disabled),.top .file:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(0,0,0,.16),0 4px 6px rgba(10,30,45,.24),0 14px 28px rgba(10,30,45,.26)!important;transform:translateY(-2px)}
-#start button:active:not(:disabled),#dg .go:active:not(:disabled),#dg .ghost:active:not(:disabled),#dg .pk button:active:not(:disabled),#dg .pchips button:active:not(:disabled),#dg .ldfTabs button:active:not(:disabled),.top .file:active:not(:disabled),#dg .pk button[aria-pressed="true"],#dg .pchips button[aria-pressed="true"],#dg .ldfTabs button[aria-pressed="true"]{box-shadow:inset 0 3px 8px rgba(0,0,0,.30),inset 0 -1px 0 rgba(255,255,255,.3),0 1px 1px rgba(10,30,45,.12)!important;transform:translateY(1px)}
-:root[data-theme="dark"] #start button,:root[data-theme="dark"] #dg .go,:root[data-theme="dark"] #dg .ghost,:root[data-theme="dark"] #dg .pk button,:root[data-theme="dark"] #dg .pchips button,:root[data-theme="dark"] #dg .ldfTabs button,:root[data-theme="dark"] .top .file{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.5)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #start button,:root:not([data-theme="light"]) #dg .go,:root:not([data-theme="light"]) #dg .ghost,:root:not([data-theme="light"]) #dg .pk button,:root:not([data-theme="light"]) #dg .pchips button,:root:not([data-theme="light"]) #dg .ldfTabs button,:root:not([data-theme="light"]) .top .file{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.5)!important}}
-@media (prefers-reduced-motion:reduce){#start button:hover,#dg .go:hover,#dg .ghost:hover,#dg .pk button:hover,#dg .pchips button:hover,#dg .ldfTabs button:hover,.top .file:hover,#start button:active,#dg .go:active,#dg .ghost:active,#dg .pk button:active,#dg .pchips button:active,#dg .ldfTabs button:active,.top .file:active{transform:none!important}}
-#start img.wmLogoW{opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
-/* Kein weißer Rand an Glas-Flächen: Glas-Kante unsichtbar, keine weißen Innenkanten an Feldern und Karten */
-:root{--lgEdge:transparent!important}
-html body #dg section{box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
-html body :is(#ldStage,#ldPanel,.app>.stage,.app>aside){box-shadow:var(--lgShadow,0 12px 40px rgba(0,48,78,.14))!important}
-html body :is(.tabs,.ldTabsRow,#ldPanel .ldTabsRow){box-shadow:none!important}
-html body #start button{border-color:transparent!important;outline:0!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 2px 3px rgba(10,30,45,.22),0 8px 18px rgba(10,30,45,.22)!important}
-html body #start button:hover:not(:disabled){box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 4px 6px rgba(10,30,45,.24),0 14px 28px rgba(10,30,45,.26)!important}
-html body #start button:active:not(:disabled){box-shadow:inset 0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(10,30,45,.12)!important}
-/* Buttons wie im Bikefitting: dunklere Unterkante, Schatten darunter, beim Überfahren 1 px anheben, beim Klicken eingedrückt */
-html body #start#start .sk button,html body #start#start .sk button:focus-visible{border-color:transparent!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 2px 3px rgba(10,30,45,.22),0 8px 18px rgba(10,30,45,.22)!important;transition:box-shadow .15s,transform .15s!important}
-html body #start#start .sk button:hover:not(:disabled){transform:translateY(-1px)!important;filter:none!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 3px 4px rgba(10,30,45,.23),0 9px 20px rgba(10,30,45,.23)!important}
-html body #start#start .sk button:active:not(:disabled){transform:translateY(1px)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(10,30,45,.12)!important}
-html body :is(#dg#dg .go,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack)){border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 3px rgba(10,30,45,.24),0 8px 18px rgba(10,30,45,.24)!important;transition:box-shadow .15s,transform .15s!important}
-html body :is(#dg#dg .go,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack)):hover:not(:disabled){transform:translateY(-1px)!important;filter:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 4px rgba(10,30,45,.24),0 9px 20px rgba(10,30,45,.25)!important}
-html body :is(#dg#dg .go,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack)):active:not(:disabled){transform:translateY(1px)!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.30),inset 0 -1px 0 rgba(255,255,255,.3),0 1px 1px rgba(10,30,45,.12)!important}
-/* Buttons als Liquid Glass (wie im Bikefitting): keine harte Unterkante, weiche Lichtkante oben, diffuser Schatten */
-html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
-html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
-html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#ldPanel#ldPanel .go,#ldPanel#ldPanel .next>button:not(.ldBack),#dg#dg .next>button:not(.ldBack),.top .file):active:not(:disabled),html body :is(#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button)[aria-pressed="true"]{transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
-/* Bereichsname unter dem Logo im Stil des Logos: weiß mit leichter Prägung und weichem Schatten (wie im Bikefitting) */
-html body #start#start .stArea{font-style:italic!important;font-weight:800!important;color:transparent!important;background:linear-gradient(180deg,#fff 0%,#f6f9fc 50%,#d6e3ec 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,40,70,.20)) drop-shadow(0 8px 18px rgba(0,40,70,.28))!important;padding:.2em .15em!important}
-/* Hervorheben beim Überfahren mit der Maus dezenter */
-html body #start button:hover:not(:disabled){transform:translateY(-1px)!important;filter:none!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 3px 4px rgba(10,30,45,.23),0 9px 20px rgba(10,30,45,.23)!important}
-html body :is(#dg .go,#dg .ghost,#dg .pk button,#dg .pchips button,#dg .ldfTabs button,.top .file):hover:not(:disabled){transform:translateY(-1px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 4px rgba(10,30,45,.24),0 9px 20px rgba(10,30,45,.25)!important}
-</style>
-<script>/* WiMove-Logo auf dem Startbild: alle Bildpunkte weiß und deckender (das Bild ist halbdurchsichtig angelegt und wirkte grau); Hintergrund bleibt durchsichtig */
-addEventListener("DOMContentLoaded",()=>{ return;   /* abgeschaltet: lief manchmal, bevor das Bild fertig dekodiert war, und ersetzte das Logo durch ein leeres Bild (Logo fehlte). Weiß macht es jetzt wimove-design.css */ const im=document.querySelector("#start img.wmLogoW"); if(!im) return;
-  const run=()=>{ try{ const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; if(!c.width) return; const x=c.getContext("2d"); x.drawImage(im,0,0);
-    const d=x.getImageData(0,0,c.width,c.height), p=d.data; for(let i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=255; p[i+3]=Math.min(255,p[i+3]*3); } x.putImageData(d,0,0); im.src=c.toDataURL("image/png"); }catch(e){} };
-  if(im.complete&&im.naturalWidth) run(); else im.addEventListener("load",run,{once:true}); });
-</script>
-
+<title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
@@ -369,11 +310,6 @@ main{padding:18px;overflow:hidden}
   </details>
   <details><summary>Report</summary>
     <div class="f"><label for="rTitle">Titel</label><input id="rTitle" placeholder="Name des Tests"></div>
-    <div class="f"><label for="rAc">Akzentfarbe</label><input id="rAc" type="color" value="#03A3DA"></div>
-    <div class="lg"><span class="lgl">Logo</span><div class="lgp" id="lgPrev">kein Logo</div>
-      <div class="lgb"><label class="btn sm" for="rLogo">Logo wählen …</label><button class="btn sm" id="rmLogo">Entfernen</button></div>
-      <input id="rLogo" type="file" accept="image/*,.png,.jpg,.jpeg,.svg,.webp,.gif" hidden></div>
-    <div class="f" hidden><label for="rFoot">Fußzeile</label><input id="rFoot" placeholder="Praxis / Studio, Adresse"></div>
     <div class="f"><label for="rPer">Diagramme je Zeile</label><select id="rPer"><option value="1">1</option><option value="2">2</option></select></div>
     <div id="blkF"></div>
     <label for="rNotes" style="font-size:13px;color:var(--mut)">Kommentar / Empfehlung im Report</label>
@@ -1033,7 +969,7 @@ function vo2Class(v,age,sex){const tb=NORM[/^w|^f/i.test(sex||'')?'W':'M'];const
 /* ---------- Zustand ---------- */
 const DEF={sm:20,mx:15,clk:'',rep:{title:'',ac:'#03A3DA',foot:'',per:1,notes:'',blocks:{header:1,info:1,vo2:1,max:1,key:1,rec:1,zones:1,nine:0,table:0,charts:1,cap:1,explain:1,notes:1},fblocks:{header:1,info:1,fsum:1,ivs:1,max:1,table:0,charts:1,cap:1,explain:1,notes:1},rblocks:{header:1,info:1,rmr:1,rate:1,tdee:1,rhr:1,rrer:1,rmet:1,table:0,charts:1,cap:1,explain:1,notes:1}},sel:['training','rer'],custom:[]};
 const S=Object.assign({},DEF,store.get('set',{}));S.rep=Object.assign({},DEF.rep,S.rep);if(S.rep.ac==='#0f7c8c')S.rep.ac='#03A3DA';S.rep.blocks=Object.assign({},DEF.rep.blocks,S.rep.blocks);S.rep.rblocks=Object.assign({},DEF.rep.rblocks,S.rep.rblocks);S.rep.fblocks=Object.assign({},DEF.rep.fblocks,S.rep.fblocks);
-let logo=store.get('logo',null);
+try{store.set('logo',null)}catch(e){}   /* Logo im Report-Kopf entfernt */
 const tests=[];let cur=-1,view='D';
 const save=()=>store.set('set',S);
 if(!S.perMig){S.rep.per=1;S.perMig=1;save()}
@@ -1386,7 +1322,7 @@ const blocksOf=T=>T&&T.type==='rest'?S.rep.rblocks:T&&T.type==='field'?S.rep.fbl
 function fillBlocks(){const T=tests[cur],B=blocksOf(T);$('#blkF').innerHTML=`<p class="hint" style="margin-top:10px">Bausteine (${T&&T.type==='rest'?'Ruhetest':T&&T.type==='field'?'Feldtest':'Belastungstest'})</p>`+(T&&T.type==='rest'?BLR:T&&T.type==='field'?BLF:BL).map(([k,l])=>`<label class="ck"><input type="checkbox" data-b="${k}" ${B[k]?'checked':''}>${l}</label>`).join('')}
 fillBlocks();
 $('#blkF').addEventListener('change',e=>{const k=e.target.dataset.b;if(k){blocksOf(tests[cur])[k]=e.target.checked?1:0;save();if(view==='R')renderReport()}});
-const rIn=[['#rTitle','title'],['#rAc','ac'],['#rFoot','foot'],['#rPer','per'],['#rNotes','notes']];
+const rIn=[['#rTitle','title'],['#rPer','per'],['#rNotes','notes']];   /* Akzentfarbe (Standard-Blau) und Fußzeilen-Text werden nicht mehr eingestellt */
 rIn.forEach(([s,k])=>{$(s).value=S.rep[k];$(s).addEventListener('change',e=>{S.rep[k]=k==='per'?+e.target.value:e.target.value;save();if(view==='R')renderReport()})});
 
 /* ---------- Standardwerte ---------- */
@@ -1400,18 +1336,6 @@ $('#stdLoad').addEventListener('click',()=>{const d=store.get('std',null);if(!d)
  save();syncCtl();tests.forEach(x=>{if(x.A)compute(x)});recompute();toast('Standardwerte wiederhergestellt')});
 stdInfo();
 const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|svg|webp|gif)$/i.test(f.name);
-function showLogo(){$('#lgPrev').innerHTML=logo?'<img alt="Logo-Vorschau">':'kein Logo';if(logo)$('#lgPrev img').src=logo}
-function setLogoFile(f){if(!isImg(f)){toast('Bitte eine Bilddatei (PNG, JPG, SVG, WebP) wählen');return}
- const r=new FileReader();r.onerror=()=>toast('Bild konnte nicht gelesen werden');
- r.onload=()=>{const url=r.result;const done=u=>{logo=u;store.set('logo',logo);showLogo();toast('Logo übernommen – erscheint im Report-Kopf');if(view==='R')renderReport()};
-  if(/svg/i.test(f.type)||/\.svg$/i.test(f.name)){done(url);return}
-  const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{done(c.toDataURL('image/png'))}catch(e){done(url)}};
-  im.onerror=()=>toast('Bildformat wird nicht unterstützt');im.src=url};
- r.readAsDataURL(f)}
-$('#rLogo').addEventListener('change',e=>{const f=e.target.files[0];if(f)setLogoFile(f);e.target.value=''});
-$('#lgPrev').addEventListener('dragover',e=>e.preventDefault());
-$('#rmLogo').addEventListener('click',()=>{logo=null;store.set('logo',null);showLogo();if(view==='R')renderReport()});
-showLogo();
 
 /* ---------- Diagramm-Grundlagen ---------- */
 Chart.defaults.font.family='Barlow, system-ui, sans-serif';Chart.defaults.font.size=11;Chart.defaults.color='#3b444c';Chart.defaults.animation=false;
@@ -3881,7 +3805,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 })();
 </script>
 <script id="ldBrand">
-/* Bericht: Logo und Kontaktdaten – wie im Bikefitting. Eigene Karte im Reiter „Report“ mit Akzentfarbe, Logo im Report-Kopf und bearbeitbarer Fußzeile
+/* Bericht: Logo und Kontaktdaten – wie im Bikefitting. Eigene Karte im Reiter „Report“ mit bearbeitbarer Fußzeile
    (drei Zeilen Kontaktdaten und Logo rechts). Gespeichert wie im Bikefitting (Browser „wifit-branding“, im Artefakt zusätzlich je Konto),
    daher gelten dieselben Kontaktdaten in beiden Apps. */
 (function(){
@@ -3914,9 +3838,9 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   if(!st){st=document.createElement('style');st.id='ldBrandCss';document.head.appendChild(st)}
   try{st.textContent=active(B)?`.page .pf{background-image:url(${await footer(B)})!important}`:''}catch(e){st.textContent=''}}
  /* Karte im Reiter „Report“ */
- function card(){const ac=$('rAc'),rep=ac&&ac.closest('details');if(!rep||$('ldBrandCard'))return!!$('ldBrandCard');
+ function card(){const rt=$('rTitle'),rep=rt&&rt.closest('details');if(!rep||$('ldBrandCard'))return!!$('ldBrandCard');
   const d=document.createElement('details');d.id='ldBrandCard';d.innerHTML='<summary>Bericht: Logo und Kontaktdaten</summary><div id="ldBrandBox"></div>';rep.after(d);
-  const box=d.querySelector('#ldBrandBox');const acRow=ac.closest('.f'),lg=$('lgPrev')&&$('lgPrev').closest('.lg');if(acRow){acRow.hidden=true;box.appendChild(acRow)}if(lg){lg.hidden=true;box.appendChild(lg)}   /* Akzentfarbe und Logo im Report-Kopf ausgeblendet (Wunsch des Besitzers); Werte bleiben unverändert */
+  const box=d.querySelector('#ldBrandBox');
   const f=document.createElement('div');f.id='ldBrandFoot';box.appendChild(f);d.addEventListener('toggle',()=>{if(d.open)form()});return true}
  let draft=null;
  function form(){const f=$('ldBrandFoot');if(!f)return;const D=draft||(draft=JSON.parse(JSON.stringify(B||{lines:['','',''],logo:null,logoWhite:true})));D.lines=[0,1,2].map(i=>(D.lines||[])[i]||'');

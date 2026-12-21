@@ -4,73 +4,7 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="brand/start_bg.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>wimove</title><!-- Design-Regeln (Liquid Glass, Buttons, Startseite) stehen jetzt gemeinsam für Bikefitting und Diagnostik in wimove-design.css; die alten Blöcke unten sind abgeschaltet (media="not all") --><style id="deepUI" media="not all">/* Mehr Tiefe für Buttons und Liquid-Design-Flächen (Glas): Licht oben, Schatten unten, beim Drücken eingedrückt */
-.lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
-.btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
-.btDeep:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
-.btDeep:active:not(:disabled),.btDeep[aria-pressed="true"],.btDeep[aria-selected="true"]{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(10,30,45,.1)!important;transform:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
- :root:not([data-theme="light"]) .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}}
-:root[data-theme="dark"] .lgDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
-:root[data-theme="dark"] .btDeep{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
-@media (prefers-reduced-motion:reduce){.btDeep{transition:none}.btDeep:hover:not(:disabled){transform:none}}
-</style>
-<style id="deepUI2" media="not all">/* Mehr Tiefe (feste Regeln, ohne Skript) – Titel des Artefakts: „wimove“ (Vorgabe des Besitzers, nicht ändern): Buttons mit Lichtkante oben, Schatten unten, eingedrückt beim Drücken/Auswählen; Glas-Karten mit tieferem Schatten */
-.btn,.chip,#startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.10),0 1px 2px rgba(10,30,45,.18),0 4px 10px rgba(10,30,45,.14)!important;transition:box-shadow .15s,transform .15s}
-.btn:hover:not(:disabled),.chip:hover:not(:disabled),#startScr button:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.10),0 2px 4px rgba(10,30,45,.2),0 9px 20px rgba(10,30,45,.18)!important;transform:translateY(-1px)}
-.btn:active:not(:disabled),.chip:active:not(:disabled),#startScr button:active,.btn[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 1px rgba(10,30,45,.1)!important;transform:none}
-details.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(10,30,45,.07),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.17)!important}
-:root[data-theme="dark"] .btn,:root[data-theme="dark"] .chip,:root[data-theme="dark"] #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
-:root[data-theme="dark"] details.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn,:root:not([data-theme="light"]) .chip,:root:not([data-theme="light"]) #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4)!important}
- :root:not([data-theme="light"]) details.acc{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
-@media (prefers-reduced-motion:reduce){.btn,.chip,#startScr button{transition:none}.btn:hover,.chip:hover,#startScr button:hover{transform:none!important}}
-</style>
-<style id="deepUI3" media="not all">/* noch mehr Tiefe für Buttons */
-.btn,.chip,#startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 3px rgba(10,30,45,.24),0 8px 18px rgba(10,30,45,.24)!important}
-.btn:hover:not(:disabled),.chip:hover:not(:disabled),#startScr button:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(0,0,0,.16),0 4px 6px rgba(10,30,45,.24),0 14px 28px rgba(10,30,45,.26)!important;transform:translateY(-2px)}
-.btn:active:not(:disabled),.chip:active:not(:disabled),#startScr button:active:not(:disabled),.btn[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 3px 8px rgba(0,0,0,.30),inset 0 -1px 0 rgba(255,255,255,.3),0 1px 1px rgba(10,30,45,.12)!important;transform:translateY(1px)}
-:root[data-theme="dark"] .btn,:root[data-theme="dark"] .chip,:root[data-theme="dark"] #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.5)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn,:root:not([data-theme="light"]) .chip,:root:not([data-theme="light"]) #startScr button{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.5)!important}}
-@media (prefers-reduced-motion:reduce){.btn:hover,.chip:hover,#startScr button:hover,.btn:active,.chip:active,#startScr button:active{transform:none!important}}
-/* Logo auf der Startseite: rein weiß, halbdurchsichtige Stellen durch weiße Kopien deckend */
-.startCard::before{opacity:1!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
-/* Glas-Karten (aufklappbare Bereiche): kein weißer Rand mehr, Tiefe nur über den Schatten */
-details.acc{border-color:transparent!important;outline:0!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
-:root[data-theme="dark"] details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) details.acc{box-shadow:0 2px 6px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.45)!important}}
-/* Kein weißer Rand an Glas-Flächen in der ganzen App: Glas-Kante unsichtbar, keine weißen Innenkanten an den großen Feldern */
-:root{--lgEdge:transparent!important}
-html body .app>.stage,html body .app>aside,html body #ldStage,html body #ldPanel{box-shadow:var(--lgShadow)!important}
-html body .tabs,html body #ldPanel .ldTabsRow{box-shadow:none!important}
-html body :is(.startBtn,#startScr>.startBack,.vPick,.vmPanel,#wmMenu,.vmPanel .btGroup,#wmMenu .mp,.selpop,.selSheet .box,.toolbar .play,.toolbar .dial,.toolbar .crBtn,.toolbar .bikeTag){border-color:transparent!important}
-/* Startseite: Buttons ohne helle Kante, Tiefe nur über Schatten */
-html body #startScr button{border-color:transparent!important;outline:0!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 2px 3px rgba(10,30,45,.22),0 8px 18px rgba(10,30,45,.22)!important}
-html body #startScr button:hover:not(:disabled){box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 4px 6px rgba(10,30,45,.24),0 14px 28px rgba(10,30,45,.26)!important}
-html body #startScr button:active:not(:disabled){box-shadow:inset 0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(10,30,45,.12)!important}
-/* Hervorheben beim Überfahren mit der Maus dezenter: kaum Anheben, Schatten nur leicht stärker */
-html body :is(.btn,.chip):hover:not(:disabled){transform:translateY(-1px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 4px rgba(10,30,45,.24),0 9px 20px rgba(10,30,45,.25)!important}
-html body #startScr button:hover:not(:disabled){transform:translateY(-1px)!important;filter:none!important;box-shadow:inset 0 -3px 0 rgba(0,40,70,.14),0 3px 4px rgba(10,30,45,.23),0 9px 20px rgba(10,30,45,.23)!important}
-:root[data-theme="dark"] body :is(.btn,.chip):hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.55),0 9px 20px rgba(0,0,0,.5)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body :is(.btn,.chip):hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.55),0 9px 20px rgba(0,0,0,.5)!important}}
-/* Buttons als Liquid Glass: keine harte Unterkante, weiche Lichtkante oben, diffuser Schatten; Überfahren hebt leicht an, Drücken staucht minimal */
-html body#body :is(.btn,.chip,#startScr button){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
-html body#body :is(.btn,.chip,#startScr button):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
-html body#body :is(.btn,.chip,#startScr button):active:not(:disabled),html body#body :is(.btn,.chip)[aria-pressed="true"]{transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
-:root[data-theme="dark"] body#body :is(.btn,.chip){box-shadow:inset 0 1px 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.4)!important}
-/* Bereichsname wie das Logo: weiß mit weicher Prägung (heller oben, leicht grau unten) und weichem Schatten, keine harten Kanten */
-html body#body #startScr .startIn>.startArea{color:transparent!important;background:linear-gradient(180deg,#fff 0%,#f6f9fc 50%,#d6e3ec 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,40,70,.20)) drop-shadow(0 8px 18px rgba(0,40,70,.28))!important;font-weight:800!important;padding:.2em .15em!important}
-/* Startseite wie in der Leistungsdiagnostik: Logo rein weiß mit weichem Schatten, Bereichsname (Bikefitting/Leistungsdiagnostik) im gleichen Stil */
-html body #startScr img.startLogo{opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 8px 20px rgba(0,40,70,.35))!important}
-html body #startScr#startScr .startIn>.startArea{font:italic 800 6.5cqi/1 "Barlow",system-ui,sans-serif!important;letter-spacing:.005em!important;color:#f7fafc!important;margin-top:1.2cqi!important;text-shadow:0 1px 0 #dfeaf1,0 2px 0 #c9d9e3,0 3px 0 #b7cbd8,0 4px 2px rgba(0,40,70,.25),0 9px 20px rgba(0,40,70,.35)!important}
-</style>
-<script>/* Startlogo wie in der Leistungsdiagnostik: alle Bildpunkte weiß und deckender, Hintergrund bleibt durchsichtig */
-addEventListener("DOMContentLoaded",()=>{ return;   /* abgeschaltet: konnte das Logo durch ein leeres Bild ersetzen, wenn es noch nicht fertig dekodiert war. Weiß macht es wimove-design.css */ const im=document.getElementById("startLogo"); if(!im) return; let done="";
-  const run=()=>{ try{ if(!im.naturalWidth||im.src===done) return; const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext("2d"); x.drawImage(im,0,0);
-    const d=x.getImageData(0,0,c.width,c.height), p=d.data; for(let i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=255; p[i+3]=Math.min(255,p[i+3]*3); } x.putImageData(d,0,0); done=c.toDataURL("image/png"); im.src=done; }catch(e){} };
-  if(im.complete&&im.naturalWidth) run(); else im.addEventListener("load",run,{once:true}); });
-</script>
-
+<title>wimove</title>
 
 <meta name="theme-color" content="#F7FAFC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#182027" media="(prefers-color-scheme: dark)">
@@ -695,7 +629,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
             <label class="toggle"><input type="checkbox" id="tAngles"> Gelenkwinkel</label>
             <label class="toggle"><input type="checkbox" id="tDims"> Rahmenmaße</label>
             <label class="toggle"><input type="checkbox" id="tPlumb"> Knielot</label>
-            <label class="toggle"><input type="checkbox" id="tTargets"> Fadenkreuze</label>
+            
           </div>
         </div></details></div>
       <div class="summary" id="summary"></div>
@@ -3817,13 +3751,10 @@ function idealToFit(){
   p.insertBefore(h,first); h.after(konto);
   p.querySelectorAll(".wmTabHead").forEach(e=>e.classList.remove("wmTabHead")); h.classList.add("wmTabHead"); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(mk,300)); else setTimeout(mk,300); })();
-/* Video-Kalibrierung: Schachbrett ausblenden; Schieberegler bekommen ein Zahlenfeld mit Pfeilen wie die anderen Regler (beide Richtungen synchron) */
+/* Video-Kalibrierung: Schieberegler bekommen ein Zahlenfeld mit Pfeilen wie die anderen Regler (beide Richtungen synchron) */
 (()=>{ const numCls=()=>{ const r=document.querySelector(".param input[type=number]"); return r?r.className:"bfi"; };
   const area=()=>{ const v=document.getElementById("tab-video")||document; const s=[...v.querySelectorAll("*")].find(e=>e.children.length===0&&/Schachbrett/i.test(e.textContent||"")); return {v,s}; };
   const run=()=>{ const {v,s}=area();
-    /* Schachbrett: Knopf/Zeile/Einblendung ausblenden */
-    v.querySelectorAll("button,label,option,.row,p,div,canvas,img").forEach(e=>{ if(e.closest(".wmCalNum")) return; const t=(e.textContent||"")+" "+(e.getAttribute("title")||"")+" "+(e.getAttribute("aria-label")||"")+" "+(e.id||"")+" "+(typeof e.className==="string"?e.className:"");
-      if(/schachbrett|checker|chessboard/i.test(t)&&(e.tagName!=="DIV"||(e.querySelectorAll("input,select,button").length<=2&&(e.textContent||"").trim().length<120))){ if(e.tagName==="OPTION"){ e.hidden=true; e.disabled=true; } else e.style.setProperty("display","none","important"); } });
     /* Schieberegler ohne Zahlenfeld im Video-Tab */
     const inCal=r=>{ let a=r.parentElement; for(let i=0;a&&i<6;i++,a=a.parentElement){ if(/Fischauge|Linse|Kalibr|Ausschnitt|Verzeichnung|Zoom/i.test(a.textContent||"")) return true; } return false; };
     v.querySelectorAll("input[type=range]").forEach(r=>{ if(r.dataset.wmNum||!inCal(r)) return; const row=r.parentElement; if(!row) return; if(row.querySelector("input[type=number]")) { r.dataset.wmNum="1"; return; }
@@ -4849,7 +4780,7 @@ $("svg").addEventListener("pointermove",e=>{ const w=svgWorld(e); if(svgDrag){ s
 const endSvg=()=>{ if(svgDrag){ svgDrag=false; render(true); save(); } };
 $("svg").addEventListener("pointerup",endSvg); $("svg").addEventListener("pointercancel",endSvg);
 $("playBtn").onclick=()=>setPlaying(!playing);
-for(const [id,k] of [["tRider","rider"],["tAngles","angles"],["tDims","dims"],["tPlumb","plumb"],["tTargets","targets"]]) $(id).onchange=e=>{ S.show[k]=e.target.checked; renderBikeResults(); render(); save(); };
+for(const [id,k] of [["tRider","rider"],["tAngles","angles"],["tDims","dims"],["tPlumb","plumb"]]) $(id).onchange=e=>{ S.show[k]=e.target.checked; renderBikeResults(); render(); save(); };
 $("crank3").onclick=()=>setCrank(90,true);
 $("crank6").onclick=()=>setCrank(180,true);
 /* ================= WiFitBasic: abgespeckte Ansicht ================= */
@@ -4949,7 +4880,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
     S.cmp={b:"",m:"",s:""}; S.cmpX=[]; delete S.cmpN; cmpRowsN=0; try{ fillCmp(); renderBikeResults(); }catch(e){}   /* beim Öffnen kein Rahmenvergleich */
     /* manuell eingegebene Bauteilmaße beim Start auf die Standardwerte (Lenker-Reach 60, Schalt-/Bremsgriff-Reach 50, Pedal 16 …) */
     try{ for(const [k,[,keys]] of Object.entries(MANUAL)) if(!S.compSel[k]) for(const key of keys){ const d=COMP.find(x=>x.key===key); if(d) S.comp[key]=d.def; } syncComp(); render(); }catch(e){}   /* PDF: Voreinstellung des Kontos (Standard: nichts ausgewählt) */
-    S.show.targets=false; $("tTargets").checked=false;   /* Fadenkreuze beim Öffnen aus */ try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); FP=null; saveFP(); renderFP(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
+    S.show.targets=false; try{ CP=null; saveCP(); renderCP(); EV=null; saveEV(); renderEV(); FP=null; saveFP(); renderFP(); }catch(e){} newPerson(); syncPName(); $("dataNote").textContent="";
     const ck0=cfgV("crank0"); S.comp.crank=ck0; S.comp.extAngle=cfgV("ext0"); S.comp.padStack=cfgV("pad0"); S.comp.shellThick=cfgV("shellThick"); S.comp.padThick=cfgV("padThick"); S.comp.padBaseH=cfgV("padBase0"); S.comp.padSpW=cfgV("padSpW0"); S.comp.cupDeg=cfgV("cupDeg0"); S.comp.cupDrop=cfgV("cupDrop0"); S.comp.padReach=Math.max(-60,Math.min(60,cfgV("padX0"))); S.comp.extLen=cfgV("extLen0"); S.crankManual=false;
     { /* Startwerte der Bauteile der gewählten Radart (Admin → Seite der Radart) */ const c=S.comp, sel=S.compSel||{}; c.spacer=cfgV("spacer0"); c.cap=cfgV("cap0"); c.stemLen=cfgV("stemLen0"); c.pad=cfgV("hose0"); c.saddleH=cfgV("saddleH0"); /* Sattelhöhe beim Start (Admin) */ if(!sel.stem&&!sel.bar) c.stemHeight=cfgV("stemH0");
       for(const k of ["spacer","cap","stemLen","pad","stemHeight","crank"]) if(S.edits) delete S.edits[k]; S.color=colorStd(btype()); try{ syncSw(); }catch(e){} { const cs=centeredSetback(c.saddleH); if(isFinite(cs)) c.setback=cs; }   /* Sattel mittig nach dem Sitzwinkel des Rads */ if(S.compBase) for(const k of ["spacer","cap","stemLen"]) S.compBase[k]=c[k]; } try{ if(!updateSelPart("crank",ck0)) clearSelFor("crank"); syncComp(); render(); save(); }catch(e){} };   /* beim Öffnen 170 mm, nach Eingabe der Schrittlänge die passende Länge */
@@ -8795,59 +8726,9 @@ const VID=(()=>{
     const R0=.5*Math.hypot(W,H), rmax=lines.reduce((m,l)=>l.reduce((mm,p)=>Math.max(mm,Math.hypot(p.x-W/2,p.y-H/2)/R0),m),0), lk2=rmax<.65;   /* Punkte nur in der Bildmitte: Randkorrektur (k2) ist daraus nicht bestimmbar → nur k1 */
     let st=.01; for(let it=0;it<40;it++){ let imp=false; for(const [d1,d2] of (lk2?[[st,0],[-st,0]]:[[st,0],[-st,0],[0,st],[0,-st]])){ const c={k1:Math.max(-.85,Math.min(.6,best.k1+d1)),k2:Math.max(-.5,Math.min(.8,best.k2+d2))}; if(1+c.k1+c.k2<.12) continue; const e=straightErr(lines,W,H,{...LENS0,...c}); if(e<be-1e-12){ be=e; best=c; imp=true; } } if(!imp) st/=2; if(st<1e-4) break; }
     return {...best,err:be}; }
-    /* Schachbrett: die 4 äußeren inneren Ecken anklicken → alle Ecken werden automatisch gefunden (Sattelpunkte, subpixelgenau).
-     Reihen und Spalten des Bretts sind in Wirklichkeit gerade → sie gehen als Linien in dieselbe Kalibrierung wie die geklickten Kanten. */
-  const CB={on:false,clk:[],last:null};
-  function cbGray(v){ const W=v.videoWidth||v.width, H=v.videoHeight||v.height, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(v,0,0,W,H);
-    const d=x.getImageData(0,0,W,H).data, g=new Float32Array(W*H); for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]; return {g,W,H}; }
-  /* Ecke im Fenster verfeinern: Gradienten stehen senkrecht auf (Pixel − Ecke) → kleinste Quadrate */
-  function cbRefine(G,q,r){ const {g,W,H}=G; let x=q.x, y=q.y; r=Math.max(3,Math.min(40,Math.round(r))); const s2=2*(r*.6)**2;
-    for(let it=0;it<20;it++){ let a=0,b=0,c=0,bx=0,by=0; const cx=Math.round(x), cy=Math.round(y);
-      for(let v=-r;v<=r;v++){ const py=cy+v; if(py<1||py>=H-1) continue; for(let u=-r;u<=r;u++){ const px=cx+u; if(px<1||px>=W-1) continue;
-        const i=py*W+px, gx=(g[i+1]-g[i-1])*.5, gy=(g[i+W]-g[i-W])*.5, w=Math.exp(-(u*u+v*v)/s2), A=gx*gx*w, B=gx*gy*w, C=gy*gy*w; a+=A; b+=B; c+=C; bx+=A*px+B*py; by+=B*px+C*py; } }
-      const det=a*c-b*b; if(!(det>1e-6)) return null; const nx=(c*bx-b*by)/det, ny=(a*by-b*bx)/det, dd=Math.hypot(nx-x,ny-y); x=nx; y=ny; if(dd<.01) break; }
-    return isFinite(x)&&isFinite(y)?{x,y}:null; }
-  /* Sattelpunkt? (Schachbrett-Ecke: auf einem Kreis um die Ecke wechselt hell/dunkel genau 4-mal) */
-  function cbSaddle(G,p,r){ const {g,W,H}=G, n=32, s=[]; for(let i=0;i<n;i++){ const a=i/n*2*Math.PI, x=Math.round(p.x+r*Math.cos(a)), y=Math.round(p.y+r*Math.sin(a)); if(x<0||y<0||x>=W||y>=H) return false; s.push(g[y*W+x]); }
-    const lo=Math.min(...s), hi=Math.max(...s); if(hi-lo<20) return false; const m=(lo+hi)/2; let ch=0; for(let i=0;i<n;i++) if((s[i]>m)!==(s[(i+1)%n]>m)) ch++; return ch===4; }
-  /* Homographie aus 4 Punktpaaren */
-  function cbHom(src,dst){ const A=[], bb=[]; for(let i=0;i<4;i++){ const [x,y]=src[i], [u,v]=dst[i]; A.push([x,y,1,0,0,0,-u*x,-u*y]); bb.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); bb.push(v); }
-    for(let c=0;c<8;c++){ let p=c; for(let r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]]; [bb[c],bb[p]]=[bb[p],bb[c]]; if(Math.abs(A[c][c])<1e-12) return null;
-      for(let r=0;r<8;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; if(!f) continue; for(let k=c;k<8;k++) A[r][k]-=f*A[c][k]; bb[r]-=f*bb[c]; } }
-    const h=bb.map((v,i)=>v/A[i][i]); return (x,y)=>{ const w=h[6]*x+h[7]*y+1; return {x:(h[0]*x+h[1]*y+h[2])/w,y:(h[3]*x+h[4]*y+h[5])/w}; }; }
-  /* Ecken des ganzen Bretts finden – von den 4 Klickpunkten aus nach innen, Vorhersage mit der Verschiebung der schon gefundenen Nachbarn (folgt der Linsenverzeichnung) */
-  function cbFind(G,clk,nc,nr){ if(clk.length!==4) return null;
-    const m={x:clk.reduce((a,p)=>a+p.x,0)/4,y:clk.reduce((a,p)=>a+p.y,0)/4}, s=clk.slice().sort((a,b)=>Math.atan2(a.y-m.y,a.x-m.x)-Math.atan2(b.y-m.y,b.x-m.x));   // im Uhrzeigersinn (Bildkoordinaten)
-    let i0=0; s.forEach((p,i)=>{ if(p.x+p.y<s[i0].x+s[i0].y) i0=i; }); const o=[0,1,2,3].map(i=>s[(i0+i)%4]);   // oben links zuerst
-    const d01=Math.hypot(o[1].x-o[0].x,o[1].y-o[0].y)+Math.hypot(o[2].x-o[3].x,o[2].y-o[3].y), d03=Math.hypot(o[3].x-o[0].x,o[3].y-o[0].y)+Math.hypot(o[2].x-o[1].x,o[2].y-o[1].y);
-    const A=Math.max(nc,nr)-1, B=Math.min(nc,nr)-1, [ni,nj]=d01>=d03?[A,B]:[B,A];   // längere Seite = mehr Ecken
-    const Hm=cbHom([[0,0],[ni,0],[ni,nj],[0,nj]],o.map(p=>[p.x,p.y])); if(!Hm) return null;
-    const key=(i,j)=>i+","+j, got=new Map(), bad=new Set();
-    const sp=(i,j)=>{ const p=Hm(i,j), a=Hm(Math.min(i+1,ni),j), b=Hm(i,Math.min(j+1,nj)), c=Hm(Math.max(i-1,0),j), d=Hm(i,Math.max(j-1,0)); return Math.min(Math.hypot(a.x-c.x,a.y-c.y)/(i>0&&i<ni?2:1),Math.hypot(b.x-d.x,b.y-d.y)/(j>0&&j<nj?2:1))||20; };
-    const tryAt=(i,j,pred)=>{ const r=.35*sp(i,j), q=cbRefine(G,pred,r); if(q&&Math.hypot(q.x-pred.x,q.y-pred.y)<=r*.9&&cbSaddle(G,q,Math.max(3,r*.7))){ got.set(key(i,j),{i,j,...q}); return true; } bad.add(key(i,j)); return false; };
-    [[0,0],[ni,0],[ni,nj],[0,nj]].forEach(([i,j],t)=>tryAt(i,j,o[t]));
-    for(let pass=0;pass<(ni+1)*(nj+1);pass++){ let prog=false;
-      for(let j=0;j<=nj;j++) for(let i=0;i<=ni;i++){ const k=key(i,j); if(got.has(k)||bad.has(k)) continue; let dx=0,dy=0,n=0;
-        for(let v=-1;v<=1;v++) for(let u=-1;u<=1;u++){ const q=got.get(key(i+u,j+v)); if(!q) continue; const h=Hm(i+u,j+v); dx+=q.x-h.x; dy+=q.y-h.y; n++; }
-        if(!n) continue; const h=Hm(i,j); if(tryAt(i,j,{x:h.x+dx/n,y:h.y+dy/n})) prog=true; else prog=true; }
-      if(!prog) break; }
-    const lines=[]; for(let j=0;j<=nj;j++){ const l=[]; for(let i=0;i<=ni;i++){ const q=got.get(key(i,j)); if(q) l.push({x:q.x,y:q.y}); } if(l.length>=3) lines.push(l); }
-    for(let i=0;i<=ni;i++){ const l=[]; for(let j=0;j<=nj;j++){ const q=got.get(key(i,j)); if(q) l.push({x:q.x,y:q.y}); } if(l.length>=3) lines.push(l); }
-    return {n:got.size,total:(ni+1)*(nj+1),lines,pts:[...got.values()]}; }
-  function cbNote(t){ const n=$("vCbNote"); if(!n) return; if(t){ n.textContent=t; return; }
-    n.textContent=CB.on?`Die 4 äußersten inneren Ecken des Bretts anklicken (${CB.clk.length} von 4), Reihenfolge egal. Das Brett flach und ruhig halten.`
-      :"Schneller als Kanten anklicken: ausgedrucktes Schachbrett ins Bild halten, „Schachbrett“ wählen und 4 Ecken anklicken. Alle übrigen Ecken werden automatisch gefunden."; }
-  function cbClick(k,q){ CB.clk.push(q); if(CB.clk.length<4){ cbNote(); draw(k); return; }
-    const nc=Math.max(3,Math.min(30,Math.round(+$("vCbC").value)||9)), nr=Math.max(3,Math.min(30,Math.round(+$("vCbR").value)||6)), v=el(k).vid; let r=null;
-    try{ r=cbFind(cbGray(v),CB.clk,nc,nr); }catch(e){ r=null; } CB.clk=[];
-    if(!r||r.n<Math.max(9,r.total*.6)||!r.lines.length){ cbNote(`Brett nicht erkannt${r?` (${r.n} von ${r.total} Ecken)`:""}. Anzahl der inneren Ecken prüfen (${nc} × ${nr}) und die 4 Ecken genauer anklicken.`); draw(k); return; }
-    const C=(V.calLines||[]).filter(l=>l.length); V.calLines=C.concat(r.lines,[[]]); CB.boards=(CB.boards||0)+1;
-    cbNote(`${r.n} von ${r.total} Ecken gefunden → ${r.lines.length} gerade Linien übernommen. Für ein genaueres Ergebnis das Brett an eine andere Stelle halten, vor allem an den Bildrand, und wieder 4 Ecken anklicken; sonst „Berechnen“.`);
-    lensUi(); draw(k); }
   function lensOverlay(ctx,R,k){ const P2=p=>[R.ox+p.x*R.s,R.oy+p.y*R.s];
     if(V.lensMode==="cal"){ const cols=["#ff9f0a","#03A3DA","#2ecc71","#e5322d","#a855f7","#f1c40f"];
       (V.calLines||[]).forEach((ln,i)=>{ ctx.strokeStyle=ctx.fillStyle=cols[i%cols.length]; ctx.lineWidth=2; ctx.beginPath(); ln.forEach((p,j)=>{ const [x,y]=P2(p); j?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ln.forEach(p=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.arc(x,y,4.5,0,7); ctx.fill(); }); }); }
-    if(V.lensMode==="cal"&&CB.on&&CB.clk.length){ ctx.strokeStyle=ctx.fillStyle="#e5322d"; ctx.lineWidth=2; ctx.font="600 14px sans-serif"; CB.clk.forEach((p,i)=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.moveTo(x-10,y); ctx.lineTo(x+10,y); ctx.moveTo(x,y-10); ctx.lineTo(x,y+10); ctx.stroke(); ctx.fillText(String(i+1),x+7,y-7); }); }   // Schachbrett: angeklickte Ecken
     if(V.lensMode==="crop"){ const L=lensOf(k)||LENS0; ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1; for(let i=1;i<3;i++){ ctx.beginPath(); ctx.moveTo(R.ox+R.vw*R.s*i/3,R.oy); ctx.lineTo(R.ox+R.vw*R.s*i/3,R.oy+R.vh*R.s); ctx.moveTo(R.ox,R.oy+R.vh*R.s*i/3); ctx.lineTo(R.ox+R.vw*R.s,R.oy+R.vh*R.s*i/3); ctx.stroke(); }
       const d=V.cropDrag; if(d){ ctx.fillStyle="rgba(3,163,218,.18)"; ctx.strokeStyle="#03A3DA"; ctx.lineWidth=2; const [x0,y0]=P2(d.a), [x1,y1]=P2(d.b); ctx.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0)); ctx.strokeRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0)); } }
     if(V.lensMode==="level"){ ctx.fillStyle=ctx.strokeStyle="#ff9f0a"; ctx.lineWidth=2; (V.lvl||[]).forEach(p=>{ const [x,y]=P2(p); ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); ctx.beginPath(); if(V.lvlDir==="h"){ ctx.moveTo(R.ox,y); ctx.lineTo(R.ox+R.vw*R.s,y); } else { ctx.moveTo(x,R.oy); ctx.lineTo(x,R.oy+R.vh*R.s); } ctx.stroke(); }); }
@@ -8863,7 +8744,7 @@ const VID=(()=>{
     if(V.lensMode==="level") $("vLensNote").textContent=`Zwei Punkte auf eine Kante klicken, die ${V.lvlDir==="h"?"waagerecht":"senkrecht"} sein soll${V.lvlDir==="h"?" (z. B. Boden, Tischkante, Oberrohr-Referenz)":" (z. B. Türrahmen, Lot, Ständer)"}.`; $("vCalBtn").setAttribute("aria-pressed",V.lensMode==="cal");
     $("vCalBox").hidden=V.lensMode!=="cal"; const n=(V.calLines||[]).filter(l=>l.length>=3).length; $("vCalGo").disabled=!n;
     if(V.lensMode==="cal") $("vCalNote").textContent=`${(V.calLines||[]).length} Linie(n), ${n} mit mindestens 3 Punkten. ${n?"„Berechnen“ oder weitere Linie.":"Punkte entlang einer geraden Kante klicken (mind. 3, besser 5–8, über die ganze Länge)."}`; }
-  function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; CB.on=false; CB.clk=[]; { const b=$("vCbBtn"); if(b) b.setAttribute("aria-pressed","false"); } cbNote(); if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
+  function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
   /* Unterreiter im Tab Video: Videoaufnahme · Analyse · Kamera · Download – zeigen die passenden Abschnitte der aktuellen Ansicht */
   const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
   function vtApply(){ const m=V.mode, t=V.vt||"rec"; let any=false;
@@ -8897,28 +8778,12 @@ const VID=(()=>{
       const r=calSolve(lines,W,H), L=lensOf(k); V.lensMode=null; lensSet(k,{...L,k1:Math.round(r.k1*1000)/1000,k2:Math.round(r.k2*1000)/1000});
       $("vLensNote").textContent=`Kalibriert: Korrektur ${Math.round(-r.k1*100)}${Math.abs(r.k2)>.005?` (Rand ${Math.round(-r.k2*100)})`:""}, Abweichung von der Geraden ${(Math.sqrt(r.err/lines.length)*100).toFixed(2)} %. Mit dem Gitter prüfen.`; PANES.forEach(lensRefresh); lensUi(); drawAll(); };
     $("vLensGrid").onchange=e=>{ V.lensGrid=e.target.checked; drawAll(); };
-    /* Schachbrett-Kalibrierung: Bedienelemente in den Kalibrier-Bereich */
-    { const box=$("vCalBox"); if(box&&!$("vCbBtn")){ const d=document.createElement("div"); d.id="vCbRow"; d.style.cssText="margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule)";
-        d.innerHTML=`<div class="row" style="gap:6px;align-items:center"><button type="button" class="btn small ghost" id="vCbBtn" aria-pressed="false">Schachbrett</button>`
-          +`<label style="font-size:13px;display:flex;gap:4px;align-items:center">Innere Ecken <input id="vCbC" type="number" min="3" max="30" step="1" value="9" style="width:52px;font:inherit;padding:2px 4px"> × <input id="vCbR" type="number" min="3" max="30" step="1" value="6" style="width:52px;font:inherit;padding:2px 4px"></label>`
-          +`<button type="button" class="btn small ghost" id="vCbTpl">Vorlage zum Drucken</button></div><p class="note" id="vCbNote" style="margin:6px 0 0"></p>`;
-        box.appendChild(d); }
-      const C0=$("vCbC"), R0=$("vCbR"); try{ const s=JSON.parse(localStorage.getItem("wifit-cb")||"null"); if(s&&s.c&&s.r){ C0.value=s.c; R0.value=s.r; } }catch(e){}
-      const keep=()=>{ try{ localStorage.setItem("wifit-cb",JSON.stringify({c:+C0.value,r:+R0.value})); }catch(e){} }; C0.onchange=R0.onchange=keep;
-      $("vCbBtn").onclick=()=>{ CB.on=!CB.on; CB.clk=[]; $("vCbBtn").setAttribute("aria-pressed",CB.on); cbNote(); draw(V.act); };
-      $("vCbTpl").onclick=()=>{ const nc=Math.max(3,Math.min(30,+C0.value||9)), nr=Math.max(3,Math.min(30,+R0.value||6)), s=Math.floor(Math.min(3300/(nc+1),2300/(nr+1))), m=Math.round(s*.6), c=document.createElement("canvas");
-        c.width=(nc+1)*s+2*m; c.height=(nr+1)*s+2*m; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#000";
-        for(let j=0;j<=nr;j++) for(let i=0;i<=nc;i++) if((i+j)%2===0) x.fillRect(m+i*s,m+j*s,s,s);
-        x.font=`${Math.round(m*.32)}px sans-serif`; x.fillText(`WiFitPro Kalibrier-Schachbrett · ${nc} × ${nr} innere Ecken. In Originalgröße (100 %) drucken und flach aufkleben`,m,m*.62);
-        c.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`Schachbrett_${nc}x${nr}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); },"image/png"); };
-      const u0=$("vCalUndo").onclick; $("vCalUndo").onclick=()=>{ if(CB.on&&CB.clk.length){ CB.clk.pop(); cbNote(); draw(V.act); return; } if(u0) u0(); };
-      cbNote(); }
 
     /* Klicks im Bild für Ausschnitt/Kalibrierung abfangen, bevor das Messwerkzeug sie bekommt */
     PANES.forEach(k=>{ const e=el(k), pos=ev=>{ const R=fit(k), r=e.can.getBoundingClientRect(); return R?{x:Math.max(0,Math.min(R.vw,(ev.clientX-r.left-R.ox)/R.s)),y:Math.max(0,Math.min(R.vh,(ev.clientY-r.top-R.oy)/R.s))}:null; };
       e.can.addEventListener("pointerdown",ev=>{ if(!V.lensMode) return; ev.stopImmediatePropagation(); ev.preventDefault(); if(V.act!==k){ V.act=k; if(V.lensMode==="cal") V.calLines=[[]]; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
         const q=pos(ev); if(!q) return;
-        if(V.lensMode==="cal"){ if(CB.on){ cbClick(k,q); return; } const C=V.calLines||(V.calLines=[[]]); C[C.length-1].push(q); lensUi(); draw(k); }
+        if(V.lensMode==="cal"){ const C=V.calLines||(V.calLines=[[]]); C[C.length-1].push(q); lensUi(); draw(k); }
         else if(V.lensMode==="level"){ V.lvl=(V.lvl||[]).concat([q]); if(V.lvl.length>=2){ const [p1,p2]=V.lvl, L=lensOf(k), dx=p2.x-p1.x, dy=p2.y-p1.y; let d=Math.atan2(dx,dy)*180/Math.PI; if(d>90) d-=180; if(d<-90) d+=180;
             const hz=V.lvlDir==="h"; if(hz){ d=Math.atan2(-dy,dx)*180/Math.PI; if(d>90) d-=180; if(d<-90) d+=180; }
             V.lvl=null; V.lensMode=null; lensSet(k,{...L,rot:(L.rot||0)-d*((L.qt||0)%2?1:1)}); $("vLensNote").textContent=`Ausgerichtet: ${fmt(-d,1)}° gedreht (${hz?"waagerecht":"senkrecht"}). Feinkorrektur mit dem Regler „Drehen“.`; PANES.forEach(lensRefresh); lensUi(); drawAll(); } else draw(k); }
@@ -9038,7 +8903,7 @@ const restored=restore();
 if(!S.noTarget){ S.target=""; S.noTarget=true; }
 syncSw(); showTab(S.tab||"fit");
 try{ applyBtLabels(); }catch(e){} try{ applyCfg(); }catch(e){} try{ renderCfg(); }catch(e){} if(!["none","now","ist","opt"].includes(S.sugCmp)) S.sugCmp="now"; $("sugCmp").value=S.sugCmp;   // ungültige Werte (früher „cur“) → Aktuelle Einstellung
-$("tRider").checked=S.show.rider; $("tAngles").checked=S.show.angles; $("tDims").checked=S.show.dims; $("tPlumb").checked=S.show.plumb!==false; $("tTargets").checked=S.show.targets!==false;
+$("tRider").checked=S.show.rider; $("tAngles").checked=S.show.angles; $("tDims").checked=S.show.dims; $("tPlumb").checked=S.show.plumb!==false;
 /* Immer die neueste Excel-Datei verwenden: in der App hochgeladen (gespeichert) oder hier eingebaut */
 const uploadNewer=restored&&S.src==="upload"&&S.rows&&(S.uploadAt||0)>EMBED_AT;
 if(!(uploadNewer&&useData(S.rows,S.fitData,S.fileName,"upload",true)))
