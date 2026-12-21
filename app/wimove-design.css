@@ -285,6 +285,105 @@ html body :is(#start#start .sk button,#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button
 html body :is(#ldPanel#ldPanel .next>.ldBack,#dg#dg .next>.ldBack){box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
 html body :is(#ldPanel#ldPanel .next>.ldBack,#dg#dg .next>.ldBack):hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,40,70,.06),0 2px 4px rgba(10,30,45,.11),0 9px 22px rgba(10,30,45,.17)!important}
 html body :is(#ldPanel#ldPanel .next>.ldBack,#dg#dg .next>.ldBack):active:not(:disabled){transform:scale(.98)!important;filter:none!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.16),0 1px 2px rgba(10,30,45,.10)!important}
+/* Symbole an Knöpfen (Plus = hinzufügen, Papierkorb = löschen; gesetzt von wimove-ui.js) */
+.wmIco{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-right:.4em;vertical-align:-.16em;pointer-events:none}
+/* Mehr Abstand zwischen einer Karte und dem, was direkt darunter folgt (z. B. Knöpfe unter „Gekoppelte Maße“) */
+html body details.acc+:not(details):not([hidden]){margin-top:22px!important}
+/* Bike Set Up: Knöpfe „Ist-Zustand laden“ / „Optimierte Position laden“ deutlich abgesetzt */
+html body .row:has(>#suLoadIst),html body .row:has(>#suLoadOpt){margin-top:36px!important}
+/* Trennstriche überall mit gleichem Abstand: Text/Knöpfe → Strich und Strich → nächster Inhalt je --wmSep.
+   Letztes Element im Abschnitt ohne eigenen Außenabstand, leere Hinweiszeilen nehmen keinen Platz ein. */
+:root{--wmSep:18px}
+html body :is(aside,#ldPanel) section:not(.ldAcc){padding-bottom:var(--wmSep)!important;margin-bottom:var(--wmSep)!important}
+html body :is(aside,#ldPanel) section:not(.ldAcc):last-child{margin-bottom:0!important}
+html body :is(aside,#ldPanel) section:not(.ldAcc)>:last-child:not(details){margin-bottom:0!important}
+html body :is(aside,#ldPanel) section>p.note:empty{display:none!important}
+html body :is(aside,#ldPanel) .savebar{margin-top:var(--wmSep)!important;padding-top:var(--wmSep)!important}
+html body #dg details.admAcc[open]{padding-bottom:var(--wmSep)!important}
+/* Diagnostik-Admin: geschlossene Karten so kompakt wie im Bikefitting, Titel mittig */
+html body #dg details.admAcc:not([open]){padding-top:2px!important;padding-bottom:2px!important}
+html body #dg details.admAcc>summary{padding:10px 0!important}
+html body .cmpBlock{margin-top:var(--wmSep)!important;padding-top:var(--wmSep)!important}
+/* Zwischenüberschriften mit Unterstrich (z. B. „Fahrrad“, „Position“ im Bike Set Up, Admin-Gruppen): überall gleich viel Luft über und unter dem Strich */
+:root{--wmSubSep:10px}
+html body :is(.suh,.stdCard>h3){padding-bottom:var(--wmSubSep)!important;margin-bottom:var(--wmSubSep)!important;margin-top:calc(var(--wmSep) + 4px)!important;line-height:1.2!important}
+html body :is(.su,.fitmGrid,.bfg)>.suh:first-child,html body .stdCard:first-child>h3{margin-top:4px!important}
+/* Bike Set Up „Fahrrad“: Überschrift oben, darunter der Strich, darunter „Alle Radarten anzeigen“ rechts,
+   dann die Spaltenüberschriften „Ist-Zustand / Optimiert“ direkt über den Feldern */
+/* Bike Set Up (#setupTable .su): Reihenfolge „Fahrrad“ → Strich → „Alle Radarten anzeigen“ (rechts) → „Ist-Zustand / Optimiert“ → Felder.
+   Rein über CSS: Rasterreihenfolge (order) und ein eigener Strich in der Fahrrad-Zeile, der Schalter rutscht darunter. */
+html body #setupTable .su:has(#suAllT)>*{order:2}
+html body #setupTable .su:has(#suAllT)>.suh:has(#suAllT){order:0;grid-row:1;grid-column:1/-1}
+/* „Ist-Zustand / Optimiert“ in derselben Zeile wie „Fahrrad“, also über dem Strich */
+html body #setupTable .su:has(#suAllT)>span:first-child:empty{display:none}
+html body #setupTable .su:has(#suAllT)>b:nth-child(2){order:1;grid-row:1;grid-column:2;align-self:start;position:relative;z-index:1;line-height:1.2}
+html body #setupTable .su:has(#suAllT)>b:nth-child(3){order:1;grid-row:1;grid-column:3;align-self:start;position:relative;z-index:1;line-height:1.2}
+html body #setupTable .suh:has(#suAllT){line-height:1.2}
+/* Bikefitting-Reiter: Symbole nur, wenn die Leiste sonst umbrechen würde (Klasse .wmIcoTabs setzt wimove-ui.js); Name bleibt als Tooltip */
+html body :is(aside>.tabs,.wmLdTabs) :is(.tab,.ntab) .wmTabIco{display:none;height:22px;width:auto;flex:none}
+html body :is(aside>.tabs,.wmLdTabs).wmIcoTabs{width:100%!important;flex:1 1 auto!important;flex-wrap:nowrap!important;justify-content:space-between;gap:2px!important;overflow:hidden!important;box-sizing:border-box;max-width:100%}
+html body :is(aside>.tabs,.wmLdTabs).wmIcoTabs :is(.tab,.ntab){display:inline-flex!important;align-items:center;justify-content:center;padding:8px 4px!important;flex:1 1 0!important;min-width:0!important}
+html body :is(aside>.tabs,.wmLdTabs).wmIcoTabs :is(.tab,.ntab) .wmTabIco{display:block;height:21px;max-width:100%}
+html body :is(aside>.tabs,.wmLdTabs).wmIcoTabs :is(.tab,.ntab) .wmTabLab{display:none}
+/* Bike Set Up: Abstand zwischen „Set Up leeren“ und der Tabelle */
+html body #tab-setup #setupTable{margin-top:30px!important}
+/* Diagnostik, Reiter Report: Paketwahl wie im Bikefitting (Knöpfe aus leistung/index.html, #wmPkRow) */
+#wmPkRow{display:flex;flex-direction:column;gap:8px;margin:4px 0 18px}
+/* Reiter Report: Reihenfolge Paket → „Report erstellen“ → ganz unten „Zurück zu …“ */
+html body #ldGoEnd>#wmPkRow{order:0;flex:0 0 100%}
+html body #ldGoEnd>.pdfgo{order:1;flex:0 0 100%}
+html body #ldGoEnd>:not(#wmPkRow):not(.pdfgo){order:2}
+html body #ldGoEnd>.ldBack,html body #ldGoEnd>.next{margin-top:14px!important}
+#wmPkRow[hidden]{display:none!important}
+#wmPkRow .wmPkLab{font-size:13px;font-weight:600;color:var(--ink)}
+#wmPkRow .wmPkChips{display:flex;flex-wrap:wrap;gap:8px}
+#wmPkRow .wmPkChips>button{min-height:40px;padding:0 16px;border-radius:999px!important;font-weight:600}
+html body #wmPkRow .wmPkChips>button[aria-pressed="true"]{background:rgb(var(--lgTint,3,163,218))!important;color:#fff!important;box-shadow:var(--wmBtnDepthDown)!important}
+html body #setupTable .suh:has(#suAllT){flex-wrap:wrap!important;border-bottom:0!important;padding-bottom:0!important;row-gap:0!important}
+html body #setupTable .suh:has(#suAllT)::after{content:"";order:1;flex:0 0 100%;height:1.5px;background:var(--rule);margin:var(--wmSubSep,10px) 0}
+html body #setupTable .suh:has(#suAllT)>label{order:2;margin-left:auto!important}
+/* Alle Knöpfe der App wie die Startknöpfe: Tiefe ohne weißen Rand – weiches Licht oben, weiche Schattierung unten innen, kräftiger Schatten darunter.
+   Bikefitting (body#body) und Diagnostik (#dg, #ldPanel). Gedrückte/aktive Knöpfe behalten ihren eingedrückten Stil. */
+:root{--wmBtnDepth:inset 0 9px 14px -6px rgba(255,255,255,.24),inset 0 -9px 14px -6px rgba(0,60,100,.15),0 2px 4px rgba(0,40,70,.12),0 9px 20px rgba(0,40,70,.20);
+  --wmBtnDepthHi:inset 0 9px 14px -6px rgba(255,255,255,.28),inset 0 -9px 14px -6px rgba(0,60,100,.15),0 3px 6px rgba(0,40,70,.13),0 13px 26px rgba(0,40,70,.23);
+  --wmBtnDepthDown:inset 0 5px 12px rgba(0,60,100,.20),0 1px 3px rgba(0,40,70,.12)}
+html body#body :is(.btn,.chip,.toolbar .crBtn,#viewMenu>summary),
+html body :is(#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#dg#dg .next>button,#dg#dg .btn,#ldPanel#ldPanel .go,#ldPanel#ldPanel .ghost,#ldPanel#ldPanel .next>button,#ldPanel#ldPanel .bar button,#ldPanel#ldPanel .bar label,#ldPanel#ldPanel .btn,#ldStageBar#ldStageBar .menuB,.top .file){
+  outline:0!important;border-color:transparent!important;box-shadow:var(--wmBtnDepth)!important;transition:box-shadow .2s,transform .2s,filter .2s!important}
+html body#body :is(.btn,.chip,.toolbar .crBtn,#viewMenu>summary):hover:not(:disabled),
+html body :is(#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#dg#dg .next>button,#dg#dg .btn,#ldPanel#ldPanel .go,#ldPanel#ldPanel .ghost,#ldPanel#ldPanel .next>button,#ldPanel#ldPanel .bar button,#ldPanel#ldPanel .bar label,#ldPanel#ldPanel .btn,#ldStageBar#ldStageBar .menuB,.top .file):hover:not(:disabled){
+  transform:translateY(-1px)!important;filter:brightness(1.03)!important;box-shadow:var(--wmBtnDepthHi)!important}
+html body#body :is(.btn,.chip,.toolbar .crBtn,#viewMenu>summary):active:not(:disabled),
+html body :is(#dg#dg .go,#dg#dg .ghost,#dg#dg .pk button,#dg#dg .pchips button,#dg#dg .ldfTabs button,#dg#dg .next>button,#dg#dg .btn,#ldPanel#ldPanel .go,#ldPanel#ldPanel .ghost,#ldPanel#ldPanel .next>button,#ldPanel#ldPanel .bar button,#ldPanel#ldPanel .bar label,#ldPanel#ldPanel .btn,#ldStageBar#ldStageBar .menuB,.top .file):active:not(:disabled){
+  transform:scale(.98)!important;filter:none!important;box-shadow:var(--wmBtnDepthDown)!important}
+:root[data-theme="dark"]{--wmBtnDepth:inset 0 9px 14px -6px rgba(255,255,255,.08),inset 0 -9px 14px -6px rgba(0,0,0,.30),0 2px 4px rgba(0,0,0,.35),0 9px 20px rgba(0,0,0,.40)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wmBtnDepth:inset 0 9px 14px -6px rgba(255,255,255,.08),inset 0 -9px 14px -6px rgba(0,0,0,.30),0 2px 4px rgba(0,0,0,.35),0 9px 20px rgba(0,0,0,.40)}}
+/* Video → Messen: Messwert-Anzeige ohne Messung unsichtbar (Klasse setzt wimove-ui.js) */
+html body #vVal.wmEmpty{display:none!important}
+/* Diagnostik, Reiter „Daten“ (Datensicherung und Konto; Aufbau in leistung/index.html) */
+html.wmLdDataOn #ldScroll>:not(#wmLdData){display:none!important}
+#wmLdData[hidden]{display:none!important}
+#wmLdData{padding:14px 16px 24px}
+#wmLdData .wmLdSec{padding-bottom:var(--wmSep,18px);margin-bottom:var(--wmSep,18px);border-bottom:1px solid var(--line,#dde2e6)}
+#wmLdData .wmLdSec:last-child{border-bottom:0;margin-bottom:0}
+#wmLdData h2{font-size:19px;font-weight:700;margin:0 0 8px}
+#wmLdData .wmLdNote{font-size:13px;color:var(--mut,#5b6570);margin:0 0 12px}
+#wmLdData .wmLdRow{display:flex;flex-wrap:wrap;gap:10px}
+html body #wmLdData .bar{position:static!important;display:flex;flex-wrap:wrap;gap:10px;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body #wmLdData .bar .in{display:flex;flex-wrap:wrap;gap:10px;margin:0;max-width:none}
+#wmLdData button.ghost{min-height:40px;padding:0 16px;border-radius:999px}
+/* Diagnostik: Bereich hinter den Karten ohne eigene Fläche und ohne Schatten (sonst helles Rechteck mit Schattenkante) */
+html body #ldPanel :is(#dg,#dg .wrap,#dg main,#ldScroll){background:transparent!important;box-shadow:none!important;border:0!important}
+/* Diagnostik: Schatten der Karten nicht abschneiden – #dg schnitt seitlich ab (overflow-x:clip), daher harte, kantige Schattenränder.
+   Jetzt sichtbar überlaufend, mit etwas Luft links/rechts, damit der weiche Schatten Platz hat. */
+html body #ldPanel :is(#dg,#dg .wrap,#dg main){overflow:visible!important}
+html body #ldPanel #dg main{padding-left:6px!important;padding-right:6px!important}
+html body #ldPanel #ldScroll{padding-bottom:28px}
+/* Diagnostik, Reiter Spiro-Analyse (Rohdaten, Testvergleich, Testdaten, Auswertung …): aufklappbare Bereiche als Glas-Karten wie im Rest der App */
+html body #ldPanel #side{background:transparent!important;border:0!important;padding:4px 6px 12px!important;overflow:visible!important;height:auto!important;position:static!important}
+html body #ldPanel #side>details{background:var(--lgFill2)!important;border:0!important;border-radius:20px!important;padding:2px 18px 4px!important;margin:0 0 10px!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+html body #ldPanel #side>details[open]{background:var(--lgFill)!important;padding-bottom:14px!important}
+html body #ldPanel #side>details>summary{font-size:18px!important;font-weight:700!important;padding:12px 0!important}
 /* Zeile mit Zurück/Weiter selbst ohne Fläche und ohne Schatten */
 html body :is(#ldPanel,#dg) .next{box-shadow:none!important;background:transparent!important}
 @media (prefers-reduced-motion:reduce){html body :is(.btn,.chip,#startScr button,#start .sk button,#dg .go,#dg .ghost){transition:none!important;transform:none!important}}
@@ -302,4 +401,102 @@ html body#body #startScr .startIn>.startArea,html body #start#start .stArea{font
 html body :is(#startScr .startBtn,#startScr .startBtn small,#start .sk button,#start .sk .sm){font-style:normal!important}
 html body :is(#startScr .startBtn,#start .sk button){font-family:"Barlow",system-ui,sans-serif!important;font-weight:700!important;text-shadow:none!important}   /* gleiche Schrift wie im Rest der App */
 /* dezenter: fast deckendes Weiß, nur ein Hauch Verlauf, leichter Schatten statt voller Logo-Prägung */
-html body :is(#startScr .startBtn,#start .sk button)>span.lgTxt{display:inline-block;font:inherit;color:transparent!important;background:linear-gradient(170deg,#fff 0%,#fff 55%,rgba(255,255,255,.90) 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none!important;filter:drop-shadow(0 1px 1px rgba(0,50,80,.16)) drop-shadow(0 3px 8px rgba(0,50,80,.16));padding:.08em .06em .2em;margin:-.08em -.06em -.2em}
+html body :is(#startScr .startBtn,#start .sk button)>span.lgTxt{display:inline-block;font:inherit;color:transparent!important;background:linear-gradient(175deg,#fff 0%,#fff 50%,rgba(232,242,248,.92) 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none!important;filter:drop-shadow(0 1px 1px rgba(0,45,75,.28)) drop-shadow(0 4px 10px rgba(0,45,75,.26));padding:.08em .06em .25em;margin:-.08em -.06em -.25em}
+/* Startknöpfe mit mehr Tiefe, ohne weißen Rand: weiches Licht oben und weiche Schattierung unten innen (keine 1-px-Kanten), kräftigerer Schatten darunter */
+html body#body #startScr .startBtns .startBtn,html body #start#start .sk button{border:0!important;outline:0!important;
+  box-shadow:inset 0 12px 20px -6px rgba(255,255,255,.22),inset 0 -12px 20px -6px rgba(0,60,100,.16),0 2px 4px rgba(0,40,70,.14),0 12px 28px rgba(0,40,70,.26)!important}
+html body#body #startScr .startBtns .startBtn:hover:not(:disabled),html body #start#start .sk button:hover:not(:disabled){transform:translateY(-1px)!important;filter:brightness(1.03)!important;
+  box-shadow:inset 0 12px 20px -6px rgba(255,255,255,.26),inset 0 -12px 20px -6px rgba(0,60,100,.16),0 3px 6px rgba(0,40,70,.15),0 16px 34px rgba(0,40,70,.28)!important}
+html body#body #startScr .startBtns .startBtn:active:not(:disabled),html body #start#start .sk button:active:not(:disabled){transform:scale(.98)!important;filter:none!important;
+  box-shadow:inset 0 6px 14px rgba(0,60,100,.20),0 1px 3px rgba(0,40,70,.14)!important}
+
+/* Daten-Tab: Karten „Bedienungsanleitung“ und „Datensicherung“ (Klasse wmTight aus index.html) – mehr Luft unter der Überschrift, weniger zum unteren Rand */
+html body#body details.acc.wmTight[open]>summary{margin-bottom:16px!important}
+html body#body details.acc.wmTight[open]{padding-bottom:20px!important}
+html body#body details.acc.wmTight[open]>:not(summary):last-child,html body#body details.acc.wmTight[open] :is(.row,p,div,button,a):last-child{margin-bottom:0!important}
+html body#body details.acc.wmTight :is(p,.note,small,div):empty{display:none!important}
+/* i-Knöpfe: normaler Zeiger (Hand) statt Fragezeichen-Cursor */
+html body .infoBtn,html body .infoBtn *{cursor:pointer!important}
+/* Sitzposition: mehr Abstand Überschrift → Zielwinkel und Zielwinkel → „Idealposition vergleichen mit“; Auswahlliste in der Schriftgröße der Beschriftung (Klassen aus index.html) */
+html body#body .wmSitzGrid{margin-top:0!important}   /* Abstand kommt von der Tab-Kopfzeile */
+html body#body .wmSugCmpRow{margin-top:30px!important}
+html body#body #sugCmp{font-size:var(--wmSugLblFs,15px)!important}
+/* Alle Tabs: einheitlich 32 px Abstand nach der Überschrift (Kopfzeile .wmTabHead aus index.html) */
+html body#body aside .wmTabHead{margin-bottom:32px!important}
+html body#body aside .wmTabHead+*{margin-top:0!important}
+/* Diagnostik: ebenfalls 32 px nach der Überschrift eines Bereichs (nicht bei aufklappbaren Karten) */
+html body #ldPanel#ldPanel :is(#dg section:not(.ldAcc),#wmLdData)>:is(h2,h3):first-child{margin-bottom:32px!important}
+html body #ldPanel#ldPanel :is(#dg section:not(.ldAcc),#wmLdData)>:is(h2,h3):first-child+*{margin-top:0!important}
+/* Diagnostik, Daten-Tab: Karte „Datensicherung“ (details.wmAccLd aus wimove-ui.js) im Stil der Fitting-Karten */
+html body #wmLdData details.wmAccLd{background:var(--lgFill2)!important;border:0!important;border-radius:20px!important;padding:2px 22px 2px!important;margin:0 0 22px!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+html body #wmLdData details.wmAccLd[open]{background:var(--lgFill)!important;padding-bottom:20px!important}
+html body #wmLdData details.wmAccLd>summary{list-style:none!important;cursor:pointer;display:flex!important;align-items:center;gap:6px;font-size:20px!important;font-weight:700!important;padding:16px 34px 16px 0!important;position:relative}
+html body #wmLdData details.wmAccLd>summary::-webkit-details-marker{display:none}
+html body #wmLdData details.wmAccLd>summary::after{content:"";position:absolute;right:4px;top:50%;width:10px;height:10px;border-right:2.5px solid #5b6670;border-bottom:2.5px solid #5b6670;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+html body #wmLdData details.wmAccLd[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+html body #wmLdData details.wmAccLd[open]>summary{margin-bottom:16px!important}
+html body #wmLdData details.wmAccLd .wmAccBody>:last-child,html body #wmLdData details.wmAccLd .wmAccBody :is(.row,p,div,button):last-child{margin-bottom:0!important}
+html body #wmLdData details.wmAccLd :is(p,.note,small,div):empty{display:none!important}
+/* Maße wie die Karten im Bikefitting-Daten-Tab: Überschrift 19 px, Knöpfe 32 px hoch mit 15 px Schrift, gleiche Innenabstände */
+html body #ldPanel #wmLdData details.wmAccLd{padding:0 19px!important;margin-bottom:22px!important}
+html body #ldPanel #wmLdData details.wmAccLd[open]{padding-bottom:20px!important}
+html body #ldPanel #wmLdData details.wmAccLd>summary{font-size:19px!important;line-height:1.25!important;padding:16px 34px 14px 0!important}
+html body #ldPanel #wmLdData details.wmAccLd[open]>summary{margin-bottom:12px!important}
+html body #ldPanel #wmLdData button:not(.ntab):not(.infoBtn){height:32px!important;min-height:32px!important;padding:0 16px!important;font-size:15px!important;line-height:32px!important;border-radius:999px!important;margin:0!important;display:inline-flex!important;align-items:center!important;gap:8px!important}
+html body #ldPanel #wmLdData button:not(.ntab):not(.infoBtn) svg{width:16px!important;height:16px!important;flex:none}
+html body #ldPanel #wmLdData details.wmAccLd .wmAccBody :is(.row,.bar,div):has(>button){display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+html body #ldPanel #wmLdData details.wmAccLd .wmAccBody p{font-size:14px!important;margin:0 0 12px!important}
+/* Video-Kalibrierung: Zahlenfeld mit Pfeilen neben jedem Schieberegler (Feld .wmCalNum aus index.html) */
+/* Zeile bekommt die Klasse .param und sieht damit aus wie die anderen Regler; hier nur die Anordnung absichern */
+html body#body .wmCalRow{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;column-gap:12px!important;row-gap:6px!important}
+html body#body .wmCalRow .wmCalIn{display:contents!important}
+html body#body .wmCalRow .wmCalLbl{grid-column:1!important;grid-row:1!important;margin:0!important;align-self:center}
+html body#body .wmCalRow input.wmCalNum{grid-column:2!important;grid-row:1!important;justify-self:end}
+html body#body .wmCalRow input[type=range]{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important}
+html body#body .wmCalRow .wmCalVal{display:none!important}
+/* Daten-Tab: kein Trennstrich zwischen „Bedienungsanleitung“ und „Datensicherung“ (Klasse wmNoSep aus index.html) */
+html body .wmNoSep{border-top:0!important}
+html body .wmNoSep::before{display:none!important}
+html body .wmNoSepB{border-bottom:0!important}
+html body .wmNoSepB::after{display:none!important}
+/* ohne Trennstrich auch kein doppelter Abstand: zwischen den beiden Karten 22 px wie in der Diagnostik */
+html body#body .wmNoSepB:not(details){margin-bottom:0!important;padding-bottom:0!important}
+html body#body .wmNoSep:not(details){margin-top:0!important;padding-top:0!important}
+html body#body details#wmManAcc,html body#body details.wmNoSepB{margin-bottom:22px!important}
+html body#body details.wmNoSep{margin-top:0!important}
+/* WiFitBasic/Felder je Tab: ausgeblendete Tabs bleiben auch im Symbol-Modus ausgeblendet */
+html body#body aside>.tabs .tab.fldHide,html body#body aside>.tabs .tab[hidden],html body#body aside>.tabs.wmIcoTabs .tab.fldHide{display:none!important}
+/* Diagnostik, Daten-Tab: Knopf „Bedienungsanleitung herunterladen“ blau wie im Bikefitting */
+html body #wmLdGuide button.wmPrim{background:linear-gradient(180deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;color:#fff!important;font-weight:700!important;border:0!important}
+html body #wmLdGuide button.wmPrim svg{color:#fff!important;stroke:#fff!important}
+/* Diagnostik, Daten-Tab: gleicher seitlicher Abstand wie die anderen Tabs (wie #dg main: 6 px) */
+html body #ldPanel #wmLdData{padding-left:6px!important;padding-right:6px!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;width:auto!important;max-width:none!important}
+/* Diagnostik, Report-Tab: Maße und Aufbau wie im Bikefitting */
+html body #ldPanel #wmLdRepSet{border-top:1px solid rgba(110,150,175,.32);margin:22px 0 22px!important;padding-top:22px!important;display:flex;flex-direction:column;gap:12px}
+html body #ldPanel #wmLdRepSet[hidden]{display:none!important}
+html body #ldPanel #wmLdRepSet>*{margin:0!important}
+/* Reihenfolge im Report-Ende: Paket → Report erstellen → Einstellungs-Karten → Zurück (Knopf .wmLdBack, per CSS-Reihenfolge, ohne ihn zu verschieben) */
+html body #ldPanel #ldGoEnd.wmLdEndFlex{display:flex!important;flex-direction:column!important;align-items:flex-start!important}   /* Klasse nur, solange die App den Bereich zeigt (Report-Tab) */
+html body #ldPanel #wmLdRepSet>:is(section,details){background:var(--lgFill2)!important;border:0!important;border-radius:20px!important;padding:2px 18px 4px!important;box-shadow:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18)!important}
+html body #ldPanel #wmLdRepSet>:is(section,details)[open],html body #ldPanel #wmLdRepSet>section.open{background:var(--lgFill)!important;padding-bottom:16px!important}
+html body #ldPanel #ldGoEnd :has(.wmLdBack):not(#wmLdRepSet){display:contents!important}
+html body #ldPanel #ldGoEnd #wmLdRepSet{order:5;align-self:stretch}
+html body #ldPanel #ldGoEnd .wmLdBack{order:9;white-space:nowrap!important;margin-top:4px!important}
+html body #ldPanel #ldGoEnd .pdfgo{margin-left:0!important}
+/* Diagnostik: Weiter/Zurück und „Report erstellen“ in Größe und Farbe wie im Bikefitting (32 px hoch, 15 px Schrift, heller Blau-Verlauf) */
+html body #ldPanel :is(.next button,.next a,#ldGoEnd .pdfgo,.wmLdBack){height:32px!important;min-height:32px!important;padding:0 16px!important;font-size:15px!important;line-height:32px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;gap:8px!important}
+html body #ldPanel :is(.next button,.next a,#ldGoEnd .pdfgo) svg{width:16px!important;height:16px!important}
+/* Abstände der Weiter/Zurück-Zeile wie im Bikefitting: 40 px nach oben, 10 px zwischen den Tasten, bündig links */
+html body #ldPanel .next{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:40px 0 0!important;padding:0!important;justify-content:flex-start!important}
+html body #ldPanel .next>*{margin:0!important}
+html body #ldPanel :is(.next .go,.next button:last-child:not(:first-child):not(.ghost),#ldGoEnd .pdfgo){background:linear-gradient(180deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;color:#fff!important;font-weight:700!important;border:0!important}
+html body #ldPanel #wmPkRow :is(button,.chip){height:36px!important;min-height:36px!important;padding:0 18px!important;font-size:16px!important;line-height:36px!important}
+html body #ldPanel :is(section.ldAcc,details) button:not(.infoBtn):not(.ntab):not(:is(summary,h2,h3,h4,label,header) button){height:32px!important;min-height:32px!important;padding:0 16px!important;font-size:15px!important;line-height:32px!important}
+html body #ldPanel :is(section.ldAcc,details) button:not(.infoBtn):not(.ntab):not(:is(summary,h2,h3,h4,label,header) button) svg{width:16px!important;height:16px!important}
+/* Diagnostik: Primärknöpfe (Weiter, Report erstellen …) im gleichen Blau-Verlauf wie im Bikefitting – höhere Gewichtung als die Diagnostik-Regeln */
+html body #ldPanel#ldPanel :is(.go:not(.ghost),.next button:last-child:not(:first-child):not(.ghost),#ldGoEnd .pdfgo,button.wmPrim){background:linear-gradient(180deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;background-color:#5fb0dc!important;color:#fff!important;border:0!important}
+html body #ldPanel#ldPanel :is(.go:not(.ghost),.next button:last-child:not(:first-child):not(.ghost),#ldGoEnd .pdfgo,button.wmPrim):hover:not(:disabled){filter:brightness(1.03)!important}
+/* Diagnostik, Personendaten: alle Eingabefelder gleich breit (Name darf breiter sein), rechtsbündig wie „Größe“ und „Gewicht“ */
+html body #ldPanel #dg section:has(input[placeholder^="Vor- und Nachname"]) :is(input:not([type=checkbox]):not([type=radio]),select):not([placeholder^="Vor- und Nachname"]):not(:is(section.ldAcc,details) *){width:170px!important;max-width:170px!important;min-width:0!important;justify-self:end!important;margin-left:auto!important;box-sizing:border-box!important}
+/* Diagnostik: Tab-Leiste mit heller Glas-Fläche hinter den Symbolen wie im Bikefitting */
+html body #ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.42)!important;border-radius:24px!important;padding:6px!important;box-shadow:inset 0 1px 2px rgba(10,30,45,.06),0 1px 2px rgba(10,30,45,.04)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-sizing:border-box!important}

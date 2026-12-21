@@ -57,7 +57,7 @@ html body #start button:hover:not(:disabled){transform:translateY(-1px)!importan
 html body :is(#dg .go,#dg .ghost,#dg .pk button,#dg .pchips button,#dg .ldfTabs button,.top .file):hover:not(:disabled){transform:translateY(-1px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.16),0 2px 4px rgba(10,30,45,.24),0 9px 20px rgba(10,30,45,.25)!important}
 </style>
 <script>/* WiMove-Logo auf dem Startbild: alle Bildpunkte weiß und deckender (das Bild ist halbdurchsichtig angelegt und wirkte grau); Hintergrund bleibt durchsichtig */
-addEventListener("DOMContentLoaded",()=>{ const im=document.querySelector("#start img.wmLogoW"); if(!im) return;
+addEventListener("DOMContentLoaded",()=>{ return;   /* abgeschaltet: lief manchmal, bevor das Bild fertig dekodiert war, und ersetzte das Logo durch ein leeres Bild (Logo fehlte). Weiß macht es jetzt wimove-design.css */ const im=document.querySelector("#start img.wmLogoW"); if(!im) return;
   const run=()=>{ try{ const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; if(!c.width) return; const x=c.getContext("2d"); x.drawImage(im,0,0);
     const d=x.getImageData(0,0,c.width,c.height), p=d.data; for(let i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=255; p[i+3]=Math.min(255,p[i+3]*3); } x.putImageData(d,0,0); im.src=c.toDataURL("image/png"); }catch(e){} };
   if(im.complete&&im.naturalWidth) run(); else im.addEventListener("load",run,{once:true}); });
@@ -2875,10 +2875,22 @@ const fname=ext=>{const s=x=>x.replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/
 /* ---------- PDF im Stil der Vorlage ---------- */
 let assets=null;
 const toURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+/* Deckblatt und Rückseite: Schriftzug „powered by Wildrad“ unter dem wimove-Logo entfernen. Er steckt im Bild; gesucht wird im unteren Bildteil (Mitte)
+   die unterste helle Schriftzeile unter dem Logo und mit dem Hintergrund direkt darunter bzw. darüber überdeckt. Ohne zweite Zeile (nur Logo) bleibt das Bild unverändert. */
+async function wmNoPowered(u){try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const x0=Math.round(W*.28),x1=Math.round(W*.72),y0=Math.round(H*.80),D=x.getImageData(x0,y0,x1-x0,H-y0).data,cw=x1-x0,rows=[];
+ for(let r=0;r<H-y0;r++){let n=0,mn=1e9,mx=-1;for(let q=0;q<cw;q++){const i=(r*cw+q)*4,R=D[i],G=D[i+1],B=D[i+2];if(R>228&&G>228&&B>228&&Math.max(R,G,B)-Math.min(R,G,B)<30){n++;if(q<mn)mn=q;if(q>mx)mx=q}}rows.push(n>=2?[mn,mx]:null)}
+ const bands=[];let s=-1;rows.forEach((v,r)=>{if(v&&s<0)s=r;if(!v&&s>=0){if(r-s>=2)bands.push([s,r-1]);s=-1}});if(s>=0&&rows.length-s>=2)bands.push([s,rows.length-1]);
+ const mg=[];bands.forEach(b=>{const l=mg[mg.length-1];if(l&&b[0]-l[1]<=Math.round(H*.006))l[1]=b[1];else mg.push([...b])});
+ if(!mg.length)return u;const lb=mg[mg.length-1];if(lb[1]-lb[0]>H*.03||y0+lb[0]<H*.875)return u;   /* nur eine kleine Zeile klar unter dem Logo */
+ let a=1e9,z=-1;for(let r=lb[0];r<=lb[1];r++){const v=rows[r];if(v){a=Math.min(a,v[0]);z=Math.max(z,v[1])}}
+ const pad=Math.round(H*.008),bx=Math.max(0,x0+a-pad*2),bw=Math.min(W-bx,(z-a)+pad*4),by=y0+lb[0]-pad,bh=(lb[1]-lb[0])+pad*2,gap=mg.length>1?mg[mg.length-2][1]+y0:y0;
+ const sy=by+bh+bh<=H?by+bh:Math.max(gap+2,by-bh);x.drawImage(c,bx,sy,bw,bh,bx,by,bw,bh);
+ return c.toDataURL('image/jpeg',.92)}catch(e){return u}}
 async function loadAssets(){if(assets)return assets;
  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  const L=[...['cover','back','footer','picto','picto_run'].map(n=>[n,`pdf/${n}.jpg`,n]),...Object.entries(IMGF).map(([k,[f]])=>[k,`tests/${f}.jpg`,'t_'+f])],a={};
- await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);const u=await toURL(await r.blob()),[w,h]=await dims(u);a[n]={u,w,h,al}}));
+ await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);if(n==='cover'||n==='back')u=await wmNoPowered(u);a[n]={u,w,h,al}}));
  return assets=a}
 const ok1252=new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
 const san=s=>String(s).replace(/[≥]/g,'>=').replace(/[≤]/g,'<=').replace(/[→]/g,'->').replace(/[^\n\x20-\xff]/g,c=>ok1252.has(c)?c:'?');
@@ -3685,18 +3697,45 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const lsGet=k=>{try{return JSON.parse(localStorage.getItem('srs_'+k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('srs_'+k,JSON.stringify(v))}catch(e){}};
  $('ldaStdSave').onclick=()=>{const b=$('stdSave');if(b)b.click();const v=lsGet('std');if(v){A.std=v;saveC()}else note('Kein Standard vorhanden.')};
  $('ldaStdLoad').onclick=()=>{if(A.std)lsSet('std',A.std);const b=$('stdLoad');if(b)b.click()};
- const dLbl=mk('ldaLbl','Beschriftungen',`<p class="ldaNote" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Feld leeren = Standard. Feldnamen, Auswahllisten und Tests stellst du unter „Felder verwalten“ ein.</p><div style="display:flex;gap:8px;margin:8px 0"><input id="ldaQ" placeholder="Suchen …" style="max-width:300px"></div><div id="ldaLblBox"></div>`);
- const dTip=mk('ldaTip','Infotexte',`<p class="ldaNote" style="margin-top:0">Texte der i-Knöpfe an den Abschnitten. Feld leeren = Standardtext. ✕ entfernt den i-Knopf, neuer Text fügt ihn wieder hinzu.</p><div id="ldaTipBox"></div>`);
+ const dLbl=mk('ldaLbl','Beschriftungen',`<p class="ldaNote" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Feld leeren = Standard. Feldnamen, Auswahllisten und Tests stellst du unter „Felder verwalten“ ein.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaQ" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaOnlyCh" style="width:18px;min-height:18px;margin:0"> nur geänderte</label></div><div id="ldaLblBox"></div>`);
+ const dTip=mk('ldaTip','Infotexte',`<p class="ldaNote" style="margin-top:0">Texte der i-Knöpfe an den Abschnitten. Text eintragen = i-Knopf hinzufügen, ✕ = i-Knopf entfernen. Feld leeren = Standardtext.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaTq" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaAllT" style="width:18px;min-height:18px;margin:0"> alle Beschreibungen anzeigen</label></div><div id="ldaTipBox"></div>`);
  const nt=document.createElement('p');nt.className='ldaNote';nt.id='ldaNote';sec.appendChild(nt);note=t=>{nt.textContent=t||''};
+ /* Speicherleiste oben im Admin wie im Bikefitting: Knopf „Admin-Änderungen speichern“ und Speicherstand */
+ {const sb=document.createElement('div');sb.id='ldaSaveBar';sb.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:6px 0 16px';
+  sb.innerHTML='<button type="button" class="ghost" id="ldaSaveAll" style="min-height:32px;height:32px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:500;line-height:1">Änderungen speichern</button><span class="ldaNote" id="ldaSaveSt" style="margin:0">Änderungen werden automatisch zentral gespeichert.</span>';
+  const first=sec.querySelector(':scope>details.admAcc');first?sec.insertBefore(sb,first):sec.appendChild(sb);
+  const st=sb.querySelector('#ldaSaveSt'),_n=note;note=t=>{_n(t);st.textContent=t||'Änderungen werden automatisch zentral gespeichert.';st.style.color=/^Nur|Nicht/.test(t||'')?'var(--warn,#c0392b)':''};
+  sb.querySelector('#ldaSaveAll').onclick=()=>saveC();}
+ /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
+ {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder verwalten und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
+  const sbB=$('ldaSaveBar');if(sbB&&dX.previousElementSibling!==sbB){}   /* Reihenfolge: Bereich steht mit den übrigen Admin-Bereichen */
+  $('ldaExp').onclick=()=>{try{const d=new Date(),p=n=>String(n).padStart(2,'0'),f=`wimove-diagnostik-admin-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;note('Exportiere …');Promise.resolve(window.WM_LDX?WM_LDX.collect():{app:'wimove-ld-all',v:1,ls:{},docs:{}}).then(x=>{x.admin=A;const b=new Blob([JSON.stringify(x,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);note('Exportiert: '+f)}).catch(e=>note('Nicht exportiert ('+(e.message||e)+').'))}catch(e){note('Nicht exportiert ('+(e.message||e)+').')}};
+  let pend=null;const ask=$('ldaImpAsk'),fi=$('ldaImpF');$('ldaImpB').onclick=()=>{fi.value='';fi.click()};
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=j&&j.app==='wimove-admin-all'?j.diagnostik:j&&j.app==='wimove-ld-admin'?{admin:j.data}:j&&j.app==='wimove-ld-all'?j:null;if(!d||typeof d!=='object')throw new Error('keine Admin-Einstellungen der Leistungsdiagnostik');pend=d;$('ldaImpTxt').textContent=`„${f.name}“ importieren? Die vorhandenen Admin-Einstellungen der Leistungsdiagnostik werden ersetzt.`;ask.hidden=false;ask.style.display='flex'}).catch(e=>note('Import nicht möglich ('+(e.message||e)+').'))};
+  $('ldaImpNo').onclick=()=>{pend=null;ask.hidden=true;ask.style.display='none'};
+  $('ldaImpOk').onclick=async()=>{if(!pend)return;const x=pend;pend=null;ask.hidden=true;ask.style.display='none';note('Importiere …');
+   try{if(window.WM_LDX&&(x.ls||x.docs))await WM_LDX.apply(x);const ad=x.admin||(x.docs&&x.docs['settings/ldadmin']);if(ad&&typeof ad==='object'){A={...ad};window.LDA=A;keep();if(A.std)lsSet('std',A.std);applyAll();await saveC()}
+    note('Importiert. Die Seite lädt neu, damit Felder und Pakete gelten …');setTimeout(()=>location.reload(),1200)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
+  ask.style.display='none';}
  const renderLbl=()=>{scan(document.body,true);const o=A.labels||{},GO=['~start','~tabs','~menu','befund','laktat','A','grafik','R','optionen','~all'],gi=k=>{const i=GO.indexOf(SEEN[k][1]);return i<0?99:i},K=Object.keys(SEEN).sort((a,b)=>gi(a)-gi(b)||SEEN[a][3]-SEEN[b][3]),G={};K.forEach(k=>{(G[SEEN[k][0]]=G[SEEN[k][0]]||[]).push(k)});
-   $('ldaLblBox').innerHTML=Object.entries(G).map(([g,ks])=>`<details class="ldaG"><summary>${esc(g)}</summary>${ks.map(k=>`<div class="ldaRow" data-k="${esc(k)}"><span>${esc(SEEN[k][2])}</span><input data-lk="${esc(k)}" data-tx="${esc(SEEN[k][2])}" value="${esc(o[k]||'')}" placeholder="Standard"></div>`).join('')}</details>`).join('');
+   const openG=new Set([...$('ldaLblBox').querySelectorAll('.ldaG[open]')].map(d=>d.dataset.g));   /* Gruppen je Bereich/Reiter mit Zähler „x geändert“ (wie im Bikefitting) */
+   $('ldaLblBox').innerHTML=Object.entries(G).map(([g,ks])=>{const n=ks.filter(k=>o[k]).length;return `<details class="ldaG" data-g="${esc(g)}"${openG.has(g)?' open':''}><summary>${esc(g)}<small style="font-weight:500;font-size:12px;color:var(--mut);margin-left:10px">${n?n+' geändert':''}</small></summary>${ks.map(k=>`<div class="ldaRow" data-k="${esc(k)}" data-ch="${o[k]?1:0}"><span>${esc(SEEN[k][2])}</span><input data-lk="${esc(k)}" data-tx="${esc(SEEN[k][2])}" value="${esc(o[k]||'')}" placeholder="Standard"></div>`).join('')}</details>`}).join('');
    $('ldaLblBox').querySelectorAll('[data-lk]').forEach(t=>{t.addEventListener('focus',()=>{if(!t.value.trim()){t.value=t.dataset.tx;t.select()}});t.addEventListener('blur',()=>{if(t.value.trim()===t.dataset.tx)t.value=''});
-     t.onchange=()=>{const v={...(A.labels||{})},x=t.value.replace(/\s+/g,' ').trim();if(x&&x!==t.dataset.tx)v[t.dataset.lk]=x.slice(0,120);else delete v[t.dataset.lk];A.labels=v;lblApply();saveC()}});
-   const q=$('ldaQ');q.oninput=()=>{const s=q.value.trim().toLowerCase();$('ldaLblBox').querySelectorAll('.ldaG').forEach(d=>{let any=false;d.querySelectorAll('.ldaRow').forEach(r=>{const h=!s||r.textContent.toLowerCase().includes(s)||(r.querySelector('input').value||'').toLowerCase().includes(s);r.hidden=!h;if(h)any=true});d.hidden=!any;if(s)d.open=any})}};
+     t.onchange=()=>{const v={...(A.labels||{})},x=t.value.replace(/\s+/g,' ').trim();if(x&&x!==t.dataset.tx)v[t.dataset.lk]=x.slice(0,120);else delete v[t.dataset.lk];A.labels=v;lblApply();saveC();setTimeout(renderLbl,0)}});
+   const q=$('ldaQ'),oc=$('ldaOnlyCh');const filt=()=>{const s=q.value.trim().toLowerCase(),only=oc.checked;$('ldaLblBox').querySelectorAll('.ldaG').forEach(d=>{let any=false;d.querySelectorAll('.ldaRow').forEach(r=>{const h=(!s||r.textContent.toLowerCase().includes(s)||(r.querySelector('input').value||'').toLowerCase().includes(s))&&(!only||r.dataset.ch==='1');r.hidden=!h;if(h)any=true});d.hidden=!any;if(s||only)d.open=any})};q.oninput=filt;oc.onchange=filt;filt()};
  const renderTip=()=>{const secs=[...document.querySelectorAll('#ldScroll #dg main>section')].filter(s=>s.id!=='s-optionen'&&s.querySelector(':scope>h2'));const o=A.tips||{},off=A.tipsOff||[];
-   $('ldaTipBox').innerHTML=secs.map(s=>{const id=s.id,h=s.querySelector(':scope>h2'),name=[...h.childNodes].filter(n=>n.nodeType===3).map(n=>ORIG.get(n)||n.nodeValue).join('').trim(),d=tipDef(s),isOff=off.includes(id);
-     return `<div class="ldaTip" data-id="${esc(id)}"><b>${esc(name)}${isOff||!(o[id]||d)?' <small style="font-weight:400;color:var(--mut)">· noch kein i</small>':''}</b><div><textarea data-tid="${esc(id)}" placeholder="${esc(isOff?'Text eingeben, dann erscheint hier ein i-Knopf':(d||'Text eingeben, dann erscheint hier ein i-Knopf'))}">${isOff?'':esc(o[id]||'')}</textarea>${!isOff&&(o[id]||d)?`<button type="button" class="ldaX" data-toff="${esc(id)}" title="i-Knopf entfernen" aria-label="i-Knopf entfernen">✕</button>`:'<span style="width:30px"></span>'}</div></div>`}).join('');
-   $('ldaTipBox').querySelectorAll('[data-tid]').forEach(t=>{t.onchange=()=>{const id=t.dataset.tid,x=t.value.trim(),v={...(A.tips||{})};let off=(A.tipsOff||[]).filter(k=>k!==id);if(x)v[id]=x.slice(0,2000);else delete v[id];A.tips=v;A.tipsOff=off;tipsApply();saveC();renderTip()}});
+   /* wie im Bikefitting: Gruppen je Reiter mit „x geändert“, Hinweis „noch kein i / neu / geändert“, Standardtext grau, Knopf „Standardtext“ */
+   const TAB=s=>{const c=[...s.classList].find(x=>x.startsWith('tb-'));const k=c?c.slice(3):'befund',nt=k==='pdf'?'R':k;const b=document.querySelector(`#ldPanel .ntab[data-nt="${nt}"]`);return[nt,(b&&((b.querySelector('.wmTabLab')||b).textContent||'').trim())||k]};
+   const G=new Map();secs.forEach(s=>{const[k,n]=TAB(s);if(!G.has(k))G.set(k,{n,ss:[]});G.get(k).ss.push(s)});
+   const ord=[...document.querySelectorAll('#ldPanel .ntab[data-nt]')].map(b=>b.dataset.nt),oi=k=>{const i=ord.indexOf(k);return i<0?99:i},gk=[...G.keys()].sort((a,b)=>oi(a)-oi(b));
+   const openG=new Set([...$('ldaTipBox').querySelectorAll('.ldaG[open]')].map(d=>d.dataset.g));
+   const row=s=>{const id=s.id,h=s.querySelector(':scope>h2'),name=[...h.childNodes].filter(n=>n.nodeType===3).map(n=>ORIG.get(n)||n.nodeValue).join('').trim(),d=tipDef(s),isOff=off.includes(id),own=!isOff&&o[id]?o[id]:'',has=!isOff&&!!(own||d),st=!has?'noch kein i':own?(d?'geändert':'neu'):'';
+     return `<div class="ldaTip" data-id="${esc(id)}" data-has="${has?1:0}"><b>${esc(name)}${st?` <small style="font-weight:400;color:var(--mut)">· ${st}</small>`:''}</b><div><textarea data-tid="${esc(id)}" data-def="${esc(isOff?'':d)}" placeholder="${esc(!isOff&&d?d:'Text eingeben, dann erscheint hier ein i-Knopf')}">${esc(own)}</textarea>${has?`<button type="button" class="ldaX" data-toff="${esc(id)}" title="i-Knopf entfernen" aria-label="i-Knopf entfernen">✕</button>`:'<span style="width:30px"></span>'}</div>${own&&d?`<button type="button" class="ghost" data-tstd="${esc(id)}" style="margin-top:6px;min-height:32px;padding:0 12px;font-size:13px">Standardtext</button>`:''}</div>`};
+   $('ldaTipBox').innerHTML=gk.map(k=>{const g=G.get(k),n=g.ss.filter(s=>off.includes(s.id)||o[s.id]).length;return `<details class="ldaG" data-g="${esc(k)}"${openG.has(k)?' open':''}><summary>${esc(g.n)}<small style="font-weight:500;font-size:12px;color:var(--mut);margin-left:10px">${n?n+' geändert':''}</small></summary>${g.ss.map(row).join('')}</details>`}).join('');
+   $('ldaTipBox').querySelectorAll('[data-tid]').forEach(t=>{t.addEventListener('focus',()=>{if(!t.value.trim()&&t.dataset.def){t.value=t.dataset.def;t.select()}});t.addEventListener('blur',()=>{if(t.value.trim()===t.dataset.def)t.value=''})});
+   $('ldaTipBox').querySelectorAll('[data-tstd]').forEach(b=>b.onclick=()=>{const id=b.dataset.tstd,v={...(A.tips||{})};delete v[id];A.tips=v;A.tipsOff=(A.tipsOff||[]).filter(k=>k!==id);tipsApply();saveC();renderTip()});
+   const tq=$('ldaTq'),ta=$('ldaAllT');const tf=()=>{const s=tq.value.trim().toLowerCase(),all=ta.checked;$('ldaTipBox').querySelectorAll('.ldaG').forEach(d=>{let any=false;d.querySelectorAll('.ldaTip').forEach(r=>{const h=(!s||r.textContent.toLowerCase().includes(s)||(r.querySelector('textarea').value||'').toLowerCase().includes(s))&&(all||r.dataset.has==='1');r.hidden=!h;if(h)any=true});d.hidden=!any;if(s)d.open=any})};tq.oninput=tf;ta.onchange=tf;tf();
+   $('ldaTipBox').querySelectorAll('[data-tid]').forEach(t=>{t.onchange=()=>{const id=t.dataset.tid,x0=t.value.trim(),x=x0===t.dataset.def?'':x0,v={...(A.tips||{})};let off=(A.tipsOff||[]).filter(k=>k!==id);if(x)v[id]=x.slice(0,2000);else delete v[id];A.tips=v;A.tipsOff=off;tipsApply();saveC();renderTip()}});
    $('ldaTipBox').querySelectorAll('[data-toff]').forEach(b=>b.onclick=()=>{const id=b.dataset.toff,v={...(A.tips||{})};delete v[id];A.tips=v;A.tipsOff=[...new Set([...(A.tipsOff||[]),id])];tipsApply();saveC();renderTip()})};
  dLbl.addEventListener('toggle',()=>{if(dLbl.open)renderLbl()});dTip.addEventListener('toggle',()=>{if(dTip.open)renderTip()});
  /* --- zentrale Fassung laden --- */
@@ -3796,6 +3835,120 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 
 
 
+<script id="ldPkPick">
+/* Pakete wie im Bikefitting: keine Paketwahl mehr auf der Startseite (der Schritt wird mit dem aktuellen bzw. ersten Paket übersprungen),
+   stattdessen Paket-Knöpfe im Reiter „Report“ über „Report erstellen“. Die Knöpfe steuern die vorhandene Paketwahl (#dg .pk). */
+(function(){const $=id=>document.getElementById(id);
+ const pkBtns=()=>[...document.querySelectorAll('#dg .pk button')].filter(b=>!b.classList.contains('edit'));
+ const cur=()=>pkBtns().find(b=>b.getAttribute('aria-pressed')==='true');
+ /* Startseite: Paket-Schritt automatisch überspringen */
+ const skip=()=>{const k=$('startK');if(!k||k.hidden)return;const bs=[...k.querySelectorAll('button')];if(!bs.length)return;const c=cur(),t=c&&c.textContent.trim();
+  const b=(t&&bs.find(x=>x.textContent.trim()===t))||bs[0];setTimeout(()=>b.click(),0)};
+ {const k=$('startK');if(k){new MutationObserver(skip).observe(k,{attributes:true,attributeFilter:['hidden'],childList:true});skip()}}
+ /* Reiter Report: Paket-Knöpfe */
+ const build=()=>{const g=$('ldGoEnd');if(!g)return false;let w=$('wmPkRow');if(!w){w=document.createElement('div');w.id='wmPkRow';w.innerHTML='<span class="wmPkLab">Paket</span><div class="wmPkChips" role="group" aria-label="Paket"></div>';g.insertBefore(w,g.firstChild)}
+  const box=w.querySelector('.wmPkChips'),src=pkBtns(),sig=src.map(b=>b.textContent.trim()+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|');if(box.dataset.sig===sig)return true;box.dataset.sig=sig;box.innerHTML='';
+  src.forEach((b,i)=>{const x=document.createElement('button');x.type='button';x.className='ghost';x.textContent=b.textContent.trim();x.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'true':'false');x.onclick=()=>{const s=pkBtns()[i];if(s)s.click();setTimeout(build,50)};box.appendChild(x)});
+  w.hidden=!src.length;return true};
+ const go=()=>{if(!build())return setTimeout(go,400);new MutationObserver(()=>build()).observe(document.querySelector('#dg')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed'],childList:true});document.addEventListener('ld-pkg',()=>setTimeout(build,50))};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,400));else setTimeout(go,400);
+})();
+</script>
+<script id="ldDataTab">
+/* Reiter „Daten“ wie im Bikefitting: Datensicherung (Kundendaten sichern / laden / Neu, aus der unteren Leiste hierher verschoben) und Konto (An- und Abmelden, nur in der Web-App) */
+(function(){const $=id=>document.getElementById(id);
+ const ICO='<svg class="wmTabIco" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="2.75"/><path d="M4 5v14c0 1.5 3.6 2.75 8 2.75s8-1.25 8-2.75V5"/><path d="M4 9.7c0 1.5 3.6 2.75 8 2.75s8-1.25 8-2.75M4 14.4c0 1.5 3.6 2.75 8 2.75s8-1.25 8-2.75"/></svg>';
+ const go=()=>{const f=document.querySelector('#ldPanel .ntab[data-nt]'),sc=$('ldScroll');if(!f||!sc)return setTimeout(go,500);if($('wmLdDataTab'))return;
+  const bar=f.parentElement,root=document.documentElement;
+  const t=document.createElement('button');t.type='button';t.id='wmLdDataTab';t.className='ntab';t.setAttribute('role','tab');t.dataset.nt='daten';t.setAttribute('aria-selected','false');t.title='Daten';t.setAttribute('aria-label','Daten');t.innerHTML=ICO+'<span class="wmTabLab">Daten</span>';
+  const adm=bar.querySelector('.ntab[data-nt="optionen"]');adm?bar.insertBefore(t,adm):bar.appendChild(t);
+  const p=document.createElement('div');p.id='wmLdData';p.hidden=true;
+  p.innerHTML='<section class="wmLdSec"><h2>Datensicherung</h2><p class="wmLdNote">Kundendaten dieser Diagnostik als Datei sichern, eine Sicherung laden oder eine neue Diagnostik beginnen.</p><div id="wmLdBarSlot"></div></section><section class="wmLdSec" id="wmLdKonto"><h2>Konto</h2><p class="wmLdNote" id="wmLdWho"></p><div class="wmLdRow" id="wmLdAuthB"></div></section>';
+  sc.appendChild(p);
+  const lb=document.querySelector('#ldPanel .bar');if(lb)$('wmLdBarSlot').appendChild(lb);
+  const auth=()=>{const A=window.LD_HOST&&window.LD_HOST.auth,w=$('wmLdWho'),bx=$('wmLdAuthB');bx.innerHTML='';
+   if(!A){w.textContent='An- und Abmelden gibt es in der Web-App. In dieser Ansicht bist du über Claude angemeldet.';return}
+   w.textContent=A.email?'Angemeldet als '+A.email:'Angemeldet.';
+   [['Abmelden'],['Mit anderem Konto anmelden']].forEach(([x])=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=x;b.onclick=()=>A.signOut();bx.appendChild(b)})};
+  auth();document.addEventListener('ld-auth',auth);
+  const others=()=>[...bar.querySelectorAll('.ntab[data-nt]')].filter(x=>x!==t);
+  const off=()=>{t.setAttribute('aria-selected','false');p.hidden=true;root.classList.remove('wmLdDataOn')};
+  t.onclick=()=>{others().forEach(x=>x.setAttribute('aria-selected','false'));t.setAttribute('aria-selected','true');p.hidden=false;root.classList.add('wmLdDataOn');sc.scrollTop=0};
+  bar.addEventListener('click',e=>{const x=e.target.closest('.ntab[data-nt]');if(!x||x===t)return;off();setTimeout(()=>{if(!others().some(o=>o.getAttribute('aria-selected')==='true'))x.setAttribute('aria-selected','true')},0)},true)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,500));else setTimeout(go,500);
+})();
+</script>
+<script>
+/* Daten-Tab: Bedienungsanleitung wie im Bikefitting (Karte „Bedienungsanleitung“, PDF mit Deckblatt, Abschnitten und Bedienungstabelle).
+   Der Inhalt je Tab wird beim Erstellen aus der App gelesen (Überschriften und i-Texte), damit er immer zum aktuellen Stand passt. */
+(()=>{ const STAND="21.12.2026";
+  const T=s=>String(s==null?"":s).replace(/≤/g,"<=").replace(/≥/g,">=").replace(/[→⇒]/g,"->").replace(/Δ/g,"Delta ").replace(/ /g," ").replace(/[^\x00-\xFF\u2013\u2014\u2018\u2019\u201A\u201C\u201D\u201E\u2022\u2026\u20AC]/g,"").replace(/[ \t]+/g," ").trim();
+  const vis=e=>!!e&&e.getClientRects().length>0;
+  const tabName=t=>(t.getAttribute("aria-label")||t.getAttribute("title")||t.dataset.label||t.textContent||"").replace(/\s+/g," ").trim();
+  const tipOf=h=>{ const b=h.querySelector("[data-tip]")||(h.nextElementSibling&&h.nextElementSibling.matches&&h.nextElementSibling.matches("[data-tip]")?h.nextElementSibling:null); return b?(b.getAttribute("data-tip")||""):(h.getAttribute("title")||""); };
+  const headTxt=h=>{ let s=""; const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.parentElement&&n.parentElement.closest("button,[data-tip],svg")) continue; s+=n.nodeValue; } return s.replace(/\s+/g," ").trim(); };
+  async function collect(){ const tabs=[...document.querySelectorAll(".ldTabsRow .ntab[data-nt]")].filter(t=>vis(t)&&t.dataset.nt!=="optionen"); const cur=tabs.find(t=>t.getAttribute("aria-selected")==="true"||t.classList.contains("on")||t.classList.contains("active")); const out=[];
+    for(const t of tabs){ try{ t.click(); }catch(e){} await new Promise(r=>setTimeout(r,120)); const panel=document.getElementById("ldPanel")||document.body, seen=new Set(), items=[];
+      panel.querySelectorAll("h2,h3,summary").forEach(h=>{ if(!vis(h)||h.closest(".ldTabsRow,#wmMenu,.selpop")) return; const n=headTxt(h); if(!n||n.length>70||seen.has(n)) return; seen.add(n); items.push({title:n,body:tipOf(h)}); });
+      out.push({name:tabName(t)||t.dataset.nt,items}); }
+    if(cur){ try{ cur.click(); }catch(e){} } return out; }
+  async function save(blob,fname,note){ let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(e){}
+    if(dl){ try{ await dl.save({filename:fname,data:blob}); note("Anleitung gespeichert."); }catch(e){ note(e&&e.code==="declined"?"Speichern abgebrochen.":"Anleitung konnte nicht gespeichert werden."); } return; }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); note("Anleitung erstellt."); }
+  async function guidePdf(){ const nEl=document.getElementById("wmLdGuideNote"), note=t=>{ if(nEl) nEl.textContent=t; };
+    if(!window.jspdf){ note("PDF-Bibliothek wird noch geladen. Bitte gleich noch einmal tippen."); return; }
+    note("Anleitung wird erstellt …"); const tabs=await collect();
+    const {jsPDF}=window.jspdf, doc=new jsPDF({unit:"mm",format:"a4"}), M=18, W=210-2*M, BLUE=[3,163,218];
+    let y=0; const page=()=>{ doc.addPage(); y=22; }, need=h=>{ if(y+h>280) page(); };
+    const para=(txt,{size=10.5,style="normal",x=M,w=W,gap=1.5}={})=>{ doc.setFont("helvetica",style); doc.setFontSize(size); doc.setTextColor(24,34,43); const lines=doc.splitTextToSize(T(txt),w), lh=size*0.43; for(const ln of lines){ need(lh); doc.text(ln,x,y); y+=lh; } y+=gap; };
+    const head=h=>{ need(18); doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.setTextColor(...BLUE); doc.text(T(h),M,y); y+=3; doc.setDrawColor(...BLUE); doc.setLineWidth(0.5); doc.line(M,y,M+W,y); y+=7; };
+    /* Deckblatt */
+    doc.setFillColor(...BLUE); doc.rect(0,0,210,297,"F"); doc.setTextColor(255); doc.setFont("helvetica","bolditalic"); doc.setFontSize(30); doc.text("wimove Bedienungsanleitung",M,90);
+    doc.setFont("helvetica","normal"); doc.setFontSize(16); doc.text("Leistungsdiagnostik",M,102); doc.setFontSize(11); doc.text(T("Stand "+STAND),M,114);
+    page();
+    head("Startseite"); para("Auf der Startseite wählst du, welche Diagnostik du durchführst. Danach führt die Tab-Leiste oben von links nach rechts durch Eingabe, Auswertung und Report. Mit dem Menü (drei Striche) wechselst du jederzeit zurück zur Startseite oder in das Bikefitting.",{gap:3});
+    head("Die Tabs"); para("Die Tabs in der Reihenfolge der Tab-Leiste: "+tabs.map(t=>t.name).filter(Boolean).join(" · ")+". Unter jedem Tab stehen die Bereiche, die er enthält, mit ihrer Erklärung aus dem i-Button.",{gap:4});
+    tabs.forEach((t,i)=>{ need(12); doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(24,34,43); doc.text(T(`${i+1}. ${t.name}`),M,y); y+=6;
+      if(!t.items.length) para("Keine weiteren Bereiche.",{x:M+4,w:W-4,gap:1.2});
+      for(const it of t.items){ need(6); doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.text("•",M+4,y); para(it.body?`${it.title}: ${it.body}`:it.title,{x:M+8,w:W-8,gap:1.2}); }
+      y+=3; });
+    head("Report"); para("Im Report-Tab wählst du über die Paket-Knöpfe, welche Inhalte der Bericht enthält. „Report erstellen“ erzeugt den Bericht als PDF mit Deckblatt und den ausgewählten Inhalten.",{gap:3});
+    head("Bedienung");
+    const rows=[["Element","Wo","Was es tut"],["Tab-Leiste","oben im Arbeitsbereich","Symbole für die Tabs; ein Klick öffnet den Tab"],["i-Button","neben Überschriften und Feldern","zeigt eine Erklärung; am Handy einmal antippen, erneut tippen schließt sie"],["Konto","Tab „Daten“","zeigt, mit welchem Konto du angemeldet bist; abmelden oder mit anderem Konto anmelden"],["Bedienungsanleitung","Tab „Daten“","erzeugt diese Anleitung als PDF"],["Datensicherung","Tab „Daten“","Daten sichern und eine Sicherung wieder laden"],["Admin","letzter Tab (nur für Admins)","Beschriftungen, Infotexte und Einstellungen anpassen, speichern, exportieren und importieren"]];
+    if(doc.autoTable){ need(20); doc.autoTable({startY:y,head:[rows[0]],body:rows.slice(1).map(r=>r.map(T)),margin:{left:M,right:M},styles:{fontSize:9.5,cellPadding:2.2,textColor:[24,34,43]},headStyles:{fillColor:BLUE,textColor:255},columnStyles:{0:{cellWidth:38,fontStyle:"bold"},1:{cellWidth:46}}}); y=doc.lastAutoTable.finalY+6; }
+    else for(const r of rows.slice(1)){ need(6); para(`${r[0]} (${r[1]}): ${r[2]}`,{gap:1.2}); }
+    para("Eingaben bleiben erhalten, bis du die App neu startest. Sichere wichtige Daten über „Datensicherung“.",{gap:2});
+    const n=doc.getNumberOfPages(); for(let i=2;i<=n;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(120); doc.text(T("wimove Bedienungsanleitung Leistungsdiagnostik · Stand "+STAND),M,290); doc.text(`Seite ${i-1}/${n-1}`,210-M,290,{align:"right"}); }
+    await save(doc.output("blob"),"wimove_Leistungsdiagnostik_Bedienungsanleitung.pdf",note); }
+  window.wmLdGuidePdf=guidePdf;
+  /* Karte im Daten-Tab: zwischen „Konto“ und „Datensicherung“, ohne Trennstrich */
+  const mk=()=>{ const box=document.getElementById("wmLdData"), ds=box&&box.querySelector("details.wmAccLd"); if(!ds) return false; if(document.getElementById("wmLdGuide")) return true;
+    const d=document.createElement("details"); d.id="wmLdGuide"; d.className=ds.className; const s=document.createElement("summary"); s.textContent="Bedienungsanleitung"; d.appendChild(s);
+    const body=document.createElement("div"); body.className="wmAccBody"; const ref=ds.querySelector("button"), b=document.createElement("button"); b.type="button"; b.className=ref?ref.className:"btn";
+    b.classList.add("wmPrim"); b.textContent="Bedienungsanleitung herunterladen";   /* Symbol setzt die Diagnostik selbst */
+    b.addEventListener("click",()=>guidePdf().catch(e=>{ const n=document.getElementById("wmLdGuideNote"); if(n) n.textContent="Anleitung konnte nicht erstellt werden."; }));
+    const p=document.createElement("p"); p.className="note"; p.id="wmLdGuideNote"; body.append(b,p); d.appendChild(body); ds.parentNode.insertBefore(d,ds);
+    let x=d.nextElementSibling; while(x&&x!==ds){ const nx=x.nextElementSibling; if(x.tagName==="HR"||(!(x.textContent||"").trim()&&!x.querySelector("button,input,select,img"))) x.style.display="none"; x=nx; } return true; };
+  /* Report-Tab wie im Bikefitting: oben Inhalte, dann Paket und „Report erstellen“, danach Trennlinie und die Einstellungs-Karten (Eigene Pakete, Standardwerte) */
+  const mkRep=()=>{ const end=document.getElementById("ldGoEnd"), go=end&&end.querySelector(".pdfgo"); if(!go) return;
+    let anchor=go; while(anchor.parentElement&&anchor.parentElement!==end) anchor=anchor.parentElement;
+    let box=document.getElementById("wmLdRepSet"); if(!box){ box=document.createElement("div"); box.id="wmLdRepSet"; anchor.after(box); }
+    const cards=[...document.querySelectorAll("#ldPanel section.ldAcc, #ldPanel details")].filter(c=>!box.contains(c)&&!c.closest("#wmLdData")&&(()=>{ const s=c.querySelector(":scope>summary,:scope>h2,:scope>h3,:scope>header,:scope>button"); const t=((s||c).textContent||"").trim(); return /^(Eigene Pakete|Standardwerte)/.test(t); })());
+    cards.forEach(c=>box.appendChild(c)); box.hidden=!box.children.length;
+    /* „Zurück“ ganz ans Ende, nach den Einstellungs-Karten */
+    /* Knopf nicht verschieben (die App baut ihn selbst neu), nur markieren – die Reihenfolge regelt wimove-design.css */
+    end.querySelectorAll("button,a").forEach(b=>{ if(/Zurück/.test(b.textContent||"")&&!box.contains(b)) b.classList.add("wmLdBack"); });
+    /* Flex-Anordnung nur, wenn die App #ldGoEnd selbst zeigt – sonst bliebe er in anderen Tabs sichtbar */
+    if(!end.__wmObs){ end.__wmObs=1; const chk=()=>{ end.classList.remove("wmLdEndFlex"); if(!end.hidden&&getComputedStyle(end).display!=="none") end.classList.add("wmLdEndFlex"); };
+      new MutationObserver(chk).observe(end,{attributes:true,attributeFilter:["style","hidden"]}); const p=end.parentElement; if(p) new MutationObserver(chk).observe(p,{attributes:true,attributeFilter:["style","hidden","class"]});
+      new MutationObserver(chk).observe(document.documentElement,{attributes:true,attributeFilter:["class"]}); document.addEventListener("click",()=>setTimeout(chk,30),true); chk(); } };
+  setInterval(()=>{ try{ mkRep(); }catch(e){} },1500); setTimeout(()=>{ try{ mkRep(); }catch(e){} },600);
+  /* Tab-Überschrift „Daten“ ganz oben, im Stil der Bereichsüberschriften (z. B. „Personendaten“) */
+  const mkH=()=>{ const box=document.getElementById("wmLdData"); if(!box) return false; if(document.getElementById("wmLdDataH")) return true;
+    const ref=document.querySelector("#dg section:not(.ldAcc)>h2, #dg h2"); const h=document.createElement("h2"); h.id="wmLdDataH"; if(ref) h.className=ref.className; h.textContent="Daten"; box.insertBefore(h,box.firstChild); return true; };
+  const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
+</script>
 <link rel="stylesheet" href="../wimove-design.css">
 <script src="../wimove-ui.js"></script>
 </body>

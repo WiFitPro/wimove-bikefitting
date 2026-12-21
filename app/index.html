@@ -65,7 +65,7 @@ html body #startScr img.startLogo{opacity:1!important;mix-blend-mode:normal!impo
 html body #startScr#startScr .startIn>.startArea{font:italic 800 6.5cqi/1 "Barlow",system-ui,sans-serif!important;letter-spacing:.005em!important;color:#f7fafc!important;margin-top:1.2cqi!important;text-shadow:0 1px 0 #dfeaf1,0 2px 0 #c9d9e3,0 3px 0 #b7cbd8,0 4px 2px rgba(0,40,70,.25),0 9px 20px rgba(0,40,70,.35)!important}
 </style>
 <script>/* Startlogo wie in der Leistungsdiagnostik: alle Bildpunkte weiß und deckender, Hintergrund bleibt durchsichtig */
-addEventListener("DOMContentLoaded",()=>{ const im=document.getElementById("startLogo"); if(!im) return; let done="";
+addEventListener("DOMContentLoaded",()=>{ return;   /* abgeschaltet: konnte das Logo durch ein leeres Bild ersetzen, wenn es noch nicht fertig dekodiert war. Weiß macht es wimove-design.css */ const im=document.getElementById("startLogo"); if(!im) return; let done="";
   const run=()=>{ try{ if(!im.naturalWidth||im.src===done) return; const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext("2d"); x.drawImage(im,0,0);
     const d=x.getImageData(0,0,c.width,c.height), p=d.data; for(let i=0;i<p.length;i+=4){ p[i]=p[i+1]=p[i+2]=255; p[i+3]=Math.min(255,p[i+3]*3); } x.putImageData(d,0,0); done=c.toDataURL("image/png"); im.src=done; }catch(e){} };
   if(im.complete&&im.naturalWidth) run(); else im.addEventListener("load",run,{once:true}); });
@@ -966,7 +966,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="list" data-vt="rec">
         <h2>Neue Aufnahme</h2>
         <p class="note" style="margin-top:0">Seite und Rücken live aufnehmen.</p>
-        <div class="row"><button class="btn" type="button" id="vNew">Neue Aufnahme</button></div>
+        <div class="row"><button class="btn" type="button" id="vNew"><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neue Aufnahme</button></div>
       </section>
       <section data-vm="list" data-vt="rec">
         <h2>Video laden</h2>
@@ -3600,7 +3600,7 @@ function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
   const pts=[{x:g.rAxle.x-g.R,y:g.ground},{x:g.fAxle.x+g.R,y:g.ground},g.steererTop,g.grip,g.seat];
   if(showRider()) pts.push(add(R.head,{x:0,y:R.hr}),add(R.hip,{x:-B.height*0.06,y:0}));
   for(const {g:cg} of cgs) pts.push({x:cg.rAxle.x-cg.R,y:0},{x:cg.fAxle.x+cg.R,y:0},cg.steererTop);
-  if(t) pts.push({x:-t.sx,y:t.sy},{x:t.gx,y:t.gy});
+  /* Fadenkreuze entfernt: Zielpunkte bestimmen den Bildausschnitt nicht mehr */
   const minX=Math.min(...pts.map(p=>p.x))-50, maxX=Math.max(...pts.map(p=>p.x))+50;
   const minY=g.ground-(S.show.dims?135+48*cgs.length:40), maxY=Math.max(...pts.map(p=>p.y))+60;
   const svg=document.getElementById("svg");
@@ -3618,7 +3618,7 @@ function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
   if(showRider()) s+=crankArm(c,S.crank,"var(--parts)")+circ({x:0,y:0},24,"var(--parts)",0,"var(--parts)")+riderFront(R,B,g)+(S.bar==="aero"?aeroTopSVG(g,c):"");
   else s+=crankArm(c,S.crank,"var(--parts)")+circ({x:0,y:0},24,"var(--parts)",0,"var(--parts)");
   for(const x of cgs) s+=ghostSVG(x.g,.45,x.col);
-  if(S.show.targets!==false) s+=targetSVG(t);
+  /* Fadenkreuze werden nicht mehr gezeichnet */
   if(S.show.dims){ s+=`<g style="--dim:${getComputedStyle(document.documentElement).getPropertyValue("--frame").trim()||"#03A3DA"}">${dims(vals,g)}</g>`; const rMax=Math.max(vals.reach,...cgs.map(x=>x.v.reach)); cgs.forEach((x,i)=>{ s+=dims(x.v,x.g,i+1,x.col,rMax); }); }   // Rahmenmaße auch für die Vergleichsräder
   if(showRider()&&S.show.angles) s+=anglesSVG(R,J);
   if(showRider()&&S.show.plumb!==false) s+=plumbSVG(cur.kops,g);
@@ -3717,6 +3717,190 @@ function fitToTarget(){
     (best.e<=5?"Der Griff trifft das Ziel.":`Der Griff weicht noch ${mm(best.e)} mm ab (${best.dx>0?"zu weit vorn":"zu weit hinten"} ${mm(Math.abs(best.dx))} mm, ${best.dy>0?"zu hoch":"zu tief"} ${mm(Math.abs(best.dy))} mm). Vorbauwinkel oder Lenker-Reach ändern.`);
   syncComp(); render(); save();
 }
+
+/* ================= Idealposition übernehmen ================= */
+/* Sattel exakt auf die Idealposition (Spalte „Ideal“), Cockpit so, dass der Griff/das Armpad dem Idealpunkt möglichst nahe kommt */
+function idealToFit(){
+  const note=document.getElementById("fitNote");
+  if(!personReady()){ if(note) note.textContent="Die Idealposition steht erst bereit, wenn alle Körpermaße eingetragen sind."; return; }
+  const r=suggest(), I=r&&r.idealStd; if(!I||!isFinite(I.sb)||!isFinite(I.sh)){ if(note) note.textContent="Für diese Messwerte lässt sich keine Idealposition berechnen."; return; }
+  const c=S.comp, aero=S.bar==="aero", bt=btype();
+  c.setback=Math.round(I.sb); c.saddleH=Math.round(I.sh);
+  const rng=(a,b,s)=>{ const o=[]; s=Math.max(1,s||1); for(let x=a;x<=b+1e-6&&o.length<400;x+=s) o.push(Math.round(x*10)/10); return o; };
+  const fixL=(()=>{ try{ const bb=FIT.lists.bars.find(x=>x.name===S.compSel.bar); return bb&&isFinite(bb.stemLen)?bb.stemLen:null; }catch(e){ return null; } })();
+  const SR=stemRange(bt), Ls=aero?[c.stemLen]:(fixL!=null?[fixL]:rng(SR[0],SR[1],stemStep(bt))), Sps=aero?[c.spacer]:rng(0,spMax(),spStep(bt));
+  const PX=aero?padReachSug():null, Ps=aero?padStacks():[null], Pxs=aero?rng(PX[0],PX[1],PX[2]):[null];
+  let best=null;
+  if(isFinite(I.gx)&&isFinite(I.gy)) for(const L of Ls) for(const sp of Sps) for(const ps of Ps) for(const px of Pxs){
+    const cc={...c,stemLen:L,spacer:sp,...(ps===null?{}:{padStack:ps}),...(px===null?{}:{padReach:px})}, g=compute(vals,cc), e=Math.hypot(g.grip.x-I.gx,g.grip.y-I.gy);
+    if(!best||e<best.e-0.01) best={L,sp,ps,px,e,dx:g.grip.x-I.gx,dy:g.grip.y-I.gy}; }
+  if(best){ c.stemLen=best.L; c.spacer=best.sp; if(best.ps!==null) c.padStack=best.ps; if(best.px!==null) c.padReach=best.px; }
+  const GW=aero?"Armpad":"Griff";
+  if(note) note.textContent=`Idealposition übernommen: Sattelhöhe ${c.saddleH} mm, Versatz ${c.setback} mm. `+(aero?`Armpads: Spacer ${c.padStack} mm, Versatz ${c.padReach} mm. `:`Cockpit: Vorbau ${c.stemLen} mm, Spacer ${c.spacer} mm (Vorbauwinkel ${c.stemAngle}°). `)+
+    (!best?"":best.e<=5?`${GW} trifft die Idealposition.`:`${GW} weicht noch ${mm(best.e)} mm ab (${best.dx>0?"zu weit vorn":"zu weit hinten"} ${mm(Math.abs(best.dx))} mm, ${best.dy>0?"zu hoch":"zu tief"} ${mm(Math.abs(best.dy))} mm): mit diesem Rahmen und den verfügbaren Teilen nicht ganz erreichbar.`);
+  try{ syncComp(); }catch(e){} render(); save();
+}
+(()=>{ const mk=()=>{ const sa=document.getElementById("sugApply"); if(!sa){ setTimeout(mk,400); return; } if(document.getElementById("idealApply")) return;
+  const ref=sa.parentNode&&sa.parentNode.querySelector("button:not(#sugApply)"), b=document.createElement("button");
+  b.type="button"; b.id="idealApply"; b.className=ref?ref.className:"btn"; b.textContent="Idealposition übernehmen";
+  b.title="Sattel auf die Idealposition stellen und Vorbau/Spacer so wählen, dass der Griff dem Idealpunkt möglichst nahe kommt";
+  b.addEventListener("click",idealToFit); sa.after(b);
+  const sync=()=>b.classList.toggle("notReady",sa.classList.contains("notReady")); sync(); new MutationObserver(sync).observe(sa,{attributes:true,attributeFilter:["class"]}); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mk); else mk(); })();
+/* Befund-Tab: Überschrift „Befund“ oben links, in der Zeile mit „Befund leeren“ (gleicher Stil wie die Überschriften der anderen Tabs) */
+(()=>{ let n=0; const mk=()=>{ if(document.getElementById("wmBefH")) return;
+  const b=[...document.querySelectorAll("button")].find(x=>/Befund leeren/.test(x.textContent||""));
+  if(!b){ if(++n<20) setTimeout(mk,400); return; }
+  const pan=b.closest("[id^=tab-]")||b.closest("section");
+  /* Kopfzeile eines anderen Tabs als Vorbild: Element mit Überschrift und Knopf als direkten Kindern */
+  /* Vorbild ist die Kopfzeile „Bike Set Up“ mit „Set Up leeren“ */
+  const suB=[...document.querySelectorAll("button")].find(x=>/Set Up leeren/.test(x.textContent||""));
+  let refH=null; if(suB){ let a=suB.parentElement; while(a&&a!==document.body&&!a.querySelector("h1,h2,h3")) a=a.parentElement; const hh=a&&a.querySelector("h1,h2,h3"); if(hh&&hh.parentElement&&hh.parentElement.contains(suB)&&hh.parentElement.children.length<=4) refH=hh; else if(hh){ window.__wmSuH=hh; } }
+  const ref=refH||window.__wmSuH||[...document.querySelectorAll("[id^=tab-] h2")].find(x=>!pan||!pan.contains(x));
+  const h=document.createElement(ref?ref.tagName:"h2"); h.id="wmBefH"; if(ref) h.className=ref.className; h.textContent="Befund";
+  const row=b.parentElement;
+  if(refH){ const R=refH.parentElement, w=document.createElement(R.tagName); w.className=R.className; w.style.cssText=R.getAttribute("style")||"";
+    const bw=[...R.children].find(c=>c!==refH&&(c.tagName==="BUTTON"||c.querySelector("button")));
+    row.parentNode.insertBefore(w,row); w.appendChild(h);
+    if(bw&&bw.tagName!=="BUTTON"){ const bx=document.createElement(bw.tagName); bx.className=bw.className; bx.style.cssText=bw.getAttribute("style")||""; bx.appendChild(b); w.appendChild(bx); } else w.appendChild(b);
+    if(!row.children.length&&!(row.textContent||"").trim()) row.style.display="none"; }
+  else { const w=document.createElement("div"); w.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px"; row.parentNode.insertBefore(w,row); h.style.margin="0"; w.append(h,b); if(!row.children.length) row.style.display="none"; } };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mk); else mk(); })();
+/* Infotexte im Admin: i-Knöpfe, die tipsReg() nicht erfasst (eigene ID wie „Fahrrad“, nicht direkt hinter einer Überschrift, z. B. Lenker-Reach, Radmarke zuordnen, Bildrate), zusätzlich registrieren */
+(()=>{ const extra=()=>{ if(typeof TIPS0==="undefined"||typeof TIPS_H==="undefined"||typeof TIPS_LOC==="undefined") return;
+  document.querySelectorAll("aside .infoBtn").forEach(b=>{ if(b.dataset.tipk||b.dataset.tip0!==undefined||b.id==="gripInfo"||!b.dataset.tip||b.closest("#tab-admin,#startScr")) return;   /* erst registrieren, wenn der Knopf schon einen Text hat („Fahrrad“ bekommt ihn von der App) */
+    const tab=b.closest("[id^=tab-]"); if(!tab) return; const p=b.closest("label,h2,h3,h4,summary,.suh,th,p,div"); let lab=""; try{ lab=tipLab(p||b.parentElement); }catch(e){} if(!lab) return;
+    const tid=tab.id.slice(4), tn=((document.querySelector(`[data-tab="${tid}"]`)||{}).textContent||tid).trim(), base=tid+"|"+lab; let k=base, n=1; while(TIPS_H[k]&&TIPS_H[k]!==b&&TIPS_H[k].isConnected) k=base+"#"+(++n);
+    if(!(k in TIPS0)) TIPS0[k]=b.dataset.tip||""; TIPS_LOC[k]=[tn,lab,tid]; TIPS_H[k]=b; b.dataset.tipk=k;
+    if(b.id&&!b.__wmObs){ b.__wmObs=1; const own=()=>{ try{ const t=((cfgOf()||{}).tips||{})[b.dataset.tipk]; if(t&&b.dataset.tip!==t){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }catch(e){} };   /* eigener Admin-Text bleibt, auch wenn die App den Text neu setzt */
+      new MutationObserver(own).observe(b,{attributes:true,attributeFilter:["data-tip"]}); own(); } }); };
+  setTimeout(()=>{ try{ extra(); }catch(e){} },4000);
+  const hook=()=>{ if(typeof tipsReg!=="function"||tipsReg.__wm) return; const o=tipsReg; const f=function(){ const r=o.apply(this,arguments); try{ extra(); }catch(e){} return r; }; f.__wm=1; try{ tipsReg=f; }catch(e){ window.tipsReg=f; } };
+  const go=()=>{ hook(); try{ extra(); if(typeof tipsApply==="function") tipsApply(); }catch(e){} };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{ go(); setTimeout(go,1500); }); else { go(); setTimeout(go,1500); } })();
+/* „Bauteile“ heißen überall „Komponenten“: Texte, Tooltips, Platzhalter und PDF-Report (Eingaben des Nutzers bleiben unverändert) */
+(()=>{ const RX=/\b(das|ein|dieses|jedes|kein|welches)( )Bauteil\b(?![a-zäöü])|Bauteilen\b|Bauteile\b|Bauteil(?=[a-zäöü-])|Bauteil\b|bauteile\b/g;
+  const rep=s=>s.replace(RX,(m,art,sp)=>{ if(art) return ({das:"die",ein:"eine",dieses:"diese",jedes:"jede",kein:"keine",welches:"welche"})[art]+sp+"Komponente";
+    if(m==="Bauteilen"||m==="Bauteile") return "Komponenten"; if(m==="bauteile") return "komponenten"; if(m==="Bauteil") return "Komponente"; return "Komponenten"; });
+  window.wmKompTxt=rep;
+  const AT=["data-tip","data-tip0","title","aria-label","placeholder"];
+  const doEl=el=>{ if(el.nodeType!==1||el.closest("svg")) return; for(const a of AT){ const v=el.getAttribute(a); if(v&&/auteil/.test(v)){ const n=rep(v); if(n!==v) el.setAttribute(a,n); } } };
+  const walk=root=>{ if(!root) return; if(root.nodeType===3){ const p=root.parentElement; if(p&&!p.closest("svg,textarea,script,style,[contenteditable]")&&/auteil/.test(root.nodeValue)){ const n=rep(root.nodeValue); if(n!==root.nodeValue) root.nodeValue=n; } return; }
+    if(root.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|svg)$/i.test(root.tagName)) return; doEl(root);
+    const tw=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeType===1&&/^(SCRIPT|STYLE|TEXTAREA|svg)$/i.test(n.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); let n; while((n=tw.nextNode())){ if(n.nodeType===1) doEl(n); else walk(n); } };
+  const go=()=>{ walk(document.body); new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="childList") m.addedNodes.forEach(walk); else if(m.type==="characterData") walk(m.target); else if(m.type==="attributes") doEl(m.target); } })
+      .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+    /* PDF-Report: Texte in jsPDF ebenfalls umbenennen */
+    const pj=()=>{ try{ const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF; if(!J||!J.API) return false; if(J.API.__wmK) return true; const o=J.API.text; J.API.text=function(t,...a){ try{ t=Array.isArray(t)?t.map(x=>typeof x==="string"?rep(x):x):typeof t==="string"?rep(t):t; }catch(e){} return o.call(this,t,...a); };
+      const sp=J.API.splitTextToSize; if(sp) J.API.splitTextToSize=function(t,...a){ return sp.call(this,typeof t==="string"?rep(t):t,...a); }; J.API.__wmK=1; return true; }catch(e){ return false; } };
+    let k=0; const t=setInterval(()=>{ if(pj()||++k>40) clearInterval(t); },500); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
+/* Sitzposition: Klassen für Abstände (Stil in wimove-design.css) – Raster der Zielwinkel und Zeile „Idealposition vergleichen mit“ */
+(()=>{ let n=0; const mk=()=>{ const k=document.getElementById("tKnee"), e=document.getElementById("tElbow"), s=document.getElementById("sugCmp"), l=document.querySelector('label[for="sugCmp"]');
+  if(!k||!s){ if(++n<20) setTimeout(mk,400); return; }
+  let g=k.parentElement; while(g&&e&&!g.contains(e)) g=g.parentElement; if(g&&!g.contains(s)) g.classList.add("wmSitzGrid");
+  let r=s.parentElement; while(r&&l&&!r.contains(l)) r=r.parentElement; if(r&&!r.contains(k)) r.classList.add("wmSugCmpRow");
+  if(l){ const fs=getComputedStyle(l).fontSize; document.documentElement.style.setProperty("--wmSugLblFs",fs); } };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mk); else mk(); })();
+/* Daten-Tab: Tab-Überschrift „Daten“ und Bereich „Konto“ ganz oben (wie in der Diagnostik) */
+(()=>{ let n=0; const mk=()=>{ const p=document.getElementById("tab-data"); if(!p){ if(++n<20) setTimeout(mk,400); return; } if(document.getElementById("wmDataH")) return;
+  const ref=document.querySelector("#tab-setup h2")||[...document.querySelectorAll("aside [id^=tab-] h2")].find(h=>!p.contains(h));
+  const first=[...p.children].find(c=>c.offsetParent!==null||c.tagName!=="SCRIPT")||p.firstElementChild;
+  /* Konto: vorhandenen sichtbaren Bereich nach oben holen, sonst Hinweis wie in der Diagnostik */
+  const kh=[...p.querySelectorAll("h2,h3,h4")].find(h=>/^\s*Konto/.test(h.textContent||"")&&h.getClientRects().length);
+  let konto=null;
+  if(kh){ let a=kh; while(a.parentElement&&a.parentElement!==p) a=a.parentElement; konto=a!==kh?a:null;
+    if(!konto){ const w=document.createElement("div"); w.id="wmKonto"; const nodes=[kh]; let x=kh.nextElementSibling; while(x&&!/^(H2|H3|H4|DETAILS|HR)$/.test(x.tagName)&&!x.querySelector("h2,h3,h4,details")){ nodes.push(x); x=x.nextElementSibling; } kh.before(w); nodes.forEach(e=>w.appendChild(e)); konto=w; } }
+  else { konto=document.createElement("div"); konto.id="wmKonto"; const h3=document.createElement("h3"); h3.textContent="Konto"; const t=document.createElement("p"); t.className="note"; t.textContent="An- und Abmelden gibt es in der Web-App. In dieser Ansicht bist du über Claude angemeldet."; konto.append(h3,t); }
+  konto.classList.add("wmKontoBox");
+  const h=document.createElement(ref?ref.tagName:"h2"); h.id="wmDataH"; if(ref) h.className=ref.className; h.textContent="Daten";
+  p.insertBefore(h,first); h.after(konto);
+  p.querySelectorAll(".wmTabHead").forEach(e=>e.classList.remove("wmTabHead")); h.classList.add("wmTabHead"); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(mk,300)); else setTimeout(mk,300); })();
+/* Video-Kalibrierung: Schachbrett ausblenden; Schieberegler bekommen ein Zahlenfeld mit Pfeilen wie die anderen Regler (beide Richtungen synchron) */
+(()=>{ const numCls=()=>{ const r=document.querySelector(".param input[type=number]"); return r?r.className:"bfi"; };
+  const area=()=>{ const v=document.getElementById("tab-video")||document; const s=[...v.querySelectorAll("*")].find(e=>e.children.length===0&&/Schachbrett/i.test(e.textContent||"")); return {v,s}; };
+  const run=()=>{ const {v,s}=area();
+    /* Schachbrett: Knopf/Zeile/Einblendung ausblenden */
+    v.querySelectorAll("button,label,option,.row,p,div,canvas,img").forEach(e=>{ if(e.closest(".wmCalNum")) return; const t=(e.textContent||"")+" "+(e.getAttribute("title")||"")+" "+(e.getAttribute("aria-label")||"")+" "+(e.id||"")+" "+(typeof e.className==="string"?e.className:"");
+      if(/schachbrett|checker|chessboard/i.test(t)&&(e.tagName!=="DIV"||(e.querySelectorAll("input,select,button").length<=2&&(e.textContent||"").trim().length<120))){ if(e.tagName==="OPTION"){ e.hidden=true; e.disabled=true; } else e.style.setProperty("display","none","important"); } });
+    /* Schieberegler ohne Zahlenfeld im Video-Tab */
+    const inCal=r=>{ let a=r.parentElement; for(let i=0;a&&i<6;i++,a=a.parentElement){ if(/Fischauge|Linse|Kalibr|Ausschnitt|Verzeichnung|Zoom/i.test(a.textContent||"")) return true; } return false; };
+    v.querySelectorAll("input[type=range]").forEach(r=>{ if(r.dataset.wmNum||!inCal(r)) return; const row=r.parentElement; if(!row) return; if(row.querySelector("input[type=number]")) { r.dataset.wmNum="1"; return; }
+      const n=document.createElement("input"); n.type="number"; n.className=numCls()+" wmCalNum"; n.min=r.min; n.max=r.max; n.step=r.step||"any"; n.value=r.value; n.setAttribute("aria-label",(r.getAttribute("aria-label")||"Wert")+" als Zahl");
+      n.addEventListener("input",()=>{ if(n.value===""||!isFinite(+n.value)) return; let x=+n.value; if(r.min!=="") x=Math.max(+r.min,x); if(r.max!=="") x=Math.min(+r.max,x); r.value=x; r.dispatchEvent(new Event("input",{bubbles:true})); r.dispatchEvent(new Event("change",{bubbles:true})); });
+      n.addEventListener("blur",()=>{ n.value=r.value; });
+      const sync=()=>{ if(document.activeElement!==n) n.value=r.value; }; r.addEventListener("input",sync); r.addEventListener("change",sync);
+      const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value"); try{ Object.defineProperty(r,"value",{get(){ return d.get.call(this); },set(x){ d.set.call(this,x); sync(); },configurable:true}); }catch(e){}
+      r.dataset.wmNum="1"; r.before(n);   /* Aufbau wie die anderen Regler (.param): Beschriftung + Zahlenfeld oben, Schieberegler darunter */
+      [...row.children].forEach(c=>{ if(c===r||c===n) return; const tx=(c.textContent||"").trim(); if(/^(SPAN|OUTPUT|B|SMALL|EM)$/.test(c.tagName)&&tx.length<=8&&/\d/.test(tx)&&!c.querySelector("input,button")) c.classList.add("wmCalVal"); });
+      let lab=[...row.children].find(c=>c!==r&&c!==n&&!c.classList.contains("wmCalVal")&&(c.textContent||"").trim()), R=row;
+      /* steht die Beschriftung eine Ebene höher, wird die äußere Zeile zum Raster und die innere „durchsichtig“ (display:contents) */
+      if(!lab&&row.parentElement&&row.parentElement.children.length<=3){ const o=row.parentElement; lab=[...o.children].find(c=>c!==row&&(c.textContent||"").trim()&&!c.querySelector("input[type=range]")); if(lab){ row.classList.add("wmCalIn"); R=o; } }
+      if(lab) lab.classList.add("lbl","wmCalLbl");
+      R.classList.add("param","wmCalRow"); }); };
+  const go=()=>{ run(); const v=document.getElementById("tab-video"); if(v) new MutationObserver(()=>{ clearTimeout(go.t); go.t=setTimeout(run,80); }).observe(v,{childList:true,subtree:true}); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(go,500)); else setTimeout(go,500); })();
+/* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
+(()=>{ const mv=()=>{ const p=document.getElementById("tab-pdf"); if(!p) return; const cards=[...p.querySelectorAll("details")];
+    const sum=d=>((d.querySelector(":scope>summary")||{}).textContent||"").trim();
+    const inh=cards.find(d=>/^Inhalte auswählen/.test(sum(d))), ber=cards.find(d=>/^Bericht: Logo/.test(sum(d))); if(!inh||!ber||inh.nextElementSibling===ber) return;
+    inh.after(ber); ber.classList.add("wmBerMoved"); };
+  setTimeout(mv,600); setInterval(mv,2000); })();
+/* Jeder Tab: Kopfzeile (Überschrift, ggf. mit „… leeren“) markieren – Abstand danach in wimove-design.css (32 px) */
+(()=>{ const mk=()=>{ document.querySelectorAll("aside [id^=tab-]").forEach(p=>{ if(p.querySelector(".wmTabHead")) return;
+    const h=[...p.querySelectorAll("h2")].find(x=>!x.closest("details,table,.selpop")); if(!h) return;
+    const r=h.parentElement; const head=(r&&r!==p&&r.children.length<=4&&[...r.querySelectorAll("button")].some(b=>/leeren/i.test(b.textContent||"")))?r:h;
+    head.classList.add("wmTabHead"); }); };
+  const go=()=>{ mk(); setTimeout(mk,800); setTimeout(mk,2500); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".tab[data-tab]")) setTimeout(mk,50); }); })();
+/* alte Diagnose (deaktiviert) */
+(()=>{ return; const run=()=>{ const old=document.getElementById("wmDiagI"); if(old) old.remove();
+  const adm=document.getElementById("tab-admin")||document.body;
+  const sec=[...adm.querySelectorAll("details,section,div")].filter(e=>{ const s=e.querySelector(":scope>summary,:scope>h2,:scope>h3"); return s&&/Infotext/i.test(s.textContent||""); })[0];
+  const st=sec?(sec.textContent||"").replace(/\s+/g," "):"";
+  const ctx=b=>{ const l=b.closest("label,th,td,summary,h2,h3,h4,.suh,.param,.tile,p,div"); return ((l&&l.textContent)||"").replace(/\s+/g," ").replace(/\bi\b/g,"").trim().slice(0,40); };
+  const all=[...document.querySelectorAll(".infoBtn")].filter(b=>!b.closest("#tab-admin"));
+  const miss=all.map(b=>{ const c=ctx(b), tab=(b.closest("[id^=tab-]")||{}).id||"?"; const at=[...b.attributes].map(a=>a.name).filter(n=>!/^(class|type|data-tip|aria-label)$/.test(n)).join(","); return {c,tab,at,ok:!!c&&st.includes(c.slice(0,18))}; }).filter(x=>!x.ok);
+  const row=sec&&sec.querySelector("input,textarea"); const rowP=row&&row.closest("div,tr,label");
+  const fn=Object.keys(window).filter(k=>/tip|info|lbl/i.test(k)&&typeof window[k]==="function").slice(0,30).join(", ");
+  const d=document.createElement("div"); d.id="wmDiagI"; d.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99999;max-width:620px;max-height:70vh;overflow:auto;background:#fff;color:#000;font:11px/1.35 monospace;padding:10px;border:2px solid #c00;border-radius:8px;white-space:pre-wrap";
+  const fnK=Object.keys(window).filter(k=>{ try{ return typeof window[k]==="function"&&/tipk/.test(String(window[k])); }catch(e){ return false; } });
+  const snip=fnK.slice(0,4).map(k=>{ const s=String(window[k]), i=s.indexOf("tipk"); return k+": "+s.slice(Math.max(0,i-160),i+200).replace(/\s+/g," "); }).join("\n---\n");
+  const fb=[...document.querySelectorAll(".infoBtn[id]")].map(b=>b.id).join(",");
+  d.style.maxWidth="96vw"; d.style.maxHeight="92vh"; d.style.fontSize="10px";
+  d.textContent="DIAGNOSE 3 (Screenshot bitte, ggf. scrollen)\n"+["tipsReg","tipAfterBtn","tipLab"].map(k=>k+": "+(typeof window[k]==="function"?String(window[k]).replace(/\s+/g," ").slice(0,2600):"-")).join("\n\n")+"\n\n"; if(true){ const x=document.createElement("button"); x.textContent="✕ schließen"; x.onclick=()=>d.remove(); d.appendChild(x); document.body.appendChild(d); return; }
+  d.textContent="DIAGNOSE Infotexte (Screenshot bitte)\nSektion: "+(sec?(sec.tagName+"#"+sec.id+"."+sec.className):"nicht gefunden")+"\nZeile: "+(rowP?rowP.outerHTML.slice(0,350):"-")+"\nFunktionen: "+fn+"\n\nNicht im Admin ("+miss.length+" von "+all.length+"):\n"+miss.slice(0,45).map(x=>x.tab+" | "+x.c+(x.at?" | "+x.at:"")).join("\n");
+  const x=document.createElement("button"); x.textContent="✕ schließen"; x.style.cssText="display:block;margin-top:6px"; x.onclick=()=>d.remove(); d.appendChild(x); document.body.appendChild(d); };
+  setTimeout(run,2500); })();
+/* Daten-Tab: „Bedienungsanleitung“ als aufklappbare Karte wie „Datensicherung“ */
+(()=>{ let n=0; const mk=()=>{ if(document.getElementById("wmManAcc")) return;
+  const ds=[...document.querySelectorAll("details.acc")].find(d=>{ const s=d.querySelector(":scope>summary"); return s&&/Datensicherung/.test(s.textContent||""); });
+  const h=[...document.querySelectorAll("h2,h3,h4")].find(e=>/^\s*Bedienungsanleitung/.test(e.textContent||"")&&!e.closest("details")&&!e.closest("#tab-admin"));
+  if(!ds||!h){ if(++n<15) setTimeout(mk,500); return; }
+  const d=document.createElement("details"); d.className=ds.className; d.id="wmManAcc"; ds.classList.add("wmTight"); d.classList.add("wmTight");
+  const sm=ds.querySelector(":scope>summary").cloneNode(true); sm.removeAttribute("id"); sm.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  const tw=document.createTreeWalker(sm,NodeFilter.SHOW_TEXT); let t; while((t=tw.nextNode())) if(/Datensicherung/.test(t.nodeValue)) t.nodeValue=t.nodeValue.replace("Datensicherung","Bedienungsanleitung");
+  const ibOld=sm.querySelector(".infoBtn"), ibNew=h.querySelector(".infoBtn"); if(ibOld){ if(ibNew) ibOld.replaceWith(ibNew); else ibOld.remove(); }
+  d.appendChild(sm);
+  const b0=[...ds.children].find(e=>e.tagName!=="SUMMARY"); let body=d; if(b0&&b0.tagName==="DIV"){ body=document.createElement("div"); body.className=b0.className; d.appendChild(body); }
+  let x=h.nextElementSibling; const mv=[]; while(x&&!/^(H2|H3|H4|HR|DETAILS)$/.test(x.tagName)&&!x.querySelector("details,h2,h3,h4")){ mv.push(x); x=x.nextElementSibling; }
+  mv.forEach(e=>body.appendChild(e)); h.replaceWith(d);
+  /* kein Trennstrich zwischen „Bedienungsanleitung“ und „Datensicherung“: Elemente dazwischen prüfen */
+  try{ /* gemeinsamen Vorfahren suchen, dann die beiden Blöcke darunter (A1 = Anleitung, A2 = Datensicherung) */
+    let par=d.parentNode; while(par&&!par.contains(ds)) par=par.parentNode;
+    if(par){ const top=el=>{ while(el&&el.parentNode!==par) el=el.parentNode; return el; }, A1=top(d), A2=top(ds), L=[...par.children], i1=L.indexOf(A1), i2=L.indexOf(A2), lo=Math.min(i1,i2), hi=Math.max(i1,i2), first=i1<i2?A1:A2, second=i1<i2?A2:A1;
+      for(let i=lo+1;i<hi;i++){ const el=L[i]; if(el.tagName==="HR"||(!(el.textContent||"").trim()&&!el.querySelector("button,input,select,img"))) el.style.display="none"; }
+      const lastHr=first.lastElementChild, firstHr=second.firstElementChild; if(lastHr&&lastHr.tagName==="HR") lastHr.style.display="none"; if(firstHr&&firstHr.tagName==="HR") firstHr.style.display="none";
+      [second,ds,d].forEach(x=>x&&x.classList.add("wmNoSep")); first.classList.add("wmNoSepB"); } }catch(e){} };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mk); else mk(); })();
+/* „Bauteile ans Fadenkreuz anpassen“ und die Fadenkreuz-Schalter ausblenden */
+(()=>{ const hide=()=>{ document.querySelectorAll("button").forEach(b=>{ const oc=b.getAttribute("onclick")||""; if(/fitToTarget/.test(oc)||/ans Fadenkreuz/i.test(b.textContent||"")) b.style.display="none"; });
+  document.querySelectorAll("label").forEach(l=>{ if(/Fadenkreuz/i.test(l.textContent||"")&&!l.closest("#tab-admin")) l.style.display="none"; });
+  const fn=document.getElementById("fitNote"); if(fn&&/Zielposition/.test(fn.textContent||"")) fn.textContent=""; };
+  const go=()=>{ hide(); setTimeout(hide,800); setTimeout(hide,2500); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 
 /* ================= Eingabefelder ================= */
 function infoH(t){ const e=String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); return `<button type="button" class="infoBtn" data-tip="${e}" aria-label="Info: ${e}">i</button>`; }   // i-Button (auch vor ib() nutzbar)
@@ -4673,7 +4857,7 @@ const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw","comment"];
 function markBasic(){
   const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
-  adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest("section"));   // Laden aus Set-up / Excel und Bauteile anpassen
+  adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest(".row"));   // Laden aus Set-up / Excel und Bauteile anpassen; die Überschrift des Tabs bleibt neben „… leeren“ stehen
   document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>t.classList.add("basicOff"));   // in WiFitBasic standardmäßig aus; im Admin einschaltbar (tabsApply)
   /* Tab „Daten“ in WiFitBasic nur mit Konto (Passwort, Abmelden) und – für Admins – Benutzerverwaltung */
   $("exportBtn").closest("details,section").classList.add("adv");
@@ -6872,7 +7056,7 @@ function renderPdfTab(){
    WICHTIG: Bei jeder Änderung an Abläufen, Tabs oder Buttons diesen Text mitpflegen und GUIDE_STAND/GUIDE_STAND_ISO anpassen
    (Vorlage: Claude-Docs-Dokument „Anleitung WiFitPro und WiFitBasic“). Platzhalter {TABS} {PAKETE} {BASIC_PDF} {STAND} setzt die App beim Erstellen ein.
    Im Admin-Bereich kann eine eigene Fassung als Word-Datei hochgeladen werden (settings/guide); sie hat Vorrang vor diesem Text. */
-const GUIDE_STAND="27.11.2026", GUIDE_STAND_ISO="2026-11-27";
+const GUIDE_STAND="21.12.2026", GUIDE_STAND_ISO="2026-12-21";
 let GUIDE_UP=null;   // hochgeladene Fassung {at,name,sections}
 function guideBuiltin(){   // Vorlage: Docs-Dokument „Anleitung WiFitPro und WiFitBasic“; immer für die Web-App formuliert
   const P=t=>({t:"p",text:t}), OL=items=>({t:"ol",items:items.map(([title,body])=>Array.isArray(body)?{title,bullets:body}:{title,body})});
@@ -6895,12 +7079,12 @@ function guideBuiltin(){   // Vorlage: Docs-Dokument „Anleitung WiFitPro und W
        ["Person",["Name, Datum, Sitzposition/Fahrstil (comfort bis professional), Disziplin (bei Triathlon und Mountainbike) und Geschlecht wählen.","Alle Messwerte eintragen: Körpergröße, Brustbeinhöhe, Schrittlänge, Fußlänge, Schulterhöhe und Handhöhe je links und rechts, Schulterbreite. Schneller geht es mit „Messwerte aus Bild übernehmen“: Screenshot oder Foto einfügen (deutsch oder englisch beschriftet), Werte prüfen, übernehmen.","Neben jedem Maß zeigt die Ampel, wie stark es von der Norm abweicht; bei Gelb oder Rot lohnt sich ein Nachmessen. Aus den Eingaben berechnet die App die Oberkörperlänge (Brustbein – Schrittlänge) und die Armlänge (Schulterdach – Handhöhe), ebenfalls mit Normvergleich.","Sind alle Werte da, zeichnet die App die Person und wählt die Kurbellänge passend zur Schrittlänge.","Unter „Haltung“ stehen Rücken-, Schulter- und Ellbogenwinkel des Fahrstils; du kannst sie für den Kunden anpassen."]],
        ["Rad",["Marke, Modell und Größe wählen; der Haken „alle Radkategorien“ neben „Fahrrad“ zeigt auch Räder anderer Radarten. Die Größen sind eingefärbt: grün passt, orange bedingt, rot passt nicht; die Empfehlung steht darunter.","Mit „+ Rahmen hinzufügen“ andere Räder oder Größen zum Vergleich einblenden.","Fehlt ein Rad, legst du es unter „Räder verwalten“ mit „+ Rad anlegen“ an, von Hand oder per „Geometrie aus Bild“ aus einem Screenshot der Herstellertabelle."]],
        ["Bauteile",["„Ist-Zustand laden“ oder „Optimierte Position laden“ übernimmt die Werte aus dem Bike Set Up.","Lenker, Vorbau, Schalt-/Bremsgriffe, Pedale und Schuhe aus den Listen wählen. Angezeigt werden die Teile zur Radmarke; mit „alle Lenker“ bzw. „alle Vorbauten“ siehst du alle.","Fehlende Maße direkt eintragen; neue Teile unter „Teile verwalten“ anlegen und Radmarken zuordnen."]],
-       ["Sitzposition",["Die App rechnet einen Vorschlag für Sattelhöhe, Setback, Vorbau und Spacer aus Körpermaßen, Fahrstil und Rad. Die Spalte „Ideal“ zeigt die Zielposition aus Messwerten, Fahrstil, Kurbel, Pedalen, Schuh und Cleatposition (für jedes Rad gleich), „Vorschlag“ das mit diesem Rad und den verfügbaren Teilen Erreichbare; darunter steht, wie weit der Griff von der Idealposition abweicht. Vorbaulänge, -winkel und Spacer wählt die App passend zu den gewählten Bauteilen (Lenker, Griffe) so, dass der Griff dem Idealpunkt möglichst nahe kommt; reicht das nicht, erscheint ein Hinweis zur Rahmengröße.","Unter „Idealposition vergleichen mit“ die aktuelle Einstellung, die Ist- oder die optimierte Position daneben stellen; Δ zeigt, wie viel bis zur Idealposition fehlt.","„Vorschlag übernehmen“ setzt die Werte; Sattel- und Griffposition kannst du danach fein anpassen. Die Gelenkwinkel zeigen Bereich und Richtwerte über eine Kurbelumdrehung."]],
+       ["Sitzposition",["Die App rechnet einen Vorschlag für Sattelhöhe, Setback, Vorbau und Spacer aus Körpermaßen, Fahrstil und Rad. Die Spalte „Ideal“ zeigt die Zielposition aus Messwerten, Fahrstil, Kurbel, Pedalen, Schuh und Cleatposition (für jedes Rad gleich), „Vorschlag“ das mit diesem Rad und den verfügbaren Teilen Erreichbare; darunter steht, wie weit der Griff von der Idealposition abweicht. Vorbaulänge, -winkel und Spacer wählt die App passend zu den gewählten Bauteilen (Lenker, Griffe) so, dass der Griff dem Idealpunkt möglichst nahe kommt; reicht das nicht, erscheint ein Hinweis zur Rahmengröße.","Unter „Idealposition vergleichen mit“ die aktuelle Einstellung, die Ist- oder die optimierte Position daneben stellen; Δ zeigt, wie viel bis zur Idealposition fehlt.","„Vorschlag übernehmen“ setzt die Werte des Vorschlags, „Idealposition übernehmen“ stellt den Sattel auf die Idealposition und wählt Vorbau und Spacer so, dass der Griff dem Idealpunkt möglichst nahe kommt; Sattel- und Griffposition kannst du danach fein anpassen. Die Gelenkwinkel zeigen Bereich und Richtwerte über eine Kurbelumdrehung."]],
        ["Report",["Ein Paket antippen ({PAKETE}) oder Inhalte einzeln anhaken. Eigene Pakete können unter „Eigene Pakete und Voreinstellung“ angelegt und bearbeitet werden.","Bei Bedarf das PDF der Videoanalyse (Contemplas) und der Satteldruckmessung (Everve) hinzufügen; die App übernimmt nur deren Bilder. „PDF entfernen“ nimmt ein hinzugefügtes PDF wieder heraus.","Unter „Bericht: Logo und Kontaktdaten“ kann das eigene Logo hochgeladen und die Kontaktdaten eingefügt werden.","„Report erstellen“ erzeugt den Bericht mit Deckblatt, den ausgewählten Inhalten, deinem Logo und deinen Kontaktdaten."]],
        ["Daten",["Unter „Konto“ das Passwort ändern oder abmelden.","„Bedienungsanleitung herunterladen“ erzeugt diese Anleitung als PDF.","Mit „Daten sichern (.json)“ alles archivieren oder auf ein anderes Gerät mitnehmen; „Sicherung laden“ spielt es wieder ein."]]])]},
     {h:"Bedienung",blocks:[P("Diese Elemente gelten in beiden Ansichten."),
      {t:"table",rows:[["Element","Wo","Was es tut"],
-       ["Menü (drei Striche)","links oben über der Zeichnung","Fitting (WiFitPro/WiFitBasic) und Radart wechseln, Anzeige von Person, Gelenkwinkeln, Rahmenmaßen, Knielot und Fadenkreuzen ein- und ausschalten"],
+       ["Menü (drei Striche)","links oben über der Zeichnung","Fitting (WiFitPro/WiFitBasic) und Radart wechseln, Anzeige von Person, Gelenkwinkeln, Rahmenmaßen und Knielot ein- und ausschalten"],
        ["Kurbel","unter der Zeichnung","Play-Taste startet das Treten; das Rad im Kreis ziehen oder „3 Uhr“/„6 Uhr“ stellt die Kurbel"],
        ["i-Button","neben Überschriften und Feldern","zeigt eine Erklärung; am Handy einmal antippen, erneut tippen schließt sie"],
        ["Zurück / Weiter","am Ende jedes Tabs","springt zum vorigen bzw. nächsten Tab"],
