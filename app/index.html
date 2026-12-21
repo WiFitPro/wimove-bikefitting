@@ -7775,7 +7775,7 @@ function lblOk(t){ const el=t.parentElement; if(!el) return null; const own=el.c
 function lblArr(t,v){ const o=LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue, b=t.parentElement&&t.parentElement.closest("button"), g=b&&b.querySelector("svg.glI"); v=lblNorm(v)||v;
   return (!g&&/^\s*←/.test(o)?"← ":"")+v+(!g&&/→\s*$/.test(o)?" →":""); }
 function lblKey(t){ return lblNorm(LBL_ORIG.has(t)?LBL_ORIG.get(t):t.nodeValue); }
-function lblTab(el){ const tab=el.closest("[id^=tab-]")||(el.closest("#vidStage")&&$("tab-video"))||(el.closest("#bfImgOv")&&$("tab-befund"));   /* Videobild links gehört zu Video, Bildansicht zu Befund */ if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); return [b?lblKey(b.firstChild||document.createTextNode(tab.id.slice(4)))||tab.id.slice(4):tab.id.slice(4),tab.id.slice(4)]; }
+function lblTab(el){ const tab=el.closest("[id^=tab-]")||(el.closest("#vidStage")&&$("tab-video"))||(el.closest("#bfImgOv")&&$("tab-befund"));   /* Videobild links gehört zu Video, Bildansicht zu Befund */ if(tab){ const b=document.querySelector(`[data-tab="${tab.id.slice(4)}"]`); const tn=b&&[...b.querySelectorAll("*"),b].flatMap(e=>[...e.childNodes]).find(n=>n.nodeType===3&&n.nodeValue.trim()); return [(tn&&lblKey(tn))||(b&&(b.getAttribute("title")||b.getAttribute("aria-label")))||tab.id.slice(4),tab.id.slice(4)]; }   /* Reiter mit Symbol: Namen aus dem Text bzw. Tooltip, sonst entstehen doppelte Gruppen („befund“, „bike“ …) */
   if(el.closest("#startScr,#authScr")) return ["Startseiten","~start"]; return ["Allgemein","~all"]; }
 /* Texte, die schon woanders im Admin umbenannt werden: Radkategorien (Radarten), Felder je Tab (Feldbezeichnungen), Videoanalyse (Werkzeuge, Messungen, Situationen) */
 var LBL_MAN=null, LBL_FLD={};
@@ -7800,6 +7800,7 @@ function lblApply(){ LBL_MAN=null; for(const t of [...LBL_NODES]) if(!t.isConnec
 function lblInit(){ lblScan(document.body,true);
   let q=new Set(), tm=0; new MutationObserver(rs=>{ for(const r of rs) for(const n of r.addedNodes) q.add(n); if(!tm) tm=setTimeout(()=>{ tm=0; const a=[...q]; q=new Set(); for(const n of a) if(n.isConnected) lblScan(n,true); },30); }).observe(document.body,{childList:true,subtree:true}); }
 function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; LBL_MAN=null; for(const k of Object.keys(LBL_SEEN)) if(lblManaged().has(LBL_SEEN[k][2])) delete LBL_SEEN[k]; lblScan(document.body,true);
+  for(const k in LBL_SEEN){ const id=LBL_SEEN[k][1]; if(!id||id[0]==="~") continue; const b=document.querySelector(`[data-tab="${id}"]`), nm=b&&(b.getAttribute("title")||b.getAttribute("aria-label")); if(nm) LBL_SEEN[k][0]=nm; }   /* eine Gruppe je Reiter, mit dem aktuellen Namen (z. B. „Bauteile“ → „Komponenten“) */
   const txt=k=>(LBL_SEEN[k]||[])[2]||k.slice(k.indexOf("|")+1), o={}, G={};
   for(const [k,x] of Object.entries(lblMap())){ if(k.startsWith("@")){ if(!lblManaged().has(txt(k))) o[k]=x; } else if(!lblManaged().has(k)) o["@"+(LBL_FIRST[k]||"~all")+"|"+k]=x; }
   const TO=["~start","~all",...[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i)], ti=k=>{ const i=TO.indexOf((LBL_SEEN[k]||["",""])[1]); return i<0?999:i; };

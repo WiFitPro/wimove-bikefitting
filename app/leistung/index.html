@@ -3058,10 +3058,10 @@ function renderE(){const t=ldfT(sec),R=rows(sec),H=D.h||{};let h='';
  if(t==='a'&&sec!=='a:Gesundheit'){const g=sec.slice(2);h+=`<div class="ldfF" style="margin-bottom:6px"><label for="ldfG">Überschrift</label><input id="ldfG" value="${esc((D.g||{})[g]||g)}"><small>Standard: ${esc(g)}</small></div>`}
  if(t==='mobil'||t==='kraft'){const dv=t==='mobil'?LDF_DEF.MOB_OPTS:LDF_DEF.KRAFT_OPTS,cv=(t==='mobil'?D.mo:D.ko)||[];
   h+=`<div class="ldfF" style="margin-bottom:6px"><label>Bewertungsstufen (grün · orange · rot)</label>${dv.map((x,i)=>`<input data-lv="${i}" value="${esc(cv[i]||x)}" aria-label="Stufe ${i+1}">`).join('')}<small>Gelten für alle Tests dieses Abschnitts.</small></div>`}
- h+=R.map((r,i)=>{const v=cur(sec,r),off=!!H[kOf(sec,r.k)];return `<div class="ldfRow${off?' off':''}" data-rk="${esc(r.k)}"><div class="ldfMv"><span class="ldfGrip" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span><button type="button" class="ghost" data-mv="-1" aria-label="nach oben"${i?'':' disabled'}>▲</button><button type="button" class="ghost" data-mv="1" aria-label="nach unten"${i<R.length-1?'':' disabled'}>▼</button></div>
-  <div class="ldfF"><input data-f="l" value="${esc(v.l)}" aria-label="Bezeichnung">${r.own?'<span class="ldfTag">eigenes Feld</span>':v.l!==r.base.l?`<small>Standard: ${esc(r.base.l)}</small>`:''}
-  ${v.d!=null?`<input data-f="d" value="${esc(v.d)}" placeholder="${t==='a'?'Platzhalter / Hinweis im Feld':'Beschreibung (z. B. Muskelgruppe)'}" aria-label="Beschreibung">`:''}
-  ${v.o?`<textarea data-f="o" rows="${Math.min(8,Math.max(2,v.o.length))}" aria-label="Auswahl, eine pro Zeile">${esc(v.o.join('\n'))}</textarea><small>Auswahl: eine pro Zeile${t==='statik'?' – die erste gilt als unauffällig (grün)':''}. Bereits erfasste Werte bleiben gespeichert, auch wenn du einen Eintrag umbenennst.</small>`:''}
+ h+=R.map((r,i)=>{const v=cur(sec,r),off=!!H[kOf(sec,r.k)];return `<div class="ldfRow${off?' off':''}" data-rk="${esc(r.k)}"><div class="ldfMv"><span class="ldfGrip" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span><button type="button" class="ghost" data-mv="-1" aria-label="nach oben"${i?'':' disabled'}>↑</button><button type="button" class="ghost" data-mv="1" aria-label="nach unten"${i<R.length-1?'':' disabled'}>↓</button></div>
+  <div class="ldfF"><label class="ldfLb">Bezeichnung</label><input data-f="l" value="${esc(v.l)}" aria-label="Bezeichnung">${r.own?'<span class="ldfTag">eigenes Feld</span>':v.l!==r.base.l?`<small>Standard: ${esc(r.base.l)}</small>`:''}
+  ${v.d!=null?`<label class="ldfLb">${t==='a'?'Hinweis im Feld':'Beschreibung'}</label><input data-f="d" value="${esc(v.d)}" placeholder="${t==='a'?'Platzhalter / Hinweis im Feld':'Beschreibung (z. B. Muskelgruppe)'}" aria-label="Beschreibung">`:''}
+  ${v.o?`<label class="ldfLb">Auswahl</label><textarea data-f="o" rows="${Math.min(8,Math.max(2,v.o.length))}" aria-label="Auswahl, eine pro Zeile">${esc(v.o.join('\n'))}</textarea><small>Auswahl: eine pro Zeile${t==='statik'?' – die erste gilt als unauffällig (grün)':''}. Bereits erfasste Werte bleiben gespeichert, auch wenn du einen Eintrag umbenennst.</small>`:''}
   <div class="ldfVis"><label><input type="checkbox" data-vis${off?'':' checked'}> anzeigen</label>${r.own?'<button type="button" class="ghost" data-del>Feld löschen</button>':''}</div></div></div>`}).join('');
  const types=t==='a'?[['text','Text (einzeilig)'],['area','Notiz (mehrzeilig)'],['sel','Auswahl'],['multi','Mehrfachauswahl']]:t==='statik'?[['lr','Auswahl links und rechts'],['one','Auswahl einmal']]:t==='mobil'?[['lr','Links und rechts']]:t==='kraft'?[['lr','Links und rechts – Wiederholungen'],['lrs','Links und rechts – Haltezeit (s)'],['one','Einmal – Wiederholungen'],['ones','Einmal – Haltezeit (s)']]:[['lr','Links und rechts'],['one','Ein Feld']];
  h+=`<div class="ldfAdd"><b>Eigenes Feld hinzufügen</b><input id="ldfNL" placeholder="Bezeichnung"><select id="ldfNT" aria-label="Art">${types.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>${t==='a'||t==='mobil'||t==='kraft'?`<input id="ldfND" placeholder="${t==='a'?'Platzhalter / Hinweis (optional)':'Beschreibung, z. B. Muskelgruppe (optional)'}">`:''}${t==='a'||t==='statik'?`<textarea id="ldfNO" rows="3" placeholder="Auswahl, eine pro Zeile${t==='statik'?' (erste = unauffällig)':''}"></textarea>`:''}<div><button type="button" id="ldfAddB">Feld hinzufügen</button></div></div>`;
@@ -3702,9 +3702,9 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const nt=document.createElement('p');nt.className='ldaNote';nt.id='ldaNote';sec.appendChild(nt);note=t=>{nt.textContent=t||''};
  /* Speicherleiste oben im Admin wie im Bikefitting: Knopf „Admin-Änderungen speichern“ und Speicherstand */
  {const sb=document.createElement('div');sb.id='ldaSaveBar';sb.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:6px 0 16px';
-  sb.innerHTML='<button type="button" class="ghost" id="ldaSaveAll" style="min-height:32px;height:32px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:500;line-height:1">Änderungen speichern</button><span class="ldaNote" id="ldaSaveSt" style="margin:0">Änderungen werden automatisch zentral gespeichert.</span>';
+  sb.innerHTML='<button type="button" class="ghost" id="ldaSaveAll">Admin-Änderungen speichern</button><span class="ldaNote" id="ldaSaveSt" style="margin:0"></span>';
   const first=sec.querySelector(':scope>details.admAcc');first?sec.insertBefore(sb,first):sec.appendChild(sb);
-  const st=sb.querySelector('#ldaSaveSt'),_n=note;note=t=>{_n(t);st.textContent=t||'Änderungen werden automatisch zentral gespeichert.';st.style.color=/^Nur|Nicht/.test(t||'')?'var(--warn,#c0392b)':''};
+  const st=sb.querySelector('#ldaSaveSt'),_n=note;note=t=>{_n(t);st.textContent=t||'';st.style.color=/^Nur|Nicht/.test(t||'')?'var(--warn,#c0392b)':''};
   sb.querySelector('#ldaSaveAll').onclick=()=>saveC();}
  /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
  {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder verwalten und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
@@ -3852,6 +3852,31 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   w.hidden=!src.length;return true};
  const go=()=>{if(!build())return setTimeout(go,400);new MutationObserver(()=>build()).observe(document.querySelector('#dg')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed'],childList:true});document.addEventListener('ld-pkg',()=>setTimeout(build,50))};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,400));else setTimeout(go,400);
+})();
+</script>
+<script id="ldAdmLikeFit">
+/* Admin der Diagnostik wie im Bikefitting aufgebaut: gleiche Namen und Reihenfolge der Karten, Erklärtext im i-Knopf an der Karte,
+   Pfeile ↑/↓ in „Felder je Tab“. Nur Aufbau und Darstellung – Speichern und Inhalte bleiben unverändert. */
+(function(){
+ const $=id=>document.getElementById(id);
+ const tipBtn=(sum,text)=>{ if(!sum||sum.querySelector('.ldInfo')) return; const b=document.createElement('button'); b.type='button'; b.className='ldInfo'; b.textContent='i'; b.setAttribute('aria-label','Info'); b.dataset.tip=text;
+   const tn=[...sum.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim()); tn?tn.after(b):sum.appendChild(b);
+   const tip=$('ldInfoTip'); if(!tip) return; const show=()=>{ tip.textContent=b.dataset.tip; tip.hidden=false; const r=b.getBoundingClientRect(); tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px'; tip.style.top=(r.bottom+6)+'px'; };
+   b.addEventListener('mouseenter',show); b.addEventListener('mouseleave',()=>tip.hidden=true); b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); tip.hidden?show():tip.hidden=true; }); };
+ const go=()=>{ const sec=$('s-optionen'); if(!sec||!$('ldaXfer')) return setTimeout(go,400);
+   const f=$('ldfDlg'); if(f){ const sm=f.querySelector(':scope>summary'); const tn=sm&&[...sm.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim()); if(tn&&/Felder verwalten/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace('Felder verwalten','Felder je Tab'); }
+   /* Reihenfolge wie im Bikefitting: Felder je Tab, Admin-Einstellungen übertragen, Infotexte, Beschriftungen – danach die Bereiche, die es nur in der Diagnostik gibt */
+   const order=['ldfDlg','ldaXfer','ldaTip','ldaLbl','ldaPk','ldaLa','ldaStd'].map($).filter(Boolean), note=$('ldaNote');
+   order.forEach(d=>note&&note.parentElement===sec?sec.insertBefore(d,note):sec.appendChild(d));
+   /* Erklärtext (erster Hinweis in der Karte) in den i-Knopf an der Überschrift, wie im Bikefitting */
+   sec.querySelectorAll(':scope>details').forEach(d=>{ const sm=d.querySelector(':scope>summary'), p=sm&&sm.nextElementSibling; if(p&&p.matches('p.ldaNote')&&p.textContent.trim()&&!p.id){ tipBtn(sm,p.textContent.trim()); p.hidden=true; } });
+   /* Hinweis zu „Felder verwalten“ in den Beschriftungen an den neuen Namen anpassen */
+   const lt=$('ldaLbl')&&$('ldaLbl').querySelector('.ldInfo'); if(lt) lt.dataset.tip=lt.dataset.tip.replace('„Felder verwalten“','„Felder je Tab“');
+ };
+ /* Pfeile wie im Bikefitting (↑/↓ statt ▲/▼); die Zeilen werden neu gezeichnet, daher beobachten */
+ const arrows=()=>document.querySelectorAll('#ldfDlg .ldfMv button[data-mv]').forEach(b=>{ const t=b.dataset.mv==='-1'?'↑':'↓'; if(b.textContent!==t) b.textContent=t; });
+ const watch=()=>{ const f=$('ldfDlg'); if(!f) return setTimeout(watch,500); arrows(); new MutationObserver(arrows).observe(f,{childList:true,subtree:true}); };
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{ setTimeout(go,600); watch(); }); else { setTimeout(go,600); watch(); }
 })();
 </script>
 <script id="ldDataTab">
