@@ -3772,6 +3772,9 @@ function idealToFit(){
       R.classList.add("param","wmCalRow"); }); };
   const go=()=>{ run(); const v=document.getElementById("tab-video"); if(v) new MutationObserver(()=>{ clearTimeout(go.t); go.t=setTimeout(run,80); }).observe(v,{childList:true,subtree:true}); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(go,500)); else setTimeout(go,500); })();
+/* Report-Tab: „Eigene Pakete und Voreinstellung“ über der Paket-Auswahl (Wunsch des Besitzers; gleich in der Diagnostik) */
+(()=>{ let n=0; const mv=()=>{ const t=document.getElementById("pdfTierBox"), k=document.getElementById("pkgDetails"); if(!t||!k){ if(++n<30) setTimeout(mv,300); return; } if(t.previousElementSibling!==k) t.before(k); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mv); else mv(); })();
 /* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
 (()=>{ const mv=()=>{ const p=document.getElementById("tab-pdf"); if(!p) return; const cards=[...p.querySelectorAll("details")];
     const sum=d=>((d.querySelector(":scope>summary")||{}).textContent||"").trim();

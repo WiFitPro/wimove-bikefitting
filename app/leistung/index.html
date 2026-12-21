@@ -3952,12 +3952,14 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     b.addEventListener("click",()=>guidePdf().catch(e=>{ const n=document.getElementById("wmLdGuideNote"); if(n) n.textContent="Anleitung konnte nicht erstellt werden."; }));
     const p=document.createElement("p"); p.className="note"; p.id="wmLdGuideNote"; body.append(b,p); d.appendChild(body); ds.parentNode.insertBefore(d,ds);
     let x=d.nextElementSibling; while(x&&x!==ds){ const nx=x.nextElementSibling; if(x.tagName==="HR"||(!(x.textContent||"").trim()&&!x.querySelector("button,input,select,img"))) x.style.display="none"; x=nx; } return true; };
-  /* Report-Tab wie im Bikefitting: oben Inhalte, dann Paket und „Report erstellen“, danach Trennlinie und die Einstellungs-Karten (Eigene Pakete, Standardwerte) */
+  /* Report-Tab wie im Bikefitting: oben Inhalte, dann Eigene Pakete, Paket und „Report erstellen“, danach Trennlinie und Standardwerte */
   const mkRep=()=>{ const end=document.getElementById("ldGoEnd"), go=end&&end.querySelector(".pdfgo"); if(!go) return;
     let anchor=go; while(anchor.parentElement&&anchor.parentElement!==end) anchor=anchor.parentElement;
     let box=document.getElementById("wmLdRepSet"); if(!box){ box=document.createElement("div"); box.id="wmLdRepSet"; anchor.after(box); }
-    const cards=[...document.querySelectorAll("#ldPanel section.ldAcc, #ldPanel details")].filter(c=>!box.contains(c)&&!c.closest("#wmLdData")&&(()=>{ const s=c.querySelector(":scope>summary,:scope>h2,:scope>h3,:scope>header,:scope>button"); const t=((s||c).textContent||"").trim(); return /^(Eigene Pakete|Standardwerte)/.test(t); })());
+    const cards=[...document.querySelectorAll("#ldPanel section.ldAcc, #ldPanel details")].filter(c=>!box.contains(c)&&!c.closest("#wmLdData")&&(()=>{ const s=c.querySelector(":scope>summary,:scope>h2,:scope>h3,:scope>header,:scope>button"); const t=((s||c).textContent||"").trim(); return /^Standardwerte/.test(t); })());
     cards.forEach(c=>box.appendChild(c)); box.hidden=!box.children.length;
+    /* „Eigene Pakete“ über der Paket-Auswahl, wie im Bikefitting (Wunsch des Besitzers) */
+    { const pk=document.getElementById("dlg"), row=document.getElementById("wmPkRow"); if(pk&&row&&row.previousElementSibling!==pk) row.before(pk); }
     /* „Zurück“ ganz ans Ende, nach den Einstellungs-Karten */
     /* Knopf nicht verschieben (die App baut ihn selbst neu), nur markieren – die Reihenfolge regelt wimove-design.css */
     end.querySelectorAll("button,a").forEach(b=>{ if(/Zurück/.test(b.textContent||"")&&!box.contains(b)) b.classList.add("wmLdBack"); });
