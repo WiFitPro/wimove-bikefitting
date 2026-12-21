@@ -2348,6 +2348,7 @@ const PAIN=[['fuss','Fuß / Sprunggelenk',1],['knie','Knie',1],['huefte','Hüfte
 const LDF_LS='srs_ldfelder';
 const LDF_DEF=JSON.parse(JSON.stringify({ANAM,GES,STATIK,MOB,KRAFT,PAIN,MOB_OPTS,KRAFT_OPTS}));
 let LDF={};try{LDF=JSON.parse(localStorage.getItem(LDF_LS)||'null')||{}}catch(e){}
+window.LDF_GET=()=>LDF;   /* für den Eingabebereich je Tab (anderer Skriptblock) */
 const LDF_SECS=[...LDF_DEF.ANAM.map(g=>['a:'+g[0],'Anamnese – '+g[0]]),['a:Gesundheit','Gesundheit'],['pain','Beschwerden (Regionen)'],['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Muskelfunktion (Kraft)']];
 const ldfT=sec=>sec.startsWith('a:')?'a':sec;
 const ldfArr=(sec,D)=>{D=D||{ANAM,GES,STATIK,MOB,KRAFT,PAIN};if(sec==='a:Gesundheit')return D.GES[1];if(sec.startsWith('a:')){const g=D.ANAM.find(x=>(x.ldfG||x[0])===sec.slice(2));return g?g[1]:[]}return D[{pain:'PAIN',statik:'STATIK',mobil:'MOB',kraft:'KRAFT'}[sec]]||[]};
@@ -2978,7 +2979,11 @@ function rows(s){const def=ldfArr(s,LDF_DEF).map(r=>({k:r[0],own:false,base:ldfG
  const all=[...def,...own],ord=(D.ord||{})[s];if(Array.isArray(ord)){const ix=k=>{const i=ord.indexOf(k);return i<0?1e3:i};const b=all.slice();all.sort((p,q)=>ix(p.k)-ix(q.k)||b.indexOf(p)-b.indexOf(q))}return all}
 const cur=(s,r)=>{if(r.own)return ldfGet(s,ldfMake(r.x));const v=(D.f||{})[kOf(s,r.k)]||{};return{l:v.l||r.base.l,d:v.d!=null?v.d:r.base.d,o:v.o&&v.o.length?v.o:r.base.o}};
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
-function renderL(){L.innerHTML=`<label for="ldfSecSel">Bereich</label><select id="ldfSecSel">${LDF_SECS.map(([k,l])=>`<option value="${esc(k)}"${k===sec?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+const TWT=()=>[...document.querySelectorAll('#ldPanel .ntab[data-nt]')].map(b=>[b.dataset.nt,((b.querySelector('.wmTabLab')||b).textContent||'').trim()||b.title||b.dataset.nt]);
+function renderTw(){let box=$('#ldfTw');if(!box){box=document.createElement('div');box.id='ldfTw';L.before(box)}const T=D.tw||{};
+ box.innerHTML=`<div class="ldfTwH">Tabs</div><table class="ldfTwT"><thead><tr><th>Tab</th><th title="Anteil des rechten Bereichs (Eingaben) an der Fensterbreite; der Rest ist die Vorschau">Eingabebereich %</th></tr></thead><tbody>${TWT().map(([k,l])=>`<tr><td>${esc(l)}</td><td><input data-tw="${esc(k)}" inputmode="numeric" value="${T[k]||''}" placeholder="Standard" aria-label="Eingabebereich in Prozent für ${esc(l)}"></td></tr>`).join('')}</tbody></table><small class="ldfTwN">20–80 % der Fensterbreite. Leer = Standard bzw. die selbst gezogene Breite.</small>`}
+dlg.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tw!=null){const v=Math.round(parseFloat(String(t.value).replace(',','.')));D.tw=D.tw||{};if(v>=20&&v<=80){D.tw[t.dataset.tw]=v;t.value=v}else{delete D.tw[t.dataset.tw];t.value=''}note('Eingabebereich geändert – zum Übernehmen „Speichern“.')}});
+function renderL(){renderTw();L.innerHTML=`<label for="ldfSecSel">Bereich</label><select id="ldfSecSel">${LDF_SECS.map(([k,l])=>`<option value="${esc(k)}"${k===sec?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
 function renderE(){const t=ldfT(sec),R=rows(sec),H=D.h||{};let h='';
  if(t==='a'&&sec!=='a:Gesundheit'){const g=sec.slice(2);h+=`<div class="ldfF" style="margin-bottom:6px"><label for="ldfG">Überschrift</label><input id="ldfG" value="${esc((D.g||{})[g]||g)}"><small>Standard: ${esc(g)}</small></div>`}
  if(t==='mobil'||t==='kraft'){const dv=t==='mobil'?LDF_DEF.MOB_OPTS:LDF_DEF.KRAFT_OPTS,cv=(t==='mobil'?D.mo:D.ko)||[];
@@ -3025,11 +3030,11 @@ E.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   else if(t==='mobil'){x.d=($('#ldfND')?.value||'').trim()}else x.lr=ty==='lr';
   D.x=[...(D.x||[]),x];renderE();note(`„${l}“ hinzugefügt – zum Übernehmen „Speichern“.`);E.querySelector(`.ldfRow[data-rk="${x.k}"]`)?.scrollIntoView({block:'nearest'})}});
 dlg.addEventListener('toggle',()=>{if(dlg.open){D=clone(LDF);renderL();renderE();note('')}});
-const clean=o=>{const r=clone(o);for(const k of['f','h','g','ord'])if(r[k]&&!Object.keys(r[k]).length)delete r[k];if(Array.isArray(r.x)&&!r.x.length)delete r.x;delete r.at;return r};
+const clean=o=>{const r=clone(o);for(const k of['f','h','g','ord','tw'])if(r[k]&&!Object.keys(r[k]).length)delete r[k];if(Array.isArray(r.x)&&!r.x.length)delete r.x;delete r.at;return r};
 $('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disabled=true;note('Speichert…');
  const body=clean(D),empty=!Object.keys(body).length;const v=empty?{at:Date.now()}:{...body,v:1,at:Date.now()};
  let central=false,err='';try{const s=await store();if(s){await s.set(v);central=true}}catch(e){err=e&&(e.code||e.message)||'Fehler'}
- keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}
+ keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}try{window.LD_TW_APPLY&&LD_TW_APPLY()}catch(e){}
  note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+' Die Seite wird neu geladen …');
  setTimeout(()=>location.reload(),1400)});
 let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
@@ -3335,6 +3340,13 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  try{const w=+localStorage.getItem(LS);if(w)setW(w,false)}catch(e){}
  sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const mv=ev=>setW(innerWidth-ev.clientX,false),up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(innerWidth-ev.clientX)};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
  sp.addEventListener('dblclick',()=>setW(0));
+ /* Eingabebereich je Tab (Admin „Felder je Tab“ → Tabs → Eingabebereich %), wie im Bikefitting; ohne Eintrag gilt die selbst gezogene Breite */
+ {const tw=k=>{const v=+(((window.LDF_GET&&LDF_GET())||{}).tw||{})[k];return v>=20&&v<=80?v:0};let lastK='';
+  const apply=k=>{k=k||cur();lastK=k;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
+  window.LD_TW_APPLY=apply;
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ldPanel .ntab'))setTimeout(()=>{const k=cur();if(k!==lastK)apply(k)},0)},true);
+  let rt=0;addEventListener('resize',()=>{if(sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
+  setTimeout(()=>apply(),0)}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
  /* Startseite nie verschoben anzeigen (Fokus auf einen Knopf darf sie nicht scrollen) */
  {const st=$('start');if(st){const z=()=>{if(st.hidden)return;if(st.scrollTop)st.scrollTop=0;if(st.scrollLeft)st.scrollLeft=0;if(scrollY||scrollX)window.scrollTo(0,0)};   /* nur solange die Startseite sichtbar ist */st.addEventListener('scroll',z,{passive:true});addEventListener('scroll',()=>{if(!st.hidden)z()},{passive:true});new MutationObserver(z).observe(st,{attributes:true,subtree:true,attributeFilter:['hidden','class']});z()}}

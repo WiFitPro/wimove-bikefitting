@@ -728,3 +728,25 @@ html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:has(>details){margin:0
 html:root body#body aside #tab-data>section:has(>details.acc:only-child),html:root body#body aside #tab-data>details.acc{margin-top:0!important}
 html:root body#body aside #tab-data details.acc{margin-bottom:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>.next{padding-top:30px!important}
+/* Diagnostik „Eigene Pakete“: Paketauswahl als Glas-Pillen wie die Paket-Chips (gewählt = blau), Knopfreihen mit Abstand auch beim Umbruch */
+html:root body #ldPanel#ldPanel#ldPanel #dlg #pl{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:0 0 16px!important;padding:0!important;border:0!important;background:none!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg #pl>button{font:500 15px/1.25 var(--wmFont)!important;color:var(--wmInk)!important;background:var(--wmGhostBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;min-height:33px!important;height:auto!important;width:auto!important;text-align:center!important;text-shadow:none!important;outline:0!important;margin:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg #pl>button[aria-current="true"]{color:#fff!important;font-weight:600!important;background:var(--wmPrimBg)!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg .db{display:block!important;border:0!important;overflow:visible!important;min-height:0!important;background:none!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg .pe{padding:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg #pe div:has(>button),html:root body #ldPanel#ldPanel#ldPanel #dlg .pa{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important}
+/* Fitting „Felder je Tab“: Auswahl wie in der Diagnostik – Beschriftung „Auswahl“ über einem Textfeld, eine Möglichkeit pro Zeile */
+html:root body#body aside #tab-admin .fldOptLb{display:block!important;flex:1 1 100%!important;font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important;margin:6px 0 -2px!important}
+html:root body#body aside #tab-admin .fldOptTa{display:block!important;width:100%!important;max-width:none!important;flex:1 1 100%!important;min-height:60px!important;resize:vertical;margin:0!important}
+html:root body#body aside #tab-admin div>.fldOptTa{margin-top:4px!important}
+html:root body#body aside #tab-admin .fldOptHint{display:block!important;flex:1 1 100%!important;font-size:13px!important;color:var(--wmMute)!important;margin:0!important;white-space:normal}
+/* Diagnostik „Felder je Tab“: Tabelle „Tabs“ mit Eingabebereich % wie im Fitting */
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw{margin:0 0 18px}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwH{font:600 14px/1.45 var(--wmFont);color:var(--wmInk);margin:0 0 6px}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw table{border-collapse:collapse;font:400 14px/1.4 var(--wmFont);color:var(--wmInk)}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw th{font-weight:600;font-size:13px;color:var(--wmMute);text-align:left;padding:4px 14px 6px 0;border-bottom:1px solid rgba(0,40,70,.12)}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw td{padding:5px 14px 5px 0;border-bottom:1px solid rgba(0,40,70,.06)}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw input{width:90px!important;max-width:90px!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwN{display:block;font-size:13px;color:var(--wmMute);margin-top:6px}
+/* Fitting „Felder je Tab“: Feldbeschriftungen (Bezeichnung, Beschreibung, Min …) wie in der Diagnostik 14px/600 */
+html:root body#body aside #admFldBox tr[data-dnd-id]>td[data-th]::before{font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important}
