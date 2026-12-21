@@ -494,8 +494,17 @@ html body #ldPanel #wmPkRow :is(button,.chip){height:36px!important;min-height:3
 html body #ldPanel :is(section.ldAcc,details) button:not(.infoBtn):not(.ntab):not(:is(summary,h2,h3,h4,label,header) button){height:32px!important;min-height:32px!important;padding:0 16px!important;font-size:15px!important;line-height:32px!important}
 html body #ldPanel :is(section.ldAcc,details) button:not(.infoBtn):not(.ntab):not(:is(summary,h2,h3,h4,label,header) button) svg{width:16px!important;height:16px!important}
 /* Diagnostik: Primärknöpfe (Weiter, Report erstellen …) im gleichen Blau-Verlauf wie im Bikefitting – höhere Gewichtung als die Diagnostik-Regeln */
-html body #ldPanel#ldPanel :is(.go:not(.ghost),.next button:last-child:not(:first-child):not(.ghost),#ldGoEnd .pdfgo,button.wmPrim){background:linear-gradient(180deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;background-color:#5fb0dc!important;color:#fff!important;border:0!important}
-html body #ldPanel#ldPanel :is(.go:not(.ghost),.next button:last-child:not(:first-child):not(.ghost),#ldGoEnd .pdfgo,button.wmPrim):hover:not(:disabled){filter:brightness(1.03)!important}
+/* Diagnostik: Kopfzeile je Tab (#wmLdHead aus leistung/index.html) wie im Bikefitting */
+html body #ldPanel #wmLdHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 32px!important;padding:0 6px}
+html body #ldPanel #wmLdHead[hidden],html.wmLdDataOn body #ldPanel #wmLdHead{display:none!important}
+html body #ldPanel #wmLdHead>h2{margin:0!important}
+html body #ldPanel #wmLdHead .wmLdClr{height:32px!important;min-height:32px!important;padding:0 16px!important;font-size:15px!important;border-radius:999px!important;white-space:nowrap;background:#fff!important;color:var(--ink,#18222b)!important;border:0!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(0,40,70,.06),0 1px 3px rgba(10,30,45,.10),0 6px 16px rgba(10,30,45,.14)!important}
+html body #ldPanel #wmLdHead .wmLdClr[hidden]{display:none!important}
+/* Diagnostik: i-Knopf dicht an der Überschrift wie im Bikefitting */
+html body #ldPanel :is(section.ldAcc,details)>:is(summary,h2,h3,header){gap:2px!important}
+html body #ldPanel :is(summary,h2,h3,h4,header) :is(button,span):is(.infoBtn,.ib,.info,.ldInfo,[data-tip]){margin-left:3px!important;margin-right:0!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;padding:0!important;font-size:11px!important;line-height:16px!important;align-self:flex-start;flex:none!important}
+html body #ldPanel#ldPanel :is(.go:not(.ghost),.next>button:not(.ldBack):not(.ghost),#dg .next>button:not(.ldBack):not(.ghost),#ldGoEnd .pdfgo,button.wmPrim){background:linear-gradient(180deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;background-color:#5fb0dc!important;color:#fff!important;border:0!important}
+html body #ldPanel#ldPanel :is(.go:not(.ghost),.next>button:not(.ldBack):not(.ghost),#ldGoEnd .pdfgo,button.wmPrim):hover:not(:disabled){filter:brightness(1.03)!important}
 /* Diagnostik, Personendaten: alle Eingabefelder gleich breit (Name darf breiter sein), rechtsbündig wie „Größe“ und „Gewicht“ */
 html body #ldPanel #dg section:has(input[placeholder^="Vor- und Nachname"]) :is(input:not([type=checkbox]):not([type=radio]),select):not([placeholder^="Vor- und Nachname"]):not(:is(section.ldAcc,details) *){width:170px!important;max-width:170px!important;min-width:0!important;justify-self:end!important;margin-left:auto!important;box-sizing:border-box!important}
 /* Diagnostik: Tab-Leiste mit heller Glas-Fläche hinter den Symbolen wie im Bikefitting */
