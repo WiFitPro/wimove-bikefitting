@@ -712,3 +712,14 @@ html:root body #ldPanel#ldPanel#ldPanel #ldR>details:last-of-type{margin-bottom:
 html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd.wmLdEndFlex{margin-top:4px!important}
 html:root body #ldPanel#ldPanel#ldPanel #ldR{padding-top:0!important;margin-top:0!important}html:root body #ldPanel#ldPanel#ldPanel #ldR>details:first-of-type{margin-top:0!important}
 html:root body #ldPanel#ldPanel#ldPanel #ldR>div{margin-top:0!important;margin-bottom:0!important}
+/* Startseiten (Fitting und Diagnostik gleich): Auswahlknöpfe etwas kleiner und näher am Logo */
+html:root body #startScr .startIn .startBtns,html:root body #start#start>div.sb>.sk{margin-top:2cqi!important;width:min(100%,60cqi)!important;gap:2.4cqi!important}
+html:root body #startScr .startIn .startBtns .startBtn,html:root body #start#start>div.sb>.sk button{font-size:5.6cqi!important;padding:2.7cqi 3.4cqi!important;border-radius:2.4cqi!important}
+html:root body #startScr .startIn .startBtns.dom .startBtn{font-size:5.1cqi!important}
+html:root body #startScr .startIn .startBtns.types{gap:1.8cqi!important}
+html:root body #startScr .startIn .startBtns.types .startBtn{font-size:4.5cqi!important;padding:2.1cqi 3cqi!important}
+html:root body #start#start>div.sb>.sk+.sk{margin-top:2.4cqi!important}
+html:root body #startScr .startIn .startBtns{margin-top:.6cqi!important}
+html:root body #start#start>div.sb>.sk:first-of-type,html:root body #start#start>div.sb>.sk{margin-top:.6cqi!important}
+html:root body #start#start>div.sb>.sk button{width:100%!important;box-sizing:border-box!important;min-height:0!important}
+html:root body #start#start>div.sb>.sk button{font-size:5.1cqi!important}
