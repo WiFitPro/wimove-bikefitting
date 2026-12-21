@@ -319,5 +319,5 @@
   const run=()=>{ const p=document.getElementById("ldPanel"), hd=document.querySelector("#wmLdHead>h2"); if(!p||!hd) return; const t=norm(hd.textContent);
     p.querySelectorAll("h2,h3").forEach(h=>{ if(h===hd||h.closest("#wmLdHead,section.ldAcc>h2,summary")) return; if(h.closest("section.ldAcc")&&h.parentElement.matches("section.ldAcc")&&h===h.parentElement.firstElementChild) return;
       const dup=!!t&&own(h)===t; if(h.classList.contains("wmDupH")!==dup) h.classList.toggle("wmDupH",dup); }); };
-  let q=0; const go=()=>{ const p=document.getElementById("ldPanel"); if(!p) return; run(); new MutationObserver(()=>{ clearTimeout(q); q=setTimeout(run,60); }).observe(p,{childList:true,subtree:true,characterData:true}); };
+  let q=0; const go=()=>{ const p=document.getElementById("ldPanel"); if(!p) return; run(); new MutationObserver(()=>{ clearTimeout(q); q=setTimeout(run,60); }).observe(p,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]}); };   /* auch wenn jemand die Klasse wieder entfernt */
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();

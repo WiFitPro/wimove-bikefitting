@@ -3976,8 +3976,9 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     const title=nt==="optionen"?"Admin":name; hd.querySelector("h2").textContent=title; const b=hd.querySelector(".wmLdClr"); { const want=CLR[nt]||""; let cur=""; b.childNodes.forEach(n=>{ if(n.nodeType===3) cur+=n.nodeValue; }); if(cur.trim()!==want) b.textContent=want; }   /* nur bei Änderung neu setzen, sonst flackert das Symbol */ b.hidden=!CLR[nt]; hd.hidden=!name;
     /* doppelte Überschriften vermeiden: gleichlautende Bereichsüberschrift ausblenden, gleichlautenden Kartentitel präzisieren */
     const norm=s=>(s||"").replace(/\s+/g," ").trim().toLowerCase(), tn=norm(title);
-    document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3).wmDupH").forEach(h=>{ if(norm(h.textContent)!==tn) h.classList.remove("wmDupH"); });
-    if(tn) document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3)").forEach(h=>{ if(norm(h.textContent)===tn) h.classList.add("wmDupH"); });
+    const own=h=>{ let t=""; h.childNodes.forEach(n=>{ if(n.nodeType===3) t+=n.nodeValue; else if(n.nodeType===1&&!n.matches(".infoBtn,.ib,.ldInfo,button,svg")) t+=n.textContent; }); return norm(t); };   /* Text ohne i-Knopf, sonst wird die ausgeblendete Überschrift alle 2,5 s wieder sichtbar */
+    document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3).wmDupH").forEach(h=>{ if(own(h)!==tn) h.classList.remove("wmDupH"); });
+    if(tn) document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3)").forEach(h=>{ if(own(h)===tn) h.classList.add("wmDupH"); });
     if(tn) document.querySelectorAll("#ldPanel :is(section.ldAcc>:is(h2,h3,header,button):first-child, details>summary)").forEach(s=>{ if(!s.getClientRects().length) return; const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(norm(n.nodeValue)===tn){ n.nodeValue=n.nodeValue.replace(/\S.*\S|\S/,m=>m+"-Einstellungen"); break; } } }); };
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(()=>{ try{ mkHead(); }catch(err){} },40); },true);
   setTimeout(()=>{ try{ mkHead(); }catch(e){} },700); setInterval(()=>{ try{ mkHead(); }catch(e){} },2500);
