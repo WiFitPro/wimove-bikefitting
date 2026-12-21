@@ -664,3 +664,10 @@ html:root body #ldPanel#ldPanel#ldPanel #ldfDlg .ldfMv button{width:36px!importa
 /* „Felder je Tab“ der Diagnostik: kleine Feldüberschriften wie im Bikefitting („Bezeichnung“, „Beschreibung“) */
 html:root body #ldPanel#ldPanel#ldPanel #ldfDlg .ldfLb{display:block!important;font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important;margin:6px 0 4px!important}
 html:root body #ldPanel#ldPanel#ldPanel #ldfDlg .ldfF>.ldfLb:first-child{margin-top:0!important}
+/* Reiter-Leiste der Diagnostik: Reiter teilen sich die Breite wie im Bikefitting (weiße Markierung gleich groß) */
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .wmIcoTabs,html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow.wmIcoTabs{width:100%!important;flex:1 1 auto!important;flex-wrap:nowrap!important;gap:2px!important}
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{flex:1 1 0!important;min-width:0!important;padding:8px 4px!important;border-radius:18px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* Pfeil-Knöpfe (↑/↓) zum Verschieben: kleine runde Knöpfe, in Fitting und Diagnostik gleich */
+html:root body#body aside .btn[data-fldmv],html:root body#body aside .btn[data-up],html:root body#body aside .btn[data-dn],
+html:root body #ldPanel#ldPanel#ldPanel #ldfDlg .ldfMv button{width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;font-size:16px!important;line-height:1!important;flex:none!important;margin:0!important}
+html:root body#body aside :has(>.btn[data-fldmv]){gap:6px!important}
