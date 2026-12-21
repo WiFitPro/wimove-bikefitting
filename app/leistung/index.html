@@ -3164,7 +3164,7 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  const bar=document.querySelector('.top .tabs');['tabD','tabA','tabR'].forEach(id=>document.getElementById(id).classList.add('oldtab'));
  bar.insertAdjacentHTML('beforeend',TB.map(([k,l])=>`<button type="button" role="tab" class="ntab" data-nt="${k}" aria-selected="false">${l}</button>`).join(''));
  let dgTab='befund';
- const vis=k=>{if(k==='A'||k==='R')return true;return GR[k].some(id=>!document.getElementById(id).hidden)};
+ const vis=k=>{if(k==='A'||k==='R'||!GR[k])return true;return GR[k].some(id=>!document.getElementById(id).hidden)};
  const curV=()=>document.getElementById('tabA').getAttribute('aria-selected')==='true'?'A':document.getElementById('tabR').getAttribute('aria-selected')==='true'?'R':'D';
  const sync=()=>{const v0=curV(),v=v0==='D'&&dgTab==='pdf'?'R':v0;if(v0==='D'&&dgTab!=='pdf'&&!vis(dgTab)){const f=TB.find(x=>x[2]==='D'&&vis(x[0]));if(f)dgTab=f[0]}dg.dataset.tab=dgTab;
   bar.querySelectorAll('.ntab').forEach(b=>{const k=b.dataset.nt,on=v==='D'?k===dgTab:k===v;if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',on);const h=!vis(k);if(b.hidden!==h)b.hidden=h})};
@@ -3943,6 +3943,11 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
       new MutationObserver(chk).observe(end,{attributes:true,attributeFilter:["style","hidden"]}); const p=end.parentElement; if(p) new MutationObserver(chk).observe(p,{attributes:true,attributeFilter:["style","hidden","class"]});
       new MutationObserver(chk).observe(document.documentElement,{attributes:true,attributeFilter:["class"]}); document.addEventListener("click",()=>setTimeout(chk,30),true); chk(); } };
   setInterval(()=>{ try{ mkRep(); }catch(e){} },1500); setTimeout(()=>{ try{ mkRep(); }catch(e){} },600);
+  /* Befund-Tests (Mobilität, Kraft): Testname und Beschreibung wie im Bikefitting in einem fetten Text „Name: Beschreibung“ (nur Darstellung, Klassen für wimove-design.css) */
+  const mkTests=()=>{ document.querySelectorAll("#dg section.ldAcc img, #dg details img").forEach(img=>{ let row=img.parentElement; for(let i=0;row&&i<4&&!row.querySelector("select");i++) row=row.parentElement; if(!row||!row.querySelector("select")) return;
+      const cell=[...row.children].find(c=>!c.querySelector("img,select,input")&&!/^(IMG|SELECT|INPUT)$/.test(c.tagName)&&(c.textContent||"").trim()); if(!cell||cell.classList.contains("wmTCell")) return;
+      cell.classList.add("wmTCell"); const parts=[...cell.children].filter(c=>(c.textContent||"").trim()); if(parts.length>=2){ parts[0].classList.add("wmTName"); parts.slice(1).forEach(p=>p.classList.add("wmTSub")); } }); };
+  setTimeout(()=>{ try{ mkTests(); }catch(e){} },800); setInterval(()=>{ try{ mkTests(); }catch(e){} },1500);
   /* Jeder Tab: Kopfzeile wie im Bikefitting – Tab-Name als Überschrift, rechts „… leeren“ (Befund, Laktattest) */
   const CLR={befund:"Befund leeren",laktat:"Laktattest leeren"};
   const mkHead=()=>{ const sc=document.getElementById("ldScroll"); if(!sc) return; let hd=document.getElementById("wmLdHead");
