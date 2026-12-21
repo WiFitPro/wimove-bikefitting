@@ -581,7 +581,7 @@ html:root body #ldPanel#ldPanel#ldPanel :is(summary,h2,h3)>:is(.infoBtn,.ib,.ldI
 /* 5) Knöpfe */
 /* Hauptknopf (blau): „Weiter zu …“, „Report erstellen“, „Rohdaten laden“ … */
 html:root body#body aside .btn:not(.ghost),
-html:root body #ldPanel#ldPanel#ldPanel :is(button.go:not(.ghost),.next>button:not(.ldBack):not(.ghost),#ldGoEnd button,button.wmPrim){
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go:not(.ghost),.next>button:not(.ldBack):not(.ghost),#ldGoEnd button.go,button.wmPrim){
   font:600 15px/1.25 var(--wmFont)!important;letter-spacing:0!important;color:#fff!important;background:var(--wmPrimBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;
   box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;height:auto!important;min-height:33px!important;width:auto!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;filter:none!important}
@@ -592,12 +592,12 @@ html:root body #ldPanel#ldPanel#ldPanel :is(button.ghost,.next>.ldBack,.wmLdClr,
   box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;height:auto!important;min-height:33px!important;text-shadow:none!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;filter:none!important}
 html:root body#body aside .btn:hover:not(:disabled),
-html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label):hover:not(:disabled){box-shadow:var(--wmBtnShHover)!important;transform:translateY(-1px)!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button.go,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label):hover:not(:disabled){box-shadow:var(--wmBtnShHover)!important;transform:translateY(-1px)!important}
 html:root body#body aside .btn:active:not(:disabled),
-html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label):active:not(:disabled){box-shadow:var(--wmBtnShDown)!important;transform:scale(.98)!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button.go,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label):active:not(:disabled){box-shadow:var(--wmBtnShDown)!important;transform:scale(.98)!important}
 /* Symbole in Knöpfen: gleiche Größe und Strichstärke */
 html:root body#body aside .btn svg,
-html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label) svg{width:16px!important;height:16px!important;flex:none!important;margin:0!important;vertical-align:middle!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button.go,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label) svg{width:16px!important;height:16px!important;flex:none!important;margin:0!important;vertical-align:middle!important}
 html:root body#body aside .btn svg.wmIco,html:root body #ldPanel#ldPanel#ldPanel svg.wmIco{stroke-width:2.2!important}
 
 /* 6) Beschriftungen, Felder, Hinweise */
@@ -678,3 +678,9 @@ html:root body #ldPanel#ldPanel#ldPanel #s-optionen :is(input:is([type=text],[ty
 html:root body#body aside #tab-admin input::placeholder,html:root body #ldPanel#ldPanel#ldPanel #s-optionen input::placeholder,
 html:root body#body aside #tab-admin textarea::placeholder,html:root body #ldPanel#ldPanel#ldPanel #s-optionen textarea::placeholder{color:#8A96A0!important;opacity:1!important}
 html:root body#body aside #tab-admin textarea,html:root body #ldPanel#ldPanel#ldPanel #s-optionen textarea{font:400 14px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;border:1px solid var(--wmFieldEdge)!important;border-radius:10px!important;background-color:var(--wmFieldBg)!important;box-shadow:inset 0 1px 2px rgba(0,40,70,.06)!important;padding:7px 10px!important;box-sizing:border-box!important}
+
+/* Diagnostik, Report: Paket-Auswahl wie im Bikefitting – Glas-Knöpfe, das gewählte Paket hell mit blauer Schrift und Ring */
+html:root body #ldPanel#ldPanel#ldPanel .wmPkChips>button{font:500 15px/1.25 var(--wmFont)!important;color:var(--wmInk)!important;background:var(--wmGhostBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;min-height:33px!important;text-shadow:none!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmPkChips>button[aria-pressed="true"]{background:linear-gradient(180deg,#fff,rgba(255,255,255,.85))!important;color:rgb(3,163,218)!important;font-weight:600!important;box-shadow:0 0 0 2px rgba(3,163,218,.55),var(--wmBtnSh)!important}
+/* „Report erstellen“: nur der Knopf, keine zweite Hülle darum */
+html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo{background:none!important;background-color:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;filter:none!important;border-radius:0!important}

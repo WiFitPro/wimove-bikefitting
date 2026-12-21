@@ -367,7 +367,7 @@ main{padding:18px;overflow:hidden}
     <div class="f"><label for="sClk">Klick ins Diagramm setzt</label><select id="sClk"><option value="">– nichts –</option></select></div>
     <button class="btn sm" id="rstTh">Zeitpunkte auf automatisch</button>
   </details>
-  <details open><summary>Report</summary>
+  <details><summary>Report</summary>
     <div class="f"><label for="rTitle">Titel</label><input id="rTitle" placeholder="Name des Tests"></div>
     <div class="f"><label for="rAc">Akzentfarbe</label><input id="rAc" type="color" value="#03A3DA"></div>
     <div class="lg"><span class="lgl">Logo</span><div class="lgp" id="lgPrev">kein Logo</div>
@@ -381,7 +381,7 @@ main{padding:18px;overflow:hidden}
     <label class="ck" style="margin-top:10px"><input type="checkbox" id="rMeta">Personendaten unsichtbar im PDF mitspeichern</label>
     <p class="hint" style="margin-top:2px">Name, Geburtsdatum, Geschlecht, Größe, Gewicht und Testdatum werden in die Dokumenteigenschaften (Schlüsselwörter) geschrieben, damit andere Apps sie automatisch erkennen. Nicht auf den Seiten sichtbar, aber in jedem PDF-Programm unter „Eigenschaften“ lesbar.</p>
   </details>
-  <details open><summary>Standardwerte</summary>
+  <details><summary>Standardwerte</summary>
     <p class="hint" id="stdInfo" style="margin-top:0"></p>
     <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn sm pri" id="stdSave">Als Standard speichern</button><button class="btn sm" id="stdLoad">Standard wiederherstellen</button></div>
     <p class="hint">Gespeichert werden Auswertungs- und Report-Einstellungen (Glättung, Maximalwerte, Leistung an Schwellen, Methoden, Akzentfarbe, Fußzeile, Diagramme je Zeile, Bausteine, ausgewählte Diagramme, Pausen- und Totraum-Voreinstellungen). Titel und Kommentar bleiben testbezogen.</p>
@@ -3383,7 +3383,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const dg=$('dg');if(dg)scroll.insertBefore(dg,ldR);
  const side=$('side');if(side)scroll.insertBefore(side,ldR);
  const rbar=document.querySelector('#viewR .rbar');if(rbar)ldR.appendChild(rbar);
- if(side)[...side.querySelectorAll(':scope>details')].forEach(d=>{const t=d.querySelector('summary').textContent.trim();if(t==='Report'||t==='Standardwerte'){d.open=true;ldR.appendChild(d)}});
+ if(side)[...side.querySelectorAll(':scope>details')].forEach(d=>{const t=d.querySelector('summary').textContent.trim();if(t==='Report'||t==='Standardwerte'){d.open=false;ldR.appendChild(d)}   /* zugeklappt wie die Karten im Bikefitting */});
  const bar=document.querySelector('body>.bar, .bar');if(bar)$('ldPanel').appendChild(bar);
  /* Darstellung links */
  const la=$('laChart');if(la){const col=la.parentNode,lab=col.querySelector('label.chk');if(lab){const t=document.querySelector('#s-laktat table');t&&t.after(lab)}
