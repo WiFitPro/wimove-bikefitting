@@ -38,7 +38,7 @@
  const ADD=/(hinzufügen|anlegen|^neue?[rsnm]?(\s|$))/i, DEL=/(löschen|entfernen|leeren|verwerfen)/i;
  const txt=b=>{let s='';b.childNodes.forEach(n=>{if(n.nodeType===3)s+=n.nodeValue;else if(n.nodeType===1&&!n.matches('svg,input,small,.wmIco'))s+=n.textContent});return s.replace(/\s+/g,' ').trim()};
  const run=()=>document.querySelectorAll('button,label.btn').forEach(b=>{
-  if(b.querySelector('svg')||b.closest('.selpop,#startScr,#start,.vTools,.subtabs,.tabs,#ldPanel,#ldStage,#dg,#wmPkRow'))return;   /* Diagnostik setzt eigene Symbole (ldIco) */
+  if(b.querySelector('svg')||(b.closest('.selpop,#startScr,#start,.vTools,.subtabs,.tabs,#ldPanel,#ldStage,#dg,#wmPkRow')&&!b.matches('.wmLdClr')))return;   /* „… leeren“ der Diagnostik bekommt denselben Papierkorb wie im Bikefitting */   /* Diagnostik setzt eigene Symbole (ldIco) */
   const t=txt(b);if(!t||!/^[A-Za-zÄÖÜäöü]/.test(t))return;
   const k=DEL.test(t)?'del':ADD.test(t)?'add':'';if(!k)return;
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','wmIco');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICO[k];b.insertBefore(s,b.firstChild)});
@@ -93,7 +93,7 @@
   const put=()=>bar.querySelectorAll('.ntab[data-nt]').forEach(b=>{if(b.querySelector('.wmTabIco'))return;const s=ICO[b.dataset.nt];if(!s)return;const lab=document.createElement('span');lab.className='wmTabLab';[...b.childNodes].forEach(n=>lab.appendChild(n));b.insertAdjacentHTML('afterbegin',s);b.appendChild(lab);const t=lab.textContent.trim();if(!b.title)b.title=t;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',t)});
   const wraps=()=>{const c=bar.cloneNode(true);c.classList.remove('wmIcoTabs');c.removeAttribute('role');c.style.cssText='position:absolute;visibility:hidden;pointer-events:none;left:-99999px;top:0;width:'+bar.getBoundingClientRect().width+'px';c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));bar.parentElement.appendChild(c);
    const v=[...c.querySelectorAll('.ntab')].filter(t=>t.offsetWidth>0);const r=v.length>1&&v.some(t=>Math.abs(t.offsetTop-v[0].offsetTop)>4);c.remove();return r};
-  let raf=0;const check=()=>{put();const w=wraps();if(bar.classList.contains('wmIcoTabs')!==w)bar.classList.toggle('wmIcoTabs',w)};const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(check)};
+  let raf=0;const check=()=>{put();if(!bar.classList.contains('wmIcoTabs'))bar.classList.add('wmIcoTabs')};const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(check)};   /* wie im Bikefitting: immer Symbole, Name als Tooltip */
   new ResizeObserver(q).observe(bar.parentElement||bar);addEventListener('resize',q);q();setTimeout(q,800)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);})();
 /* Admin-Einstellungen übertragen
@@ -302,11 +302,22 @@
     add(":is(.infoBtn,.ib,.info,.ldInfo)",[css(T.info,["font-family","font-size","font-weight","font-style","line-height","color","background-color","width","height","padding-top","padding-right","padding-bottom","padding-left"]),BRD(T.info),RAD(T.info),T.info&&T.info._v?`min-width:${T.info.height}!important;min-height:${T.info.height}!important`:""].filter(Boolean).join(";"));
     add(":is(button,a) svg:not(.wmTabIco):not(.ntab svg)",css(T.ico,["width","height","stroke-width"],"flex:none"));
     let st=document.getElementById("wmTokCss"); if(!st){ st=document.createElement("style"); st.id="wmTokCss"; } st.textContent="/* aus dem Bikefitting gemessen (wimove-ui.js) */\n"+R.join("\n"); document.body.appendChild(st); };
-  const go=()=>{ if(isFit()) fitGo(); else if(isLd()){ ldApply(); addEventListener("storage",e=>{ if(e.key===KEY) ldApply(); }); } };
+  /* abgeschaltet: die gemessenen Werte lagen im Browserspeicher und fehlten auf Geräten, auf denen das Bikefitting noch nicht geöffnet war.
+     Die Angleichung steht jetzt fest in wimove-design.css („EINHEITLICHE BAUSTEINE“). */
+  const go=()=>{ try{ localStorage.removeItem(KEY); }catch(e){} const st=document.getElementById("wmTokCss"); if(st) st.remove(); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 
 /* Bikefitting: Tab-Leiste immer mit Symbolen, auch bei breitem Fenster keine Beschriftung (Klasse wmIcoTabs bleibt fest gesetzt) */
 (()=>{ let n=0; const go=()=>{ const t=document.querySelector("aside>.tabs"); if(!t){ if(++n<20) setTimeout(go,300); return; }
   const fix=()=>{ if(!t.classList.contains("wmIcoTabs")) t.classList.add("wmIcoTabs"); }; fix();
   new MutationObserver(fix).observe(t,{attributes:true,attributeFilter:["class"]}); addEventListener("resize",()=>setTimeout(fix,0)); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
+
+/* Diagnostik: doppelte Überschriften – heißt eine Überschrift im Inhalt genau wie die Tab-Überschrift, wird sie ausgeblendet (Klasse wmDupH) */
+(()=>{ const norm=t=>(t||"").replace(/\s+/g," ").trim().toLowerCase();
+  const own=h=>{ let s=""; h.childNodes.forEach(n=>{ if(n.nodeType===3) s+=n.nodeValue; else if(n.nodeType===1&&!n.matches(".infoBtn,.ib,.ldInfo,button,svg")) s+=n.textContent; }); return norm(s); };
+  const run=()=>{ const p=document.getElementById("ldPanel"), hd=document.querySelector("#wmLdHead>h2"); if(!p||!hd) return; const t=norm(hd.textContent);
+    p.querySelectorAll("h2,h3").forEach(h=>{ if(h===hd||h.closest("#wmLdHead,section.ldAcc>h2,summary")) return; if(h.closest("section.ldAcc")&&h.parentElement.matches("section.ldAcc")&&h===h.parentElement.firstElementChild) return;
+      const dup=!!t&&own(h)===t; if(h.classList.contains("wmDupH")!==dup) h.classList.toggle("wmDupH",dup); }); };
+  let q=0; const go=()=>{ const p=document.getElementById("ldPanel"); if(!p) return; run(); new MutationObserver(()=>{ clearTimeout(q); q=setTimeout(run,60); }).observe(p,{childList:true,subtree:true,characterData:true}); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();

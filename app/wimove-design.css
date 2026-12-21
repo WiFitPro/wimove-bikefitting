@@ -522,3 +522,114 @@ html body #ldPanel#ldPanel :is(.go:not(.ghost),.next>button:not(.ldBack):not(.gh
 html body #ldPanel #dg section:has(input[placeholder^="Vor- und Nachname"]) :is(input:not([type=checkbox]):not([type=radio]),select):not([placeholder^="Vor- und Nachname"]):not(:is(section.ldAcc,details) *){width:170px!important;max-width:170px!important;min-width:0!important;justify-self:end!important;margin-left:auto!important;box-sizing:border-box!important}
 /* Diagnostik: Tab-Leiste mit heller Glas-Fläche hinter den Symbolen wie im Bikefitting */
 html body #ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.42)!important;border-radius:24px!important;padding:6px!important;box-shadow:inset 0 1px 2px rgba(10,30,45,.06),0 1px 2px rgba(10,30,45,.04)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-sizing:border-box!important}
+
+/* ==========================================================================
+   EINHEITLICHE BAUSTEINE – Bikefitting und Leistungsdiagnostik gleich
+   Vorlage ist das Bikefitting. Feste Werte (keine Messung im Browser), damit
+   beide Apps auf jedem Gerät gleich aussehen. Steht bewusst am Ende der Datei.
+   F = Bikefitting (body#body aside), D = Diagnostik (#ldPanel)
+   ========================================================================== */
+:root{
+  --wmFont:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wmInk:#18222B; --wmMute:#5B6873;
+  --wmBtnSh:inset 0 9px 14px -6px rgba(255,255,255,.24),inset 0 -9px 14px -6px rgba(0,60,100,.15),0 2px 4px rgba(0,40,70,.12),0 9px 20px rgba(0,40,70,.20);
+  --wmBtnShHover:inset 0 9px 14px -6px rgba(255,255,255,.3),inset 0 -9px 14px -6px rgba(0,60,100,.15),0 3px 6px rgba(0,40,70,.14),0 12px 26px rgba(0,40,70,.22);
+  --wmBtnShDown:inset 0 2px 6px rgba(0,40,70,.22),0 1px 2px rgba(0,40,70,.10);
+  --wmPrimBg:linear-gradient(180deg,rgba(60,190,236,.80) 0%,rgba(3,163,218,.72) 55%,rgba(3,150,205,.80) 100%);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.34) 60%,rgba(255,255,255,.48) 100%);
+  --wmCardBg:rgba(255,255,255,.46);
+  --wmCardSh:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18);
+  --wmFieldBg:rgba(255,255,255,.82); --wmFieldEdge:rgba(120,160,185,.35);
+}
+/* Schrift überall */
+html:root body#body aside,html:root body #ldPanel#ldPanel#ldPanel{font-family:var(--wmFont)!important}
+
+/* 1) Tab-Überschrift (oben links, neben „… leeren“) */
+html:root body#body aside .panel>section:first-of-type>h2:first-child,
+html:root body#body aside .panel>h2:first-child,
+html:root body#body aside #wmBefH,
+html:root body #ldPanel#ldPanel#ldPanel #wmLdHead>h2,
+html:root body #ldPanel#ldPanel#ldPanel #wmLdDataH{font:700 19px/1.45 var(--wmFont)!important;letter-spacing:.005em!important;color:var(--wmInk)!important;padding:0!important;text-transform:none!important}
+html:root body #ldPanel#ldPanel#ldPanel #wmLdHead>h2{margin:0!important}
+
+/* 2) Abschnitts-Überschrift (ohne Karte, z. B. „Personendaten“, „Messwerte“) */
+html:root body#body aside .panel section>h2,
+html:root body #ldPanel#ldPanel#ldPanel #dg section:not(.ldAcc)>:is(h2,h3),
+html:root body #ldPanel#ldPanel#ldPanel #wmLdData>h3{font:700 19px/1.45 var(--wmFont)!important;letter-spacing:.005em!important;color:var(--wmInk)!important;padding:0!important;text-transform:none!important}
+
+/* 3) Karten (aufklappbare Bereiche) */
+html:root body#body aside details.acc:not(.lblG):not(.tipG),
+html:root body #ldPanel#ldPanel#ldPanel section.ldAcc,
+html:root body #ldPanel#ldPanel#ldPanel details.admAcc,
+html:root body #ldPanel#ldPanel#ldPanel #ldScroll #dg main>section.ldAcc{background:var(--wmCardBg)!important;border:1px solid transparent!important;border-radius:20px!important;box-shadow:var(--wmCardSh)!important;padding:2px 18px 4px!important;margin:0 0 10px!important}
+html:root body#body aside details.acc[open]:not(.lblG):not(.tipG),
+html:root body #ldPanel#ldPanel#ldPanel section.ldAcc:not(.closed),
+html:root body #ldPanel#ldPanel#ldPanel details.admAcc[open]{padding-bottom:14px!important}
+/* Kopfzeile der Karte */
+html:root body#body aside details.acc:not(.lblG):not(.tipG)>summary,
+html:root body #ldPanel#ldPanel#ldPanel section.ldAcc>h2,
+html:root body #ldPanel#ldPanel#ldPanel details.admAcc>summary{font:700 18px/1.45 var(--wmFont)!important;letter-spacing:0!important;color:var(--wmInk)!important;padding:6px 0!important;min-height:0!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(section.ldAcc>h2,details.admAcc>summary){display:flex!important;align-items:center!important;gap:0!important}
+html:root body #ldPanel#ldPanel#ldPanel section.ldAcc>h2::after,
+html:root body #ldPanel#ldPanel#ldPanel details.admAcc>summary::after{margin-left:auto!important}
+
+/* 4) i-Knopf: klein, rund, direkt hinter dem Titel */
+html:root body#body aside .infoBtn,
+html:root body #ldPanel#ldPanel#ldPanel :is(.infoBtn,.ib,.ldInfo){width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;padding:0!important;margin-left:3px!important;border:1.2px solid currentColor!important;border-radius:50%!important;background:transparent!important;color:#6B7785!important;font:italic 700 9px/1 Georgia,serif!important;box-shadow:none!important;align-self:flex-start!important;position:relative!important;top:.05em!important;opacity:.8!important;flex:none!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(summary,h2,h3)>:is(.infoBtn,.ib,.ldInfo){margin-right:auto!important}
+
+/* 5) Knöpfe */
+/* Hauptknopf (blau): „Weiter zu …“, „Report erstellen“, „Rohdaten laden“ … */
+html:root body#body aside .btn:not(.ghost),
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go:not(.ghost),.next>button:not(.ldBack):not(.ghost),#ldGoEnd button,button.wmPrim){
+  font:600 15px/1.25 var(--wmFont)!important;letter-spacing:0!important;color:#fff!important;background:var(--wmPrimBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;
+  box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;height:auto!important;min-height:33px!important;width:auto!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;filter:none!important}
+/* Nebenknopf (Glas): „… leeren“, „Zurück zu …“, „Ist-Zustand laden“ … */
+html:root body#body aside .btn.ghost,
+html:root body #ldPanel#ldPanel#ldPanel :is(button.ghost,.next>.ldBack,.wmLdClr,.wmLdBack,.bar button,.bar label){
+  font:500 15px/1.25 var(--wmFont)!important;letter-spacing:0!important;color:var(--wmInk)!important;background:var(--wmGhostBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;
+  box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;height:auto!important;min-height:33px!important;text-shadow:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;filter:none!important}
+html:root body#body aside .btn:hover:not(:disabled),
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label):hover:not(:disabled){box-shadow:var(--wmBtnShHover)!important;transform:translateY(-1px)!important}
+html:root body#body aside .btn:active:not(:disabled),
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label):active:not(:disabled){box-shadow:var(--wmBtnShDown)!important;transform:scale(.98)!important}
+/* Symbole in Knöpfen: gleiche Größe und Strichstärke */
+html:root body#body aside .btn svg,
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go,.next>button,#ldGoEnd button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack,.bar button,.bar label) svg{width:16px!important;height:16px!important;flex:none!important;margin:0!important;vertical-align:middle!important}
+html:root body#body aside .btn svg.wmIco,html:root body #ldPanel#ldPanel#ldPanel svg.wmIco{stroke-width:2.2!important}
+
+/* 6) Beschriftungen, Felder, Hinweise */
+html:root body#body aside :is(label.f,.bfg>label),
+html:root body #ldPanel#ldPanel#ldPanel #dg :is(.row>label:not(:has(input[type=checkbox],input[type=radio])),.fld>label,label.f){font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important;letter-spacing:0!important}
+html:root body#body aside :is(.frow,.bfg) :is(input:is([type=text],[type=date],[type=email],[type=tel],[type=number],:not([type])),select),
+html:root body#body aside :is(#pName,#pDate,#styleSel,#discSel,#sexSel),
+html:root body #ldPanel#ldPanel#ldPanel #dg :is(input:is([type=text],[type=date],[type=email],[type=tel],:not([type])),select):not(.dgt input):not(table input){
+  font:400 14px/1.3 var(--wmFont)!important;color:var(--wmInk)!important;height:34px!important;min-height:34px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:10px!important;background-color:var(--wmFieldBg)!important;box-shadow:inset 0 1px 2px rgba(0,40,70,.06)!important;padding-top:0!important;padding-bottom:0!important;padding-left:10px!important;box-sizing:border-box!important}
+html:root body#body aside :is(.frow,.bfg) textarea,html:root body #ldPanel#ldPanel#ldPanel #dg textarea{font:400 14px/1.4 var(--wmFont)!important;border:1px solid var(--wmFieldEdge)!important;border-radius:10px!important;background-color:var(--wmFieldBg)!important;padding:7px 10px!important}
+html:root body#body aside p.note,
+html:root body #ldPanel#ldPanel#ldPanel :is(p.note,.note,.hint,p.mut,p.lead){font:400 13px/1.45 var(--wmFont)!important;color:var(--wmMute)!important}
+
+/* 7) Reiter-Leiste */
+html:root body#body aside>.tabs,
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.46)!important;border:1px solid transparent!important;border-radius:22px!important;padding:4px!important;gap:2px!important;box-shadow:none!important}
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{margin:14px 16px 16px!important}
+
+/* 8) Abstände: Kopfzeile des Tabs → Inhalt, Weiter/Zurück-Zeile */
+html:root body #ldPanel#ldPanel#ldPanel #wmLdHead{margin:0 0 32px!important;padding:0 6px!important}
+html:root body#body aside .nextbar,html:root body #ldPanel#ldPanel#ldPanel .next{gap:10px!important;padding:18px 0 4px!important}
+
+/* 9) Doppelte Überschriften: Bereichsüberschrift gleich der Tab-Überschrift ausblenden (setzt wimove-ui.js, Klasse wmDupH) */
+html:root body .wmDupH{display:none!important}
+
+/* ausgeblendete Knöpfe bleiben unsichtbar (die einheitlichen Knopf-Regeln setzen display) */
+html:root body#body aside .btn[hidden],html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(button,label)[hidden],html:root body #ldPanel#ldPanel#ldPanel#ldPanel .wmLdClr[hidden]{display:none!important}
+/* Hauptknöpfe in Karten so breit wie ihr Text (wie im Bikefitting), nicht über die ganze Breite */
+html:root body #ldPanel#ldPanel#ldPanel :is(button.go:not(.ghost),label.file){align-self:flex-start!important;justify-self:start!important;max-width:100%!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel label.file{font:600 15px/1.25 var(--wmFont)!important;color:#fff!important;background:var(--wmPrimBg)!important;border:0!important;border-radius:999px!important;box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;min-height:33px!important;display:inline-flex!important;align-items:center!important;gap:6px!important}
+/* Reiter mit Symbolen: gleicher Innenabstand */
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{padding:8px 4px!important}
+/* Pfeil der Karten: gleiche Form, Größe, Farbe und Abstand zum Rand wie im Bikefitting */
+html:root body #ldPanel#ldPanel#ldPanel :is(section.ldAcc>h2,details.admAcc>summary)::after{content:""!important;width:9px!important;height:9px!important;border:0!important;border-right:2.5px solid var(--wmMute)!important;border-bottom:2.5px solid var(--wmMute)!important;transform:rotate(45deg)!important;margin-right:4px!important;flex:none!important;transition:transform .15s!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(section.ldAcc:not(.closed)>h2,details.admAcc[open]>summary)::after{transform:rotate(-135deg)!important}
