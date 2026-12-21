@@ -740,13 +740,14 @@ html:root body#body aside #tab-admin .fldOptLb{display:block!important;flex:1 1 
 html:root body#body aside #tab-admin .fldOptTa{display:block!important;width:100%!important;max-width:none!important;flex:1 1 100%!important;min-height:60px!important;resize:vertical;margin:0!important}
 html:root body#body aside #tab-admin div>.fldOptTa{margin-top:4px!important}
 html:root body#body aside #tab-admin .fldOptHint{display:block!important;flex:1 1 100%!important;font-size:13px!important;color:var(--wmMute)!important;margin:0!important;white-space:normal}
-/* Diagnostik „Felder je Tab“: Tabelle „Tabs“ mit Eingabebereich % wie im Fitting */
+/* Diagnostik „Felder je Tab“: Tabelle „Tabs“ mit Eingabebereich % – Werte wie die Tabelle im Fitting (.suh / table.bmtab) */
 html:root body #ldPanel#ldPanel#ldPanel #ldfTw{margin:0 0 18px}
-html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwH{font:600 14px/1.45 var(--wmFont);color:var(--wmInk);margin:0 0 6px}
-html:root body #ldPanel#ldPanel#ldPanel #ldfTw table{border-collapse:collapse;font:400 14px/1.4 var(--wmFont);color:var(--wmInk)}
-html:root body #ldPanel#ldPanel#ldPanel #ldfTw th{font-weight:600;font-size:13px;color:var(--wmMute);text-align:left;padding:4px 14px 6px 0;border-bottom:1px solid rgba(0,40,70,.12)}
-html:root body #ldPanel#ldPanel#ldPanel #ldfTw td{padding:5px 14px 5px 0;border-bottom:1px solid rgba(0,40,70,.06)}
-html:root body #ldPanel#ldPanel#ldPanel #ldfTw input{width:90px!important;max-width:90px!important}
-html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwN{display:block;font-size:13px;color:var(--wmMute);margin-top:6px}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwH{font:700 14px/16.8px var(--wmFont)!important;color:var(--wmInk)!important;padding:0 0 10px!important;margin:0 0 10px!important;border-bottom:1px solid rgb(203,216,224)!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw table{border-collapse:collapse!important;font:400 13px/18.85px var(--wmFont)!important;color:var(--wmInk)!important;margin:6px 0 0!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw th{font:600 12px/17.4px var(--wmFont)!important;color:var(--wmMute)!important;text-align:left!important;padding:3px 6px!important;border:0!important;background:none!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw td{font:400 13px/18.85px var(--wmFont)!important;padding:2px 3px!important;border:0!important;height:38px;vertical-align:middle!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw td:first-child{padding-right:24px!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw input{width:64px!important;max-width:64px!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 5px 0 10px!important;font-size:14px!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwN{display:none!important}
 /* Fitting „Felder je Tab“: Feldbeschriftungen (Bezeichnung, Beschreibung, Min …) wie in der Diagnostik 14px/600 */
 html:root body#body aside #admFldBox tr[data-dnd-id]>td[data-th]::before{font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important}
