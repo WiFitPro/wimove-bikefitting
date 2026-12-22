@@ -2802,20 +2802,10 @@ let assets=null;window.LD_ASSETS_RESET=()=>{assets=null};   /* nach Änderung de
 const toURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 /* Deckblatt und Rückseite: Schriftzug „powered by Wildrad“ unter dem wimove-Logo entfernen. Er steckt im Bild; gesucht wird im unteren Bildteil (Mitte)
    die unterste helle Schriftzeile unter dem Logo und mit dem Hintergrund direkt darunter bzw. darüber überdeckt. Ohne zweite Zeile (nur Logo) bleibt das Bild unverändert. */
-async function wmNoPowered(u){try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
- const x0=Math.round(W*.28),x1=Math.round(W*.72),y0=Math.round(H*.80),D=x.getImageData(x0,y0,x1-x0,H-y0).data,cw=x1-x0,rows=[];
- for(let r=0;r<H-y0;r++){let n=0,mn=1e9,mx=-1;for(let q=0;q<cw;q++){const i=(r*cw+q)*4,R=D[i],G=D[i+1],B=D[i+2];if(R>228&&G>228&&B>228&&Math.max(R,G,B)-Math.min(R,G,B)<30){n++;if(q<mn)mn=q;if(q>mx)mx=q}}rows.push(n>=2?[mn,mx]:null)}
- const bands=[];let s=-1;rows.forEach((v,r)=>{if(v&&s<0)s=r;if(!v&&s>=0){if(r-s>=2)bands.push([s,r-1]);s=-1}});if(s>=0&&rows.length-s>=2)bands.push([s,rows.length-1]);
- const mg=[];bands.forEach(b=>{const l=mg[mg.length-1];if(l&&b[0]-l[1]<=Math.round(H*.006))l[1]=b[1];else mg.push([...b])});
- if(!mg.length)return u;const lb=mg[mg.length-1];if(lb[1]-lb[0]>H*.03||y0+lb[0]<H*.875)return u;   /* nur eine kleine Zeile klar unter dem Logo */
- let a=1e9,z=-1;for(let r=lb[0];r<=lb[1];r++){const v=rows[r];if(v){a=Math.min(a,v[0]);z=Math.max(z,v[1])}}
- const pad=Math.round(H*.008),bx=Math.max(0,x0+a-pad*2),bw=Math.min(W-bx,(z-a)+pad*4),by=y0+lb[0]-pad,bh=(lb[1]-lb[0])+pad*2,gap=mg.length>1?mg[mg.length-2][1]+y0:y0;
- const sy=by+bh+bh<=H?by+bh:Math.max(gap+2,by-bh);x.drawImage(c,bx,sy,bw,bh,bx,by,bw,bh);
- return c.toDataURL('image/jpeg',.92)}catch(e){return u}}
 async function loadAssets(){if(assets)return assets;
  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  const L=[...['cover','back','footer','picto','picto_run'].map(n=>[n,`pdf/${n}.jpg`,n]),...Object.entries(IMGF).map(([k,[f]])=>[k,`tests/${f}.jpg`,'t_'+f])],a={};
- await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);if(n==='cover'||n==='back')u=await wmNoPowered(u);a[n]={u,w,h,al}}));
+ await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);a[n]={u,w,h,al}}));
  if(window.LD_FOOTER)try{const fu=await window.LD_FOOTER();if(fu){const[fw,fh]=await dims(fu);a.footer={...a.footer,u:fu,w:fw,h:fh}}}catch(e){}   /* Fußzeile mit eigenen Kontaktdaten/Logo (wie im Bikefitting) */
  return assets=a}
 const ok1252=new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
@@ -2838,10 +2828,10 @@ async function buildPdf(o={}){
  const box=(x,yy,s,c)=>{doc.setLineWidth(.7);doc.setDrawColor(...(c?BLUE:INK));if(c){doc.setFillColor(...BLUE);doc.rect(x,yy,s,s,'FD');doc.setDrawColor(255,255,255);doc.setLineWidth(1.1);doc.line(x+1.8,yy+s/2,x+s*.42,yy+s-2);doc.line(x+s*.42,yy+s-2,x+s-1.6,yy+1.6)}else doc.rect(x,yy,s,s)};
  // Deckblatt
  doc.addImage(A.cover.u,'JPEG',0,0,PW,PH,'cover');
- const tt=['Leistungsdiagnostik',san(cur()?.name||'')];font('bolditalic',40,[255,255,255]);
- let ts=40;while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW-90&&ts>20){ts-=2;doc.setFontSize(ts)}
- tt.forEach((t,i)=>doc.text(t,PW/2,PH*0.395+i*ts*1.3,{align:'center'}));
- {const k=san($('#kunde').value.trim());if(k){font('bold',20,[255,255,255]);doc.text(k,PW/2,PH*0.395+2*ts*1.3+14,{align:'center'})}}
+ const tt=['Leistungsdiagnostik',san(cur()?.name||'')];font('bolditalic',50,[255,255,255]);   /* Größe wie in der Vorlage (Deckblatt_Leistungsdiagnostik_Advanced) */
+ let ts=50;while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW-80&&ts>20){ts-=2;doc.setFontSize(ts)}
+ tt.forEach((t,i)=>doc.text(t,PW/2,PH*0.405+i*ts*1.3,{align:'center'}));
+ {const k=san($('#kunde').value.trim());if(k){font('bold',20,[255,255,255]);doc.text(k,PW/2,PH*0.405+2*ts*1.3+14,{align:'center'})}}
  // Einleitung
  page();if(!ef('anamnese')){const k=$('#kunde').value.trim(),pi=personInfo(),dt=$('#datum').value;if(k)para(san(k),11,'bold');if(pi)para(san(pi),9.5);if(dt)para('Diagnostik vom '+fmt(dt),9.5);y+=8}
  {const umfDraw=()=>{const UG=(cur()?.umf||'').trim()?umfParse(cur().umf).map(([h,it])=>[h,it.map(t=>[t]),1]):umfang(ef);
