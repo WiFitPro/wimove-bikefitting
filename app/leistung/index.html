@@ -3027,6 +3027,8 @@ $('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disable
  keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}try{window.LD_TW_APPLY&&LD_TW_APPLY()}catch(e){}
  note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+' Die Seite wird neu geladen …');
  setTimeout(()=>location.reload(),1400)});
+/* für die Speicherleiste oben im Admin: gibt es ungespeicherte Änderungen in „Felder je Tab“? */
+window.LD_LDF_DIRTY=()=>{try{return JSON.stringify(clean(D))!==JSON.stringify(clean(LDF||{}))}catch(e){return false}};window.LD_LDF_SAVE=()=>$('#ldfSave').click();
 let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
  armed=0;b.textContent='Alles auf Standard';D={};renderE();note('Alle Änderungen entfernt – zum Übernehmen „Speichern“.')});
 $('#ldfExp').addEventListener('click',()=>save('Leistungsdiagnostik-Felder.json',JSON.stringify({ldfelder:1,...clean(D)},null,1)));
@@ -3640,7 +3642,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   sb.innerHTML='<button type="button" class="ghost" id="ldaSaveAll">Admin-Änderungen speichern</button><span class="ldaNote" id="ldaSaveSt" style="margin:0"></span>';
   const first=sec.querySelector(':scope>details.admAcc');first?sec.insertBefore(sb,first):sec.appendChild(sb);
   const st=sb.querySelector('#ldaSaveSt'),_n=note;note=t=>{_n(t);st.textContent=t||'';st.style.color=/^Nur|Nicht/.test(t||'')?'var(--warn,#c0392b)':''};
-  sb.querySelector('#ldaSaveAll').onclick=()=>saveC();}
+  /* speichert alles wie im Bikefitting: übrige Admin-Bereiche und – falls geändert – „Felder je Tab“ (lädt danach neu) */
+  sb.querySelector('#ldaSaveAll').onclick=async()=>{await saveC();try{if(window.LD_LDF_DIRTY&&LD_LDF_DIRTY())LD_LDF_SAVE()}catch(e){}};}
  /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
  {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder verwalten und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
   const sbB=$('ldaSaveBar');if(sbB&&dX.previousElementSibling!==sbB){}   /* Reihenfolge: Bereich steht mit den übrigen Admin-Bereichen */
