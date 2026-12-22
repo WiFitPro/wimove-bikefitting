@@ -340,6 +340,7 @@ body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop)
 .authMsg.ok{background:rgba(46,125,79,.92)}
 .startAcc{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;color:#fff;font:400 2.7cqi/1.4 "Barlow",system-ui,sans-serif}
 .startAcc button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 1cqi}
+html body#body #startScr .startAcc button{box-shadow:none!important;background:none!important;border:0!important;transform:none!important;filter:none!important;border-radius:0!important;min-height:0!important}   /* „Abmelden“ ist ein Textlink, kein Knopf */
 body:not(.isAdmin) .adminOnly{display:none!important}
 .barSelRow>.barAllT{margin:0 0 0 auto;white-space:nowrap;flex:none;font-size:13px}.barSelRow>select{margin-left:0}
 .notReady{display:none!important}
@@ -590,7 +591,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html.wmReady body{opacity:1;transition:opacity .18s ease-out}</style>
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1;transition:opacity .18s ease-out}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
     <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><div class="startArea" id="startArea" style="visibility:hidden">Bikefitting</div><h2 id="startT" hidden>Bikefitting</h2>
@@ -7269,7 +7270,7 @@ async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wim
     const sp=[...name.matchAll(/ /g)].map(m=>m.index); const cut=sp.reduce((b,i)=>Math.abs(i-name.length/2)<Math.abs(b-name.length/2)?i:b,sp[0]);
     lines=[name.slice(0,cut),name.slice(cut+1)]; }
   while(lines.some(l=>x.measureText(l).width>maxW)&&f>30){ f-=2; x.font=`700 ${f}px${fam}`; }
-  const y1=LTOP+lh+lh*67/510+f*0.70;   /* Abstand Schriftzug → Text wie Zeichen → Schriftzug im Logo (67 von 510 px); 0,70 = Versalhöhe */
+  const y1=LTOP+lh+50*k+f*0.70;   /* Abstand Schriftzug → Text wie auf der letzten Seite (Schriftzug → Name: 50 von 1240); 0,70 = Versalhöhe */
   lines.forEach((l,i)=>x.fillText(l,c.width/2,y1+i*f*1.2));
   return c.toDataURL("image/jpeg",0.9);
 }
