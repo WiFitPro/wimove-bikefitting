@@ -23,7 +23,7 @@
 -<script src="auth.js"></script>
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 @@ -255,6 +246,7 @@
  .startBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
  .startBtns[hidden]{display:none}
@@ -32,7 +32,7 @@
  .startLogo{width:76cqi;height:auto;margin:0 0 4cqi;display:block}.startIn:has(#startLogo:not([hidden])) .startBtns{margin-top:7cqi}.startLogo[hidden],#startT[hidden]{display:none}
  .startIn:has(#startLogo:not([hidden])){top:12%}.startCard:has(#startLogo:not([hidden]))::before{display:none}   /* Auswahl-Seite: großes Logo oben statt Titel, unten keins */
  #startQ,#startT{display:none!important}
-@@ -318,45 +310,13 @@
+@@ -318,46 +310,13 @@
  #basicBtn[hidden]{display:none!important}
  @media (max-width:440px){.vmPanel .btGroup button{font-size:13.5px;padding:9px 8px}}
  body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop) label[for=selLever],body:not(.bar-drop) .manParam:has(#man_barReach){display:none!important}
@@ -58,6 +58,7 @@
 -.authMsg.ok{background:rgba(46,125,79,.92)}
 -.startAcc{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;color:#fff;font:400 2.7cqi/1.4 "Barlow",system-ui,sans-serif}
 -.startAcc button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 1cqi}
+-html body#body #startScr .startAcc button{box-shadow:none!important;background:none!important;border:0!important;transform:none!important;filter:none!important;border-radius:0!important;min-height:0!important}   /* „Abmelden“ ist ein Textlink, kein Knopf */
 -body:not(.isAdmin) .adminOnly{display:none!important}
 -.barSelRow>.barAllT{margin:0 0 0 auto;white-space:nowrap;flex:none;font-size:13px}.barSelRow>select{margin-left:0}
  .notReady{display:none!important}
@@ -80,7 +81,7 @@
  .riderHint[hidden]{display:none!important}
  .riderHint{flex:1 1 0;align-self:center;margin-left:clamp(16px,5cqi,64px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:92%;padding:8px 12px;border-radius:10px;background:var(--field);border:1px solid var(--rule);font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
  .param.pending input[type=number]{border-color:var(--frame);box-shadow:0 0 0 2px color-mix(in srgb,var(--frame) 25%,transparent)}
-@@ -609,7 +569,7 @@
+@@ -611,7 +570,7 @@
        <button class="startBtn basic" type="button" data-bt="mtb">Mountainbike</button>
      </div>
      <button class="startBack" type="button" id="startBack" hidden>‹ zurück</button>
@@ -89,7 +90,7 @@
  </div>
  <div id="bfImgOv" hidden role="dialog" aria-modal="true" aria-label="Bild zum Test"><div class="bfImgBox"><div class="row"><p></p><button type="button" class="btn ghost small">Schließen</button></div><img alt=""></div></div>
  <div class="app">
-@@ -776,7 +736,7 @@
+@@ -778,7 +737,7 @@
        </section>
        <section><div id="compParams"></div></section>
        <div id="compCleatWrap"><h3>Cleats</h3><div id="compCleatPct"></div><div id="compCleat"></div></div>
@@ -98,7 +99,7 @@
        <details class="acc adminOnly" id="compModelDetails"><summary>Vorschlag: Cockpit, Lenkerbreite und Kurbellänge</summary><div id="compModelBox"></div></details>
        <div id="compExtra" hidden></div>
      </div>
-@@ -809,7 +769,7 @@
+@@ -811,7 +770,7 @@
        <details class="acc"><summary>Segmente</summary><div id="pSeg"></div><div id="pCleat"></div></details>
        <details class="acc"><summary>Haltung</summary><div id="pHalt"></div><div id="styleStdBox"></div></details>
        <details class="acc" id="clothBox"><summary>Kleidung, Haut und Haare</summary><p class="note" style="margin-top:0">Farben der Person in der Zeichnung (auch im PDF).</p><div class="clothGrid" id="clothGrid"></div><div class="row" style="margin-top:10px"><button class="btn ghost small" id="clothReset">Standardfarben</button></div></details>
@@ -107,7 +108,7 @@
          <div class="row"><button class="btn ghost small" id="saveStd">Modellwerte als Standard speichern</button><button class="btn ghost small" id="resetStd" hidden>Ursprüngliche App-Werte</button></div>
          <p class="note" id="stdNote"></p>
        </section>
-@@ -849,7 +809,7 @@
+@@ -851,7 +810,7 @@
        <details class="acc adminOnly" id="fitModelDetails"><summary>Bewertungsmodell Größenempfehlung</summary><div id="fitModelBox"></div></details>
        <details class="acc"><summary>Rahmenfarbe <span class="note" id="colorName" style="margin:0 auto 0 10px;font-weight:400"></span></summary><div class="clothGrid" id="swatches"><label for="frameCol">Rahmen</label><input type="color" id="frameCol"></div><div class="row" style="margin-top:10px"><button class="btn ghost small" id="frameColReset">Standardfarbe</button></div></details>
        <section class="geoSec"><div class="row"></div><div id="geoImgBox"></div></section>
@@ -116,7 +117,7 @@
          <div class="row"><button class="btn ghost small" id="newBikeBtn">+ Rad anlegen</button></div>
          <div id="newBikeBox"></div>
          <div id="ownBikes"></div>
-@@ -992,12 +952,8 @@
+@@ -994,12 +953,8 @@
  
      <div class="panel" id="tab-data" hidden>
        <section>
@@ -131,7 +132,7 @@
        </section>
        <section>
          <h2>Bedienungsanleitung</h2>
-@@ -1005,7 +961,7 @@
+@@ -1007,7 +962,7 @@
          <div class="row"><button class="btn small" type="button" id="guideBtn">Bedienungsanleitung herunterladen</button></div>
          <p class="note" id="guideNote"></p>
        </section>
@@ -140,7 +141,7 @@
          <h2>Passwort für WiFitPro</h2>
          <p class="note" id="pwNote" style="margin-top:0"></p>
          <div class="two"><div><label class="f" for="pwNew">Neues Passwort</label><input class="bfi" id="pwNew" type="password" autocomplete="new-password"></div>
-@@ -1095,11 +1051,6 @@
+@@ -1097,11 +1052,6 @@
        <details class="acc" data-admpg="bt" id="admSeg"><summary>Personenmodell: Segmente und Haltung</summary><p class="note info" style="margin-top:0">Grundwerte des Körpermodells für diese Radart, getrennt für Männer und Frauen (z. B. Einsinken im Sattel, Sitzpunkt). Gelten für jede Person, solange bei ihr nichts anderes eingestellt ist (Feinwerte einer einzelnen Person: Tab Person → Segmente).</p><div id="admSegBox"></div><div id="admHaltBox"></div><div id="admCleatBox"></div></details>
        <div id="admMore" data-admpg="bt"></div>
        <div id="admStdBox"></div>
@@ -152,7 +153,7 @@
        <details class="acc" data-admpg="all" id="guideAdmDetails" style="margin-top:18px"><summary>Bedienungsanleitung</summary><p class="note info" style="margin-top:0">Eigene Fassung der Bedienungsanleitung als Word-Datei (.docx) hochladen. Überschrift 2 = Kapitel, nummerierte Liste = Schritte (fett = Titel), Aufzählung = Punkte, Tabellen bleiben Tabellen. Am einfachsten die aktuelle Fassung als Word herunterladen, bearbeiten und wieder hochladen. Platzhalter {TABS}, {PAKETE} und {BASIC_PDF} setzt die App automatisch ein.</p><div id="guideAdm"><p class="note" id="guideAdmState" style="margin-top:0"></p>
          <div class="row"><input type="file" id="guideFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button class="btn small" type="button" id="guideUpBtn">Word-Datei hochladen</button><button class="btn ghost small" type="button" id="guideDocx">Aktuelle Fassung als Word herunterladen</button><button class="btn ghost small" type="button" id="guideReset" hidden>Standard der App verwenden</button></div>
          <p class="note" id="guideAdmNote"></p></div></details>
-@@ -4769,9 +4720,7 @@
+@@ -4771,9 +4721,7 @@
    const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
    adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
    adv.push($("loadOptFit"),$("loadIstFit"),$("loadIst").closest(".row"));   // Laden aus Set-up / Excel und Bauteile anpassen; die Überschrift des Tabs bleibt neben „… leeren“ stehen
@@ -163,7 +164,7 @@
    adv.forEach(e=>e&&e.classList.add("adv"));
  }
  /* „Geometrie aus Bild“: in WiFitPro unter „Räder verwalten“, in WiFitBasic als eigener Bereich (dort ist „Räder verwalten“ ausgeblendet) */
-@@ -4829,7 +4778,7 @@
+@@ -4831,7 +4779,7 @@
    $("basicBtn").textContent=on?"WiFitBasic":"WiFitPro";   // zeigt die aktive Ansicht; Klick wechselt
    $("basicBtn").title=on?"Abgespeckte Ansicht aktiv. Klicken für WiFitPro":"Volle Ansicht aktiv. Klicken für WiFitBasic";
    try{ updViewMenu(); }catch(e){}
@@ -172,7 +173,7 @@
    /* Vorschlag vergleichen: Ist- und optimierte Position nur in WiFitPro */
    { const sc=$("sugCmp"); [...sc.options].forEach(o=>{ if(o.value==="ist"||o.value==="opt"){ o.hidden=on; o.disabled=on; } });
      if(on&&(S.sugCmp==="ist"||S.sugCmp==="opt")){ S.sugCmp="now"; sc.value="now"; sugCache.key=""; render(); } }
-@@ -7602,7 +7551,7 @@
+@@ -7604,7 +7552,7 @@
      catch(e){ say(e&&e.code==="declined"?"Speichern abgebrochen.":"PDF konnte nicht gespeichert werden."); }
    } else {
      try{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); say("PDF erstellt."); }
@@ -181,7 +182,7 @@
    }
  }
  /* ================= Infotexte: feste Erklärtexte als ⓘ an der Überschrift, im Admin verwaltbar (modelStd.tips) ================= */
-@@ -7960,7 +7909,7 @@
+@@ -7962,7 +7910,7 @@
    catch(e){ let h=5381; for(const c of s) h=((h<<5)+h+c.charCodeAt(0))>>>0; return "f"+h.toString(16); }
  }
  const proUnlocked=()=>{ try{ return !!S.proHash&&sessionStorage.getItem("wimove-pro")===S.proHash; }catch(e){ return false; } };
@@ -190,7 +191,7 @@
  function enforceLock(){ if(proLocked()&&!S.basic){ S.basic=true; applyBasic(); } }
  function askPassword(onOk){
    const ov=document.createElement("div"); ov.className="pwov";
-@@ -8044,6 +7993,8 @@
+@@ -8046,6 +7994,8 @@
  let FACT_DB=null;
  async function factoryLoad(){
    try{
@@ -199,7 +200,7 @@
      const db=window.claude&&window.claude.use?await window.claude.use("db"):null; if(!db){ DB_STATE="none"; setDbStat(); return; } FACT_DB=db; DB_STATE="ok";
      try{ const u=await window.claude.use("user"); const w=u&&u.can?await u.can("data.write"):null; if(w===false) DB_STATE="ro"; }catch(e){}
      setDbStat();
-@@ -8076,9 +8027,9 @@
+@@ -8078,9 +8028,9 @@
  }
  let libFail=0, libRetry=null, DB_STATE="wait", libErr="";
  function setDbStat(){
@@ -211,7 +212,7 @@
    document.querySelectorAll(".dbstat").forEach(p=>{ p.textContent=txt; p.style.color=DB_STATE==="ok"?"#2e7d4f":DB_STATE==="none"||DB_STATE==="ro"?"#b03a2e":""; });
  }
  setTimeout(()=>{ if(DB_STATE==="wait"){ DB_STATE="none"; setDbStat(); } },12000);
-@@ -8099,17 +8050,16 @@
+@@ -8101,17 +8051,16 @@
      libFail=0; libErr=""; libToast("✓ Teile und Räder zentral gespeichert",true); if(typeof libSaveNote==="function") libSaveNote();
    }catch(e){
      const code=e&&e.code||"unbekannt"; libFail++;
@@ -232,7 +233,7 @@
    const j=libJSON();
    if(DB_STATE==="ro") return;   // nur Lesezugriff: nicht zentral schreiben (Hinweis kommt über den Speichern-Button)
    if(!libReady) return;   // zentraler Stand noch nicht geladen – Änderungen sind oben mit Zeitstempel versehen und werden danach geschrieben
-@@ -8926,6 +8876,9 @@
+@@ -8928,6 +8877,9 @@
  markBasic(); applyBasic(); enforceLock(); showTab("person"); renderPwBox(); applyStyleStd(); renderStyleStd(); syncPerson(); render(true);   // App startet immer im Tab „Person“
  factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); applyPendingCalib(); renderCalib(); if(S.tab==="setup") renderSetup(); if(S.tab==="pdf"){ renderPdfTab(); renderCP(); renderEV(); renderFP(); try{ $("pdfComment").value=S.pdfComment||""; }catch(e){} }
  </script>
@@ -242,7 +243,7 @@
  <style>
  .selSheet{position:fixed;inset:0;z-index:10000;background:rgba(24,34,43,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
  .selSheet .box{background:var(--panel,#F7FAFC);color:var(--ink,#18222B);width:100%;max-width:560px;max-height:min(100%,520px);border-radius:0 0 14px 14px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.2)}
-@@ -9024,7 +8977,6 @@
+@@ -9026,7 +8978,6 @@
    document.addEventListener("focusin",e=>{ const s=e.target; if(s&&s.tagName==="SELECT"&&want(s)&&document.querySelector(".selSheet")) s.blur(); },true);
  })();
  </script>
@@ -250,7 +251,7 @@
  
  <script>
  /* Download-/Upload-Symbole: an Knöpfen, die Dateien speichern oder einlesen */
-@@ -9067,10 +9019,6 @@
+@@ -9069,10 +9020,6 @@
  
  
  
@@ -261,7 +262,7 @@
  <style id="fldCardCss">
  /* Admin „Felder je Tab“: Aufbau wie „Felder verwalten“ der Leistungsdiagnostik – je Feld eine Zeile, Pfeile und Griff links, Eingaben rechts */
  #admFldBox .fldTabSel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:10px 0 14px}
-@@ -9176,5 +9124,4 @@
+@@ -9187,5 +9134,4 @@
  
  <link rel="stylesheet" href="wimove-design.css">
  <script src="wimove-ui.js"></script>
