@@ -640,6 +640,35 @@ html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafHead{order:0;box-sizin
 html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafDrop{order:1;margin-top:12px!important}
 html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafHint{order:2;margin-top:12px!important;margin-bottom:0!important}
 html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>:not(.wmGrafHead):not(.wmGrafDrop):not(.wmGrafHint){order:3}
+/* Diagnostik, Laktattest: Tabelle füllt die Breite des Eingabebereichs, Felder wachsen mit (Klasse .wmLakTab aus leistung/index.html) */
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table]{table-layout:fixed!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table] :is(th,td):first-child{width:52px!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=grid]{grid-template-columns:52px repeat(4,minmax(0,1fr))!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab input{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab .wmLakRow{display:grid!important;grid-template-columns:52px repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important;align-items:center}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab .wmLakRow>*{min-width:0!important;max-width:none!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakUp{max-width:none!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(table,form,fieldset).wmLakUp{width:100%!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=grid]>*{min-width:0!important}
+/* höher gewichtet als die einheitlichen Bausteine (dort #ldPanel × 4), sonst bleiben Tabelle und Felder schmal */
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table]{table-layout:fixed!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table] :is(th,td){width:auto!important;max-width:none!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table] :is(th,td):first-child{width:52px!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=grid]{grid-template-columns:52px repeat(4,minmax(0,1fr))!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab .wmLakRow{display:grid!important;grid-template-columns:52px repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab input{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakUp{max-width:none!important}
+/* Ursache: der Laktat-Bereich (.la) ist ein Raster mit 340 px für die Tabelle und einer leeren zweiten Spalte – jetzt eine Spalte über die volle Breite */
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .la.wmLakUp{grid-template-columns:minmax(0,1fr)!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel :is(table,form,fieldset).wmLakUp{width:100%!important}
+/* Diagnostik, Report: Lupe für die Seitenvorschau (#wmZoom aus leistung/index.html), schwebt oben rechts über der Vorschau */
+html body #ldStage #wmZoom{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:4px;width:max-content;margin:14px 14px -50px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(10,30,45,.10),0 8px 22px rgba(10,30,45,.16)}
+html body #ldStage #wmZoom[hidden]{display:none!important}
+html body #ldStage #wmZoom button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 8px;border-radius:999px;color:#18222b;font:600 14px/1 var(--wmFont,"Barlow",system-ui,sans-serif);box-sizing:border-box}
+html body #ldStage #wmZoom button:hover{background:rgba(3,163,218,.10)}
+html body #ldStage #wmZoom .wmZoomV{min-width:56px}
 /* Diagnostik, Reiter „Daten“: Karten und Zurück/Weiter-Zeile wie im Bikefitting */
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{background:var(--wmCardBg)!important;border:1px solid transparent!important;border-radius:20px!important;box-shadow:var(--wmCardSh)!important;padding:2px 18px 4px!important;margin:0 0 10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details[open]{padding-bottom:14px!important}
