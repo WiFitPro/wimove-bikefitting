@@ -1084,7 +1084,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
     <div class="panel" id="tab-admin" hidden>
       <section><h2>Admin</h2><p class="note info" style="margin-top:0">Alle festgelegten Richtwerte und Modelle an einer Stelle. Änderungen gelten sofort für alle Fittings; mit „Modellwerte als Standard speichern“ (unten) als Werkseinstellung sichern. Oben wählst du die Seite: jede Radart hat ihre eigene, unabhängige Einstellungsseite (Startwerte der Bauteile, Vorbauwinkel, Standardschuh, Richtwerte, Disziplinen, Bewertungsmodell, Lenkerbreite und Kurbellänge. Gemeinsam für alle Radarten bleiben nur die Farben der Größenempfehlung.</p>
         <div class="btGroup" id="admBt" role="group" aria-label="Einstellungsseite der Radart" style="display:flex;margin-top:6px"></div>
-        <h3 id="admPageH" style="margin:16px 0 0;font-size:18px"></h3><div class="row" data-admpg="bt" style="margin-top:8px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
+        <div class="row" data-admpg="bt" style="margin-top:8px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
       <details class="acc" id="admCfg" ontoggle="if(this.open)try{renderCfg()}catch(e){}"><summary id="admCfgSum">Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
@@ -4272,7 +4272,7 @@ function renderAdmBt(){ const g=$("admBt"); if(!g) return; const b=admBt();
     +(ADM_ALL?"":`<div class="btGroup" role="group" aria-label="Radart" style="display:flex">${Object.entries(BTYPES).map(([k,l])=>`<button type="button" data-adm="${k}" aria-pressed="${k===b}" style="flex:1 1 0;min-width:0;justify-content:center;text-align:center"${k===btype()?' title="Radart des aktuellen Fittings"':""}>${l}${k===btype()?" •":""}</button>`).join("")}</div>`);
   /* jede Radart = eigene Seite; „Allgemein“ = gemeinsame Einstellungen */
   const pane=$("tab-admin"); if(pane) pane.querySelectorAll("[data-admpg]").forEach(el=>{ el.hidden=(el.dataset.admpg==="all")!==ADM_ALL; });
-  { const h=$("admPageH"); if(h){ h.textContent=ADM_ALL?"":"Seite: "+BTYPES[b]; h.hidden=ADM_ALL; }   /* bei „Allgemein“ keine eigene Überschriftszeile */ const cs=$("admCfgSum"); if(cs){ const nt=ADM_ALL?"Grundeinstellungen für alle Radarten":"Grundeinstellungen – "+BTYPES[b]; if(tipLab(cs).trim()!==nt){ cs.textContent=nt; try{ tipsApply(); }catch(e){} } } }
+  { const cs=$("admCfgSum"); if(cs){ const nt=ADM_ALL?"Grundeinstellungen für alle Radarten":"Grundeinstellungen – "+BTYPES[b]; if(tipLab(cs).trim()!==nt){ cs.textContent=nt; try{ tipsApply(); }catch(e){} } } }
   g.querySelectorAll("[data-adm]").forEach(x=>x.onclick=()=>{ if(x.dataset.adm==="_all") ADM_ALL=true; else if(x.dataset.adm==="_bt") ADM_ALL=false; else { ADM_ALL=false; ADM_BT=x.dataset.adm; } try{ if($("admFld")&&$("admFld").open) renderAdmFld(); }catch(e){} try{ renderStyleStd(); }catch(e){} try{ renderFitModel(); }catch(e){} try{ renderSegStd(); }catch(e){} try{ if($("admCfg").open) renderCfg(); }catch(e){} $("admCopyNote").textContent=""; renderAdmBt(); });
   const cb=$("admCopy"); if(cb){ cb.textContent=`Änderungen von „${BTYPES[b]}“ für alle Radarten übernehmen`; cb.onclick=admCopyAll; } try{ renderSegStd(); }catch(e){} }
 const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: stem_comfort (Rennrad), tri_stem_comfort, mtb_stem_comfort …
@@ -8966,7 +8966,7 @@ svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-wi
 
 /* Admin „Allgemein“: ohne Überschriftszeile keine Leerfläche */
 #admCopyNote:empty{display:none}
-#tab-admin>section:first-child:has(#admPageH[hidden]){padding-bottom:6px;margin-bottom:0;border-bottom:0}
+#tab-admin>section:first-child:has(#admCopy):has(.row[data-admpg="bt"][hidden]){padding-bottom:6px;margin-bottom:0;border-bottom:0}
 
 /* Admin → Beschriftungen */
 .lblList{display:grid;gap:6px;margin:6px 0 10px}
