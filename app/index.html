@@ -7254,11 +7254,11 @@ function renderBrandForm(){
   $("brReset").onclick=async()=>{ brandDraft={lines:["","",""],logo:null,logoWhite:true,intro:"",outro:""}; const where=await brandSave(JSON.parse(JSON.stringify(brandDraft))); renderBrandForm(); $("brNote").textContent=`Standard wiederhergestellt (${where}).`; };
   prev();
 }
-async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wimove-Logo (Zeichen + Schriftzug) fest, darunter der Paketname fett; ohne Paket: Logo größer, darunter „Bikefitting“ */
+async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wimove-Logo (Zeichen + Schriftzug) fest, darunter der Paketname fett; ohne Paket „Bikefitting“ */
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"), k=c.width/1240; x.drawImage(im,0,0);
   const none=!name; if(none) name="Bikefitting";
-  const LW=(none?540:400)*k, LTOP=(none?440:500)*k;   /* Logo: Breite und Oberkante (bezogen auf 1240 px Breite) */
+  const LW=540*k, LTOP=440*k;   /* Logo: immer gleich groß und an derselben Stelle (bezogen auf 1240 px Breite) */
   let lh=LW*510/900; try{ const L=await loadImgEl(await brandImg("brand/logo_stack.png")); lh=LW*L.naturalHeight/L.naturalWidth; x.drawImage(L,(c.width-LW)/2,LTOP,LW,lh); }catch(e){}   /* als Daten-URL laden: sonst sperrt der Browser im Artefakt die Zeichenfläche (fremde Herkunft) */
   try{ await document.fonts.load(`700 ${Math.round(80*k)}px Barlow`); }catch(e){}
   const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(80*k); x.font=`700 ${f}px${fam}`;   /* fett, nicht kursiv */
