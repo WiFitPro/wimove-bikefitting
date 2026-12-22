@@ -792,3 +792,12 @@ html:root body #ldPanel#ldPanel#ldPanel #ldfTw input{width:64px!important;max-wi
 html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwN{display:none!important}
 /* Fitting „Felder je Tab“: Feldbeschriftungen (Bezeichnung, Beschreibung, Min …) wie in der Diagnostik 14px/600 */
 html:root body#body aside #admFldBox tr[data-dnd-id]>td[data-th]::before{font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important}
+/* Diagnostik Personendaten: alle Felder gleich breit wie im Fitting (Name nicht breiter als die übrigen) */
+html:root body #ldPanel#ldPanel#ldPanel .who>label>input,html:root body #ldPanel#ldPanel#ldPanel .who>label>select{width:min(300px,50vw)!important;max-width:min(300px,50vw)!important;min-width:0!important;flex:0 0 auto!important}
+@media (max-width:760px){
+  /* Diagnostik auf dem Handy: Tableiste unter dem Menüknopf, nicht dahinter */
+  html:root body #ldPanel#ldPanel#ldPanel{padding-top:58px!important}
+  /* Startseite: Logo, Bereichsname und Knöpfe wie im Fitting (Name klein direkt unter dem Logo) */
+  html body #start#start img.wmLogoW,html body #start#start .lgLogoSh,html body #start#start .lgLogoRim{width:76vw!important;max-width:76vw!important}
+  html body #start#start .stArea{font-size:6.5vw!important;margin:0!important}
+}

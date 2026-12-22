@@ -4090,5 +4090,12 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 </script>
 <link rel="stylesheet" href="../wimove-design.css">
 <script src="../wimove-ui.js"></script>
+<script>
+/* Startseite auf dem Handy: Bereichsname („Leistungsdiagnostik“) direkt unter das Logo setzen, wie im Fitting */
+(()=>{const st=document.getElementById('start');if(!st)return;const pos=()=>{const a=st.querySelector('.stArea'),l=st.querySelector('img.wmLogoW');if(!a||!l)return;
+ if(innerWidth>760||st.hidden||!l.offsetParent){['position','top','left','right'].forEach(k=>a.style.removeProperty(k));return}
+ const r=l.getBoundingClientRect(),sr=st.getBoundingClientRect();a.style.setProperty('position','absolute','important');a.style.setProperty('left','0','important');a.style.setProperty('right','0','important');a.style.setProperty('top',Math.round(r.bottom-sr.top+16)+'px','important')};
+ addEventListener('resize',pos);new ResizeObserver(pos).observe(st);[200,800,2000].forEach(t=>setTimeout(pos,t));document.addEventListener('click',()=>setTimeout(pos,50),true)})();
+</script>
 </body>
 </html>

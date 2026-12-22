@@ -7279,19 +7279,22 @@ function renderBrandForm(){
   $("brReset").onclick=async()=>{ brandDraft={lines:["","",""],logo:null,logoWhite:true,intro:"",outro:""}; const where=await brandSave(JSON.parse(JSON.stringify(brandDraft))); renderBrandForm(); $("brNote").textContent=`Standard wiederhergestellt (${where}).`; };
   prev();
 }
-async function customCover(base,name){   /* Deckblatt wie die Vorlage: Foto mit wimove-Logo unten, Paketname groß in der Mitte (ein oder zwei Zeilen); ohne Paket nur das Foto mit Logo */
+async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wimove-Logo immer an derselben Stelle, darunter der Paketname (ohne Paket nur das Logo) */
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"), k=c.width/1240; x.drawImage(im,0,0);
+  const LW=440*k, LTOP=640*k;   /* Logo: Breite und Oberkante fest (Einheiten bezogen auf 1240 px Breite) */
+  let lh=85*k; try{ const L=await loadImgEl("brand/wimove_white.png"); lh=LW*L.naturalHeight/L.naturalWidth; x.drawImage(L,(c.width-LW)/2,LTOP,LW,lh); }catch(e){}
+  if(!name) return c.toDataURL("image/jpeg",0.9);
   try{ await document.fonts.load(`500 ${Math.round(80*k)}px Barlow`); }catch(e){}
   const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(80*k); x.font=`500 ${f}px${fam}`;   /* kleiner, nicht kursiv und nicht fett */
   x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="alphabetic";
   let lines=[name];
-  if(name&&x.measureText(name).width>maxW*0.55&&name.includes(" ")){   // längere Namen wie „Bikefitting Plus“ zweizeilig wie im Original: an der Lücke nahe der Mitte umbrechen
+  if(x.measureText(name).width>maxW*0.55&&name.includes(" ")){   // längere Namen wie „Bikefitting Advanced“ zweizeilig: an der Lücke nahe der Mitte umbrechen
     const sp=[...name.matchAll(/ /g)].map(m=>m.index); const cut=sp.reduce((b,i)=>Math.abs(i-name.length/2)<Math.abs(b-name.length/2)?i:b,sp[0]);
     lines=[name.slice(0,cut),name.slice(cut+1)]; }
   while(lines.some(l=>x.measureText(l).width>maxW)&&f>30){ f-=2; x.font=`500 ${f}px${fam}`; }
-  const ys=lines.length>1?[735,830]:[780];
-  if(name) lines.forEach((l,i)=>x.fillText(l,c.width/2,ys[i]*k));
+  const y1=LTOP+lh+f*1.45;   /* erste Zeile mit festem Abstand unter dem Logo */
+  lines.forEach((l,i)=>x.fillText(l,c.width/2,y1+i*f*1.2));
   return c.toDataURL("image/jpeg",0.9);
 }
 async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeugen, nichts herunterladen */
