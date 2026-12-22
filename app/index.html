@@ -1158,7 +1158,7 @@ const COMP = [
   {key:"barWidth", label:"Lenkerbreite (Mitte–Mitte)", g:"Cockpit", min:300,max:820,step:10,def:420},
   {key:"barReach", label:"Lenker-Reach", info:"Mitte Oberlenker bis Beginn Schalt-/Bremsgriff", g:"Cockpit", min:30,max:110,step:1,def:60, bars:["drop"]},
   {key:"leverReach", label:"Schalt-/Bremsgriff-Reach", info:"Beginn Schalt-/Bremsgriff bis Griffpunkt", g:"Cockpit", min:20,max:90,step:1,def:50, bars:["drop"]},
-  {key:"leverAngle", label:"Bremsgriffwinkel", g:"Cockpit", unit:"°", min:-20,max:45,step:1,def:20, bars:["drop"]},
+  {key:"leverAngle", label:"Bremsgriffwinkel", g:"Cockpit", unit:"°", min:-20,max:45,step:1,def:10, bars:["drop"]},
   {key:"barRise", label:"Lenker-Rise (Griff über Lenkerklemmung)", g:"Cockpit", min:-20,max:80,step:5,def:0, bars:["flat"]},
   {key:"padBaseH", label:"Grundhöhe der Armpad-Halterung", info:"Lenkermitte bis zur Auflage der Spacer; kommt vom gewählten Lenker (Teileverwaltung), sonst aus dem Admin", g:"Cockpit", min:0,max:150,step:1,def:0, bars:["aero"]},
   {key:"padSpW", label:"Breite der Armpad-Spacer", info:"die Vorbaulänge wird bis zur Spacermitte gemessen; die Hinterkante liegt eine halbe Breite dahinter", g:"Cockpit", min:20,max:80,step:1,def:30, bars:["aero"]},
@@ -1734,7 +1734,7 @@ function compute0(v,c){
   const sd=rot(f.n,rad(c.stemAngle)), barC=add(armC,mul(sd,c.stemLen));
   let sti=null, grip, lev=null, pad=null, padRear=null, padBase=null, ext0=null, extD=null, padUp=null, padRN=null;
   if(S.bar==="drop"){
-    /* Griffpunkt = Mulde auf der Hood-Oberseite. Bremsgriffwinkel = Neigung der Hood-Oberkante zur Horizontalen (0° = waagrecht, unabhängig vom Vorbauwinkel; ohne Eintrag 20°).
+    /* Griffpunkt = Mulde auf der Hood-Oberseite. Bremsgriffwinkel = Neigung der Hood-Oberkante zur Horizontalen (0° = waagrecht, unabhängig vom Vorbauwinkel; ohne Eintrag 10°).
        Lenker-Reach: Mitte Oberlenker bis Klemmung, Griff-Reach: Klemmung bis Mulde. */
     const hd=dir(c.leverAngle), hn={x:-hd.y,y:hd.x};
     sti=add(barC,{x:c.barReach,y:-10});
@@ -4567,7 +4567,7 @@ function findSheet(wb,test){ return wb.SheetNames.find(n=>test(norm(n))); }
 let saveT;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ if(window.WF_IMPORTING) return; try{ libSync(); localStorage.setItem("bike-geo-v3",JSON.stringify(S)); }catch(e){ const n=document.getElementById("loadNoteT"); if(n) n.innerHTML='<span style="color:#c0392b">Speichern im Browser fehlgeschlagen, der Speicher ist voll. Bitte Bilder unter „PDF“ entfernen oder Daten sichern.</span>'; } },300); }
 function restore(){ try{ const o=JSON.parse(localStorage.getItem("bike-geo-v3")||"null"); if(o&&o.sel&&o.comp&&o.person){ if(!o.laAbs){ const O=o.setupOv||{}, w=o.compBaseName==="Optimiert"?"co":"ci", ent=[O[w]&&O[w].leverAngle,w==="co"&&O.ci&&O.ci.leverAngle].find(v=>v!==""&&v!=null&&isFinite(+v));   /* im Bike Set Up eingetragener (gemessener) Wert gilt direkt */
-      for(const c of [o.comp,o.compBase]) if(c) c.leverAngle=ent!==undefined?+ent:(isFinite(c.leverAngle)?+c.leverAngle:0)+20; o.laAbs=true; }   /* früher: Bremsgriffwinkel als Abweichung von 20° Grundneigung – jetzt Winkel zur Horizontalen, gespeicherte Modelle sehen gleich aus */
+      for(const c of [o.comp,o.compBase]) if(c) c.leverAngle=ent!==undefined?+ent:(isFinite(c.leverAngle)?+c.leverAngle:0)+10; o.laAbs=true; }   /* früher: Bremsgriffwinkel als Abweichung von einer Grundneigung (jetzt Standard 10°) – jetzt Winkel zur Horizontalen, gespeicherte Modelle sehen gleich aus */
     Object.assign(S,o); return true; } }catch(e){} return false; }
 
 /* ================= Animation ================= */
@@ -7844,8 +7844,8 @@ function applyPendingPerson(){
 const PENDING_SETUP={id:"walther-setup-2026-09-09",
   bike:{b:"Cube",m:"Agree (2019-27)",s:"56"},
   pos:{ist:{gx:585,gy:645,sx:210,sy:721},opt:{gx:580,gy:650,sx:195,sy:730}},
-  ci:{crank:172.5,pedalName:"Favero Assioma Pro",saddleName:"Acid Nuance Road SLT",barWidth:420,barName:"Cube ICR Cockpit",stemName:"",stemLen:100,spacer:40,shoeName:"Sidi Shot",leverAngle:15,leverName:"Shimano Dura-Ace Di2",cap:5},
-  co:{crank:165,barWidth:380,leverAngle:25}};
+  ci:{crank:172.5,pedalName:"Favero Assioma Pro",saddleName:"Acid Nuance Road SLT",barWidth:420,barName:"Cube ICR Cockpit",stemName:"",stemLen:100,spacer:40,shoeName:"Sidi Shot",leverAngle:5,leverName:"Shimano Dura-Ace Di2",cap:5},
+  co:{crank:165,barWidth:380,leverAngle:15}};
 function applyPendingSetup(){
   const P=PENDING_SETUP; S.pendingDone=S.pendingDone||[];
   if(S.pendingDone.includes(P.id)) return false;
