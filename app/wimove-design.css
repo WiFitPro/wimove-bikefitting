@@ -694,6 +694,9 @@ html:root body #ldStage#ldStage .wmGlassAcc{background:linear-gradient(165deg,#8
   html body #start#start .sk{position:relative!important;inset:auto!important;transform:none!important;margin-top:0!important;width:min(86vw,420px)!important;margin-left:auto!important;margin-right:auto!important}
   html body #start#start .sk button{width:100%!important}
 }
+/* Bikefitting: zu große Knöpfe auf Standardgröße (Klasse .wmBtnStd aus index.html) */
+html:root body#body#body aside button.wmBtnStd{height:34px!important;min-height:34px!important;padding:0 16px!important;font-size:15px!important;line-height:34px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap}
+html:root body#body#body aside button.wmBtnStd svg{width:16px!important;height:16px!important}
 /* Diagnostik, Report: Lupe für die Seitenvorschau (#wmZoom aus leistung/index.html), schwebt oben rechts über der Vorschau */
 html body #ldStage #wmZoom,html body #rptStage #wmZoom{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:4px;width:max-content;margin:14px 14px -50px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(10,30,45,.10),0 8px 22px rgba(10,30,45,.16)}
 html body #ldStage #wmZoom[hidden],html body #rptStage #wmZoom[hidden]{display:none!important}

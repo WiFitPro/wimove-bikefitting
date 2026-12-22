@@ -3761,6 +3761,21 @@ function idealToFit(){
 /* Report-Tab: „Eigene Pakete und Voreinstellung“ über der Paket-Auswahl (Wunsch des Besitzers; gleich in der Diagnostik) */
 (()=>{ let n=0; const mv=()=>{ const t=document.getElementById("pdfTierBox"), k=document.getElementById("pkgDetails"); if(!t||!k){ if(++n<30) setTimeout(mv,300); return; } if(t.previousElementSibling!==k) t.before(k); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mv); else mv(); })();
+/* Geometrie aus Bild: in der Spalten-Zuordnung zusätzlich „Größe“ wählbar – die Werte dieser Zeile werden als Größenbezeichnungen (Gr. 1, Gr. 2 …) eingetragen.
+   Die Option hat denselben Wert wie „nicht verwenden“, die Übernahme der Maße bleibt dadurch unverändert. */
+(()=>{ const isMap=s=>s.tagName==="SELECT"&&[...s.options].some(o=>/nicht verwenden/.test(o.text))&&[...s.options].some(o=>/^Reach$/.test(o.text.trim()));
+  const addOpt=s=>{ if(s.querySelector("option[data-wm-size]")) return; const none=[...s.options].find(o=>/nicht verwenden/.test(o.text)); const o=document.createElement("option"); o.value=none?none.value:""; o.textContent="Größe (Bezeichnung)"; o.dataset.wmSize="1"; (none&&none.nextSibling)?s.insertBefore(o,none.nextSibling):s.appendChild(o); };
+  const vals=row=>{ let t=""; row.querySelectorAll("*").forEach(e=>{ if(!e.children.length&&/·/.test(e.textContent||"")&&!t) t=e.textContent; }); if(!t&&/·/.test(row.textContent||"")) t=(row.textContent.match(/[^\n]*·[^\n]*/)||[""])[0]; return t.split("·").map(v=>v.trim()).filter(Boolean); };
+  const sizeInputs=root=>{ const lab=[...root.querySelectorAll("label,b,th,td,span,div")].find(e=>!e.children.length&&/^Größe$/.test((e.textContent||"").trim())); if(!lab) return []; let r=lab.parentElement; for(let i=0;r&&i<4;i++){ const ins=[...r.querySelectorAll("input")].filter(x=>x.type!=="checkbox"&&x.type!=="number"); if(ins.length>=2) return ins; r=r.parentElement; } return []; };
+  document.addEventListener("change",e=>{ const s=e.target; if(!s||!isMap(s)) return; const o=s.selectedOptions&&s.selectedOptions[0]; if(!o||!o.dataset.wmSize) return;
+    const row=s.closest("tr")||s.parentElement; const v=vals(row); let root=s.parentElement; while(root&&!sizeInputs(root).length) root=root.parentElement; const ins=root?sizeInputs(root):[];
+    v.forEach((x,i)=>{ const f=ins[i]; if(!f) return; f.value=x; f.dispatchEvent(new Event("input",{bubbles:true})); f.dispatchEvent(new Event("change",{bubbles:true})); }); },true);
+  const scan=()=>document.querySelectorAll("select").forEach(s=>{ if(isMap(s)) addOpt(s); });
+  new MutationObserver(()=>{ clearTimeout(scan.t); scan.t=setTimeout(scan,60); }).observe(document.body,{childList:true,subtree:true}); scan(); })();
+/* Übergroße Knöpfe (z. B. Räder/Teile verwalten: „+ Größe hinzufügen“, „Modell entfernen“, „Speichern“) auf die normale Knopfgröße bringen (Stil: .wmBtnStd in wimove-design.css) */
+(()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary")||b.matches(".tab,.infoBtn,.chip")) return;
+    const r=b.getBoundingClientRect(); if(!r.height) return; if(r.height>40&&(b.textContent||"").trim().length>2) b.classList.add("wmBtnStd"); }); };
+  setInterval(run,1500); document.addEventListener("click",()=>setTimeout(run,120),true); setTimeout(run,800); })();
 /* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
 (()=>{ const mv=()=>{ const p=document.getElementById("tab-pdf"); if(!p) return; const cards=[...p.querySelectorAll("details")];
     const sum=d=>((d.querySelector(":scope>summary")||{}).textContent||"").trim();
@@ -4109,12 +4124,11 @@ function loadComps(which){
     document.getElementById("compNote").textContent+=` Rad: ${hit.b} ${hit.m} ${hit.s}.`;
     selectMain(hit.b,hit.m,hit.s);
   }
-  /* Bauteile genau wie im Bike Set Up; ist dort auch die Griffposition X/Y gemessen, steht der Griff genau dort (Messkorrektur) */
+  /* Bauteile genau wie im Bike Set Up; eine dort gemessene Griffposition X/Y bleibt als Messwert stehen, gezeichnet wird nach den Bauteilen (Unterschied nur als Hinweis) */
   S.comp.gripDX=0; S.comp.gripDY=0;
   { const p=U&&U.pos&&(U.pos[which]&&isFinite(U.pos[which].gx)&&U.pos[which].gx?U.pos[which]:null), ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
     if(p&&ok(p.gx)&&ok(p.gy)&&vals&&vals.stack){ const g0=compute(vals,S.comp).grip, dx=p.gx-g0.x, dy=p.gy-g0.y, d=Math.hypot(dx,dy), f1=v=>(Math.round(v*10)/10).toLocaleString("de-DE");
-      if(d<=80){ S.comp.gripDX=Math.round(dx*10)/10; S.comp.gripDY=Math.round(dy*10)/10; if(d>=0.5) document.getElementById("compNote").textContent+=` Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)} aus dem Set-up übernommen (Bauteile ergäben rechnerisch X ${f1(g0.x)} / Y ${f1(g0.y)}).`; }
-      else document.getElementById("compNote").textContent+=` Achtung: Die gemessene Griffposition (X ${f1(p.gx)} / Y ${f1(p.gy)}) weicht ${Math.round(d)} mm von den Bauteilen ab. Bitte Vorbau, Spacer und Lenker im Set-up prüfen. Es gelten die Bauteile.`; } }
+      if(d>=0.5) document.getElementById("compNote").textContent+=` Gemessene Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)}; die eingetragenen Bauteile ergeben X ${f1(g0.x)} / Y ${f1(g0.y)} (${f1(d)} mm Unterschied). Gezeichnet wird nach den Bauteilen, die Messwerte bleiben unverändert.`; } }   /* Bike Set Up = gemessen und verbaut: nichts wird verschoben oder umgerechnet */
   if(S.compBase){ S.compBase.gripDX=S.comp.gripDX; S.compBase.gripDY=S.comp.gripDY; }
   syncComp(); render(); save();
   return hit;
@@ -6149,12 +6163,6 @@ function renderSetup(){
       setTimeout(renderSetup,0);
       /* Änderungen im Bike Set Up sofort in Bauteile, Sattelposition und Rad übernehmen */
       loadComps(path[1]=="opt"?"opt":"ist");
-      /* Bauteil geändert (Vorbau, Spacer, Lenker …): die letzte Eingabe gilt – das Cockpit folgt den Bauteilen und die Griffposition X/Y wird neu berechnet und eingetragen (sonst bliebe der Lenker an der alten Messung stehen) */
-      if(path[0]==="c"){ const w=path[1]=="opt"?"opt":"ist", P=ensureSetup().pos[w], ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
-        if(P&&ok(P.gx)&&ok(P.gy)&&vals&&vals.stack&&(()=>{ const g=compute(vals,{...S.comp,gripDX:0,gripDY:0}).grip; return g&&Math.hypot(g.x-P.gx,g.y-P.gy)>=0.5; })()){ S.comp.gripDX=0; S.comp.gripDY=0; if(S.compBase){ S.compBase.gripDX=0; S.compBase.gripDY=0; }
-          const g=compute(vals,S.comp).grip, r1=v=>Math.round(v*10)/10; if(g&&isFinite(g.x)&&isFinite(g.y)){ suSet(["pos",w,"gx"],r1(g.x)); suSet(["pos",w,"gy"],r1(g.y)); }
-          const n=$("compNote"); if(n) n.textContent=n.textContent.replace(/\s*(Griffposition X .*?übernommen \([^)]*\)\.|Achtung: Die gemessene Griffposition.*?Es gelten die (?:Bauteile|Komponenten)\.)/,"")+` Griffposition nach Bauteilen neu berechnet: X ${r1(g.x).toLocaleString("de-DE")} / Y ${r1(g.y).toLocaleString("de-DE")}.`;
-          syncComp(); render(); save(); } }
       /* Griffposition X/Y eingetragen: sind Vorbaulänge/Spacer im Set-up leer, Griff dorthin stellen und die Werte eintragen;
          sind Bauteile eingetragen, bleiben sie unverändert – dann nur Hinweis, welche Vorbaulänge und Spacer die Griffposition bräuchte */
       let gripHint="";
@@ -6170,7 +6178,7 @@ function renderSetup(){
             if(isFinite(need.spacer)&&Math.abs(need.spacer-keep.spacer)>=1) dif.push(`Spacer ${f1(need.spacer)} mm (ausgewählt ${f1(keep.spacer)} mm)`);
             if(dif.length) gripHint=` Hinweis: Für Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)} wären ${dif.join(" und ")} nötig. Die Auswahl im Set-up weicht davon ab und bleibt unverändert.`;
           } else { setGripFn(p.gx,p.gy);
-            { S.comp.gripDX=0; S.comp.gripDY=0; const g=compute(vals,S.comp).grip, dx=p.gx-g.x, dy=p.gy-g.y; if(Math.hypot(dx,dy)<=80){ S.comp.gripDX=Math.round(dx*10)/10; S.comp.gripDY=Math.round(dy*10)/10; } if(S.compBase){ S.compBase.gripDX=S.comp.gripDX; S.compBase.gripDY=S.comp.gripDY; } }   /* Restabweichung nach dem Einstellen von Vorbau/Spacer neu bestimmen (die alte Korrektur galt für die vorherigen Bauteile) */
+            S.comp.gripDX=0; S.comp.gripDY=0; if(S.compBase){ S.compBase.gripDX=0; S.compBase.gripDY=0; }
             if(S.compBase){ S.compBase.stemLen=S.comp.stemLen; S.compBase.spacer=S.comp.spacer; S.compBase.padReach=S.comp.padReach; S.compBase.padStack=S.comp.padStack; }
             if(S.bar!=="aero"){ for(const k of ["stemLen","spacer"]) if(!suLinked(w,k)&&isFinite(S.comp[k])) suSet(["c",w,k],S.comp[k]); }
             syncComp(); render(); save(); setTimeout(renderSetup,0); } } }

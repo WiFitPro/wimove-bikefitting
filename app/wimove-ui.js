@@ -144,6 +144,10 @@
     const words=norm2(q.value).split(/\s+/).filter(Boolean), qq=norm2(q.value).trim();
     const opts=[...cur.options].filter(o=>!o.hidden&&!o.disabled);
     items=words.length?opts.filter(o=>{ const t=norm2(o.text); return words.every(w=>t.includes(w)); }):opts;
+    /* alphabetisch (Zahlen der Größe nach), bei längeren Listen; Platzhalter wie „–“, „Standard“, „Kein …“ bleiben oben. Kurze Listen mit fester Reihenfolge (z. B. XS–XL, Fahrstil) bleiben unverändert */
+    const sizeList=opts.every(o=>/^\s*([–\-]|\d*X{0,3}[SML]|X{1,3}L)\s*$/i.test(o.text));
+    if(opts.length>=6&&!sizeList){ const top=o=>/^\s*([–\-]|standard\b|kein|keine|bitte|alle\b|nicht\b)/i.test(o.text); const head=items.filter(top), rest=items.filter(o=>!top(o));
+      rest.sort((a,b)=>a.text.trim().localeCompare(b.text.trim(),"de",{numeric:true,sensitivity:"base"})); items=[...head,...rest]; }
     if(qq) items=items.slice().sort((a,b)=>(norm2(b.text).startsWith(qq)?1:0)-(norm2(a.text).startsWith(qq)?1:0));
     act=Math.max(0,words.length?0:items.findIndex(o=>o.value===cur.value));
     list.innerHTML=items.length?items.map((o,i)=>`<div class="selit${i===act?" act":""}${o.value===cur.value?" sel":""}" data-i="${i}" role="option">${esc(o.text)}</div>`).join(""):`<div class="selnone">kein Treffer</div>`;
@@ -153,7 +157,7 @@
   function open(el,text=""){ if(cur) close(false); cur=el; pop.hidden=false; q.value=text; place(); filter(); q.focus(); if(text) q.setSelectionRange(text.length,text.length); }
   function close(apply){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
     const key=el.id, su=el.dataset.su;
-    if(apply&&o&&o.value!==el.value){ el.value=o.value; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
+    if(apply&&o&&o.index!==el.selectedIndex){ el.selectedIndex=o.index;   /* nach Position wählen: auch Optionen mit gleichem Wert (z. B. „Größe“ neben „nicht verwenden“) */ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
     const findEl=()=>(key&&document.getElementById(key))||(su&&document.querySelector(`select[data-su="${su}"]`))||el;
     const back=findEl(), ae=document.activeElement; if(back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
     return findEl; }
