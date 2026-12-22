@@ -8966,9 +8966,13 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
 svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .geoDrop svg.ioI{width:28px;height:28px;stroke-width:1.8;color:var(--frame)}
 
-/* Admin „Allgemein“: ohne Überschriftszeile keine Leerfläche */
+/* Admin oben: einheitlich 18 px zwischen „Änderungen speichern“, Allgemein/Radarten, Radart-Knöpfen, „Änderungen … übernehmen“ und der Trennlinie */
 #admCopyNote:empty{display:none}
-#tab-admin>section:first-child:has(#admCopy):has(.row[data-admpg="bt"][hidden]){padding-bottom:6px;margin-bottom:0;border-bottom:0}
+html body#body #tab-admin #admStdBox{margin:0!important} html body#body #tab-admin #stdBox{padding-bottom:0!important}
+html body#body #tab-admin #admBt{margin:18px 0 0!important}
+html body#body #tab-admin #admBt>div[aria-label="Admin-Bereich"]{margin:0 0 18px!important}
+html body#body #tab-admin #admBt>div:last-child{margin-bottom:0!important}
+html body#body #tab-admin .row[data-admpg="bt"]:has(#admCopy){margin-top:18px!important}
 
 /* Admin → Beschriftungen */
 .lblList{display:grid;gap:6px;margin:6px 0 10px}

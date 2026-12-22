@@ -423,6 +423,7 @@ html body#body .wmSugCmpRow{margin-top:30px!important}
 html body#body #sugCmp{font-size:var(--wmSugLblFs,15px)!important}
 /* Alle Tabs: einheitlich 32 px Abstand nach der Überschrift (Kopfzeile .wmTabHead aus index.html) */
 html body#body aside .wmTabHead{margin-bottom:32px!important}
+html body#body aside [id^=tab-] .wmTabHead{margin-top:28px!important}   /* 28 px unter der Tab-Leiste gleich beim ersten Anzeigen (sonst rückt wimove-ui.js die Überschrift erst nach dem Tabwechsel zurecht und die Seite hüpft) */
 html body#body aside .wmTabHead+*{margin-top:0!important}
 /* Diagnostik: ebenfalls 32 px nach der Überschrift eines Bereichs (nicht bei aufklappbaren Karten) */
 html body #ldPanel#ldPanel :is(#dg section:not(.ldAcc),#wmLdData)>:is(h2,h3):first-child{margin-bottom:32px!important}
