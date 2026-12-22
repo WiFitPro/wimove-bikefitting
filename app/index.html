@@ -7257,8 +7257,8 @@ function renderBrandForm(){
 async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wimove-Logo immer an derselben Stelle, darunter der Paketname (ohne Paket nur das Logo) */
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"), k=c.width/1240; x.drawImage(im,0,0);
-  const LW=440*k, LTOP=640*k;   /* Logo: Breite und Oberkante fest (Einheiten bezogen auf 1240 px Breite) */
-  let lh=85*k; try{ const L=await loadImgEl("brand/wimove_white.png"); lh=LW*L.naturalHeight/L.naturalWidth; x.drawImage(L,(c.width-LW)/2,LTOP,LW,lh); }catch(e){}
+  const LW=400*k, LTOP=500*k;   /* wimove-Logo (Zeichen + Schriftzug) fest: Breite und Oberkante bezogen auf 1240 px Breite */
+  let lh=227*k; try{ const L=await loadImgEl(await brandImg("brand/logo_stack.png")); lh=LW*L.naturalHeight/L.naturalWidth; x.drawImage(L,(c.width-LW)/2,LTOP,LW,lh); }catch(e){}   /* als Daten-URL laden: sonst sperrt der Browser im Artefakt die Zeichenfläche (fremde Herkunft) */
   if(!name) return c.toDataURL("image/jpeg",0.9);
   try{ await document.fonts.load(`500 ${Math.round(80*k)}px Barlow`); }catch(e){}
   const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(80*k); x.font=`500 ${f}px${fam}`;   /* kleiner, nicht kursiv und nicht fett */
