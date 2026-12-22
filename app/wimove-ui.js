@@ -1,10 +1,17 @@
 /* ==========================================================================
    wimove – gemeinsame Funktionen für Bikefitting und Leistungsdiagnostik.
+   Beim Laden: Seite erst einblenden, wenn das Design bereit ist (siehe #wmPre im Kopf bzw. Anfang der Seite). Dieses Skript
+   steht nach wimove-design.css und läuft deshalb erst, wenn das Stylesheet geladen ist; zusätzlich wird kurz auf die Schriften
+   und die erste Anpassung der Seite gewartet (höchstens 900 ms), dann .wmReady gesetzt.
    Wird von beiden Seiten am Ende des <body> geladen.
    Enthält: Glas-Logo der Startseiten, Menü-Position (Diagnostik), Sicherung
    „ein i-Knopf je Überschrift“, Auswahllisten mit Suchfeld.
    Gemeinsames Verhalten NUR hier ändern, nicht in den Seiten.
    ========================================================================== */
+/* Einblenden erst, wenn Design, Schriften und die ersten Anpassungen (Tab-Köpfe, Karten, Symbole) stehen */
+(()=>{ const de=document.documentElement; if(de.classList.contains("wmReady")) return;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)), fonts=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,wait(1200)]):Promise.resolve();
+  Promise.all([fonts,wait(950)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.add("wmReady")))); })();
 /* Logo und Schriftzug wie die Glas-Knöpfe: Schatten darunter, milchige Glasfüllung, helle Lichtkante entlang der Form */
 (function(){
  const sel='#startLogo,#authScr .authLogo,#start>img';

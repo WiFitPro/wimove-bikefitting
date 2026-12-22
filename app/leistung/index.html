@@ -229,6 +229,7 @@ button{cursor:pointer}
 #viewR.cap{position:fixed!important;left:-30000px;top:0;width:900px;display:block!important}
 
 </style>
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html.wmReady body{opacity:1;transition:opacity .18s ease-out}</style>
 </head>
 <body>
 <div id="start" role="dialog" aria-label="Start"><div class="stArea">Leistungsdiagnostik</div><div class="sb"><h1 id="stT">Diagnostik</h1><p id="stQ">Was möchtest du machen?</p><div class="sk" id="st1"><button id="startL">Leistungsdiagnostik</button><button id="startA">Rohdaten Analyse</button></div><div class="sk" id="stS" hidden><button data-s="rad">Radfahren</button><button data-s="lauf">Laufen</button></div><div class="sk" id="startK" hidden></div><button class="stBack" id="stBack">‹ zurück</button></div><img src="assets/logo-stack.png" alt="wimove" class="wmLogoW"></div>
