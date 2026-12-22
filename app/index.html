@@ -3727,8 +3727,8 @@ function idealToFit(){
   const go=()=>{ walk(document.body); new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="childList") m.addedNodes.forEach(walk); else if(m.type==="characterData") walk(m.target); else if(m.type==="attributes") doEl(m.target); } })
       .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
     /* PDF-Report: Texte in jsPDF ebenfalls umbenennen */
-    const pj=()=>{ try{ const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF; if(!J||!J.API) return false; if(J.API.__wmK) return true; const o=J.API.text; J.API.text=function(t,...a){ try{ t=Array.isArray(t)?t.map(x=>typeof x==="string"?rep(x):x):typeof t==="string"?rep(t):t; }catch(e){} return o.call(this,t,...a); };
-      const sp=J.API.splitTextToSize; if(sp) J.API.splitTextToSize=function(t,...a){ return sp.call(this,typeof t==="string"?rep(t):t,...a); }; J.API.__wmK=1; return true; }catch(e){ return false; } };
+    /* PDF-Texte laufen über pdfTxt(): dort umbenennen (jsPDF selbst wird nicht verändert – das hatte „Report erstellen“ blockiert) */
+    const pj=()=>{ try{ if(typeof window.pdfTxt!=="function") return false; if(window.pdfTxt.__wmK) return true; const o=window.pdfTxt; const f=function(s,...a){ const r=o.call(this,s,...a); return typeof r==="string"?rep(r):r; }; f.__wmK=1; window.pdfTxt=f; try{ pdfTxt=f; }catch(e){} return true; }catch(e){ return false; } };
     let k=0; const t=setInterval(()=>{ if(pj()||++k>40) clearInterval(t); },500); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 /* Sitzposition: Klassen für Abstände (Stil in wimove-design.css) – Raster der Zielwinkel und Zeile „Idealposition vergleichen mit“ */
@@ -6834,7 +6834,7 @@ function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(
   box.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{ const rows=[...box.querySelectorAll(".rpRow")], i=+(b.dataset.up??b.dataset.dn), j=b.dataset.up!=null?i-1:i+1; if(j<0||j>=rows.length) return;
     const par=rows[i].parentNode; if(j<i) par.insertBefore(rows[i],rows[j]); else par.insertBefore(rows[j],rows[i]); store(true); });
   $("rpOrdR").onclick=()=>{ box.querySelectorAll(".rpRow").forEach(()=>{}); const v={...RPT()}; delete v.order; S.modelStd=S.modelStd||{}; S.modelStd.report=v; renderRptAdm(); store(true); }; }
-const pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");
+var pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");   /* var statt const: so kann die Umbenennung der Beschriftungen (pj) pdfTxt erweitern */
 /* Rad ohne Fahrer mit den Maßen der Sitzposition (ab Tretlagermitte) */
 function fitDimsSVG(g){
   const Sd=g.seat, G=g.grip, O={x:0,y:0}, top=Math.max(Sd.y,G.y);
@@ -6892,7 +6892,7 @@ const pdfTier=()=>S.basic?"plus":(findPkg(S.pdfTier)?S.pdfTier:"");   /* "" = ke
 /* Deckblatt: eingebautes Paket → eigenes Bild; eigenes Paket → Paketname; ohne Paket nach Inhalt (nur Patrick) bzw. „Report“ */
 const pdfCover=()=>{ const id=pdfTier(), pk=findPkg(id);
   if(pk) return {custom:String(pk.name).trim(),name:String(pk.name).trim()};   /* Deckblatt zeigt nur den Paketnamen */
-  return {custom:"WiFitPro",name:""}; };   /* ohne Paket: Deckblatt „WiFitPro“, Titel „WiFitPro Report“ */
+  return {custom:"",name:""}; };   /* ohne Paket: Deckblatt nur mit dem wimove-Logo unten im Bild, Titel „WiFitPro Report“ */
 /* Vorauswahl beim Öffnen: kein Paket, alle Inhalte oder ein Paket */
 function applyPdfDefault(){
   if(S.basic) return; const d=PDFPREFS.def||"";
@@ -7279,7 +7279,7 @@ function renderBrandForm(){
   $("brReset").onclick=async()=>{ brandDraft={lines:["","",""],logo:null,logoWhite:true,intro:"",outro:""}; const where=await brandSave(JSON.parse(JSON.stringify(brandDraft))); renderBrandForm(); $("brNote").textContent=`Standard wiederhergestellt (${where}).`; };
   prev();
 }
-async function customCover(base,name){   /* Deckblatt ohne Titel, Paketname groß in ein oder zwei Zeilen */
+async function customCover(base,name){   /* Deckblatt wie die Vorlage: Foto mit wimove-Logo unten, Paketname groß in der Mitte (ein oder zwei Zeilen); ohne Paket nur das Foto mit Logo */
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"), k=c.width/1240; x.drawImage(im,0,0);
   try{ await document.fonts.load(`italic 700 ${Math.round(106*k)}px Barlow`); }catch(e){}

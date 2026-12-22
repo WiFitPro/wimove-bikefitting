@@ -668,6 +668,13 @@ html:root body #ldStage#ldStage .wmGlass{background:linear-gradient(160deg,rgba(
 html:root body #ldStage#ldStage .wmGlass .wmGlass{background:rgba(255,255,255,.30)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 1px 3px rgba(10,30,45,.06),0 6px 16px rgba(10,30,45,.10)!important;border-radius:16px!important}
 html:root body #ldStage#ldStage .wmGlassSoft{background:rgba(255,255,255,.28)!important;border-color:transparent!important;border-radius:14px!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 1px 3px rgba(10,30,45,.08)!important}
 html:root body #ldStage#ldStage .wmGlassAcc{background:linear-gradient(165deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;border-color:transparent!important;border-radius:20px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,50,90,.12),0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(20,90,140,.22)!important}
+/* Startseite Diagnostik auf schmalen Bildschirmen (Handy): Logo kleiner, Bereichsname im normalen Fluss unter dem Logo statt über den Knöpfen */
+@media (max-width:760px){
+  html body #start#start img.wmLogoW{width:min(66vw,380px)!important;max-width:66vw!important;height:auto!important;max-height:none!important;margin-left:auto!important;margin-right:auto!important}
+  html body #start#start .stArea{position:relative!important;inset:auto!important;transform:none!important;font-size:clamp(26px,8.4vw,42px)!important;line-height:1.1!important;margin:8px auto 26px!important;text-align:center!important;display:block!important;white-space:normal!important;max-width:92vw!important}
+  html body #start#start .sk{position:relative!important;inset:auto!important;transform:none!important;margin-top:0!important;width:min(86vw,420px)!important;margin-left:auto!important;margin-right:auto!important}
+  html body #start#start .sk button{width:100%!important}
+}
 /* Diagnostik, Report: Lupe für die Seitenvorschau (#wmZoom aus leistung/index.html), schwebt oben rechts über der Vorschau */
 html body #ldStage #wmZoom{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:4px;width:max-content;margin:14px 14px -50px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(10,30,45,.10),0 8px 22px rgba(10,30,45,.16)}
 html body #ldStage #wmZoom[hidden]{display:none!important}
