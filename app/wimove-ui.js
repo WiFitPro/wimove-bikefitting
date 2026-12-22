@@ -142,15 +142,17 @@
     if(below>=Math.min(260,up)){ pop.style.top=(r.bottom+2)+"px"; pop.style.bottom=""; } else { pop.style.top=""; pop.style.bottom=(vh-r.top+2)+"px"; } }
   function filter(){
     const words=norm2(q.value).split(/\s+/).filter(Boolean), qq=norm2(q.value).trim();
-    const opts=[...cur.options].filter(o=>!o.hidden&&!o.disabled);
+    const all=[...cur.options].filter(o=>!o.hidden&&!o.disabled), isAdd=o=>/^\s*\+/.test(o.text), adds=all.filter(isAdd), opts=all.filter(o=>!isAdd(o));   /* „+ … hinzufügen/anlegen“ immer ganz unten und auch ohne Suchtreffer sichtbar */
     items=words.length?opts.filter(o=>{ const t=norm2(o.text); return words.every(w=>t.includes(w)); }):opts;
     /* alphabetisch (Zahlen der Größe nach), bei längeren Listen; Platzhalter wie „–“, „Standard“, „Kein …“ bleiben oben. Kurze Listen mit fester Reihenfolge (z. B. XS–XL, Fahrstil) bleiben unverändert */
     const sizeList=opts.every(o=>/^\s*([–\-]|\d*X{0,3}[SML]|X{1,3}L)\s*$/i.test(o.text));
     if(opts.length>=6&&!sizeList){ const top=o=>/^\s*([–\-]|standard\b|kein|keine|bitte|alle\b|nicht\b)/i.test(o.text); const head=items.filter(top), rest=items.filter(o=>!top(o));
       rest.sort((a,b)=>a.text.trim().localeCompare(b.text.trim(),"de",{numeric:true,sensitivity:"base"})); items=[...head,...rest]; }
     if(qq) items=items.slice().sort((a,b)=>(norm2(b.text).startsWith(qq)?1:0)-(norm2(a.text).startsWith(qq)?1:0));
+    const hits=items.length; items=[...items,...adds];
     act=Math.max(0,words.length?0:items.findIndex(o=>o.value===cur.value));
-    list.innerHTML=items.length?items.map((o,i)=>`<div class="selit${i===act?" act":""}${o.value===cur.value?" sel":""}" data-i="${i}" role="option">${esc(o.text)}</div>`).join(""):`<div class="selnone">kein Treffer</div>`;
+    const row=(o,i)=>`<div class="selit${i===act?" act":""}${o.value===cur.value?" sel":""}" data-i="${i}" role="option">${esc(o.text)}</div>`;
+    list.innerHTML=(hits?"":`<div class="selnone">kein Treffer</div>`)+items.map(row).join("");
     scrollAct(); }
   function scrollAct(){ const el=list.querySelector(".selit.act"); if(el) el.scrollIntoView({block:"nearest"}); }
   function setAct(i){ if(!items.length) return; act=(i+items.length)%items.length; list.querySelectorAll(".selit").forEach((d,k)=>d.classList.toggle("act",k===act)); scrollAct(); }
