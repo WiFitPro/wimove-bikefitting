@@ -2806,6 +2806,7 @@ async function loadAssets(){if(assets)return assets;
  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  const L=[...['cover','back','footer','picto','picto_run'].map(n=>[n,`pdf/${n}.jpg`,n]),...Object.entries(IMGF).map(([k,[f]])=>[k,`tests/${f}.jpg`,'t_'+f])],a={};
  await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);a[n]={u,w,h,al}}));
+ try{const r=await fetch('assets/logo-stack.png');if(r.ok){const u=await toURL(await r.blob());const[w,h]=await dims(u);a.logo={u,w,h,al:'logo'}}}catch(e){}   /* wimove-Logo (Zeichen + Schriftzug) fürs Deckblatt */
  if(window.LD_FOOTER)try{const fu=await window.LD_FOOTER();if(fu){const[fw,fh]=await dims(fu);a.footer={...a.footer,u:fu,w:fw,h:fh}}}catch(e){}   /* Fußzeile mit eigenen Kontaktdaten/Logo (wie im Bikefitting) */
  return assets=a}
 const ok1252=new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
@@ -2828,10 +2829,13 @@ async function buildPdf(o={}){
  const box=(x,yy,s,c)=>{doc.setLineWidth(.7);doc.setDrawColor(...(c?BLUE:INK));if(c){doc.setFillColor(...BLUE);doc.rect(x,yy,s,s,'FD');doc.setDrawColor(255,255,255);doc.setLineWidth(1.1);doc.line(x+1.8,yy+s/2,x+s*.42,yy+s-2);doc.line(x+s*.42,yy+s-2,x+s-1.6,yy+1.6)}else doc.rect(x,yy,s,s)};
  // Deckblatt
  doc.addImage(A.cover.u,'JPEG',0,0,PW,PH,'cover');
- const tt=['Leistungsdiagnostik',san(cur()?.name||'')];font('bolditalic',50,[255,255,255]);   /* Größe wie in der Vorlage (Deckblatt_Leistungsdiagnostik_Advanced) */
- let ts=50;while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW-80&&ts>20){ts-=2;doc.setFontSize(ts)}
- tt.forEach((t,i)=>doc.text(t,PW/2,PH*0.405+i*ts*1.3,{align:'center'}));
- {const k=san($('#kunde').value.trim());if(k){font('bold',20,[255,255,255]);doc.text(k,PW/2,PH*0.405+2*ts*1.3+14,{align:'center'})}}
+ /* wie im Bikefitting: Logo fest, darunter „Leistungsdiagnostik“ und der Paketname fett; ohne Paket Logo größer, darunter nur „Leistungsdiagnostik“ */
+ {const k=PW/1240,pn=san(cur()?.name||''),none=!pn,LW=(none?540:400)*k,LT=(none?440:500)*k,LH=A.logo?LW*A.logo.h/A.logo.w:LW*510/900;
+  if(A.logo)doc.addImage(A.logo.u,'PNG',(PW-LW)/2,LT,LW,LH,'logo');
+  const tt=none?['Leistungsdiagnostik']:['Leistungsdiagnostik',pn];let ts=Math.round(80*k);font('bold',ts,[255,255,255]);
+  while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW*0.86&&ts>16){ts-=1;doc.setFontSize(ts)}
+  const y1=LT+LH+ts*1.35;tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));
+  const kn=san($('#kunde').value.trim());if(kn){font('bold',16,[255,255,255]);doc.text(kn,PW/2,y1+tt.length*ts*1.2+18,{align:'center'})}}
  // Einleitung
  page();if(!ef('anamnese')){const k=$('#kunde').value.trim(),pi=personInfo(),dt=$('#datum').value;if(k)para(san(k),11,'bold');if(pi)para(san(pi),9.5);if(dt)para('Diagnostik vom '+fmt(dt),9.5);y+=8}
  {const umfDraw=()=>{const UG=(cur()?.umf||'').trim()?umfParse(cur().umf).map(([h,it])=>[h,it.map(t=>[t]),1]):umfang(ef);
