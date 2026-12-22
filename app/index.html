@@ -719,7 +719,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <button class="btn small" id="sugApply">Vorschlag übernehmen</button>
           <button class="btn ghost small" id="loadOptFit">Optimierte Position laden</button>
           <button class="btn ghost small" id="loadIstFit">Ist-Zustand laden</button>
-          <button class="btn ghost small" id="fitBtn">Bauteile ans Fadenkreuz anpassen</button>
         </div>
         <p class="note" id="sugNote"></p>
         <p class="note" id="fitNote"></p>
@@ -3637,23 +3636,6 @@ function renderFit(){
   renderSug();
 }
 
-/* ================= Bauteile ans Ziel anpassen ================= */
-function fitToTarget(){
-  const t=target(); const note=document.getElementById("fitNote");
-  if(!t){ note.textContent="Wähle zuerst eine Zielposition."; return; }
-  const c=S.comp;
-  c.setback=Math.round(t.sx); c.saddleH=Math.round(Math.hypot(t.sx,t.sy));
-  let best=null;
-  const SPM=spMax(), SRF=stemRange(btype()); const SLs=stemStep(btype()), SSs=spStep(btype()); for(let L=SRF[0];L<=SRF[1]+1e-6;L+=SLs) for(let sp=0;sp<=SPM+1e-6;sp+=SSs){
-    const g=compute(vals,{...c,stemLen:L,spacer:sp}); const e=Math.hypot(g.grip.x-t.gx,g.grip.y-t.gy);
-    if(!best||e<best.e-0.01) best={L,sp,e,dx:g.grip.x-t.gx,dy:g.grip.y-t.gy};
-  }
-  c.stemLen=best.L; c.spacer=best.sp;
-  note.textContent=`Sattel: Höhe ${c.saddleH} mm, Versatz ${c.setback} mm. Cockpit: Vorbau ${best.L} mm, Spacer ${best.sp} mm (Vorbauwinkel ${c.stemAngle}°). `+
-    (best.e<=5?"Der Griff trifft das Ziel.":`Der Griff weicht noch ${mm(best.e)} mm ab (${best.dx>0?"zu weit vorn":"zu weit hinten"} ${mm(Math.abs(best.dx))} mm, ${best.dy>0?"zu hoch":"zu tief"} ${mm(Math.abs(best.dy))} mm). Vorbauwinkel oder Lenker-Reach ändern.`);
-  syncComp(); render(); save();
-}
-
 /* ================= Idealposition übernehmen ================= */
 /* Sattel exakt auf die Idealposition (Spalte „Ideal“), Cockpit so, dass der Griff/das Armpad dem Idealpunkt möglichst nahe kommt */
 function idealToFit(){
@@ -3831,12 +3813,6 @@ function idealToFit(){
       const lastHr=first.lastElementChild, firstHr=second.firstElementChild; if(lastHr&&lastHr.tagName==="HR") lastHr.style.display="none"; if(firstHr&&firstHr.tagName==="HR") firstHr.style.display="none";
       [second,ds,d].forEach(x=>x&&x.classList.add("wmNoSep")); first.classList.add("wmNoSepB"); } }catch(e){} };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mk); else mk(); })();
-/* „Bauteile ans Fadenkreuz anpassen“ und die Fadenkreuz-Schalter ausblenden */
-(()=>{ const hide=()=>{ document.querySelectorAll("button").forEach(b=>{ const oc=b.getAttribute("onclick")||""; if(/fitToTarget/.test(oc)||/ans Fadenkreuz/i.test(b.textContent||"")) b.style.display="none"; });
-  document.querySelectorAll("label").forEach(l=>{ if(/Fadenkreuz/i.test(l.textContent||"")&&!l.closest("#tab-admin")) l.style.display="none"; });
-  const fn=document.getElementById("fitNote"); if(fn&&/Zielposition/.test(fn.textContent||"")) fn.textContent=""; };
-  const go=()=>{ hide(); setTimeout(hide,800); setTimeout(hide,2500); };
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 
 /* ================= Eingabefelder ================= */
 function infoH(t){ const e=String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); return `<button type="button" class="infoBtn" data-tip="${e}" aria-label="Info: ${e}">i</button>`; }   // i-Button (auch vor ib() nutzbar)
@@ -4617,7 +4593,6 @@ function cmpSetupBike(which){
 $("cmpOptBike").onclick=()=>cmpSetupBike("opt");
 $("cmpIstBike").onclick=()=>cmpSetupBike("ist");
 $("resetBtn").onclick=()=>{ S.edits={}; loadBike(); save(); };
-$("fitBtn").onclick=fitToTarget;
 for(const [id,k] of [["tKnee","knee"],["tKops","kops"],["tBack","back"],["tShoulder","shoulder"],["tElbow","elbow"]])
   $(id).onchange=e=>{ const x=parseFloat(String(e.target.value).replace(",",".")), v=isFinite(x)?x:(k==="back"?NaN:k==="kops"?styV("kops",KOPS_T[btype()]):k==="knee"?styV("kneeT",145):SUG_DEF[k]);
     if(btype()==="road") S.sugT={...(S.sugT||{}),[k]:v}; else { S.sugTT=S.sugTT||{}; S.sugTT[btype()]={...(S.sugTT[btype()]||{}),[k]:v}; } sugCache.key=""; renderBikeResults(); render(); save(); };
@@ -4793,7 +4768,7 @@ const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw","comment"];
 function markBasic(){
   const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
-  adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest(".row"));   // Laden aus Set-up / Excel und Bauteile anpassen; die Überschrift des Tabs bleibt neben „… leeren“ stehen
+  adv.push($("loadOptFit"),$("loadIstFit"),$("loadIst").closest(".row"));   // Laden aus Set-up / Excel und Bauteile anpassen; die Überschrift des Tabs bleibt neben „… leeren“ stehen
   document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>t.classList.add("basicOff"));   // in WiFitBasic standardmäßig aus; im Admin einschaltbar (tabsApply)
   /* Tab „Daten“ in WiFitBasic nur mit Konto (Passwort, Abmelden) und – für Admins – Benutzerverwaltung */
   $("exportBtn").closest("details,section").classList.add("adv");
