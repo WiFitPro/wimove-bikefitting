@@ -7209,7 +7209,7 @@ async function brandBack(base,B){
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"); x.drawImage(im,0,0); const k=c.width/1240;
   const lines=(B.lines||[]).map(s=>String(s||"").trim()).filter(Boolean);
-  const X0=Math.round(438*k), X1=Math.round(802*k), Y0=Math.round(758*k), Y1=Math.round(898*k), w=X1-X0, h=Y1-Y0;
+  const X0=Math.round(438*k), X1=Math.round(802*k), Y0=Math.round(786*k), Y1=Math.round(926*k), w=X1-X0, h=Y1-Y0;
   if(lines.length||B.logo){ /* alten Text übermalen: Fläche aus den vier Rändern weich ergänzen */
     const T=x.getImageData(X0,Y0-1,w,1).data, Bo=x.getImageData(X0,Y1,w,1).data, L=x.getImageData(X0-1,Y0,1,h).data, R=x.getImageData(X1,Y0,1,h).data;
     const c00=x.getImageData(X0-1,Y0-1,1,1).data, c10=x.getImageData(X1,Y0-1,1,1).data, c01=x.getImageData(X0-1,Y1,1,1).data, c11=x.getImageData(X1,Y1,1,1).data;
@@ -7219,8 +7219,8 @@ async function brandBack(base,B){
       p[i+3]=255; } }
     x.putImageData(img,X0,Y0); }
   x.font=await brandFont(Math.round(24*k)); x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle";
-  lines.slice(0,3).forEach((t,i)=>x.fillText(t,620*k,(785+i*42)*k));
-  if(B.logo) await drawLogo(x,B.logo,B.logoWhite!==false,470*k,(lines.length?925:790)*k,300*k,120*k);
+  lines.slice(0,3).forEach((t,i)=>x.fillText(t,620*k,(813+i*42)*k));   /* Kontaktzeilen 28 tiefer: Logo steht wie auf dem Deckblatt */
+  if(B.logo) await drawLogo(x,B.logo,B.logoWhite!==false,470*k,(lines.length?953:818)*k,300*k,120*k);
   return c.toDataURL("image/jpeg",0.9);
 }
 /* Formular im Tab „Daten“ */
