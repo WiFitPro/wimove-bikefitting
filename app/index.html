@@ -7268,7 +7268,7 @@ async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wim
     const sp=[...name.matchAll(/ /g)].map(m=>m.index); const cut=sp.reduce((b,i)=>Math.abs(i-name.length/2)<Math.abs(b-name.length/2)?i:b,sp[0]);
     lines=[name.slice(0,cut),name.slice(cut+1)]; }
   while(lines.some(l=>x.measureText(l).width>maxW)&&f>30){ f-=2; x.font=`700 ${f}px${fam}`; }
-  const y1=LTOP+lh+f*1.35;   /* erste Zeile mit festem Abstand unter dem Logo */
+  const y1=LTOP+lh+lh*67/510+f*0.70;   /* Abstand Schriftzug → Text wie Zeichen → Schriftzug im Logo (67 von 510 px); 0,70 = Versalhöhe */
   lines.forEach((l,i)=>x.fillText(l,c.width/2,y1+i*f*1.2));
   return c.toDataURL("image/jpeg",0.9);
 }

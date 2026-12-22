@@ -2833,7 +2833,7 @@ async function buildPdf(o={}){
   if(A.logo)doc.addImage(A.logo.u,'PNG',(PW-LW)/2,LT,LW,LH,'logo');
   const tt=none?['Leistungsdiagnostik']:['Leistungsdiagnostik',pn];let ts=Math.round(64*k);font('bold',ts,[255,255,255]);
   while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW*0.86&&ts>16){ts-=1;doc.setFontSize(ts)}
-  const y1=LT+LH+ts*1.35;tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));}   /* ohne Kundenname, wie im Bikefitting */
+  const y1=LT+LH+LH*67/510+ts*0.79;   /* Abstand wie Zeichen → Schriftzug im Logo (gemessen: Versalhöhe Helvetica fett im PDF) */tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));}   /* ohne Kundenname, wie im Bikefitting */
  // Einleitung
  page();
  /* Kopf und Personendaten wie im Bikefitting-Report: blaues Band mit Titel, Name · Datum; darunter „Person“ als Kacheln */
