@@ -340,7 +340,7 @@ body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop)
 .authMsg.ok{background:rgba(46,125,79,.92)}
 .startAcc{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;color:#fff;font:400 2.7cqi/1.4 "Barlow",system-ui,sans-serif}
 .startAcc button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 1cqi}
-html body#body #startScr .startAcc button{box-shadow:none!important;background:none!important;border:0!important;transform:none!important;filter:none!important;border-radius:0!important;min-height:0!important}   /* „Abmelden“ ist ein Textlink, kein Knopf */
+html body#body #startScr .startAcc button.wfOut:is(*,:hover,:active,:focus):not(:disabled){box-shadow:none!important;background:none!important;border:0!important;transform:none!important;filter:none!important;border-radius:0!important;min-height:0!important}   /* „Abmelden“ ist ein Textlink, kein Knopf */
 body:not(.isAdmin) .adminOnly{display:none!important}
 .barSelRow>.barAllT{margin:0 0 0 auto;white-space:nowrap;flex:none;font-size:13px}.barSelRow>select{margin-left:0}
 .notReady{display:none!important}
@@ -591,7 +591,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1;transition:opacity .18s ease-out}</style>
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
     <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><div class="startArea" id="startArea" style="visibility:hidden">Bikefitting</div><h2 id="startT" hidden>Bikefitting</h2>
