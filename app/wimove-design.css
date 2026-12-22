@@ -541,6 +541,25 @@ html body #ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.42)!important
   --wmCardSh:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18);
   --wmFieldBg:rgba(255,255,255,.82); --wmFieldEdge:rgba(120,160,185,.35);
 }
+/* Dunkelmodus: dieselben Bausteine mit dunklen Werten (heller Text, dunkles Glas) */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --wmInk:#E3E8E6; --wmMute:#9DA9B1;
+  --wmBtnSh:inset 0 1px 0 rgba(255,255,255,.10),0 2px 4px rgba(0,0,0,.30),0 9px 20px rgba(0,0,0,.30);
+  --wmBtnShHover:inset 0 1px 0 rgba(255,255,255,.14),0 3px 6px rgba(0,0,0,.34),0 12px 26px rgba(0,0,0,.34);
+  --wmBtnShDown:inset 0 2px 6px rgba(0,0,0,.40);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.07) 60%,rgba(255,255,255,.10) 100%);
+  --wmCardBg:rgba(28,40,50,.55);
+  --wmCardSh:0 2px 6px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.35);
+  --wmFieldBg:rgba(10,16,20,.55); --wmFieldEdge:rgba(255,255,255,.14);}}
+:root[data-theme="dark"]{
+  --wmInk:#E3E8E6; --wmMute:#9DA9B1;
+  --wmBtnSh:inset 0 1px 0 rgba(255,255,255,.10),0 2px 4px rgba(0,0,0,.30),0 9px 20px rgba(0,0,0,.30);
+  --wmBtnShHover:inset 0 1px 0 rgba(255,255,255,.14),0 3px 6px rgba(0,0,0,.34),0 12px 26px rgba(0,0,0,.34);
+  --wmBtnShDown:inset 0 2px 6px rgba(0,0,0,.40);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.07) 60%,rgba(255,255,255,.10) 100%);
+  --wmCardBg:rgba(28,40,50,.55);
+  --wmCardSh:0 2px 6px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.35);
+  --wmFieldBg:rgba(10,16,20,.55); --wmFieldEdge:rgba(255,255,255,.14);}
 /* Schrift überall */
 html:root body#body aside,html:root body #ldPanel#ldPanel#ldPanel{font-family:var(--wmFont)!important}
 
@@ -613,7 +632,7 @@ html:root body #ldPanel#ldPanel#ldPanel :is(p.note,.note,.hint,p.mut,p.lead){fon
 
 /* 7) Reiter-Leiste */
 html:root body#body aside>.tabs,
-html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.46)!important;border:1px solid transparent!important;border-radius:22px!important;padding:4px!important;gap:2px!important;box-shadow:none!important}
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{background:var(--wmCardBg)!important;border:1px solid transparent!important;border-radius:22px!important;padding:4px!important;gap:2px!important;box-shadow:none!important}
 html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{margin:14px 16px 16px!important}
 
 /* 8) Abstände: Kopfzeile des Tabs → Inhalt, Weiter/Zurück-Zeile */
@@ -640,6 +659,47 @@ html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafHead{order:0;box-sizin
 html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafDrop{order:1;margin-top:12px!important}
 html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>.wmGrafHint{order:2;margin-top:12px!important;margin-bottom:0!important}
 html:root body #ldPanel#ldPanel#ldPanel .wmGrafCol>:not(.wmGrafHead):not(.wmGrafDrop):not(.wmGrafHint){order:3}
+/* Diagnostik, Laktattest: Tabelle füllt die Breite des Eingabebereichs, Felder wachsen mit (Klasse .wmLakTab aus leistung/index.html) */
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table]{table-layout:fixed!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table] :is(th,td):first-child{width:52px!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=grid]{grid-template-columns:52px repeat(4,minmax(0,1fr))!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab input{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab .wmLakRow{display:grid!important;grid-template-columns:52px repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important;align-items:center}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab .wmLakRow>*{min-width:0!important;max-width:none!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakUp{max-width:none!important}
+html:root body #ldPanel#ldPanel#ldPanel :is(table,form,fieldset).wmLakUp{width:100%!important}
+html:root body #ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=grid]>*{min-width:0!important}
+/* höher gewichtet als die einheitlichen Bausteine (dort #ldPanel × 4), sonst bleiben Tabelle und Felder schmal */
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table]{table-layout:fixed!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table] :is(th,td){width:auto!important;max-width:none!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=table] :is(th,td):first-child{width:52px!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab[data-kind=grid]{grid-template-columns:52px repeat(4,minmax(0,1fr))!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab .wmLakRow{display:grid!important;grid-template-columns:52px repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakTab input{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .wmLakUp{max-width:none!important}
+/* Ursache: der Laktat-Bereich (.la) ist ein Raster mit 340 px für die Tabelle und einer leeren zweiten Spalte – jetzt eine Spalte über die volle Breite */
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel .la.wmLakUp{grid-template-columns:minmax(0,1fr)!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel#ldPanel :is(table,form,fieldset).wmLakUp{width:100%!important}
+/* Diagnostik, Spiro-Analyse links: Liquid-Glass-Karten statt weißer Kacheln mit Rand (Klassen aus leistung/index.html) */
+html:root body #ldStage#ldStage .wmGlass{background:linear-gradient(160deg,rgba(255,255,255,.48) 0%,rgba(255,255,255,.22) 100%)!important;border-color:transparent!important;border-radius:20px!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 -1px 2px rgba(0,40,70,.05),0 2px 6px rgba(10,30,45,.08),0 12px 30px rgba(10,30,45,.14)!important}
+html:root body #ldStage#ldStage .wmGlass .wmGlass{background:rgba(255,255,255,.30)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 1px 3px rgba(10,30,45,.06),0 6px 16px rgba(10,30,45,.10)!important;border-radius:16px!important}
+html:root body #ldStage#ldStage .wmGlassSoft{background:rgba(255,255,255,.28)!important;border-color:transparent!important;border-radius:14px!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 1px 3px rgba(10,30,45,.08)!important}
+html:root body #ldStage#ldStage .wmGlassAcc{background:linear-gradient(165deg,#8fd3f0 0%,#5fb0dc 55%,#4f9fcd 100%)!important;border-color:transparent!important;border-radius:20px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,50,90,.12),0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(20,90,140,.22)!important}
+/* Startseite Diagnostik auf schmalen Bildschirmen (Handy): Logo kleiner, Bereichsname im normalen Fluss unter dem Logo statt über den Knöpfen */
+@media (max-width:760px){
+  html body #start#start img.wmLogoW{width:min(66vw,380px)!important;max-width:66vw!important;height:auto!important;max-height:none!important;margin-left:auto!important;margin-right:auto!important}
+  html body #start#start .stArea{position:relative!important;inset:auto!important;transform:none!important;font-size:clamp(26px,8.4vw,42px)!important;line-height:1.1!important;margin:8px auto 26px!important;text-align:center!important;display:block!important;white-space:normal!important;max-width:92vw!important}
+  html body #start#start .sk{position:relative!important;inset:auto!important;transform:none!important;margin-top:0!important;width:min(86vw,420px)!important;margin-left:auto!important;margin-right:auto!important}
+  html body #start#start .sk button{width:100%!important}
+}
+/* Diagnostik, Report: Lupe für die Seitenvorschau (#wmZoom aus leistung/index.html), schwebt oben rechts über der Vorschau */
+html body #ldStage #wmZoom,html body #rptStage #wmZoom{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:4px;width:max-content;margin:14px 14px -50px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(10,30,45,.10),0 8px 22px rgba(10,30,45,.16)}
+html body #ldStage #wmZoom[hidden],html body #rptStage #wmZoom[hidden]{display:none!important}
+html body #ldStage #wmZoom button,html body #rptStage #wmZoom button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 8px;border-radius:999px;color:#18222b;font:600 14px/1 var(--wmFont,"Barlow",system-ui,sans-serif);box-sizing:border-box}
+html body #ldStage #wmZoom button:hover,html body #rptStage #wmZoom button:hover{background:rgba(3,163,218,.10)}
+html body #ldStage #wmZoom .wmZoomV,html body #rptStage #wmZoom .wmZoomV{min-width:56px}
 /* Diagnostik, Reiter „Daten“: Karten und Zurück/Weiter-Zeile wie im Bikefitting */
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{background:var(--wmCardBg)!important;border:1px solid transparent!important;border-radius:20px!important;box-shadow:var(--wmCardSh)!important;padding:2px 18px 4px!important;margin:0 0 10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details[open]{padding-bottom:14px!important}
@@ -751,3 +811,33 @@ html:root body #ldPanel#ldPanel#ldPanel #ldfTw input{width:64px!important;max-wi
 html:root body #ldPanel#ldPanel#ldPanel #ldfTw .ldfTwN{display:none!important}
 /* Fitting „Felder je Tab“: Feldbeschriftungen (Bezeichnung, Beschreibung, Min …) wie in der Diagnostik 14px/600 */
 html:root body#body aside #admFldBox tr[data-dnd-id]>td[data-th]::before{font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important}
+/* Diagnostik Personendaten: alle Felder gleich breit wie im Fitting (Name nicht breiter als die übrigen) */
+html:root body #ldPanel#ldPanel#ldPanel .who>label>input,html:root body #ldPanel#ldPanel#ldPanel .who>label>select{width:min(300px,50vw)!important;max-width:min(300px,50vw)!important;min-width:0!important;flex:0 0 auto!important}
+@media (max-width:760px){
+  /* Diagnostik auf dem Handy: Tableiste unter dem Menüknopf, nicht dahinter */
+  html:root body #ldPanel#ldPanel#ldPanel{padding-top:58px!important}
+  /* Startseite: Logo, Bereichsname und Knöpfe wie im Fitting (Name klein direkt unter dem Logo) */
+  html body #start#start img.wmLogoW,html body #start#start .lgLogoSh,html body #start#start .lgLogoRim{width:76vw!important;max-width:76vw!important}
+  html body #start#start .stArea{font-size:6.5vw!important;margin:0!important}
+}
+
+/* Dunkelmodus: Reiter-Leiste und Lupe mit hellem Symbol auf dunklem Glas */
+@media (prefers-color-scheme: dark){
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab,html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{color:var(--wmInk)!important}
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab .wmTabIco,html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab .wmTabIco{opacity:.85}
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab[aria-selected="true"],html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:rgba(255,255,255,.16)!important}
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab[aria-selected="true"] .wmTabIco,html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"] .wmTabIco{opacity:1}
+html:root:not([data-theme="light"]) body :is(#ldStage,#rptStage) #wmZoom{background:rgba(28,40,50,.82)!important}
+html:root:not([data-theme="light"]) body :is(#ldStage,#rptStage) #wmZoom button{color:var(--wmInk)!important}
+html:root:not([data-theme="light"]) body :is(#ldStage,#rptStage) #wmZoom button:hover{background:rgba(255,255,255,.10)!important}
+}
+html:root[data-theme="dark"] body#body aside>.tabs .tab,html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{color:var(--wmInk)!important}
+html:root[data-theme="dark"] body#body aside>.tabs .tab .wmTabIco,html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab .wmTabIco{opacity:.85}
+html:root[data-theme="dark"] body#body aside>.tabs .tab[aria-selected="true"],html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:rgba(255,255,255,.16)!important}
+html:root[data-theme="dark"] body#body aside>.tabs .tab[aria-selected="true"] .wmTabIco,html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"] .wmTabIco{opacity:1}
+html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom{background:rgba(28,40,50,.82)!important}
+html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom button{color:var(--wmInk)!important}
+html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom button:hover{background:rgba(255,255,255,.10)!important}
+/* Dunkelmodus: gewählte Segmente (Admin Allgemein/Radarten, Menü) nicht weiß */
+@media (prefers-color-scheme: dark){html:root:not([data-theme="light"]) body [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],html:root:not([data-theme="light"]) body .vmPanel .btGroup button[aria-pressed="true"],html:root:not([data-theme="light"]) body #wmMenu .mp button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}}
+html:root[data-theme="dark"] body [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],html:root[data-theme="dark"] body .vmPanel .btGroup button[aria-pressed="true"],html:root[data-theme="dark"] body #wmMenu .mp button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}

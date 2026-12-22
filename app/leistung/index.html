@@ -229,6 +229,7 @@ button{cursor:pointer}
 #viewR.cap{position:fixed!important;left:-30000px;top:0;width:900px;display:block!important}
 
 </style>
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("assets/start-bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1}</style>
 </head>
 <body>
 <div id="start" role="dialog" aria-label="Start"><div class="stArea">Leistungsdiagnostik</div><div class="sb"><h1 id="stT">Diagnostik</h1><p id="stQ">Was möchtest du machen?</p><div class="sk" id="st1"><button id="startL">Leistungsdiagnostik</button><button id="startA">Rohdaten Analyse</button></div><div class="sk" id="stS" hidden><button data-s="rad">Radfahren</button><button data-s="lauf">Laufen</button></div><div class="sk" id="startK" hidden></div><button class="stBack" id="stBack">‹ zurück</button></div><img src="assets/logo-stack.png" alt="wimove" class="wmLogoW"></div>
@@ -2771,9 +2772,8 @@ const KOERP=['beschwerden','statik','mobil','kraft'];
 const filled=v=>v!=null&&v!==false&&String(v).trim()!=='';
 const rowFilled=(d,k)=>{const pre=STATIK.some(r=>r[0]===k)?'s_':MOB.some(r=>r[0]===k)?'m_':'k_';return ['','_l','_r'].some(x=>filled(d[pre+k+x]))};
 const ANAMK=ANAM.flatMap(([,fs])=>fs.map(f=>f[0]));
-const personRows=d=>{const g=d.pd_geb,dt=$('#datum').value,a=age(g,dt);return [['Name',$('#kunde').value.trim()],['Geburtsdatum',g?fmt(g)+(a!=null?` (${a} Jahre)`:''):''],['Geschlecht',d.pd_sex||''],['Größe',d.pd_cm?d.pd_cm+' cm':''],['Gewicht',d.la_kg?d.la_kg+' kg':''],['Datum der Diagnostik',dt?fmt(dt):'']].filter(r=>r[1])};
 function effFn(d){const any=L=>L.some(([k])=>tOn(k)&&rowFilled(d,k));
- const E={anamnese:ANAMK.some(k=>filled(d[k]))||personRows(d).length>0,beschwerden:PAIN.some(([k])=>['','_l','_r'].some(x=>filled(d['p_'+k+x])))||(()=>{try{return(JSON.parse(d.pp_list||'{}').list||[]).length>0}catch(e){return false}})()||filled(d.tf_Besch_Sonst)||GES[1].some(f=>filled(d[f[0]])),statik:any(STATIK)||filled(d.tf_Sonstige),mobil:any(MOB),kraft:any(KRAFT),vo2:wmOn(d)||!!imgs.img_VO2max,laktat:laUpload(d)?!!imgs.img_Laktat:true};
+ const E={anamnese:ANAMK.some(k=>filled(d[k])),beschwerden:PAIN.some(([k])=>['','_l','_r'].some(x=>filled(d['p_'+k+x])))||(()=>{try{return(JSON.parse(d.pp_list||'{}').list||[]).length>0}catch(e){return false}})()||filled(d.tf_Besch_Sonst)||GES[1].some(f=>filled(d[f[0]])),statik:any(STATIK)||filled(d.tf_Sonstige),mobil:any(MOB),kraft:any(KRAFT),vo2:wmOn(d)||!!imgs.img_VO2max,laktat:laUpload(d)?!!imgs.img_Laktat:true};
  return m=>on(m)&&E[m]}
 function umfang(act=on){const parts=[['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Krafttests']].filter(([m])=>act(m)).map(x=>x[1]);
  const kl=parts.length===3?'Statikbefund, Mobilitäts- und Krafttests':parts.length?parts.slice(0,-1).join(', ')+(parts.length>1?' und ':'')+parts.at(-1):'';
@@ -2802,20 +2802,11 @@ let assets=null;window.LD_ASSETS_RESET=()=>{assets=null};   /* nach Änderung de
 const toURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 /* Deckblatt und Rückseite: Schriftzug „powered by Wildrad“ unter dem wimove-Logo entfernen. Er steckt im Bild; gesucht wird im unteren Bildteil (Mitte)
    die unterste helle Schriftzeile unter dem Logo und mit dem Hintergrund direkt darunter bzw. darüber überdeckt. Ohne zweite Zeile (nur Logo) bleibt das Bild unverändert. */
-async function wmNoPowered(u){try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
- const x0=Math.round(W*.28),x1=Math.round(W*.72),y0=Math.round(H*.80),D=x.getImageData(x0,y0,x1-x0,H-y0).data,cw=x1-x0,rows=[];
- for(let r=0;r<H-y0;r++){let n=0,mn=1e9,mx=-1;for(let q=0;q<cw;q++){const i=(r*cw+q)*4,R=D[i],G=D[i+1],B=D[i+2];if(R>228&&G>228&&B>228&&Math.max(R,G,B)-Math.min(R,G,B)<30){n++;if(q<mn)mn=q;if(q>mx)mx=q}}rows.push(n>=2?[mn,mx]:null)}
- const bands=[];let s=-1;rows.forEach((v,r)=>{if(v&&s<0)s=r;if(!v&&s>=0){if(r-s>=2)bands.push([s,r-1]);s=-1}});if(s>=0&&rows.length-s>=2)bands.push([s,rows.length-1]);
- const mg=[];bands.forEach(b=>{const l=mg[mg.length-1];if(l&&b[0]-l[1]<=Math.round(H*.006))l[1]=b[1];else mg.push([...b])});
- if(!mg.length)return u;const lb=mg[mg.length-1];if(lb[1]-lb[0]>H*.03||y0+lb[0]<H*.875)return u;   /* nur eine kleine Zeile klar unter dem Logo */
- let a=1e9,z=-1;for(let r=lb[0];r<=lb[1];r++){const v=rows[r];if(v){a=Math.min(a,v[0]);z=Math.max(z,v[1])}}
- const pad=Math.round(H*.008),bx=Math.max(0,x0+a-pad*2),bw=Math.min(W-bx,(z-a)+pad*4),by=y0+lb[0]-pad,bh=(lb[1]-lb[0])+pad*2,gap=mg.length>1?mg[mg.length-2][1]+y0:y0;
- const sy=by+bh+bh<=H?by+bh:Math.max(gap+2,by-bh);x.drawImage(c,bx,sy,bw,bh,bx,by,bw,bh);
- return c.toDataURL('image/jpeg',.92)}catch(e){return u}}
 async function loadAssets(){if(assets)return assets;
  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  const L=[...['cover','back','footer','picto','picto_run'].map(n=>[n,`pdf/${n}.jpg`,n]),...Object.entries(IMGF).map(([k,[f]])=>[k,`tests/${f}.jpg`,'t_'+f])],a={};
- await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);if(n==='cover'||n==='back')u=await wmNoPowered(u);a[n]={u,w,h,al}}));
+ await Promise.all(L.map(async([n,p,al])=>{const r=await fetch(p);if(!r.ok)throw new Error('Grafik der Vorlage fehlt: '+p);let u=await toURL(await r.blob());const[w,h]=await dims(u);a[n]={u,w,h,al}}));
+ try{const r=await fetch('assets/logo-stack.png');if(r.ok){const u=await toURL(await r.blob());const[w,h]=await dims(u);a.logo={u,w,h,al:'logo'}}}catch(e){}   /* wimove-Logo (Zeichen + Schriftzug) fürs Deckblatt */
  if(window.LD_FOOTER)try{const fu=await window.LD_FOOTER();if(fu){const[fw,fh]=await dims(fu);a.footer={...a.footer,u:fu,w:fw,h:fh}}}catch(e){}   /* Fußzeile mit eigenen Kontaktdaten/Logo (wie im Bikefitting) */
  return assets=a}
 const ok1252=new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
@@ -2838,12 +2829,25 @@ async function buildPdf(o={}){
  const box=(x,yy,s,c)=>{doc.setLineWidth(.7);doc.setDrawColor(...(c?BLUE:INK));if(c){doc.setFillColor(...BLUE);doc.rect(x,yy,s,s,'FD');doc.setDrawColor(255,255,255);doc.setLineWidth(1.1);doc.line(x+1.8,yy+s/2,x+s*.42,yy+s-2);doc.line(x+s*.42,yy+s-2,x+s-1.6,yy+1.6)}else doc.rect(x,yy,s,s)};
  // Deckblatt
  doc.addImage(A.cover.u,'JPEG',0,0,PW,PH,'cover');
- const tt=['Leistungsdiagnostik',san(cur()?.name||'')];font('bolditalic',40,[255,255,255]);
- let ts=40;while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW-90&&ts>20){ts-=2;doc.setFontSize(ts)}
- tt.forEach((t,i)=>doc.text(t,PW/2,PH*0.395+i*ts*1.3,{align:'center'}));
- {const k=san($('#kunde').value.trim());if(k){font('bold',20,[255,255,255]);doc.text(k,PW/2,PH*0.395+2*ts*1.3+14,{align:'center'})}}
+ /* wie im Bikefitting: Logo fest, darunter „Leistungsdiagnostik“ und der Paketname fett; ohne Paket Logo größer, darunter nur „Leistungsdiagnostik“ */
+ {const k=PW/1240,pn=san(cur()?.name||''),none=!pn,LW=540*k,LT=440*k,LH=A.logo?LW*A.logo.h/A.logo.w:LW*510/900;
+  if(A.logo)doc.addImage(A.logo.u,'PNG',(PW-LW)/2,LT,LW,LH,'logo');
+  const tt=none?['Leistungsdiagnostik']:['Leistungsdiagnostik',pn];let ts=Math.round(64*k);font('bold',ts,[255,255,255]);
+  while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW*0.86&&ts>16){ts-=1;doc.setFontSize(ts)}
+  const y1=LT+LH+50*k+ts*0.755;   /* Abstand Schriftzug → Text wie auf der letzten Seite (50 von 1240; Versalhöhe Helvetica fett gemessen) */tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));}   /* ohne Kundenname, wie im Bikefitting */
  // Einleitung
- page();if(!ef('anamnese')){const k=$('#kunde').value.trim(),pi=personInfo(),dt=$('#datum').value;if(k)para(san(k),11,'bold');if(pi)para(san(pi),9.5);if(dt)para('Diagnostik vom '+fmt(dt),9.5);y+=8}
+ page();
+ /* Kopf und Personendaten wie im Bikefitting-Report: blaues Band mit Titel, Name · Datum; darunter „Person“ als Kacheln */
+ {const pn=san(cur()?.name||''),kn=san($('#kunde').value.trim()),dt=$('#datum').value,BH=96;
+  doc.setFillColor(...BLUE);doc.rect(0,0,PW,BH,'F');
+  font('bold',17,[255,255,255]);doc.text(san(pn?`Leistungsdiagnostik ${pn} Report`:'Leistungsdiagnostik Report'),ML*0.55,38);
+  font('normal',8.5,[255,255,255]);doc.text([kn,dt&&fmt(dt)].filter(Boolean).join(' · '),ML*0.55,56);
+  const sp=san(({rad:'Radfahren',lauf:'Laufen'})[d.ld_sport]||d.ld_sport||'');if(sp){font('normal',7.5,[255,255,255]);doc.text(sp,ML*0.55,69)}
+  y=BH+34;
+  const a=age(d.pd_geb,dt),T=[['Körpergröße',d.pd_cm?d.pd_cm+' cm':''],['Gewicht',d.la_kg?d.la_kg+' kg':''],['Alter',a!=null?a+' Jahre':''],['Geschlecht',d.pd_sex||'']].filter(t=>t[1]);
+  if(T.length){font('bold',13);doc.setFillColor(...BLUE);doc.rect(ML*0.55,y,3.2,15,'F');doc.text('Person',ML*0.55+11,y+12);y+=24;doc.setDrawColor(...LINE);doc.setLineWidth(.5);doc.line(ML*0.55,y,PW-ML*0.55,y);y+=10;
+   const X0=ML*0.55,GW=(PW-2*X0-3*8)/4,TH=38;T.forEach(([l,v],i)=>{const x=X0+i*(GW+8);doc.setFillColor(238,242,245);doc.roundedRect(x,y,GW,TH,4,4,'F');font('normal',6.5,MUTE);doc.text(san(l),x+8,y+12);font('bold',11);doc.text(san(v),x+8,y+28)});y+=TH+22}
+  else y+=6}
  {const umfDraw=()=>{const UG=(cur()?.umf||'').trim()?umfParse(cur().umf).map(([h,it])=>[h,it.map(t=>[t]),1]):umfang(ef);
    for(const[h,items,n]of UG){if(!n)continue;if(h){para(h,9.5,'bold');y+=1}
     for(const[t]of items){if(t===null)continue;doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;para(t,9.5,'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S')}y+=5}};
@@ -2857,7 +2861,7 @@ async function buildPdf(o={}){
    if(b[0]==='p'){ptext(b[1]);y+=4;continue}}}
  // Anamnese
  if(ef('anamnese')){page();h1('Anamnese');const LW=CW*.52;
-  for(const[g,fs]of [['Persönliche Daten',personRows(d)],...ANAM.map(([g,fs0])=>[sL(g,g),fs0.filter(f=>filled(d[f[0]])).map(([k,l])=>[sL(k,l),d[k]])])]){if(!fs.length)continue;need(40);font('bold',9.5);doc.text(g,ML,y+9.5);y+=14;doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
+  for(const[g,fs]of [...ANAM.map(([g,fs0])=>[sL(g,g),fs0.filter(f=>filled(d[f[0]])).map(([k,l])=>[sL(k,l),d[k]])])]){if(!fs.length)continue;need(40);font('bold',9.5);doc.text(g,ML,y+9.5);y+=14;doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
    for(const[l,v]of fs){font('normal',9.5);const vl=lines(san(v),CW-LW);font('bold',8);const ll=lines(l,LW-10);const h=Math.max(vl.length*12.5,ll.length*10.5)+3;need(h);
     font('bold',8);ll.forEach((t,i)=>doc.text(t,ML,y+9+i*10.5));font('normal',9.5);vl.forEach((t,i)=>doc.text(t,ML+LW,y+9.5+i*12.5));y+=h}
    y+=12}}
@@ -2966,10 +2970,13 @@ const store=()=>window.LD_HOST&&LD_HOST.db?Promise.resolve(LD_HOST.db):(window.c
 const keepLocal=v=>{try{if(v&&v.at)localStorage.setItem(LDF_LS,JSON.stringify(v));else localStorage.removeItem(LDF_LS);return(localStorage.getItem(LDF_LS)||'')===(v&&v.at?JSON.stringify(v):'')}catch(e){return false}};
 /* beim Öffnen: zentrale Fassung holen; neuer als die Kopie im Browser → übernehmen und neu aufbauen */
 store().then(async s=>{if(!s)return;let r;try{r=await s.get()}catch(e){return}r=r&&typeof r==='object'?r:{};
- if((r.at||0)===(LDF.at||0))return;const ok=keepLocal(r),st=document.getElementById('start');
+ if((r.at||0)===(LDF.at||0))return;
+ /* Kopie im Browser ist neuer (zentrales Speichern hatte nicht geklappt): nicht überschreiben, sondern jetzt zentral nachholen */
+ if((LDF.at||0)>(r.at||0)){try{await s.set(LDF)}catch(e){msg('Feldeinstellungen nur in diesem Browser gespeichert – zentral speichern nicht möglich ('+((e&&(e.code||e.message))||'Fehler')+').')}return}
+ const ok=keepLocal(r),st=document.getElementById('start');
  if(ok&&st&&!st.hidden)location.reload();else msg('Die Feldeinstellungen wurden geändert – bitte die Seite neu laden.')});
 Promise.resolve(window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:true).then(a=>{$('#ldfDlg').hidden=!a},()=>{});
-const dlg=$('#ldfDlg'),L=$('#ldfL'),E=$('#ldfE'),note=t=>{$('#ldfNote').textContent=t||''};
+const dlg=$('#ldfDlg'),L=$('#ldfL'),E=$('#ldfE'),note=t=>{$('#ldfNote').textContent=t||'';const st=document.getElementById('ldaSaveSt');if(st&&t&&/Speicher|Gespeichert|speichern/.test(t)){st.textContent='Felder je Tab: '+t;st.style.color=/nicht möglich|nur in diesem/i.test(t)?'var(--warn,#c0392b)':''}};   /* Ergebnis auch oben neben „Admin-Änderungen speichern“ */
 let D={},sec=LDF_SECS[0][0];
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const eqA=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
@@ -3033,10 +3040,14 @@ dlg.addEventListener('toggle',()=>{if(dlg.open){D=clone(LDF);renderL();renderE()
 const clean=o=>{const r=clone(o);for(const k of['f','h','g','ord','tw'])if(r[k]&&!Object.keys(r[k]).length)delete r[k];if(Array.isArray(r.x)&&!r.x.length)delete r.x;delete r.at;return r};
 $('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disabled=true;note('Speichert…');
  const body=clean(D),empty=!Object.keys(body).length;const v=empty?{at:Date.now()}:{...body,v:1,at:Date.now()};
+ /* nur „Eingabebereich %“ geändert? Dann wirkt es sofort – kein Neuladen nötig. Felder, Beschriftungen und Reihenfolge werden beim Aufbau der Seite eingesetzt und brauchen das Neuladen. */
+ const noTw=o=>{const r=clean(o||{});delete r.tw;delete r.v;return JSON.stringify(r)},onlyTw=noTw(D)===noTw(LDF);
  let central=false,err='';try{const s=await store();if(s){await s.set(v);central=true}}catch(e){err=e&&(e.code||e.message)||'Fehler'}
  keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}try{window.LD_TW_APPLY&&LD_TW_APPLY()}catch(e){}
- note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+' Die Seite wird neu geladen …');
- setTimeout(()=>location.reload(),1400)});
+ note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+(onlyTw?'':' Die Seite wird neu geladen …'));
+ if(!onlyTw)setTimeout(()=>location.reload(),central?1400:6000)});   /* bei Fehler länger stehen lassen, damit der Hinweis lesbar ist */
+/* für die Speicherleiste oben im Admin: gibt es ungespeicherte Änderungen in „Felder je Tab“? */
+window.LD_LDF_DIRTY=()=>{try{const c=o=>{const r=clean(o||{});delete r.v;return JSON.stringify(r)};return c(D)!==c(LDF)}catch(e){return false}};window.LD_LDF_SAVE=()=>$('#ldfSave').click();
 let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
  armed=0;b.textContent='Alles auf Standard';D={};renderE();note('Alle Änderungen entfernt – zum Übernehmen „Speichern“.')});
 $('#ldfExp').addEventListener('click',()=>save('Leistungsdiagnostik-Felder.json',JSON.stringify({ldfelder:1,...clean(D)},null,1)));
@@ -3341,10 +3352,18 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const mv=ev=>setW(innerWidth-ev.clientX,false),up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(innerWidth-ev.clientX)};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
  sp.addEventListener('dblclick',()=>setW(0));
  /* Eingabebereich je Tab (Admin „Felder je Tab“ → Tabs → Eingabebereich %), wie im Bikefitting; ohne Eintrag gilt die selbst gezogene Breite */
- {const tw=k=>{const v=+(((window.LDF_GET&&LDF_GET())||{}).tw||{})[k];return v>=20&&v<=80?v:0};let lastK='';
-  const apply=k=>{k=k||cur();lastK=k;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
+ {/* Wert: zuerst das Feld in der Admin-Tabelle (wirkt sofort, auch vor „Speichern“), sonst die gespeicherte Einstellung */
+  const tw=k=>{const i=k&&document.querySelector(`#ldfTw input[data-tw="${CSS.escape(k)}"]`);let v=i&&String(i.value).trim()!==''?+String(i.value).replace(',','.'):+(((window.LDF_GET&&LDF_GET())||{}).tw||{})[k];return v>=20&&v<=80?v:0};
+  const key=()=>document.documentElement.classList.contains('wmLdDataOn')?'daten':cur();let lastK='';
+  const apply=k=>{k=k||key();lastK=k;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
   window.LD_TW_APPLY=apply;
-  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ldPanel .ntab'))setTimeout(()=>{const k=cur();if(k!==lastK)apply(k)},0)},true);
+  /* jeder Tabwechsel zählt – Tableiste, „Weiter zu …“-Knöpfe, Reiter „Daten“ */
+  const chk=()=>{const k=key();if(k!==lastK)apply(k)};
+  new MutationObserver(chk).observe(document.getElementById('ldPanel')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+  new MutationObserver(chk).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',()=>setTimeout(chk,0),true);
+  /* erst anwenden, wenn die Zahl fertig ist: beim Verlassen des Feldes oder mit Enter (wie im Artefakt vorgeschlagen) */
+  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)setTimeout(()=>apply(lastK),350)},true);   /* kurz verzögert: sonst verschiebt sich der Knopf, auf den gerade geklickt wird (z. B. „Admin-Änderungen speichern“) */
   let rt=0;addEventListener('resize',()=>{if(sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
   setTimeout(()=>apply(),0)}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
@@ -3642,7 +3661,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   sb.innerHTML='<button type="button" class="ghost" id="ldaSaveAll">Admin-Änderungen speichern</button><span class="ldaNote" id="ldaSaveSt" style="margin:0"></span>';
   const first=sec.querySelector(':scope>details.admAcc');first?sec.insertBefore(sb,first):sec.appendChild(sb);
   const st=sb.querySelector('#ldaSaveSt'),_n=note;note=t=>{_n(t);st.textContent=t||'';st.style.color=/^Nur|Nicht/.test(t||'')?'var(--warn,#c0392b)':''};
-  sb.querySelector('#ldaSaveAll').onclick=()=>saveC();}
+  /* speichert alles wie im Bikefitting: übrige Admin-Bereiche und – falls geändert – „Felder je Tab“ (lädt danach neu) */
+  sb.querySelector('#ldaSaveAll').onclick=async()=>{await saveC();try{if(window.LD_LDF_DIRTY&&LD_LDF_DIRTY())LD_LDF_SAVE()}catch(e){}};}
  /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
  {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder verwalten und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
   const sbB=$('ldaSaveBar');if(sbB&&dX.previousElementSibling!==sbB){}   /* Reihenfolge: Bereich steht mit den übrigen Admin-Bereichen */
@@ -4007,6 +4027,53 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     /* Überschriften gleich hoch, damit die Upload-Felder auf einer Linie beginnen */
     const hs=[c1,c2].map(c=>c.querySelector(".wmGrafHead")).filter(Boolean); hs.forEach(h=>h.style.minHeight=""); if(hs.length===2&&getComputedStyle(P).display!=="block"){ const m=Math.max(...hs.map(h=>h.getBoundingClientRect().height)); hs.forEach(h=>h.style.minHeight=m+"px"); } };
   setTimeout(()=>{ try{ mkGraf(); }catch(e){} },900); setInterval(()=>{ try{ mkGraf(); }catch(e){} },1500); addEventListener("resize",()=>{ try{ mkGraf(); }catch(e){} });
+  /* Trenner ziehen: die selbst gezogene Breite bleibt stehen, bis der Tab gewechselt wird
+     (sonst setzt „Eingabebereich %“ aus dem Admin die Breite sofort wieder zurück) */
+  (()=>{ let drag=false, man=null, busy=false; const P=[["ldShell","grid-template-columns"],["ldPanel","width"],["ldPanel","flex-basis"],["ldStage","width"],["ldStage","flex-basis"]];
+    const snap=()=>P.map(([id,p])=>{ const e=document.getElementById(id); return e?e.style.getPropertyValue(p):""; });
+    const restore=()=>{ if(!man||drag||busy) return; const cur=snap(); if(cur.every((v,i)=>v===man[i])) return; busy=true; P.forEach(([id,p],i)=>{ const e=document.getElementById(id); if(!e) return; if(man[i]) e.style.setProperty(p,man[i]); else e.style.removeProperty(p); }); busy=false; };
+    const isSplit=t=>{ const sh=document.getElementById("ldShell"); if(!sh||!t||!t.closest) return false; const c=t.closest("#ldShell>*"); return !!c&&c.parentElement===sh&&c.id!=="ldStage"&&c.id!=="ldPanel"; };
+    document.addEventListener("pointerdown",e=>{ if(isSplit(e.target)) drag=true; },true);
+    const up=()=>{ if(!drag) return; drag=false; setTimeout(()=>{ man=snap(); },0); };
+    addEventListener("pointerup",up,true); addEventListener("pointercancel",up,true);
+    document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) man=null; },true);
+    const obs=()=>{ ["ldShell","ldPanel","ldStage"].forEach(id=>{ const e=document.getElementById(id); if(e&&!e.__wmSp){ e.__wmSp=1; new MutationObserver(()=>setTimeout(restore,0)).observe(e,{attributes:true,attributeFilter:["style"]}); } }); };
+    setTimeout(obs,500); setTimeout(obs,2500); addEventListener("resize",()=>setTimeout(restore,50)); })();
+  /* Laktattest: Eingabetabelle über die volle Breite des Eingabebereichs (Klasse für wimove-design.css) */
+  const mkLak=()=>{ const dg=document.getElementById("dg"); if(!dg) return;
+    /* kleinster Bereich mit den 12 × 4 Eingabefeldern */
+    const cand=[...dg.querySelectorAll("*")].filter(e=>e.querySelectorAll("input").length>=40&&/mmol/.test(e.textContent||"")); if(!cand.length) return;
+    const c=cand.find(e=>![...e.children].some(ch=>ch.querySelectorAll("input").length>=40))||cand[cand.length-1];
+    if(c.classList.contains("wmLakTab")) return; c.classList.add("wmLakTab");
+    const d=getComputedStyle(c).display; c.dataset.kind=c.tagName==="TABLE"||/table/.test(d)?"table":/grid/.test(d)?"grid":"rows";
+    if(c.dataset.kind==="rows") [...c.children].forEach(r=>{ if(r.querySelectorAll("input").length>=3||/mmol/.test(r.textContent||"")) r.classList.add("wmLakRow"); });
+    /* alle umgebenden Bereiche bis zum Panel ohne Breitenbegrenzung */
+    let a=c.parentElement; while(a&&a!==dg){ a.classList.add("wmLakUp"); a=a.parentElement; } };
+  setTimeout(()=>{ try{ mkLak(); }catch(e){} },900); setInterval(()=>{ try{ mkLak(); }catch(e){} },2000);
+  /* Spiro-Analyse (linker Bereich): weiße Karten mit Rand werden zu Liquid-Glass-Karten, die blaue Kennzahl-Kachel zur Glas-Akzentkachel (Klassen für wimove-design.css) */
+  const mkGlass=()=>{ const st=document.getElementById("ldStage"); if(!st) return;
+    st.querySelectorAll("div,section,article,figure,aside,header,li,label").forEach(e=>{ if(e.dataset.wmGl||e.closest("svg,#wmZoom")) return; const r=e.getBoundingClientRect(); if(r.width<60||r.height<28) return;
+      const c=getComputedStyle(e), bw=parseFloat(c.borderTopWidth)||0, rad=parseFloat(c.borderTopLeftRadius)||0, m=c.backgroundColor.match(/rgba?\(([^)]+)\)/); if(!m) return; const [R,G,B,A=1]=m[1].split(",").map(Number);
+      if(A<.5||rad<6) return; e.dataset.wmGl="1";
+      if(R>235&&G>235&&B>235&&(bw>=1||c.boxShadow!=="none")) e.classList.add("wmGlass");
+      else if(B>180&&R<120&&G>120&&G<200) e.classList.add("wmGlassAcc");
+      else if(bw>=1&&R>200&&G>200&&B>200) e.classList.add("wmGlassSoft"); }); };
+  setTimeout(()=>{ try{ mkGlass(); }catch(e){} },1200); setInterval(()=>{ try{ mkGlass(); }catch(e){} },2000);
+  /* Report-Tab: Lupe zum Vergrößern/Verkleinern der Seitenvorschau links (50–200 %) */
+  (()=>{ let z=1; const LV=[.5,.67,.8,.9,1,1.1,1.25,1.5,1.75,2];
+    const isRep=()=>{ const t=[...document.querySelectorAll(".ldTabsRow .ntab")].find(x=>x.getAttribute("aria-selected")==="true"||x.classList.contains("on")||x.classList.contains("active")); return !!t&&t.dataset.nt==="R"; };
+    const target=()=>{ const st=document.getElementById("ldStage"); if(!st) return null; return [...st.children].filter(c=>c.id!=="wmZoom"&&c.getClientRects().length).sort((a,b)=>b.scrollHeight*b.scrollWidth-a.scrollHeight*a.scrollWidth)[0]||null; };
+    const ico=s=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M7.5 10.5h6"/>${s?'<path d="M10.5 7.5v6"/>':""}</svg>`;
+    const set=v=>{ z=v; const t=target(); if(t){ document.querySelectorAll("#ldStage>.wmZoomT").forEach(e=>{ if(e!==t){ e.style.zoom=""; e.classList.remove("wmZoomT"); } }); t.classList.add("wmZoomT"); t.style.zoom=String(z); }
+      const l=document.querySelector("#wmZoom .wmZoomV"); if(l) l.textContent=Math.round(z*100)+" %"; };
+    const mk=()=>{ const st=document.getElementById("ldStage"); if(!st) return; let c=document.getElementById("wmZoom");
+      if(!c){ c=document.createElement("div"); c.id="wmZoom"; c.setAttribute("role","group"); c.setAttribute("aria-label","Seitenvorschau vergrößern oder verkleinern");
+        c.innerHTML=`<button type="button" class="wmZoomB" data-d="-1" title="Verkleinern" aria-label="Verkleinern">${ico(0)}</button><button type="button" class="wmZoomV" title="Auf 100 % zurücksetzen">100 %</button><button type="button" class="wmZoomB" data-d="1" title="Vergrößern" aria-label="Vergrößern">${ico(1)}</button>`;
+        c.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.classList.contains("wmZoomV")){ set(1); return; } let i=LV.findIndex(v=>Math.abs(v-z)<.001); if(i<0) i=4; i=Math.max(0,Math.min(LV.length-1,i+(+b.dataset.d))); set(LV[i]); });
+        st.insertBefore(c,st.firstChild); }
+      const on=isRep(); c.hidden=!on; const t=target(); if(t) t.style.zoom=on?String(z):""; };
+    document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(mk,80); },true);
+    setTimeout(mk,900); setInterval(mk,2000); })();
   /* Jeder Tab: Kopfzeile wie im Bikefitting – Tab-Name als Überschrift, rechts „… leeren“ (Befund, Laktattest) */
   const CLR={befund:"Befund leeren",laktat:"Laktattest leeren"};
   const mkHead=()=>{ const sc=document.getElementById("ldScroll"); if(!sc) return; let hd=document.getElementById("wmLdHead");
@@ -4037,5 +4104,12 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 </script>
 <link rel="stylesheet" href="../wimove-design.css">
 <script src="../wimove-ui.js"></script>
+<script>
+/* Startseite auf dem Handy: Bereichsname („Leistungsdiagnostik“) direkt unter das Logo setzen, wie im Fitting */
+(()=>{const st=document.getElementById('start');if(!st)return;const pos=()=>{const a=st.querySelector('.stArea'),l=st.querySelector('img.wmLogoW');if(!a||!l)return;
+ if(innerWidth>760||st.hidden||!l.offsetParent){['position','top','left','right'].forEach(k=>a.style.removeProperty(k));return}
+ const r=l.getBoundingClientRect(),sr=st.getBoundingClientRect();a.style.setProperty('position','absolute','important');a.style.setProperty('left','0','important');a.style.setProperty('right','0','important');a.style.setProperty('top',Math.round(r.bottom-sr.top+16)+'px','important')};
+ addEventListener('resize',pos);new ResizeObserver(pos).observe(st);[200,800,2000].forEach(t=>setTimeout(pos,t));document.addEventListener('click',()=>setTimeout(pos,50),true)})();
+</script>
 </body>
 </html>

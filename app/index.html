@@ -18,7 +18,7 @@
 <script src="auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -340,6 +340,7 @@ body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop)
 .authMsg.ok{background:rgba(46,125,79,.92)}
 .startAcc{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;color:#fff;font:400 2.7cqi/1.4 "Barlow",system-ui,sans-serif}
 .startAcc button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 1cqi}
+html body#body #startScr .startAcc button.wfOut:is(*,:hover,:active,:focus):not(:disabled){box-shadow:none!important;background:none!important;border:0!important;transform:none!important;filter:none!important;border-radius:0!important;min-height:0!important}   /* „Abmelden“ ist ein Textlink, kein Knopf */
 body:not(.isAdmin) .adminOnly{display:none!important}
 .barSelRow>.barAllT{margin:0 0 0 auto;white-space:nowrap;flex:none;font-size:13px}.barSelRow>select{margin-left:0}
 .notReady{display:none!important}
@@ -590,6 +591,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
     <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><div class="startArea" id="startArea" style="visibility:hidden">Bikefitting</div><h2 id="startT" hidden>Bikefitting</h2>
@@ -719,7 +721,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <button class="btn small" id="sugApply">Vorschlag übernehmen</button>
           <button class="btn ghost small" id="loadOptFit">Optimierte Position laden</button>
           <button class="btn ghost small" id="loadIstFit">Ist-Zustand laden</button>
-          <button class="btn ghost small" id="fitBtn">Bauteile ans Fadenkreuz anpassen</button>
         </div>
         <p class="note" id="sugNote"></p>
         <p class="note" id="fitNote"></p>
@@ -1717,7 +1718,7 @@ function frontGeo(v){
 }
 /* gemessene Griffposition aus dem Bike Set Up: kleine Differenz zur Bauteil-Rechnung als Messkorrektur am ganzen Cockpit (Bauteile bleiben exakt) */
 function compute(v,c){ const r=compute0(v,c), dx=c&&isFinite(c.gripDX)?c.gripDX:0, dy=c&&isFinite(c.gripDY)?c.gripDY:0;
-  if(dx||dy) for(const k of ["stemC","armC","barC","sti","grip","lev","pad","padRear","padBase","ext0"]) if(r[k]&&isFinite(r[k].x)) r[k]={...r[k],x:r[k].x+dx,y:r[k].y+dy};
+  if(dx||dy) for(const k of ["barC","sti","grip","lev","pad","padRear","padBase","ext0"]) if(r[k]&&isFinite(r[k].x)) r[k]={...r[k],x:r[k].x+dx,y:r[k].y+dy};   /* Vorbau bleibt am Gabelschaft (sonst Lücke zwischen Klemmung und Vorbau), nur Lenker und Griffe wandern mit */
   return r; }
 function compute0(v,c){
   const f=frontGeo(v), s=rad(v.sta), R=(v.wheel+2*v.tire)/2, drop=v.bbDrop;
@@ -3637,23 +3638,6 @@ function renderFit(){
   renderSug();
 }
 
-/* ================= Bauteile ans Ziel anpassen ================= */
-function fitToTarget(){
-  const t=target(); const note=document.getElementById("fitNote");
-  if(!t){ note.textContent="Wähle zuerst eine Zielposition."; return; }
-  const c=S.comp;
-  c.setback=Math.round(t.sx); c.saddleH=Math.round(Math.hypot(t.sx,t.sy));
-  let best=null;
-  const SPM=spMax(), SRF=stemRange(btype()); const SLs=stemStep(btype()), SSs=spStep(btype()); for(let L=SRF[0];L<=SRF[1]+1e-6;L+=SLs) for(let sp=0;sp<=SPM+1e-6;sp+=SSs){
-    const g=compute(vals,{...c,stemLen:L,spacer:sp}); const e=Math.hypot(g.grip.x-t.gx,g.grip.y-t.gy);
-    if(!best||e<best.e-0.01) best={L,sp,e,dx:g.grip.x-t.gx,dy:g.grip.y-t.gy};
-  }
-  c.stemLen=best.L; c.spacer=best.sp;
-  note.textContent=`Sattel: Höhe ${c.saddleH} mm, Versatz ${c.setback} mm. Cockpit: Vorbau ${best.L} mm, Spacer ${best.sp} mm (Vorbauwinkel ${c.stemAngle}°). `+
-    (best.e<=5?"Der Griff trifft das Ziel.":`Der Griff weicht noch ${mm(best.e)} mm ab (${best.dx>0?"zu weit vorn":"zu weit hinten"} ${mm(Math.abs(best.dx))} mm, ${best.dy>0?"zu hoch":"zu tief"} ${mm(Math.abs(best.dy))} mm). Vorbauwinkel oder Lenker-Reach ändern.`);
-  syncComp(); render(); save();
-}
-
 /* ================= Idealposition übernehmen ================= */
 /* Sattel exakt auf die Idealposition (Spalte „Ideal“), Cockpit so, dass der Griff/das Armpad dem Idealpunkt möglichst nahe kommt */
 function idealToFit(){
@@ -3727,8 +3711,8 @@ function idealToFit(){
   const go=()=>{ walk(document.body); new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="childList") m.addedNodes.forEach(walk); else if(m.type==="characterData") walk(m.target); else if(m.type==="attributes") doEl(m.target); } })
       .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
     /* PDF-Report: Texte in jsPDF ebenfalls umbenennen */
-    const pj=()=>{ try{ const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF; if(!J||!J.API) return false; if(J.API.__wmK) return true; const o=J.API.text; J.API.text=function(t,...a){ try{ t=Array.isArray(t)?t.map(x=>typeof x==="string"?rep(x):x):typeof t==="string"?rep(t):t; }catch(e){} return o.call(this,t,...a); };
-      const sp=J.API.splitTextToSize; if(sp) J.API.splitTextToSize=function(t,...a){ return sp.call(this,typeof t==="string"?rep(t):t,...a); }; J.API.__wmK=1; return true; }catch(e){ return false; } };
+    /* PDF-Texte laufen über pdfTxt(): dort umbenennen (jsPDF selbst wird nicht verändert – das hatte „Report erstellen“ blockiert) */
+    const pj=()=>{ try{ if(typeof window.pdfTxt!=="function") return false; if(window.pdfTxt.__wmK) return true; const o=window.pdfTxt; const f=function(s,...a){ const r=o.call(this,s,...a); return typeof r==="string"?rep(r):r; }; f.__wmK=1; window.pdfTxt=f; try{ pdfTxt=f; }catch(e){} return true; }catch(e){ return false; } };
     let k=0; const t=setInterval(()=>{ if(pj()||++k>40) clearInterval(t); },500); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 /* Sitzposition: Klassen für Abstände (Stil in wimove-design.css) – Raster der Zielwinkel und Zeile „Idealposition vergleichen mit“ */
@@ -3831,12 +3815,6 @@ function idealToFit(){
       const lastHr=first.lastElementChild, firstHr=second.firstElementChild; if(lastHr&&lastHr.tagName==="HR") lastHr.style.display="none"; if(firstHr&&firstHr.tagName==="HR") firstHr.style.display="none";
       [second,ds,d].forEach(x=>x&&x.classList.add("wmNoSep")); first.classList.add("wmNoSepB"); } }catch(e){} };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mk); else mk(); })();
-/* „Bauteile ans Fadenkreuz anpassen“ und die Fadenkreuz-Schalter ausblenden */
-(()=>{ const hide=()=>{ document.querySelectorAll("button").forEach(b=>{ const oc=b.getAttribute("onclick")||""; if(/fitToTarget/.test(oc)||/ans Fadenkreuz/i.test(b.textContent||"")) b.style.display="none"; });
-  document.querySelectorAll("label").forEach(l=>{ if(/Fadenkreuz/i.test(l.textContent||"")&&!l.closest("#tab-admin")) l.style.display="none"; });
-  const fn=document.getElementById("fitNote"); if(fn&&/Zielposition/.test(fn.textContent||"")) fn.textContent=""; };
-  const go=()=>{ hide(); setTimeout(hide,800); setTimeout(hide,2500); };
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 
 /* ================= Eingabefelder ================= */
 function infoH(t){ const e=String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); return `<button type="button" class="infoBtn" data-tip="${e}" aria-label="Info: ${e}">i</button>`; }   // i-Button (auch vor ib() nutzbar)
@@ -4617,7 +4595,6 @@ function cmpSetupBike(which){
 $("cmpOptBike").onclick=()=>cmpSetupBike("opt");
 $("cmpIstBike").onclick=()=>cmpSetupBike("ist");
 $("resetBtn").onclick=()=>{ S.edits={}; loadBike(); save(); };
-$("fitBtn").onclick=fitToTarget;
 for(const [id,k] of [["tKnee","knee"],["tKops","kops"],["tBack","back"],["tShoulder","shoulder"],["tElbow","elbow"]])
   $(id).onchange=e=>{ const x=parseFloat(String(e.target.value).replace(",",".")), v=isFinite(x)?x:(k==="back"?NaN:k==="kops"?styV("kops",KOPS_T[btype()]):k==="knee"?styV("kneeT",145):SUG_DEF[k]);
     if(btype()==="road") S.sugT={...(S.sugT||{}),[k]:v}; else { S.sugTT=S.sugTT||{}; S.sugTT[btype()]={...(S.sugTT[btype()]||{}),[k]:v}; } sugCache.key=""; renderBikeResults(); render(); save(); };
@@ -4793,7 +4770,7 @@ const BASIC_PDF=["person","bikedims","drawing","angles","sug","rw","comment"];
 function markBasic(){
   const adv=[$("pSeg").closest("details"),$("pHalt").closest("details"),$("pmDetails"),$("calibList").closest("details"),$("cpBtn").closest("details,section"),$("evBtn").closest("details,section"),$("fpBtn").closest("details,section"),...[...document.querySelectorAll("#tab-bike details")].filter(d=>!d.querySelector("#swatches"))];   /* Rahmenfarbe auch in WiFitBasic */
   adv.push($("cmpOptBike").closest(".row"));   // Rahmenvergleich bleibt, nur die Knöpfe zum Bike Set Up entfallen
-  adv.push($("loadOptFit"),$("loadIstFit"),$("fitBtn"),$("loadIst").closest(".row"));   // Laden aus Set-up / Excel und Bauteile anpassen; die Überschrift des Tabs bleibt neben „… leeren“ stehen
+  adv.push($("loadOptFit"),$("loadIstFit"),$("loadIst").closest(".row"));   // Laden aus Set-up / Excel und Bauteile anpassen; die Überschrift des Tabs bleibt neben „… leeren“ stehen
   document.querySelectorAll('.tab[data-tab="befund"],.tab[data-tab="setup"]').forEach(t=>t.classList.add("basicOff"));   // in WiFitBasic standardmäßig aus; im Admin einschaltbar (tabsApply)
   /* Tab „Daten“ in WiFitBasic nur mit Konto (Passwort, Abmelden) und – für Admins – Benutzerverwaltung */
   $("exportBtn").closest("details,section").classList.add("adv");
@@ -6834,7 +6811,7 @@ function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(
   box.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{ const rows=[...box.querySelectorAll(".rpRow")], i=+(b.dataset.up??b.dataset.dn), j=b.dataset.up!=null?i-1:i+1; if(j<0||j>=rows.length) return;
     const par=rows[i].parentNode; if(j<i) par.insertBefore(rows[i],rows[j]); else par.insertBefore(rows[j],rows[i]); store(true); });
   $("rpOrdR").onclick=()=>{ box.querySelectorAll(".rpRow").forEach(()=>{}); const v={...RPT()}; delete v.order; S.modelStd=S.modelStd||{}; S.modelStd.report=v; renderRptAdm(); store(true); }; }
-const pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");
+var pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");   /* var statt const: so kann die Umbenennung der Beschriftungen (pj) pdfTxt erweitern */
 /* Rad ohne Fahrer mit den Maßen der Sitzposition (ab Tretlagermitte) */
 function fitDimsSVG(g){
   const Sd=g.seat, G=g.grip, O={x:0,y:0}, top=Math.max(Sd.y,G.y);
@@ -6892,7 +6869,7 @@ const pdfTier=()=>S.basic?"plus":(findPkg(S.pdfTier)?S.pdfTier:"");   /* "" = ke
 /* Deckblatt: eingebautes Paket → eigenes Bild; eigenes Paket → Paketname; ohne Paket nach Inhalt (nur Patrick) bzw. „Report“ */
 const pdfCover=()=>{ const id=pdfTier(), pk=findPkg(id);
   if(pk) return {custom:String(pk.name).trim(),name:String(pk.name).trim()};   /* Deckblatt zeigt nur den Paketnamen */
-  return {custom:"WiFitPro",name:""}; };   /* ohne Paket: Deckblatt „WiFitPro“, Titel „WiFitPro Report“ */
+  return {custom:"",name:""}; };   /* ohne Paket: Deckblatt nur mit dem wimove-Logo unten im Bild, Titel „WiFitPro Report“ */
 /* Vorauswahl beim Öffnen: kein Paket, alle Inhalte oder ein Paket */
 function applyPdfDefault(){
   if(S.basic) return; const d=PDFPREFS.def||"";
@@ -7234,7 +7211,7 @@ async function brandBack(base,B){
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"); x.drawImage(im,0,0); const k=c.width/1240;
   const lines=(B.lines||[]).map(s=>String(s||"").trim()).filter(Boolean);
-  const X0=Math.round(438*k), X1=Math.round(802*k), Y0=Math.round(758*k), Y1=Math.round(898*k), w=X1-X0, h=Y1-Y0;
+  const X0=Math.round(438*k), X1=Math.round(802*k), Y0=Math.round(786*k), Y1=Math.round(926*k), w=X1-X0, h=Y1-Y0;
   if(lines.length||B.logo){ /* alten Text übermalen: Fläche aus den vier Rändern weich ergänzen */
     const T=x.getImageData(X0,Y0-1,w,1).data, Bo=x.getImageData(X0,Y1,w,1).data, L=x.getImageData(X0-1,Y0,1,h).data, R=x.getImageData(X1,Y0,1,h).data;
     const c00=x.getImageData(X0-1,Y0-1,1,1).data, c10=x.getImageData(X1,Y0-1,1,1).data, c01=x.getImageData(X0-1,Y1,1,1).data, c11=x.getImageData(X1,Y1,1,1).data;
@@ -7244,8 +7221,8 @@ async function brandBack(base,B){
       p[i+3]=255; } }
     x.putImageData(img,X0,Y0); }
   x.font=await brandFont(Math.round(24*k)); x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle";
-  lines.slice(0,3).forEach((t,i)=>x.fillText(t,620*k,(785+i*42)*k));
-  if(B.logo) await drawLogo(x,B.logo,B.logoWhite!==false,470*k,(lines.length?925:790)*k,300*k,120*k);
+  lines.slice(0,3).forEach((t,i)=>x.fillText(t,620*k,(813+i*42)*k));   /* Kontaktzeilen 28 tiefer: Logo steht wie auf dem Deckblatt */
+  if(B.logo) await drawLogo(x,B.logo,B.logoWhite!==false,470*k,(lines.length?953:818)*k,300*k,120*k);
   return c.toDataURL("image/jpeg",0.9);
 }
 /* Formular im Tab „Daten“ */
@@ -7279,19 +7256,22 @@ function renderBrandForm(){
   $("brReset").onclick=async()=>{ brandDraft={lines:["","",""],logo:null,logoWhite:true,intro:"",outro:""}; const where=await brandSave(JSON.parse(JSON.stringify(brandDraft))); renderBrandForm(); $("brNote").textContent=`Standard wiederhergestellt (${where}).`; };
   prev();
 }
-async function customCover(base,name){   /* Deckblatt ohne Titel, Paketname groß in ein oder zwei Zeilen */
+async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wimove-Logo (Zeichen + Schriftzug) fest, darunter der Paketname fett; ohne Paket „Bikefitting“ */
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"), k=c.width/1240; x.drawImage(im,0,0);
-  try{ await document.fonts.load(`italic 700 ${Math.round(106*k)}px Barlow`); }catch(e){}
-  const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(106*k); x.font=`italic 700 ${f}px${fam}`;
+  const none=!name; if(none) name="Bikefitting";
+  const LW=540*k, LTOP=440*k;   /* Logo: immer gleich groß und an derselben Stelle (bezogen auf 1240 px Breite) */
+  let lh=LW*510/900; try{ const L=await loadImgEl(await brandImg("brand/logo_stack.png")); lh=LW*L.naturalHeight/L.naturalWidth; x.drawImage(L,(c.width-LW)/2,LTOP,LW,lh); }catch(e){}   /* als Daten-URL laden: sonst sperrt der Browser im Artefakt die Zeichenfläche (fremde Herkunft) */
+  try{ await document.fonts.load(`700 ${Math.round(64*k)}px Barlow`); }catch(e){}
+  const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(64*k); x.font=`700 ${f}px${fam}`;   /* fett, nicht kursiv */
   x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="alphabetic";
   let lines=[name];
-  if(name&&x.measureText(name).width>maxW*0.55&&name.includes(" ")){   // längere Namen wie „Bikefitting Plus“ zweizeilig wie im Original: an der Lücke nahe der Mitte umbrechen
+  if(x.measureText(name).width>maxW*0.55&&name.includes(" ")){   // längere Namen wie „Bikefitting Advanced“ zweizeilig: an der Lücke nahe der Mitte umbrechen
     const sp=[...name.matchAll(/ /g)].map(m=>m.index); const cut=sp.reduce((b,i)=>Math.abs(i-name.length/2)<Math.abs(b-name.length/2)?i:b,sp[0]);
     lines=[name.slice(0,cut),name.slice(cut+1)]; }
-  while(lines.some(l=>x.measureText(l).width>maxW)&&f>30){ f-=2; x.font=`italic 700 ${f}px${fam}`; }
-  const ys=lines.length>1?[715,830]:[775];
-  if(name) lines.forEach((l,i)=>x.fillText(l,c.width/2,ys[i]*k));
+  while(lines.some(l=>x.measureText(l).width>maxW)&&f>30){ f-=2; x.font=`700 ${f}px${fam}`; }
+  const y1=LTOP+lh+50*k+f*0.70;   /* Abstand Schriftzug → Text wie auf der letzten Seite (Schriftzug → Name: 50 von 1240); 0,70 = Versalhöhe */
+  lines.forEach((l,i)=>x.fillText(l,c.width/2,y1+i*f*1.2));
   return c.toDataURL("image/jpeg",0.9);
 }
 async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeugen, nichts herunterladen */
@@ -9162,8 +9142,8 @@ aside .su:has(+details.acc){border-bottom:1px solid var(--rule);padding-bottom:1
 #rptStage{display:none;flex:1;min-height:0;overflow:auto;padding:6px 4px 20px}
 body.rptMode #rptStage{display:block}
 body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #summary,body.rptMode #riderHint,body.rptMode #vidStage{display:none!important}
-#rptInfo{margin:4px 0 12px 64px;min-height:28px;display:flex;align-items:center;color:var(--muted);font-size:14px}
-#rptBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+#rptInfo{margin:4px 170px 12px 64px;min-height:28px;display:flex;align-items:center;color:var(--muted);font-size:14px}
+#rptBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(200px * var(--rptZ,1)),1fr));gap:calc(14px * var(--rptZ,1))}   /* Lupe: Seiten größer/kleiner */
 #rptBox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,40,70,.16)}
 </style>
 <script id="rptPvJs">
@@ -9186,6 +9166,15 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
   document.querySelectorAll(".tab").forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["aria-selected"]}));
   const tp=document.getElementById("tab-pdf")||document.querySelector('[data-panel="pdf"]');
   if(tp){ tp.addEventListener("change",()=>later()); tp.addEventListener("input",()=>later(1200)); tp.addEventListener("click",e=>{ if(e.target.closest("button")&&!e.target.closest("#pdfBtn")) later(); }); }
+  /* Lupe wie in der Diagnostik: Seitenvorschau 50–200 % (oben rechts über der Vorschau) */
+  { let z=1; const LV=[.5,.67,.8,.9,1,1.1,1.25,1.5,1.75,2];
+    const ico=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M7.5 10.5h6"/>${p?'<path d="M10.5 7.5v6"/>':""}</svg>`;
+    const c=document.createElement("div"); c.id="wmZoom"; c.setAttribute("role","group"); c.setAttribute("aria-label","Seitenvorschau vergrößern oder verkleinern");
+    c.innerHTML=`<button type="button" class="wmZoomB" data-d="-1" title="Verkleinern" aria-label="Verkleinern">${ico(0)}</button><button type="button" class="wmZoomV" title="Auf 100 % zurücksetzen">100 %</button><button type="button" class="wmZoomB" data-d="1" title="Vergrößern" aria-label="Vergrößern">${ico(1)}</button>`;
+    const set=v=>{ z=v; box.style.setProperty("--rptZ",String(z)); c.querySelector(".wmZoomV").textContent=Math.round(z*100)+" %"; };
+    c.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.classList.contains("wmZoomV")){ set(1); return; } let i=LV.findIndex(v=>Math.abs(v-z)<.001); if(i<0) i=4; i=Math.max(0,Math.min(LV.length-1,i+(+b.dataset.d))); set(LV[i]); });
+    st.insertBefore(c,st.firstChild);
+    const vis=()=>{ c.hidden=!box.querySelector("canvas"); }; new MutationObserver(vis).observe(box,{childList:true}); vis(); }   /* ohne Seiten (z. B. „Keine Inhalte ausgewählt“) keine Lupe */
   sync();
 })();
 </script>
