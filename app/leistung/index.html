@@ -4034,6 +4034,15 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     /* alle umgebenden Bereiche bis zum Panel ohne Breitenbegrenzung */
     let a=c.parentElement; while(a&&a!==dg){ a.classList.add("wmLakUp"); a=a.parentElement; } };
   setTimeout(()=>{ try{ mkLak(); }catch(e){} },900); setInterval(()=>{ try{ mkLak(); }catch(e){} },2000);
+  /* Spiro-Analyse (linker Bereich): weiße Karten mit Rand werden zu Liquid-Glass-Karten, die blaue Kennzahl-Kachel zur Glas-Akzentkachel (Klassen für wimove-design.css) */
+  const mkGlass=()=>{ const st=document.getElementById("ldStage"); if(!st) return;
+    st.querySelectorAll("div,section,article,figure,aside,header,li,label").forEach(e=>{ if(e.dataset.wmGl||e.closest("svg,#wmZoom")) return; const r=e.getBoundingClientRect(); if(r.width<60||r.height<28) return;
+      const c=getComputedStyle(e), bw=parseFloat(c.borderTopWidth)||0, rad=parseFloat(c.borderTopLeftRadius)||0, m=c.backgroundColor.match(/rgba?\(([^)]+)\)/); if(!m) return; const [R,G,B,A=1]=m[1].split(",").map(Number);
+      if(A<.5||rad<6) return; e.dataset.wmGl="1";
+      if(R>235&&G>235&&B>235&&(bw>=1||c.boxShadow!=="none")) e.classList.add("wmGlass");
+      else if(B>180&&R<120&&G>120&&G<200) e.classList.add("wmGlassAcc");
+      else if(bw>=1&&R>200&&G>200&&B>200) e.classList.add("wmGlassSoft"); }); };
+  setTimeout(()=>{ try{ mkGlass(); }catch(e){} },1200); setInterval(()=>{ try{ mkGlass(); }catch(e){} },2000);
   /* Report-Tab: Lupe zum Vergrößern/Verkleinern der Seitenvorschau links (50–200 %) */
   (()=>{ let z=1; const LV=[.5,.67,.8,.9,1,1.1,1.25,1.5,1.75,2];
     const isRep=()=>{ const t=[...document.querySelectorAll(".ldTabsRow .ntab")].find(x=>x.getAttribute("aria-selected")==="true"||x.classList.contains("on")||x.classList.contains("active")); return !!t&&t.dataset.nt==="R"; };
