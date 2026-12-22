@@ -676,11 +676,11 @@ html:root body #ldStage#ldStage .wmGlassAcc{background:linear-gradient(165deg,#8
   html body #start#start .sk button{width:100%!important}
 }
 /* Diagnostik, Report: Lupe für die Seitenvorschau (#wmZoom aus leistung/index.html), schwebt oben rechts über der Vorschau */
-html body #ldStage #wmZoom{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:4px;width:max-content;margin:14px 14px -50px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(10,30,45,.10),0 8px 22px rgba(10,30,45,.16)}
-html body #ldStage #wmZoom[hidden]{display:none!important}
-html body #ldStage #wmZoom button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 8px;border-radius:999px;color:#18222b;font:600 14px/1 var(--wmFont,"Barlow",system-ui,sans-serif);box-sizing:border-box}
-html body #ldStage #wmZoom button:hover{background:rgba(3,163,218,.10)}
-html body #ldStage #wmZoom .wmZoomV{min-width:56px}
+html body #ldStage #wmZoom,html body #rptStage #wmZoom{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:4px;width:max-content;margin:14px 14px -50px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(10,30,45,.10),0 8px 22px rgba(10,30,45,.16)}
+html body #ldStage #wmZoom[hidden],html body #rptStage #wmZoom[hidden]{display:none!important}
+html body #ldStage #wmZoom button,html body #rptStage #wmZoom button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 8px;border-radius:999px;color:#18222b;font:600 14px/1 var(--wmFont,"Barlow",system-ui,sans-serif);box-sizing:border-box}
+html body #ldStage #wmZoom button:hover,html body #rptStage #wmZoom button:hover{background:rgba(3,163,218,.10)}
+html body #ldStage #wmZoom .wmZoomV,html body #rptStage #wmZoom .wmZoomV{min-width:56px}
 /* Diagnostik, Reiter „Daten“: Karten und Zurück/Weiter-Zeile wie im Bikefitting */
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{background:var(--wmCardBg)!important;border:1px solid transparent!important;border-radius:20px!important;box-shadow:var(--wmCardSh)!important;padding:2px 18px 4px!important;margin:0 0 10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details[open]{padding-bottom:14px!important}

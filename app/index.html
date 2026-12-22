@@ -9141,7 +9141,7 @@ aside .su:has(+details.acc){border-bottom:1px solid var(--rule);padding-bottom:1
 body.rptMode #rptStage{display:block}
 body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #summary,body.rptMode #riderHint,body.rptMode #vidStage{display:none!important}
 #rptInfo{margin:4px 0 12px 64px;min-height:28px;display:flex;align-items:center;color:var(--muted);font-size:14px}
-#rptBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+#rptBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(200px * var(--rptZ,1)),1fr));gap:calc(14px * var(--rptZ,1))}   /* Lupe: Seiten größer/kleiner */
 #rptBox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,40,70,.16)}
 </style>
 <script id="rptPvJs">
@@ -9164,6 +9164,14 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
   document.querySelectorAll(".tab").forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["aria-selected"]}));
   const tp=document.getElementById("tab-pdf")||document.querySelector('[data-panel="pdf"]');
   if(tp){ tp.addEventListener("change",()=>later()); tp.addEventListener("input",()=>later(1200)); tp.addEventListener("click",e=>{ if(e.target.closest("button")&&!e.target.closest("#pdfBtn")) later(); }); }
+  /* Lupe wie in der Diagnostik: Seitenvorschau 50–200 % (oben rechts über der Vorschau) */
+  { let z=1; const LV=[.5,.67,.8,.9,1,1.1,1.25,1.5,1.75,2];
+    const ico=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M7.5 10.5h6"/>${p?'<path d="M10.5 7.5v6"/>':""}</svg>`;
+    const c=document.createElement("div"); c.id="wmZoom"; c.setAttribute("role","group"); c.setAttribute("aria-label","Seitenvorschau vergrößern oder verkleinern");
+    c.innerHTML=`<button type="button" class="wmZoomB" data-d="-1" title="Verkleinern" aria-label="Verkleinern">${ico(0)}</button><button type="button" class="wmZoomV" title="Auf 100 % zurücksetzen">100 %</button><button type="button" class="wmZoomB" data-d="1" title="Vergrößern" aria-label="Vergrößern">${ico(1)}</button>`;
+    const set=v=>{ z=v; box.style.setProperty("--rptZ",String(z)); c.querySelector(".wmZoomV").textContent=Math.round(z*100)+" %"; };
+    c.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.classList.contains("wmZoomV")){ set(1); return; } let i=LV.findIndex(v=>Math.abs(v-z)<.001); if(i<0) i=4; i=Math.max(0,Math.min(LV.length-1,i+(+b.dataset.d))); set(LV[i]); });
+    st.insertBefore(c,st.firstChild); }
   sync();
 })();
 </script>
