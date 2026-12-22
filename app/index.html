@@ -1716,7 +1716,7 @@ function frontGeo(v){
 }
 /* gemessene Griffposition aus dem Bike Set Up: kleine Differenz zur Bauteil-Rechnung als Messkorrektur am ganzen Cockpit (Bauteile bleiben exakt) */
 function compute(v,c){ const r=compute0(v,c), dx=c&&isFinite(c.gripDX)?c.gripDX:0, dy=c&&isFinite(c.gripDY)?c.gripDY:0;
-  if(dx||dy) for(const k of ["stemC","armC","barC","sti","grip","lev","pad","padRear","padBase","ext0"]) if(r[k]&&isFinite(r[k].x)) r[k]={...r[k],x:r[k].x+dx,y:r[k].y+dy};
+  if(dx||dy) for(const k of ["barC","sti","grip","lev","pad","padRear","padBase","ext0"]) if(r[k]&&isFinite(r[k].x)) r[k]={...r[k],x:r[k].x+dx,y:r[k].y+dy};   /* Vorbau bleibt am Gabelschaft (sonst Lücke zwischen Klemmung und Vorbau), nur Lenker und Griffe wandern mit */
   return r; }
 function compute0(v,c){
   const f=frontGeo(v), s=rad(v.sta), R=(v.wheel+2*v.tire)/2, drop=v.bbDrop;
