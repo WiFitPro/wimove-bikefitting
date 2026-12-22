@@ -3026,12 +3026,14 @@ dlg.addEventListener('toggle',()=>{if(dlg.open){D=clone(LDF);renderL();renderE()
 const clean=o=>{const r=clone(o);for(const k of['f','h','g','ord','tw'])if(r[k]&&!Object.keys(r[k]).length)delete r[k];if(Array.isArray(r.x)&&!r.x.length)delete r.x;delete r.at;return r};
 $('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disabled=true;note('Speichert…');
  const body=clean(D),empty=!Object.keys(body).length;const v=empty?{at:Date.now()}:{...body,v:1,at:Date.now()};
+ /* nur „Eingabebereich %“ geändert? Dann wirkt es sofort – kein Neuladen nötig. Felder, Beschriftungen und Reihenfolge werden beim Aufbau der Seite eingesetzt und brauchen das Neuladen. */
+ const noTw=o=>{const r=clean(o||{});delete r.tw;delete r.v;return JSON.stringify(r)},onlyTw=noTw(D)===noTw(LDF);
  let central=false,err='';try{const s=await store();if(s){await s.set(v);central=true}}catch(e){err=e&&(e.code||e.message)||'Fehler'}
  keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}try{window.LD_TW_APPLY&&LD_TW_APPLY()}catch(e){}
- note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+' Die Seite wird neu geladen …');
- setTimeout(()=>location.reload(),central?1400:6000)});   /* bei Fehler länger stehen lassen, damit der Hinweis lesbar ist */
+ note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+(onlyTw?'':' Die Seite wird neu geladen …'));
+ if(!onlyTw)setTimeout(()=>location.reload(),central?1400:6000)});   /* bei Fehler länger stehen lassen, damit der Hinweis lesbar ist */
 /* für die Speicherleiste oben im Admin: gibt es ungespeicherte Änderungen in „Felder je Tab“? */
-window.LD_LDF_DIRTY=()=>{try{return JSON.stringify(clean(D))!==JSON.stringify(clean(LDF||{}))}catch(e){return false}};window.LD_LDF_SAVE=()=>$('#ldfSave').click();
+window.LD_LDF_DIRTY=()=>{try{const c=o=>{const r=clean(o||{});delete r.v;return JSON.stringify(r)};return c(D)!==c(LDF)}catch(e){return false}};window.LD_LDF_SAVE=()=>$('#ldfSave').click();
 let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
  armed=0;b.textContent='Alles auf Standard';D={};renderE();note('Alle Änderungen entfernt – zum Übernehmen „Speichern“.')});
 $('#ldfExp').addEventListener('click',()=>save('Leistungsdiagnostik-Felder.json',JSON.stringify({ldfelder:1,...clean(D)},null,1)));
@@ -3347,7 +3349,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   new MutationObserver(chk).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   document.addEventListener('click',()=>setTimeout(chk,0),true);
   /* erst anwenden, wenn die Zahl fertig ist: beim Verlassen des Feldes oder mit Enter (wie im Artefakt vorgeschlagen) */
-  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)apply(lastK)},true);
+  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)setTimeout(()=>apply(lastK),350)},true);   /* kurz verzögert: sonst verschiebt sich der Knopf, auf den gerade geklickt wird (z. B. „Admin-Änderungen speichern“) */
   let rt=0;addEventListener('resize',()=>{if(sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
   setTimeout(()=>apply(),0)}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
