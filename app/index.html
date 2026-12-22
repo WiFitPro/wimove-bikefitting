@@ -7260,8 +7260,8 @@ async function customCover(base,name){   /* Deckblatt: Foto ohne Schriftzug, wim
   const none=!name; if(none) name="Bikefitting";
   const LW=540*k, LTOP=440*k;   /* Logo: immer gleich groß und an derselben Stelle (bezogen auf 1240 px Breite) */
   let lh=LW*510/900; try{ const L=await loadImgEl(await brandImg("brand/logo_stack.png")); lh=LW*L.naturalHeight/L.naturalWidth; x.drawImage(L,(c.width-LW)/2,LTOP,LW,lh); }catch(e){}   /* als Daten-URL laden: sonst sperrt der Browser im Artefakt die Zeichenfläche (fremde Herkunft) */
-  try{ await document.fonts.load(`700 ${Math.round(80*k)}px Barlow`); }catch(e){}
-  const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(80*k); x.font=`700 ${f}px${fam}`;   /* fett, nicht kursiv */
+  try{ await document.fonts.load(`700 ${Math.round(64*k)}px Barlow`); }catch(e){}
+  const fam=" Barlow, Arial, sans-serif", maxW=c.width*0.86; let f=Math.round(64*k); x.font=`700 ${f}px${fam}`;   /* fett, nicht kursiv */
   x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="alphabetic";
   let lines=[name];
   if(x.measureText(name).width>maxW*0.55&&name.includes(" ")){   // längere Namen wie „Bikefitting Advanced“ zweizeilig: an der Lücke nahe der Mitte umbrechen

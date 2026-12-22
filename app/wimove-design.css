@@ -541,6 +541,25 @@ html body #ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.42)!important
   --wmCardSh:0 2px 6px rgba(10,30,45,.10),0 12px 30px rgba(10,30,45,.18);
   --wmFieldBg:rgba(255,255,255,.82); --wmFieldEdge:rgba(120,160,185,.35);
 }
+/* Dunkelmodus: dieselben Bausteine mit dunklen Werten (heller Text, dunkles Glas) */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --wmInk:#E3E8E6; --wmMute:#9DA9B1;
+  --wmBtnSh:inset 0 1px 0 rgba(255,255,255,.10),0 2px 4px rgba(0,0,0,.30),0 9px 20px rgba(0,0,0,.30);
+  --wmBtnShHover:inset 0 1px 0 rgba(255,255,255,.14),0 3px 6px rgba(0,0,0,.34),0 12px 26px rgba(0,0,0,.34);
+  --wmBtnShDown:inset 0 2px 6px rgba(0,0,0,.40);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.07) 60%,rgba(255,255,255,.10) 100%);
+  --wmCardBg:rgba(28,40,50,.55);
+  --wmCardSh:0 2px 6px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.35);
+  --wmFieldBg:rgba(10,16,20,.55); --wmFieldEdge:rgba(255,255,255,.14);}}
+:root[data-theme="dark"]{
+  --wmInk:#E3E8E6; --wmMute:#9DA9B1;
+  --wmBtnSh:inset 0 1px 0 rgba(255,255,255,.10),0 2px 4px rgba(0,0,0,.30),0 9px 20px rgba(0,0,0,.30);
+  --wmBtnShHover:inset 0 1px 0 rgba(255,255,255,.14),0 3px 6px rgba(0,0,0,.34),0 12px 26px rgba(0,0,0,.34);
+  --wmBtnShDown:inset 0 2px 6px rgba(0,0,0,.40);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.07) 60%,rgba(255,255,255,.10) 100%);
+  --wmCardBg:rgba(28,40,50,.55);
+  --wmCardSh:0 2px 6px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.35);
+  --wmFieldBg:rgba(10,16,20,.55); --wmFieldEdge:rgba(255,255,255,.14);}
 /* Schrift überall */
 html:root body#body aside,html:root body #ldPanel#ldPanel#ldPanel{font-family:var(--wmFont)!important}
 
@@ -613,7 +632,7 @@ html:root body #ldPanel#ldPanel#ldPanel :is(p.note,.note,.hint,p.mut,p.lead){fon
 
 /* 7) Reiter-Leiste */
 html:root body#body aside>.tabs,
-html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{background:rgba(255,255,255,.46)!important;border:1px solid transparent!important;border-radius:22px!important;padding:4px!important;gap:2px!important;box-shadow:none!important}
+html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{background:var(--wmCardBg)!important;border:1px solid transparent!important;border-radius:22px!important;padding:4px!important;gap:2px!important;box-shadow:none!important}
 html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{margin:14px 16px 16px!important}
 
 /* 8) Abstände: Kopfzeile des Tabs → Inhalt, Weiter/Zurück-Zeile */
@@ -801,3 +820,24 @@ html:root body #ldPanel#ldPanel#ldPanel .who>label>input,html:root body #ldPanel
   html body #start#start img.wmLogoW,html body #start#start .lgLogoSh,html body #start#start .lgLogoRim{width:76vw!important;max-width:76vw!important}
   html body #start#start .stArea{font-size:6.5vw!important;margin:0!important}
 }
+
+/* Dunkelmodus: Reiter-Leiste und Lupe mit hellem Symbol auf dunklem Glas */
+@media (prefers-color-scheme: dark){
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab,html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{color:var(--wmInk)!important}
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab .wmTabIco,html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab .wmTabIco{opacity:.85}
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab[aria-selected="true"],html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:rgba(255,255,255,.16)!important}
+html:root:not([data-theme="light"]) body#body aside>.tabs .tab[aria-selected="true"] .wmTabIco,html:root:not([data-theme="light"]) body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"] .wmTabIco{opacity:1}
+html:root:not([data-theme="light"]) body :is(#ldStage,#rptStage) #wmZoom{background:rgba(28,40,50,.82)!important}
+html:root:not([data-theme="light"]) body :is(#ldStage,#rptStage) #wmZoom button{color:var(--wmInk)!important}
+html:root:not([data-theme="light"]) body :is(#ldStage,#rptStage) #wmZoom button:hover{background:rgba(255,255,255,.10)!important}
+}
+html:root[data-theme="dark"] body#body aside>.tabs .tab,html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{color:var(--wmInk)!important}
+html:root[data-theme="dark"] body#body aside>.tabs .tab .wmTabIco,html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab .wmTabIco{opacity:.85}
+html:root[data-theme="dark"] body#body aside>.tabs .tab[aria-selected="true"],html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:rgba(255,255,255,.16)!important}
+html:root[data-theme="dark"] body#body aside>.tabs .tab[aria-selected="true"] .wmTabIco,html:root[data-theme="dark"] body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"] .wmTabIco{opacity:1}
+html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom{background:rgba(28,40,50,.82)!important}
+html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom button{color:var(--wmInk)!important}
+html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom button:hover{background:rgba(255,255,255,.10)!important}
+/* Dunkelmodus: gewählte Segmente (Admin Allgemein/Radarten, Menü) nicht weiß */
+@media (prefers-color-scheme: dark){html:root:not([data-theme="light"]) body [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],html:root:not([data-theme="light"]) body .vmPanel .btGroup button[aria-pressed="true"],html:root:not([data-theme="light"]) body #wmMenu .mp button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}}
+html:root[data-theme="dark"] body [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],html:root[data-theme="dark"] body .vmPanel .btGroup button[aria-pressed="true"],html:root[data-theme="dark"] body #wmMenu .mp button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}

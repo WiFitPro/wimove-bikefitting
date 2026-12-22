@@ -2831,10 +2831,9 @@ async function buildPdf(o={}){
  /* wie im Bikefitting: Logo fest, darunter „Leistungsdiagnostik“ und der Paketname fett; ohne Paket Logo größer, darunter nur „Leistungsdiagnostik“ */
  {const k=PW/1240,pn=san(cur()?.name||''),none=!pn,LW=540*k,LT=440*k,LH=A.logo?LW*A.logo.h/A.logo.w:LW*510/900;
   if(A.logo)doc.addImage(A.logo.u,'PNG',(PW-LW)/2,LT,LW,LH,'logo');
-  const tt=none?['Leistungsdiagnostik']:['Leistungsdiagnostik',pn];let ts=Math.round(80*k);font('bold',ts,[255,255,255]);
+  const tt=none?['Leistungsdiagnostik']:['Leistungsdiagnostik',pn];let ts=Math.round(64*k);font('bold',ts,[255,255,255]);
   while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW*0.86&&ts>16){ts-=1;doc.setFontSize(ts)}
-  const y1=LT+LH+ts*1.35;tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));
-  const kn=san($('#kunde').value.trim());if(kn){font('bold',16,[255,255,255]);doc.text(kn,PW/2,y1+tt.length*ts*1.2+18,{align:'center'})}}
+  const y1=LT+LH+ts*1.35;tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));}   /* ohne Kundenname, wie im Bikefitting */
  // Einleitung
  page();
  /* Kopf und Personendaten wie im Bikefitting-Report: blaues Band mit Titel, Name · Datum; darunter „Person“ als Kacheln */
