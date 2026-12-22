@@ -3351,7 +3351,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   new MutationObserver(chk).observe(document.getElementById('ldPanel')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
   new MutationObserver(chk).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   document.addEventListener('click',()=>setTimeout(chk,0),true);
-  document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)apply(lastK)},true);
+  /* erst anwenden, wenn die Zahl fertig ist: beim Verlassen des Feldes oder mit Enter (wie im Artefakt vorgeschlagen) */
+  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)apply(lastK)},true);
   let rt=0;addEventListener('resize',()=>{if(sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
   setTimeout(()=>apply(),0)}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
