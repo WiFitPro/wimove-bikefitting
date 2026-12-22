@@ -2956,10 +2956,13 @@ const store=()=>window.LD_HOST&&LD_HOST.db?Promise.resolve(LD_HOST.db):(window.c
 const keepLocal=v=>{try{if(v&&v.at)localStorage.setItem(LDF_LS,JSON.stringify(v));else localStorage.removeItem(LDF_LS);return(localStorage.getItem(LDF_LS)||'')===(v&&v.at?JSON.stringify(v):'')}catch(e){return false}};
 /* beim Öffnen: zentrale Fassung holen; neuer als die Kopie im Browser → übernehmen und neu aufbauen */
 store().then(async s=>{if(!s)return;let r;try{r=await s.get()}catch(e){return}r=r&&typeof r==='object'?r:{};
- if((r.at||0)===(LDF.at||0))return;const ok=keepLocal(r),st=document.getElementById('start');
+ if((r.at||0)===(LDF.at||0))return;
+ /* Kopie im Browser ist neuer (zentrales Speichern hatte nicht geklappt): nicht überschreiben, sondern jetzt zentral nachholen */
+ if((LDF.at||0)>(r.at||0)){try{await s.set(LDF)}catch(e){msg('Feldeinstellungen nur in diesem Browser gespeichert – zentral speichern nicht möglich ('+((e&&(e.code||e.message))||'Fehler')+').')}return}
+ const ok=keepLocal(r),st=document.getElementById('start');
  if(ok&&st&&!st.hidden)location.reload();else msg('Die Feldeinstellungen wurden geändert – bitte die Seite neu laden.')});
 Promise.resolve(window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:true).then(a=>{$('#ldfDlg').hidden=!a},()=>{});
-const dlg=$('#ldfDlg'),L=$('#ldfL'),E=$('#ldfE'),note=t=>{$('#ldfNote').textContent=t||''};
+const dlg=$('#ldfDlg'),L=$('#ldfL'),E=$('#ldfE'),note=t=>{$('#ldfNote').textContent=t||'';const st=document.getElementById('ldaSaveSt');if(st&&t&&/Speicher|Gespeichert|speichern/.test(t)){st.textContent='Felder je Tab: '+t;st.style.color=/nicht möglich|nur in diesem/i.test(t)?'var(--warn,#c0392b)':''}};   /* Ergebnis auch oben neben „Admin-Änderungen speichern“ */
 let D={},sec=LDF_SECS[0][0];
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const eqA=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
@@ -3026,7 +3029,7 @@ $('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disable
  let central=false,err='';try{const s=await store();if(s){await s.set(v);central=true}}catch(e){err=e&&(e.code||e.message)||'Fehler'}
  keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}try{window.LD_TW_APPLY&&LD_TW_APPLY()}catch(e){}
  note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+' Die Seite wird neu geladen …');
- setTimeout(()=>location.reload(),1400)});
+ setTimeout(()=>location.reload(),central?1400:6000)});   /* bei Fehler länger stehen lassen, damit der Hinweis lesbar ist */
 /* für die Speicherleiste oben im Admin: gibt es ungespeicherte Änderungen in „Felder je Tab“? */
 window.LD_LDF_DIRTY=()=>{try{return JSON.stringify(clean(D))!==JSON.stringify(clean(LDF||{}))}catch(e){return false}};window.LD_LDF_SAVE=()=>$('#ldfSave').click();
 let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
