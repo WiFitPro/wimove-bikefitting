@@ -109,6 +109,11 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 .cprow{display:grid;grid-template-columns:1fr 28px;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 .cpimgs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .cpimgs img{width:100%;height:auto;border-radius:4px;display:block}
+.cpimgs.one{grid-template-columns:1fr}
+.cprow .cpon{grid-column:1/-1;margin:0;font-size:13px}
+.cprow.off .cpimgs{opacity:.4}
+#vFrameList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px}
+#vFrameList .cprow{grid-template-columns:1fr 28px;margin:6px 0}
 .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .evitem img{width:100%;height:auto;border-radius:4px;display:block;background:#fff;margin-bottom:4px}
 .chip.pchip{font:500 13px Barlow,sans-serif;min-width:0;padding:4px 9px;text-align:left}
@@ -973,6 +978,13 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:8px"><button class="btn ghost small adminOnly" type="button" id="vToCal">Größte Kniestreckung in Kalibrierung übernehmen</button><button class="btn ghost small" type="button" id="vMeasClr">Messungen leeren</button></div>
         <p class="note" id="vMeasNote"></p>
       </section>
+      <section data-vm="rec cmp" data-vt="ana">
+        <h2>Einzelbilder für den Report</h2>
+        <p class="note" style="margin-top:0">Das gerade angezeigte Bild mit Messlinien speichern. Im Vergleich wird das zuletzt angeklickte Video gespeichert. Im Report lassen sich die Bilder einzeln ein- und ausblenden.</p>
+        <div class="row"><button class="btn small" type="button" id="vFrame">Bild speichern</button></div>
+        <p class="note" id="vFrameNote"></p>
+        <div id="vFrameList"></div>
+      </section>
       <section data-vm="rec cmp" data-vt="dl" id="vDlSec">
         <h2>Herunterladen</h2>
         <p class="note" style="margin-top:0" id="vDlFor"></p>
@@ -1027,8 +1039,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h2>Report</h2>
         <p class="src-line" id="pdfWho"></p>
       </section>
-      <details class="acc"><summary>Videoanalyse (Vergleichsbilder)</summary>
-        <p class="note info" style="margin-top:0">Vergleichsbilder aus der eigenen Videoanalyse (Tab „Video“ → „Vergleichsbild übernehmen“) oder aus einem Contemplas-PDF. Links vorher, rechts nachher.</p>
+      <details class="acc"><summary>Videoanalyse (Bilder)</summary>
+        <p class="note info" style="margin-top:0">Einzelbilder und Vergleichsbilder aus der eigenen Videoanalyse (Tab „Video“ → „Analyse“) oder aus einem Contemplas-PDF. Bei Vergleichsbildern links vorher, rechts nachher. Mit dem Haken „im Report“ wird ein Bild ein- oder ausgeblendet, ohne es zu löschen.</p>
         <div class="row"><button class="btn ghost small" id="cpBtn">Contemplas-PDF hinzufügen</button><button class="btn ghost small" type="button" id="cpClear" hidden>Alle entfernen</button></div><input type="file" id="cpIn" accept=".pdf,application/pdf" hidden>
         <p class="note" id="cpNote"></p>
         <div id="cpList"></div>
@@ -6706,12 +6718,26 @@ async function cpImport(file){
 function renderCP(){
   const box=$("cpList"); if(!box) return;
   $("cpClear").hidden=!(CP&&CP.pages.length); $("cpClear").onclick=()=>{ CP=null; saveCP(); renderCP(); $("cpNote").textContent=""; };
-  if(!CP||!CP.pages.length){ box.innerHTML=""; return; }
-  box.innerHTML=`<p class="src-line">${esc(CP.name)}</p>`+CP.pages.map((p,i)=>`<div class="cprow"><div class="cpimgs"><img src="${p.a}" alt="Vergleichsbild ${i+1} vorher"><img src="${p.b}" alt="Vergleichsbild ${i+1} nachher"></div>
-    <input class="bfi" data-cpcap="${i}" value="${esc(p.cap||"")}" placeholder="Beschriftung, z. B. Knie gestreckt (6 Uhr)"><button type="button" class="suback" data-cpdel="${i}" title="Bild entfernen" aria-label="Vergleichsbild ${i+1} entfernen">✕</button></div>`).join("");
-  box.querySelectorAll("[data-cpcap]").forEach(el=>el.oninput=()=>{ CP.pages[+el.dataset.cpcap].cap=el.value; saveCP(); });
-  box.querySelectorAll("[data-cpdel]").forEach(b=>b.onclick=()=>{ CP.pages.splice(+b.dataset.cpdel,1); if(!CP.pages.length) CP=null; saveCP(); renderCP(); });
+  if(!CP||!CP.pages.length){ box.innerHTML=""; renderVFrames(); return; }
+  box.innerHTML=`<p class="src-line">${esc(CP.name)}</p>`+CP.pages.map((p,i)=>cpRow(p,i)).join("");
+  cpWire(box);
 }
+/* eine Bildzeile (Vergleichsbild a/b oder Einzelbild img) mit Haken „im Report“, Beschriftung und Löschen – im Tab „PDF“ und unter „Video“ → „Analyse“ */
+function cpRow(p,i){ const on=p.on!==false, one=!!p.img, lab=one?"Einzelbild":"Vergleichsbild";
+  return `<div class="cprow${on?"":" off"}"><label class="toggle cpon"><input type="checkbox" data-cpon="${i}"${on?" checked":""}> im Report</label><div class="cpimgs${one?" one":""}">${one?`<img src="${p.img}" alt="${lab} ${i+1}">`:`<img src="${p.a}" alt="${lab} ${i+1} vorher"><img src="${p.b}" alt="${lab} ${i+1} nachher">`}</div>
+    <input class="bfi" data-cpcap="${i}" value="${esc(p.cap||"")}" placeholder="Beschriftung, z. B. Knie gestreckt (6 Uhr)" aria-label="Beschriftung ${lab} ${i+1}"><button type="button" class="suback" data-cpdel="${i}" title="Bild löschen" aria-label="${lab} ${i+1} löschen">✕</button></div>`; }
+function cpWire(box){
+  box.querySelectorAll("[data-cpcap]").forEach(el=>el.oninput=()=>{ CP.pages[+el.dataset.cpcap].cap=el.value; saveCP(); document.querySelectorAll(`[data-cpcap="${el.dataset.cpcap}"]`).forEach(x=>{ if(x!==el) x.value=el.value; }); });
+  box.querySelectorAll("[data-cpon]").forEach(el=>el.onchange=()=>{ CP.pages[+el.dataset.cpon].on=el.checked; saveCP(); renderCP(); });
+  box.querySelectorAll("[data-cpdel]").forEach(b=>b.onclick=()=>{ CP.pages.splice(+b.dataset.cpdel,1); if(!CP.pages.length) CP=null; saveCP(); renderCP(); });
+  if(box.id==="cpList") renderVFrames();
+}
+/* unter „Video“ → „Analyse“: nur die hier gespeicherten Einzelbilder */
+function renderVFrames(){ const box=$("vFrameList"); if(!box) return; const L=CP&&CP.pages?CP.pages.map((p,i)=>[p,i]).filter(([p])=>p.img):[];
+  if(!L.length){ if(box.innerHTML) box.innerHTML=""; return; }
+  box.innerHTML=L.map(([p,i])=>cpRow(p,i)).join(""); box.querySelectorAll("[data-cpcap]").forEach(el=>el.oninput=()=>{ CP.pages[+el.dataset.cpcap].cap=el.value; saveCP(); const o=$("cpList")&&$("cpList").querySelector(`[data-cpcap="${el.dataset.cpcap}"]`); if(o) o.value=el.value; });
+  box.querySelectorAll("[data-cpon]").forEach(el=>el.onchange=()=>{ CP.pages[+el.dataset.cpon].on=el.checked; saveCP(); renderCP(); });
+  box.querySelectorAll("[data-cpdel]").forEach(b=>b.onclick=()=>{ CP.pages.splice(+b.dataset.cpdel,1); if(!CP.pages.length) CP=null; saveCP(); renderCP(); }); }
 
 /* ================= Everve-Satteldruckmessung: nur die Druckbilder aus dem PDF ================= */
 let EV=null;
@@ -7561,10 +7587,17 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   }catch(e){}
   };
   UN.video=async()=>{
-  if(pdfOn("video")&&CP&&CP.pages.length){ lastSec="video";
+  const VP=CP&&CP.pages?CP.pages.filter(p=>p.on!==false):[];   // nur Bilder mit Haken „im Report“
+  if(pdfOn("video")&&VP.length){ lastSec="video";
     doc.addPage(); y=M; H1("Videoanalyse");
     const gap=4, w=(PW-gap)/2;
-    for(const p of CP.pages){
+    /* Einzelbilder: je zwei nebeneinander, sehr hohe (Hochformat) schmaler */
+    let buf=[]; const flush=()=>{ while(buf.length){ const row=buf.splice(0,2), hs=row.map(p=>{ const ip=doc.getImageProperties(p.img); return Math.min(w*ip.height/ip.width,120); }), ws=row.map((p,k)=>{ const ip=doc.getImageProperties(p.img); return hs[k]*ip.width/ip.height; }), hh=Math.max(...hs);
+        if(y+hh+10>BOT+3){ doc.addPage(); y=M; }
+        doc.setFont("helvetica","bold"); doc.setFontSize(10); row.forEach((p,k)=>{ const t=doc.splitTextToSize(pdfTxt(p.cap||"Videoanalyse"),w); doc.text(t[0],M+k*(w+gap),y); }); y+=3;
+        row.forEach((p,k)=>doc.addImage(p.img,"JPEG",M+k*(w+gap),y,ws[k],hs[k])); y+=hh+8; } };
+    for(const p of VP){
+      if(p.img){ buf.push(p); continue; } flush();
       const ia=doc.getImageProperties(p.a), ib=doc.getImageProperties(p.b);
       const ha=w*ia.height/ia.width, hb=w*ib.height/ib.width, hh=Math.max(ha,hb);
       if(y+hh+12>BOT+3){ doc.addPage(); y=M; }
@@ -7572,6 +7605,7 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
       doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(110); doc.text("vorher",M,y+3); doc.text("nachher",M+w+gap,y+3); doc.setTextColor(0); y+=5;
       doc.addImage(p.a,"JPEG",M,y,w,ha); doc.addImage(p.b,"JPEG",M+w+gap,y,w,hb); y+=hh+8;
     }
+    flush();
   }
   };
   UN.ev=async()=>{
@@ -8450,7 +8484,7 @@ const VID=(()=>{
     dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); rc.innerHTML=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:`Noch keine Kamera live. Im Reiter <a href="#" data-gocam>Kamera</a> starten.`; const a=rc.querySelector("[data-gocam]"); if(a) a.onclick=e=>{ e.preventDefault(); V.vt="cam"; vtApply(); }; } }
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext","vStart","vB10","vF10"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
-    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); renderSel();
+    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); { const d=!PANES.some(hasMedia); if($("vFrame").disabled!==d) $("vFrame").disabled=d; } renderSel();
     tick(); upd(); }
   /* Zeitleiste je Video */
   const durOf=k=>{ const d=el(k).vid.duration; return hasMedia(k)&&isFinite(d)&&d>0?d:0; };
@@ -8625,6 +8659,14 @@ const VID=(()=>{
     const lot=PANES.some(k=>lotOf(k))?"Knielot":"", cap=`${PN[P.L.persp]}${P.R.persp!==P.L.persp?" / "+PN[P.R.persp]:""} · ${[...vals,lot].filter(Boolean).join(" · ")||"Vergleich"} (${cl("L").name} / ${cl("R").name})`;
     try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({a,b,cap,src:"video"}); saveCP(); renderCP(); }catch(e){ $("vShotNote").textContent="Übernehmen nicht möglich: "+(e.message||e); return; }
     $("vShotNote").textContent=`Vergleichsbild ${CP.pages.length} übernommen, im Tab „PDF“ unter „Videoanalyse“ (Beschriftung dort änderbar).`; }
+
+  /* Einzelbild (Bild + Messlinien) des aktiven Videos → Report */
+  function frameShot(){ const k=hasMedia(V.act)?V.act:PANES.find(hasMedia); if(!k){ $("vFrameNote").textContent="Erst eine Aufnahme öffnen und die Stelle einstellen."; return; }
+    const img=grab(k); if(!img){ $("vFrameNote").textContent="Bild konnte nicht erstellt werden."; return; }
+    const M=visMeas(k).map(o=>o.m), c=clip(k), t=el(k).vid.currentTime;
+    const cap=`${PN[P[k].persp]} · ${[...M.map(m=>`${m.j} ${fmt(m.val)}°`),lotOf(k)?"Knielot":""].filter(Boolean).join(" · ")||(c?c.name:"Videoanalyse")}${M.length&&c?` (${c.name})`:""}`;
+    try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({img,cap,src:"frame",on:true,t}); saveCP(); renderCP(); }catch(e){ $("vFrameNote").textContent="Speichern nicht möglich: "+(e.message||e); return; }
+    $("vFrameNote").textContent=`Bild gespeichert (${fmt(t,2)} s). Es erscheint im Report unter „Videoanalyse“; Haken „im Report“ blendet es ein oder aus.`; }
 
   /* Markierungen (je Video gespeichert) – in der Zeitleiste anklickbar; gekoppelt springt das andere Video zur gleichnamigen Marke */
   function addMark(k,n){ const ks=($("vCouple").checked?PANES.filter(hasMedia):[k]).filter(x=>clip(x)&&hasMedia(x)); if(!ks.length){ $("vMarkNote").textContent="Erst eine Aufnahme machen (oder in der Übersicht bei einer Aufnahme „Marken“ wählen) und die Stelle einstellen."; return; }
@@ -8875,7 +8917,7 @@ const VID=(()=>{
     PANES.forEach(k=>$("vMk_"+k).onclick=ev=>{ const b=ev.target.closest("[data-mk]"); if(b){ V.act=k; goMark(k,b.dataset.mk); } });
     $("vFps").onchange=e=>{ const f=+String(e.target.value).replace(",","."), c=clip(V.act); if(c){ c.fps=isFinite(f)&&f>0?f:0; dbPut(c); } tick(); };
     document.querySelectorAll("#vTool button").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
-    $("vShot").onclick=shot; $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
+    $("vShot").onclick=shot; $("vFrame").onclick=frameShot; renderVFrames(); $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
     $("vLotClr").onclick=()=>{ setLot(V.act,null,true); renderMeas(); ui(); draw(V.act); };
     $("vList").addEventListener("change",ev=>{ const i=ev.target.closest(".vClipN"); if(!i) return; const old=i.closest("[data-t]").dataset.t, nw=i.value.trim(); if(!nw||nw===old){ i.value=old; return; }
       if(takeOf(nw)){ i.value=old; $("vClipNote").textContent=`„${nw}“ gibt es schon. Bitte anderen Namen wählen.`; return; }
@@ -8910,7 +8952,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoad_side","upload"],["vLoad_back","upload"],["vFind","search"],["vShot","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoad_side","upload"],["vLoad_back","upload"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
