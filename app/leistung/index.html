@@ -3176,7 +3176,7 @@ body.ldShellOn{overflow:hidden}
 body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn #viewD,body.ldShellOn #nav{display:none!important}
 #ldShell{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 8px var(--ldPW,560px);background:var(--bg);z-index:1}
 #ldStage{position:relative;overflow:auto;min-width:0;padding:20px 24px;isolation:isolate}
-#ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(36vw,560px);aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
+#ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(560px,calc((100vw - var(--ldPW,560px) - 8px)*.6));max-height:60vh;aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
 #ldShell:not([data-k=befund]):not([data-k=optionen]) #ldStage::before{display:none}
 #ldStage>.ldS{display:none;min-height:100%}
 #ldShell[data-k=laktat] #ldS_la,#ldShell[data-k=A] #ldS_A,#ldShell[data-k=R] #ldS_R,#ldShell[data-k=grafik] #ldS_R{display:block}
