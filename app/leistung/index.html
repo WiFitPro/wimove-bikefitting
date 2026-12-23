@@ -128,7 +128,6 @@ button{cursor:pointer}
 #dg .res .aes strong{color:#5b9b1f}
 #dg .res .ans strong{color:var(--warn)}
 #dg .res span{font-size:13px;color:var(--mute)}
-#dg #laErr{color:var(--warn);font-size:14px;margin:8px 0}
 #dg .chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px}
 #dg .chk input{width:20px;min-height:20px;accent-color:var(--brand)}
 @media(max-width:900px){#dg .la{grid-template-columns:minmax(0,1fr)}}
@@ -650,7 +649,6 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
  <table><thead><tr><th>Stufe</th><th id="laPH">Leistung<br>(Watt)</th><th>Laktat<br>(mmol/L)</th><th>HF<br>(S/min)</th><th>Borg</th></tr></thead><tbody id="laRows"></tbody></table>
 </div><div>
  <canvas id="laChart" role="img" aria-label="Laktat- und Herzfrequenzkurve mit Schwellen"></canvas>
- <p id="laErr" hidden></p>
  <div class="res" id="laRes"></div>
  <label class="chk"><input type="checkbox" data-k="la_upload"> Im Report stattdessen die hochgeladene Laktat-Grafik verwenden</label>
 </div></div></section>
@@ -2505,7 +2503,7 @@ function dmax(d){const r=[];for(let i=1;i<=(window.LDA_N||12);i++){const P=num(d
  return{r,f,aes:pt(aW),ans:pt(bW),i2:ip(2),i4:ip(4),auto,Pmax,last,kg}}
 const laUpload=d=>!!d.la_upload||!!dmax(d).err;
 function drawLa(cv,R,W,H){const x=cv.getContext('2d'),k=W/900;cv.width=W;cv.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);
- const F=(s,b)=>`${b?'600 ':''}${Math.round(s*k)}px Inter, Helvetica, Arial, sans-serif`;x.textBaseline='middle';
+ const FF=(()=>{try{return getComputedStyle(document.body).fontFamily}catch(e){return ''}})()||'Barlow, Helvetica, Arial, sans-serif',F=(s,b)=>`${b?'600 ':''}${Math.round(s*k)}px ${FF}`;   /* gleiche Schrift wie die App */x.textBaseline='middle';
  if(!R||!R.f){x.fillStyle='#8a9aa3';x.font=F(18);x.textAlign='center';x.fillText('Kurve erscheint ab 4 Messwerten',W/2,H/2);return}
  const r=R.r,Ps=r.map(p=>p.P),pmin=Math.min(...Ps),span=R.Pmax-pmin,UU=U(),gr=UU.run?1:10,X0=Math.floor((pmin-span*.12)/gr)*gr,X1=Math.ceil((R.Pmax+span*.12)/gr)*gr;
  const Ls=r.map(p=>p.L),Lmax=Math.ceil(Math.max(...Ls)+1),Hs=r.map(p=>p.H).filter(v=>v!=null),hasH=Hs.length>1;
@@ -2537,8 +2535,7 @@ function laTables(R){const g=U().dg,rel=p=>U().run?pace(p.W):R.kg?de(p.rel,1):'�
   ip:[['2 mmol/l',R.i2],['4 mmol/l',R.i4]].map(([l,p])=>[l,'',p?de(p.W,g):'–',p?rel(p):'–',p?de(p.H):'–'])}}
 let laT=0;
 function laUpdate(){const d=get(),R=dmax(d),cv=$('#laChart');
- const w=Math.max(320,Math.round(cv.clientWidth*(devicePixelRatio||1)));drawLa(cv,R,w,Math.round(w*9/16));
- $('#laErr').hidden=!R.err;$('#laErr').textContent=R.err||'';
+ const dpr=devicePixelRatio||1,w=Math.max(320,Math.round(cv.clientWidth*dpr)),h=cv.clientHeight?Math.max(180,Math.round(cv.clientHeight*dpr)):Math.round(w*9/16);drawLa(cv,R,w,h);   /* tatsächliche Höhe: sonst wird die Grafik (und ihre Schrift) gestaucht */
  if(R.err){$('#laRes').innerHTML='';return}
  const u=U(),rt=p=>{const t=relT(p,R.kg);return t?' · '+t:''};$('#laRes').innerHTML=[['aes','Aerobe Schwelle',R.aes,R.auto?'automatisch':'manuell'],['ans','Anaerobe Schwelle (Dmax)',R.ans,'']].map(([c,l,p,n])=>`<div class="${c}"><b>${l}</b><strong>${de(p.W,u.dg)} ${u.u}</strong><span>${de(p.L,1)} mmol/L · ${de(p.H)} S/min${rt(p)}${n?` · ${n}`:''}</span></div>`).join('')
   +[['2 mmol/L',R.i2],['4 mmol/L',R.i4]].map(([l,p])=>`<div><b>${l}</b><strong>${p?de(p.W,u.dg)+' '+u.u:'–'}</strong><span>${p?`${de(p.H)} S/min${rt(p)}`:'außerhalb der Kurve'}</span></div>`).join('')}
@@ -3234,7 +3231,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldS_la .res strong{font-size:24px;line-height:1.15;display:block}
 #ldS_la .res .aes strong{color:#5b9b1f}#ldS_la .res .ans strong{color:var(--warn,#E2323C)}
 #ldS_la .res span{font-size:13px;color:var(--mute,var(--mut))}
-#ldS_la #laErr{color:var(--warn,#E2323C);margin:0}
 #ldScroll #dg main>section{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 2px;margin:0;box-shadow:none}
 #ldScroll #dg main>section>h2{font-size:22px;margin:0 0 4px}
 #ldScroll #dg main>section.ldAcc>h2{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;user-select:none}
@@ -3355,8 +3351,9 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  /* Eingabebereich je Tab (Admin „Felder je Tab“ → Tabs → Eingabebereich %), wie im Bikefitting; ohne Eintrag gilt die selbst gezogene Breite */
  {/* Wert: zuerst das Feld in der Admin-Tabelle (wirkt sofort, auch vor „Speichern“), sonst die gespeicherte Einstellung */
   const tw=k=>{const i=k&&document.querySelector(`#ldfTw input[data-tw="${CSS.escape(k)}"]`);let v=i&&String(i.value).trim()!==''?+String(i.value).replace(',','.'):+(((window.LDF_GET&&LDF_GET())||{}).tw||{})[k];return v>=20&&v<=80?v:0};
-  const key=()=>document.documentElement.classList.contains('wmLdDataOn')?'daten':cur();let lastK='';
-  const apply=k=>{k=k||key();lastK=k;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
+  const key=()=>document.documentElement.classList.contains('wmLdDataOn')?'daten':cur();let lastK='',man=false;   /* man: selbst gezogene Breite gilt bis zum nächsten Tabwechsel */
+  sp.addEventListener('pointerdown',()=>{man=true});sp.addEventListener('keydown',()=>{man=true});
+  const apply=k=>{k=k||key();lastK=k;man=false;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
   window.LD_TW_APPLY=apply;
   /* jeder Tabwechsel zählt – Tableiste, „Weiter zu …“-Knöpfe, Reiter „Daten“ */
   const chk=()=>{const k=key();if(k!==lastK)apply(k)};
@@ -3365,7 +3362,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   document.addEventListener('click',()=>setTimeout(chk,0),true);
   /* erst anwenden, wenn die Zahl fertig ist: beim Verlassen des Feldes oder mit Enter (wie im Artefakt vorgeschlagen) */
   document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)setTimeout(()=>apply(lastK),350)},true);   /* kurz verzögert: sonst verschiebt sich der Knopf, auf den gerade geklickt wird (z. B. „Admin-Änderungen speichern“) */
-  let rt=0;addEventListener('resize',()=>{if(sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
+  let rt=0;addEventListener('resize',()=>{if(man||sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
   setTimeout(()=>apply(),0)}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
  /* Startseite nie verschoben anzeigen (Fokus auf einen Knopf darf sie nicht scrollen) */
@@ -3478,7 +3475,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap .res .aes strong{color:#5b9b1f}
 #ldPkWrap .res .ans strong{color:var(--warn)}
 #ldPkWrap .res span{font-size:13px;color:var(--mute)}
-#ldPkWrap #laErr{color:var(--warn);font-size:14px;margin:8px 0}
 #ldPkWrap .chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px}
 #ldPkWrap .chk input{width:20px;min-height:20px;accent-color:var(--brand)}
 #ldPkWrap .drop{border:2px dashed var(--line);border-radius:12px;min-height:260px;display:grid;place-items:center;text-align:center;padding:16px;position:relative;background:var(--bg)}
