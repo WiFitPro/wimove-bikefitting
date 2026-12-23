@@ -3177,7 +3177,7 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldShell{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 8px var(--ldPW,560px);background:var(--bg);z-index:1}
 #ldStage{position:relative;overflow:auto;min-width:0;padding:20px 24px;isolation:isolate}
 #ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(560px,calc((100vw - var(--ldPW,560px) - 8px)*.6));max-height:60vh;aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
-#ldShell:not([data-k=befund]):not([data-k=optionen]) #ldStage::before{display:none}
+#ldShell:not([data-k=befund]):not([data-k=optionen]):not([data-k=daten]) #ldStage::before{display:none}
 #ldStage>.ldS{display:none;min-height:100%}
 #ldShell[data-k=laktat] #ldS_la,#ldShell[data-k=A] #ldS_A,#ldShell[data-k=R] #ldS_R,#ldShell[data-k=grafik] #ldS_R{display:block}
 #ldS_la{display:flex!important;flex-direction:column;gap:12px}#ldShell:not([data-k=laktat]) #ldS_la{display:none!important}
@@ -3221,7 +3221,7 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldStageBar .menuB{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;padding:0;margin:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);box-shadow:0 2px 8px rgba(0,30,50,.08)}
 #ldStageBar .menuB svg{width:24px;height:24px}
 body.ldShellOn #wmMenu{top:72px;left:24px}
-#ldShell:is([data-k=laktat],[data-k=A],[data-k=R]) #ldStage>.ldS{padding-top:56px}
+#ldShell:is([data-k=laktat],[data-k=A],[data-k=R],[data-k=grafik]) #ldStage>.ldS{padding-top:56px}   /* Grafiken wie Report */
 #ldPanel .menuB{width:40px;height:40px;min-height:40px;flex:0 0 40px;padding:0;margin:0 6px 6px 0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink)}
 #ldPanel .menuB svg{width:22px;height:22px}
 #ldPanel .bar .in{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
