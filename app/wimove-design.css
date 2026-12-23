@@ -845,3 +845,6 @@ html:root[data-theme="dark"] body :is(#ldStage,#rptStage) #wmZoom button:hover{b
 /* Dunkelmodus: gewählte Segmente (Admin Allgemein/Radarten, Menü) nicht weiß */
 @media (prefers-color-scheme: dark){html:root:not([data-theme="light"]) body [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],html:root:not([data-theme="light"]) body .vmPanel .btGroup button[aria-pressed="true"],html:root:not([data-theme="light"]) body #wmMenu .mp button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}}
 html:root[data-theme="dark"] body [role=group][aria-label="Admin-Bereich"]>button[aria-pressed="true"],html:root[data-theme="dark"] body .vmPanel .btGroup button[aria-pressed="true"],html:root[data-theme="dark"] body #wmMenu .mp button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}
+
+/* Tastatur: deutlich sichtbare Markierung des aktuellen Feldes beim Springen mit Tab (nicht beim Klicken) */
+html body :is(aside,#ldPanel,dialog,#startScr,#start) :is(select,input,textarea,button,summary,a,[tabindex]):focus-visible{outline:2px solid #03A3DA!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(3,163,218,.18)!important}
