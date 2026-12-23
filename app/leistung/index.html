@@ -2542,8 +2542,9 @@ function laUpdate(){const d=get(),R=dmax(d),cv=$('#laChart');
  const u=U(),rt=p=>{const t=relT(p,R.kg);return t?' · '+t:''};$('#laRes').innerHTML=[['aes','Aerobe Schwelle',R.aes,R.auto?'automatisch':'manuell'],['ans','Anaerobe Schwelle (Dmax)',R.ans,'']].map(([c,l,p,n])=>`<div class="${c}"><b>${l}</b><strong>${de(p.W,u.dg)} ${u.u}</strong><span>${de(p.L,1)} mmol/L · ${de(p.H)} S/min${rt(p)}${n?` · ${n}`:''}</span></div>`).join('')
   +[['2 mmol/L',R.i2],['4 mmol/L',R.i4]].map(([l,p])=>`<div><b>${l}</b><strong>${p?de(p.W,u.dg)+' '+u.u:'–'}</strong><span>${p?`${de(p.H)} S/min${rt(p)}`:'außerhalb der Kurve'}</span></div>`).join('')}
 new ResizeObserver(()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)}).observe($('#laChart'));
-$('#s-laktat').addEventListener('input',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});
-$('.dgh').addEventListener('input',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});
+$('#s-laktat').addEventListener('change',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});   /* Kurve erst beim Verlassen eines Feldes (bzw. Enter) neu zeichnen, nicht bei jedem Tastendruck */
+$('#s-laktat').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('input'))e.target.dispatchEvent(new Event('change',{bubbles:true}))});
+$('.dgh').addEventListener('change',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});
 $('#nav').innerHTML=SECS.map(([id,l])=>`<a href="#${id}" data-s="${id}">${l}<span></span></a>`).join('');
 
 /* ---------- Zustand ---------- */
