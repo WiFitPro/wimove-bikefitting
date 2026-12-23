@@ -8703,7 +8703,7 @@ const VID=(()=>{
     $("vSelClr").hidden=!n; $("vSelNote").textContent=!takes().length?"Noch keine Aufnahmen.":n?`${n} ausgewählt${n<2?". Mindestens zwei auswählen.":n>2?". Im Vergleich links und rechts zwischen ihnen wählen.":"."}`:"Zwei oder mehr Aufnahmen in der Übersicht antippen."; }
 
   /* Wiedergabe – gekoppelt bleiben die Videos gegeneinander verschoben, so wie sie ausgerichtet wurden */
-  async function play(){ const ts=targets(); if(!ts.length) return; const run=ts.some(k=>!el(k).vid.paused);
+  async function play(){ V.seeking=false; const ts=targets(); if(!ts.length) return; const run=ts.some(k=>!el(k).vid.paused);
     if(run){ ts.forEach(k=>el(k).vid.pause()); }
     else{ for(const k of ts){ const v=el(k).vid; v.playbackRate=V.rate; try{ await v.play(); }catch(e){} } if(!raf) raf=requestAnimationFrame(loop); }
     tick(); }
@@ -9003,6 +9003,8 @@ const VID=(()=>{
         if(d.add) V.selPt=null; if(P[d.k].pts.length>=need(P[d.k].ptool)){ commit(d.k); V.selPt=null; } draw(d.k); upd(); };
       e.can.addEventListener("pointerup",end); e.can.addEventListener("pointercancel",end);
       $("vSeek_"+k).oninput=ev=>{ V.seeking=k; V.act=k; seek(k,ev.target.value/1000); }; $("vSeek_"+k).onchange=()=>{ V.seeking=false; ui(); };
+      /* „ziehen“ endet sicher – sonst bleibt die Zeitleiste dieses Videos stehen, wenn kein change-Ereignis kommt (Klick ohne Bewegung, Loslassen außerhalb) */
+      ["pointerup","pointercancel","lostpointercapture","blur","keyup"].forEach(t=>$("vSeek_"+k).addEventListener(t,()=>{ if(V.seeking===k){ V.seeking=false; tick(); } }));
       new ResizeObserver(()=>draw(k)).observe(e.can); });
     document.querySelectorAll(".vTl [data-pstep]").forEach(b=>b.onclick=()=>{ V.act=b.dataset.k; step(+b.dataset.pstep,b.dataset.k); ui(); });
     $("vFile").onchange=async e=>{ const f=e.target.files&&e.target.files[0], p=e.target.dataset.p||"side"; if(!f) return;
@@ -9033,6 +9035,7 @@ const VID=(()=>{
     /* Doppelklick auf eine Aufnahme: zum Bearbeiten öffnen (abspielen, Marken, Winkel, Knielot) – die zwei Einzelklicks heben sich bei der Auswahl auf */
     $("vList").addEventListener("dblclick",ev=>{ if(ev.target.closest("input,button:not(.vPick),.vMore")) return; const card=ev.target.closest("[data-t]"); if(card&&takeOf(card.dataset.t)) setMode("rec",{review:card.dataset.t,vt:"ana"}); });
     document.addEventListener("pointerdown",ev=>{ if(!ev.target.closest(".vMoreW")) moreClose(); });
+    document.addEventListener("pointerup",()=>{ if(V.seeking) setTimeout(()=>{ V.seeking=false; tick(); },0); },true);
     $("vList").addEventListener("click",async ev=>{ const card=ev.target.closest("[data-t]"); if(!card) return; const t=takeOf(card.dataset.t); if(!t) return;
       if(ev.target.closest("[data-pick]")){ const i=V.sel.indexOf(t.name); if(i>=0) V.sel.splice(i,1); else V.sel.push(t.name);
         $("vList").querySelectorAll(".vCard[data-t]").forEach(c=>{ const n=V.sel.indexOf(c.dataset.t), b=c.querySelector(".vPick"); c.classList.toggle("sel",n>=0); b.textContent=n>=0?n+1:""; b.setAttribute("aria-pressed",n>=0); });   // nicht neu zeichnen – sonst kommt der Doppelklick nicht an
