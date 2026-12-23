@@ -1738,7 +1738,7 @@ function compute0(v,c){
     /* Griffpunkt = Mulde auf der Hood-Oberseite. Grundneigung der Hood-Oberkante zur Horizontalen bei Bremsgriffwinkel 0° (Admin: Nullpunkt, Standard 10°), der Bremsgriffwinkel kommt dazu; unabhängig vom Vorbauwinkel.
        Lenker-Reach: Mitte Oberlenker bis Klemmung, Griff-Reach: Klemmung bis Mulde. */
     const hd=dir(hood0()+c.leverAngle), hn={x:-hd.y,y:hd.x};
-    sti=add(barC,{x:c.barReach,y:-10});
+    sti=add(barC,{x:c.barReach,y:-4.5});   /* Hood-Oberkante (15 mm über der Klemmung) bündig mit der Lenkeroberkante (10,5 mm über der Lenkermitte) */
     grip=add(add(sti,mul(hd,c.leverReach)),mul(hn,15));
     const p0=add(add(sti,mul(hd,c.leverReach+30)),mul(hn,-8));   /* Hebel hängt vorn unter dem Hood-Horn, kürzer */
     lev={p0, c1:add(p0,{x:10,y:-44}), p2:add(p0,{x:2,y:-86})}; }
