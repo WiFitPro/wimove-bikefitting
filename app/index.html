@@ -3774,7 +3774,7 @@ function idealToFit(){
   const scan=()=>document.querySelectorAll("select").forEach(s=>{ if(isMap(s)) addOpt(s); });
   new MutationObserver(()=>{ clearTimeout(scan.t); scan.t=setTimeout(scan,60); }).observe(document.body,{childList:true,subtree:true}); scan(); })();
 /* Übergroße Knöpfe (z. B. Räder/Teile verwalten: „+ Größe hinzufügen“, „Modell entfernen“, „Speichern“) auf die normale Knopfgröße bringen (Stil: .wmBtnStd in wimove-design.css) */
-(()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary")||b.matches(".tab,.infoBtn,.chip")) return;
+(()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary,.vTools")||b.matches(".tab,.infoBtn,.chip")) return;
     const r=b.getBoundingClientRect(); if(!r.height) return; if(r.height>40&&(b.textContent||"").trim().length>2) b.classList.add("wmBtnStd"); }); };
   setInterval(run,1500); document.addEventListener("click",()=>setTimeout(run,120),true); setTimeout(run,800); })();
 /* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
