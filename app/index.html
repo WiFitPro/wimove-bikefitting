@@ -4264,6 +4264,10 @@ function admCopyAll(){ const bt=admBt(), others=Object.keys(BTYPES).filter(b=>b!
     for(const o of others){ let O2; if(o==="road") O2=S.styleOv=S.styleOv||{}; else { S.styleOvT=S.styleOvT||{}; O2=S.styleOvT[o]=S.styleOvT[o]||{}; } (O2[st]=O2[st]||{})[k]=v; } }
   for(const sx of ["","~w"]){ const G=(S.segOvT||{})[bt+sx]||{}; for(const [k,v] of Object.entries(G)){ n++; for(const o of others) (S.segOvT[o+sx]=S.segOvT[o+sx]||{})[k]=v; if(S.person.ov) delete S.person.ov[k]; } }
   try{ n+=fldCopyAcute(bt); }catch(e){}   /* auch geänderte Einstellungen aus „Felder je Tab“ */
+  let cfgN=0; { const C=JSON.parse(JSON.stringify(cfgOf()||{})), T=((C.byT||{})[bt])||{};   /* auch geänderte Grundeinstellungen dieser Radart (Nullpunkt Bremsgriffwinkel nur für Rennrad und Gravel) */
+    for(const [k,v] of Object.entries(T)){ if(!CFG_BT.includes(k)) continue; let hit=false;
+      for(const o of others){ if(k==="hood0"&&o!=="road"&&o!=="gravel") continue; C.byT=C.byT||{}; (C.byT[o]=C.byT[o]||{})[k]=v; hit=true; } if(hit){ n++; cfgN++; } }
+    if(cfgN){ S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; S.modelStdAt=Date.now(); applyCfg(); try{ renderCfg(); }catch(e){} factorySave(); } }
   applyFitModel(); applyStyleStd(); fitModelChanged(); renderStyleStd(); renderSegStd(); syncPerson(); render(); save();
   $("admCopyNote").textContent=n?`${n} geänderte Werte von „${BTYPES[bt]}“ auf alle Radarten übertragen. Mit „Modellwerte als Standard speichern“ (unten) dauerhaft sichern.`:`Auf der Seite „${BTYPES[bt]}“ gibt es keine geänderten Werte (markiert mit „geändert“) zum Übertragen.`; }
 function renderAdmBt(){ const g=$("admBt"); if(!g) return; const b=admBt();
