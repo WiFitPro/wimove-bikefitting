@@ -6092,7 +6092,7 @@ function renderSetup(){
       const a=suCalc("ist"), o=suCalc("opt"), f=x=>isFinite(x)?Math.round(x*10)/10+" mm":"–";
       /* Griffposition aus Rad + Bauteilen neben der gemessenen; Abweichung klein dahinter */
       const gw=S.bar==="aero"?"Armpad":"Griff", fd=(x,m)=>{ if(!isFinite(x)) return "–"; const d=isFinite(m)?Math.round((x-m)*10)/10:NaN; return isFinite(d)&&Math.abs(d)>=0.5?`<span style="white-space:nowrap"><small style="display:inline;color:var(--dim);font-size:12px;margin:0 6px 0 0">${d>0?"+":""}${d} mm zur Eingabe</small>${f(x)}</span>`:f(x); };
-      for(const [lab,k,m] of [[gw+" X aus Bauteilen","cgx","mgx"],[gw+" Y aus Bauteilen","cgy","mgy"]])
+      for(const [lab,k,m] of [[gw+" X aus Komponenten","cgx","mgx"],[gw+" Y aus Komponenten","cgy","mgy"]])
         h+=`<span title="Ergibt sich aus Rad und eingetragenen Bauteilen. In Klammern: Abweichung zur eingetragenen ${gw}position.">${lab}</span><span class="suv">${fd(a[k],a[m])}</span><span class="suv">${fd(o[k],o[m])}</span>`;
       for(const [lab,k] of [["Sattelhöhe","sh"],["Sattelüberhöhung","drop"],[S.bar==="aero"?"Abstand Sattel – Armpad":"Abstand Sattel – Griff","dist"]])
         h+=`<span>${lab}</span><span class="suv">${f(a[k])}</span><span class="suv">${f(o[k])}</span>`;
