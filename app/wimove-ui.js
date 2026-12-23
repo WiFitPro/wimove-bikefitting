@@ -180,8 +180,9 @@
   list.addEventListener("mousedown",e=>e.preventDefault());
   list.addEventListener("click",e=>{ const d=e.target.closest(".selit"); if(!d) return; act=+d.dataset.i; close(true); });
   list.addEventListener("mousemove",e=>{ const d=e.target.closest(".selit"); if(d&&+d.dataset.i!==act) setAct(+d.dataset.i); });
-  document.addEventListener("mousedown",e=>{ if(cur&&!pop.contains(e.target)) close(false);
+  document.addEventListener("mousedown",e=>{ const was=cur; if(cur&&!pop.contains(e.target)) close(false);
     const el=e.target; if(coarse||el.tagName!=="SELECT"||el.multiple||el.disabled||e.button!==0) return;
+    if(was===el){ e.preventDefault(); return; }   /* erneuter Klick in die offene Auswahlleiste schließt die Liste */
     e.preventDefault(); el.focus({preventScroll:true}); open(el); },true);
   document.addEventListener("keydown",e=>{
     const el=e.target; if(el.tagName!=="SELECT"||el.multiple||e.ctrlKey||e.metaKey||e.altKey) return;
