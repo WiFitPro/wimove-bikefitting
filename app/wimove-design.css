@@ -850,3 +850,7 @@ html:root[data-theme="dark"] body [role=group][aria-label="Admin-Bereich"]>butto
 
 /* Tastatur: deutlich sichtbare Markierung des aktuellen Feldes beim Springen mit Tab (nicht beim Klicken) */
 html body :is(aside,#ldPanel,dialog,#startScr,#start) :is(select,input,textarea,button,summary,a,[tabindex]):focus-visible{outline:2px solid #03A3DA!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(3,163,218,.18)!important}
+
+/* Bereiche mit nur einem Knopf (z. B. Everve-PDF): Abstand zur Überschrift, keine Leerzeilen von leeren Hinweisen darunter */
+html body#body #tab-pdf details.acc[open]>summary~div.row:first-of-type{margin-top:20px!important}
+html body#body aside details.acc>p.note:empty,html body#body aside details.acc>div[id$="List"]:empty{display:none!important}

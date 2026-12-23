@@ -3501,7 +3501,7 @@ function renderSug(){
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
     const ca=crankAdvice(), tip=`${S.bar==="aero"?"Mit dem Ellbogen auf dem Armpad":`Bei Ellbogen ${T.elbow}°`} ergibt das einen Rückenwinkel von ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und einen Schulterwinkel von ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°).\n`+
       `Vorschlag für ${cb?`${cb.b} ${cb.m} ${cb.s}`:"–"} (Stack ${Math.round(vals.stack)} / Reach ${Math.round(vals.reach)} mm, Sitzwinkel ${(Math.round(vals.sta*10)/10).toLocaleString("de-DE")}°). Sattelhöhe und -versatz hängen nur von Körper, Kurbel, Pedal und Schuh ab; ${S.bar==="aero"?"der Rahmen bestimmt die Spacer unter den Armpads und die Lage der Armschale.":"der Rahmen bestimmt Vorbau und Spacer."}`;
-    { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } }
+    { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } } }
     /* im Text bleiben nur Warnungen */
     $("sugParts").innerHTML=[ca&&!ca.ok?`Kurbel ${String(ca.L).replace(".",",")} mm: <span class="bad">Hüfte oben ${String(Math.floor(ca.hip*10)/10).replace(".",",")}° unter dem Mindestwert (${ca.hipT}°), kürzere Kurbel prüfen</span>.`:"",
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen. Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
@@ -3840,7 +3840,7 @@ function gripUI(){
   const a=S.bar==="aero", h=document.getElementById("gripHT"), ib=document.getElementById("gripInfo"); if(!h) return;
   if(!ib.dataset.tip0) ib.dataset.tip0=ib.dataset.tip;
   if(h.dataset.m&&h.dataset.m!==String(a)){ const n=document.getElementById("gripNote"); if(n) n.hidden=true; } h.dataset.m=String(a);   /* Hinweis gehört zur anderen Lenkerart */
-  h.textContent=a?"Armpad-Position":"Griffposition"; const t=a?GRIP_TIP_AERO:ib.dataset.tip0; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t);
+  h.textContent=a?"Armpad-Position":"Griffposition"; const t=a?GRIP_TIP_AERO:ib.dataset.tip0; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); }
   for(const [k,l0,l1] of [["gripX","Griff X (vor Tretlager)","Armpad X (vor Tretlager)"],["gripY","Griff Y (über Tretlager)","Armpad Y (über Tretlager)"]]){
     const lb=document.querySelector(`label[for="grn_${k}"]`); if(!lb||!lb.firstChild) continue; const l=fldLabel("c",k,a?l1:l0);
     if(lb.firstChild.nodeType===3) lb.firstChild.textContent=l+" "; const n=document.getElementById("grn_"+k), r=document.getElementById("grr_"+k);
@@ -3880,7 +3880,7 @@ function fldDecorate(box,ns,list){ if(!box||!ns) return; let anyOrd=false;
     row.classList.toggle("fldHide",fldHid(o)); row.dataset.fk=p.key;
     const lb=row.querySelector("label.lbl"); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3){ if(lb.dataset.l0===undefined) lb.dataset.l0=lb.firstChild.textContent; if(!(p.key==="gripX"||p.key==="gripY")||(o&&o.l)) lb.firstChild.textContent=o&&o.l?o.l+" ":lb.dataset.l0; }
     let dd=lb&&lb.querySelector(".fldD"); const dt=o&&typeof o.d==="string"?o.d:"", ib=lb&&lb.querySelector(".infoBtn");
-    if(ib){ if(ib.dataset.tip0===undefined) ib.dataset.tip0=ib.dataset.tip||""; const t=dt||ib.dataset.tip0; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); if(dd) dd.remove(); }   /* Beschreibung ersetzt den i-Text, wo es einen gibt */
+    if(ib){ if(ib.dataset.tip0===undefined) ib.dataset.tip0=ib.dataset.tip||""; const t=dt||ib.dataset.tip0; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } if(dd) dd.remove(); }   /* Beschreibung ersetzt den i-Text, wo es einen gibt */
     else if(dt){ if(!dd){ dd=document.createElement("small"); dd.className="fldD"; lb.appendChild(dd); } dd.textContent=dt; } else if(dd) dd.remove();
     if(fldNum(o,"ord")!==undefined) anyOrd=true; }
   if(!anyOrd&&!box.dataset.fldOrd) return; box.dataset.fldOrd=anyOrd?"1":"";
@@ -4506,7 +4506,7 @@ function useData(geoRows,fitObj,fileName,source,keep){
   document.getElementById("srcLine").textContent=`${ok} Größen aus ${Object.values(DB.models).flat().length} Modellen von ${DB.brands.length} Marken `;
   { const n=document.getElementById("loadNoteT"); if(n) n.textContent=""; }
   document.getElementById("loadNote").textContent="";
-  { const t=document.getElementById("srcLine").textContent.trim()+"."+(DB.empty?` ${DB.empty} Einträge ohne Geometriedaten sind ausgegraut.`:""), b=document.getElementById("bikeInfo"); if(b){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
+  { const t=document.getElementById("srcLine").textContent.trim()+"."+(DB.empty?` ${DB.empty} Einträge ohne Geometriedaten sind ausgegraut.`:""), b=document.getElementById("bikeInfo"); if(b&&b.dataset.tip!==t){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
   const P=FIT.person;
   document.getElementById("personSrc").textContent="Messwerte direkt hier eintragen. Grün/gelb/rot zeigt, wie stark ein Wert von der Norm für Körpergröße und Geschlecht abweicht.";
   if(!keep||!S.person) S.person=personFrom();
@@ -4733,7 +4733,7 @@ $("saveStd").onclick=()=>{
   const leaves=o=>!o||typeof o!=="object"?0:Object.values(o).reduce((a,v)=>a+(v&&typeof v==="object"?leaves(v):1),0);
   const cnt=()=>{ let n=0; try{ n+=CFG_ACUTE.size+FLD_ACUTE.size+FLD_XF_ACUTE.size; }catch(e){} return n+leaves(S.segOvT)+leaves(S.styleOv)+leaves(S.styleOvT)+leaves(S.fitOv); };
   const upd=()=>{ const n=cnt(); if(b.dataset.n!==String(n)){ b.dataset.n=String(n); b.innerHTML=`<span>Admin-Änderungen speichern</span>${n?` <span class="admCnt">(${n})</span>`:""}`; }   /* nur bei geänderter Anzahl neu schreiben: eigene Beschriftung bleibt, kein Flackern */ b.classList.toggle("ghost",!n);
-    b.title=n?`${n} Änderung${n>1?"en":""} gelten bisher nur in diesem Browser. Speichern, damit sie überall gelten`:"Keine ungespeicherten Admin-Änderungen";
+    { const tt=n?`${n} Änderung${n>1?"en":""} gelten bisher nur in diesem Browser. Speichern, damit sie überall gelten`:"Keine ungespeicherten Admin-Änderungen"; if(b.title!==tt) b.title=tt; }
     document.querySelectorAll("#tab-admin .note").forEach(p=>{ if(p.innerHTML.includes("Modellwerte als Standard speichern")) p.innerHTML=p.innerHTML.replace(/„Modellwerte als Standard speichern“ \(unten\)/g,"„Admin-Änderungen speichern“ (oben)").replace(/„Modellwerte als Standard speichern“/g,"„Admin-Änderungen speichern“"); }); };
   upd(); setInterval(upd,1000); })();
 $("resetStd").onclick=()=>{
@@ -7670,11 +7670,11 @@ function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd
   const skip=new Set(); byH.forEach((ks,h)=>{ if(ks.length<2) return; let cur=""; try{ cur=tipLab(h).trim(); }catch(e){} const lab=k=>k.slice(k.indexOf("|")+1).trim();
     const win=ks.find(k=>lab(k)===cur)||ks.find(k=>k===h.dataset.tipk)||ks[0]; ks.forEach(k=>{ if(k!==win){ skip.add(k); h.querySelectorAll(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`).forEach(b=>b.remove()); } }); });
   for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h||skip.has(k)) continue; const t=off.includes(k)?"":String(o[k]||"").trim()||TIPS0[k]||"";
-    if(h.classList.contains("infoBtn")){ h.hidden=!t; if(t){ h.dataset.tip=t; h.setAttribute("aria-label","Info: "+t); } continue; }   /* i-Knopf neben einem Knopf: aus- bzw. einblenden */
+    if(h.classList.contains("infoBtn")){ if(h.hidden!==!t) h.hidden=!t; if(t&&h.dataset.tip!==t){ h.dataset.tip=t; h.setAttribute("aria-label","Info: "+t); } continue; }   /* i-Knopf neben einem Knopf: aus- bzw. einblenden */
     let b=h.querySelector(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`);
     if(!t){ if(b) b.remove(); continue; }   /* neuer i-Knopf nur, solange ein Text da ist */
     if(!b){ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tipk=k; h.appendChild(b); }
-    b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
+    if(b.dataset.tip!==t){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } } }   /* nur bei Änderung schreiben: sonst ständige Neuberechnung, in Safari flackert die Darstellung */
 function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; try{ tipsAllBt(); }catch(e){} const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd&&S.modelStd.tipsOff)||[], K=Object.keys(TIPS0), G={};
   /* Gruppen in der Reihenfolge der Reiter */
   const TO=[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i), ti=k=>{ const i=TO.indexOf(TIPS_LOC[k][2]); return i<0?999:i; };
@@ -8151,8 +8151,9 @@ function libSaveNote(){
   document.querySelectorAll(".savebar[data-save]").forEach(b=>{
     const n=b.querySelector(".note");
     b.classList.toggle("dirty",dirty||!FACT_DB||DB_STATE==="ro"||!!libErr);
-    n.textContent=DB_STATE==="wait"?"Zentraler Speicher wird verbunden …":!FACT_DB?"✗ Nur in diesem Browser, zentraler Speicher ist in dieser Ansicht nicht verfügbar":DB_STATE==="ro"?"✗ Nur Lesezugriff, nicht zentral speicherbar"
+    const nt=DB_STATE==="wait"?"Zentraler Speicher wird verbunden …":!FACT_DB?"✗ Nur in diesem Browser, zentraler Speicher ist in dieser Ansicht nicht verfügbar":DB_STATE==="ro"?"✗ Nur Lesezugriff, nicht zentral speicherbar"
       :libMsg?libMsg:dirty&&libErr?"✗ Nicht zentral gespeichert: "+libErr:dirty?"Ungespeicherte Änderungen":isFinite(S.libAt)?`Zentraler Stand ${fmt(S.libAt)}`:"Alles gespeichert";
+    if(n.textContent!==nt) n.textContent=nt;   /* nur bei Änderung: sonst baut jede Prüfung die Seite neu auf (Flackern) */
   });
 }
 /* Feldwerte direkt in die Daten übernehmen – unabhängig davon, ob der Browser ein „change“ gemeldet hat */
