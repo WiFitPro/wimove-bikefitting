@@ -5868,7 +5868,9 @@ function savePart(){
 /* ================= Beschwerdebild: gängige Beschwerden beim Radfahren mit Schmerzqualität ================= */
 const PAIN_CAT={
   fuss:["Taubheit / Kribbeln Vorfuß (Hot Foot)","Schmerz Fußballen","Schmerz Fußgewölbe","Schmerz Fußaußenkante","Achillessehnenschmerz","Krämpfe Fuß / Zehen","Druckstellen im Schuh"],
+  unterschenkel:["Wadenkrämpfe","Verhärtung / Verspannung Wade","Schmerz Schienbein vorn (Shin Splints)","Schmerz Schienbein Innenkante","Schmerz Außenseite Unterschenkel (Peroneus)","Taubheit / Kribbeln Unterschenkel","Schwellung Unterschenkel","Schweregefühl / frühe Ermüdung"],
   knie:["Schmerz vorn / Kniescheibe","Schmerz unterhalb der Kniescheibe (Patellasehne)","Schmerz Innenseite","Schmerz Außenseite (Tractus)","Schmerz Kniekehle","Schwellung","Instabilitätsgefühl"],
+  oberschenkel:["Schmerz Oberschenkel vorn (Quadrizeps)","Krämpfe Oberschenkel vorn","Schmerz Oberschenkel hinten (Hamstrings)","Krämpfe Oberschenkel hinten","Schmerz Oberschenkel außen (Tractus iliotibialis)","Schmerz Oberschenkel innen (Adduktoren)","Taubheit / Brennen Oberschenkel außen","Scheuerstellen Oberschenkel innen","Schweregefühl / frühe Ermüdung"],
   huefte:["Leistenschmerz / Hüftbeuger","Schmerz seitlich Hüfte","Gesäßschmerz","Druck Sitzbeinhöcker","Taubheit Damm / Genitalbereich","Scheuerstellen / Sitzprobleme","Ausstrahlung ins Bein"],
   ruecken:["Schmerz unterer Rücken (LWS)","Schmerz Brustwirbelsäule","Verspannung Rückenstrecker","Ausstrahlung in Gesäß / Bein","Ermüdung bei langen Fahrten"],
   nacken:["Nackenschmerz","Verspannung Nacken","Kopfschmerz nach der Fahrt","Eingeschränkte Kopfdrehung"],
@@ -6208,7 +6210,7 @@ const matchModel=(b,m)=>m&&DB.all.models[b]?DB.all.models[b].find(x=>norm(x)===n
 
 /* ================= Befund ================= */
 /* Beschwerden je Körperbereich; paarige Bereiche getrennt nach links/rechts */
-const BF_PAIN=[["fuss","Fuß / Sprunggelenk",true],["knie","Knie",true],["huefte","Hüfte / Gesäß",true],["ruecken","Rücken",false],["nacken","Nacken",false],["schulter","Schulter",true],["haende","Hände / Arme",true]];
+const BF_PAIN=[["fuss","Fuß / Sprunggelenk",true],["unterschenkel","Unterschenkel / Wade",true],["knie","Knie",true],["oberschenkel","Oberschenkel",true],["huefte","Hüfte / Gesäß",true],["ruecken","Rücken",false],["nacken","Nacken",false],["schulter","Schulter",true],["haende","Hände / Arme",true]];
 function migratePain(){ // frühere Einträge ohne Seite übernehmen
   const B=bf(); if(B.painLR) return;
   for(const [k,,lr] of BF_PAIN){ const old=B["p_"+k]; if(!lr||!old) continue;
