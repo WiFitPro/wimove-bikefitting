@@ -374,7 +374,7 @@ main{padding:18px;overflow:hidden}
 .toast.show{opacity:1}
 </style>
 <section id="empty">
-  <div class="drop hero" id="drop">
+  <div class="drop hero wmGlassAcc" data-wm-gl="1" id="drop">
     <h2>Rohdaten rein, Report raus.</h2>
     <p>Lade eine oder mehrere SpiroFit-Exportdateien (.xlsx mit den Blättern „Atem“ und „Herzfrequenz“). Die Daten werden nur hier im Browser verarbeitet.</p>
     <label class="big">Excel-Dateien auswählen<input id="fin2" type="file" accept=".xlsx,.xls,.csv" multiple></label>
@@ -2505,7 +2505,8 @@ const laUpload=d=>!!d.la_upload||!!dmax(d).err;
 function drawLa(cv,R,W,H){const x=cv.getContext('2d'),k=W/900;cv.width=W;cv.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);
  const FF=(()=>{try{return getComputedStyle(document.body).fontFamily}catch(e){return ''}})()||'Barlow, Helvetica, Arial, sans-serif',F=(s,b)=>`${b?'600 ':''}${Math.round(s*k)}px ${FF}`;   /* gleiche Schrift wie die App */x.textBaseline='middle';
  if(!R||!R.f){x.fillStyle='#8a9aa3';x.font=F(18);x.textAlign='center';x.fillText('Kurve erscheint ab 4 Messwerten',W/2,H/2);return}
- const r=R.r,Ps=r.map(p=>p.P),pmin=Math.min(...Ps),span=R.Pmax-pmin,UU=U(),gr=UU.run?1:10,X0=Math.floor((pmin-span*.12)/gr)*gr,X1=Math.ceil((R.Pmax+span*.12)/gr)*gr;
+ const r=R.r,Ps=r.map(p=>p.P),pmin=Math.min(...Ps);if(!(R.Pmax>0)){R={...R,Pmax:Math.max(...Ps),last:r.reduce((a,b)=>b.P>=a.P?b:a)}}   /* auch ohne erkennbare Schwelle die Kurve zeigen */
+ const span=R.Pmax-pmin,UU=U(),gr=UU.run?1:10,X0=Math.floor((pmin-span*.12)/gr)*gr,X1=Math.ceil((R.Pmax+span*.12)/gr)*gr;
  const Ls=r.map(p=>p.L),Lmax=Math.ceil(Math.max(...Ls)+1),Hs=r.map(p=>p.H).filter(v=>v!=null),hasH=Hs.length>1;
  const H0=hasH?Math.floor((Math.min(...Hs)-15)/10)*10:0,H1=hasH?Math.ceil((Math.max(...Hs)+10)/10)*10:1;
  const ml=64*k,mr=64*k,mt=56*k,mb=56*k,pw=W-ml-mr,ph=H-mt-mb;
@@ -2528,6 +2529,7 @@ function drawLa(cv,R,W,H){const x=cv.getContext('2d'),k=W/900;cv.width=W;cv.heig
  r.forEach(p=>{x.fillStyle='#fff';x.strokeStyle='#03a2d9';x.lineWidth=2.2*k;x.beginPath();x.arc(sx(p.P),sl(p.L),4.6*k,0,7);x.fill();x.stroke()});
  if(R.aes){[[R.aes,'#6aa323'],[R.ans,'#10232d']].forEach(([p,c])=>{x.fillStyle=c;x.beginPath();x.arc(sx(p.W),sl(p.L),6*k,0,7);x.fill()})}
  x.restore();
+ if(R.err){x.font=F(13);x.fillStyle='#8a9aa3';x.textAlign='center';x.fillText(R.err,ml+pw/2,mt+18*k)}   /* Hinweis klein in der Grafik statt roter Meldung darunter */
  const lg=[['HF (S/min)','#e0115f',hasH],['Laktat (mmol/L)','#03a2d9',1],[R.aes?`Aerobe Schwelle ${de(R.aes.W,UU.dg)} ${UU.u}`:'','#6aa323',R.aes],[R.ans?`Anaerobe Schwelle ${de(R.ans.W,UU.dg)} ${UU.u}`:'','#10232d',R.ans]].filter(l=>l[2]);
  x.font=F(13,1);let lx=ml;lg.forEach(([t,c])=>{x.fillStyle=c;x.fillRect(lx,mt-30*k,18*k,4*k);x.fillStyle='#10232d';x.textAlign='left';x.fillText(t,lx+24*k,mt-28*k);lx+=x.measureText(t).width+50*k})}
 function laTables(R){const g=U().dg,rel=p=>U().run?pace(p.W):R.kg?de(p.rel,1):'–';
