@@ -4845,6 +4845,7 @@ function renderNext(){
     if(pv){ const b=document.createElement("button"); b.className="btn ghost small"; b.textContent="← Zurück zu "+pv.textContent; b.onclick=()=>go(pv); d.appendChild(b); }
     if(nx){ const b=document.createElement("button"); b.className="btn small"; b.textContent=nxTxt(nx)+" →"; b.onclick=()=>go(nx); d.appendChild(b); }
     if(t.dataset.tab==="person"){ const fit=tabs.find(x=>x.dataset.tab==="fit"); if(fit&&fit!==nx){ const b=document.createElement("button"); b.className="btn small"; b.textContent="Direkt zur Sitzposition →"; b.onclick=()=>go(fit); d.appendChild(b); } }   // Abkürzung ohne Rad/Bauteile
+    if(t.dataset.tab==="fit"){ const rp=tabs.find(x=>x.dataset.tab==="pdf"); if(rp&&rp!==nx){ const b=document.createElement("button"); b.className="btn small"; b.textContent="Direkt zum Report →"; b.onclick=()=>go(rp); d.appendChild(b); } }   // Sitzposition: Abkürzung zum Report
     pan.appendChild(d); });
 }
 function applyBasic(){ try{ placeGeo(); }catch(e){}
