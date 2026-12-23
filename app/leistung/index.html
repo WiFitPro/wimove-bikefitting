@@ -3349,7 +3349,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const LS='wm-ldPW',sp=$('ldSplit');const lim=w=>Math.round(Math.max(380,Math.min(w,innerWidth-420)));
  const setW=(w,keep)=>{if(w){sh.style.setProperty('--ldPW',lim(w)+'px');document.documentElement.style.setProperty('--ldPW',lim(w)+'px')}else{sh.style.removeProperty('--ldPW');document.documentElement.style.removeProperty('--ldPW')}if(keep!==false)try{w?localStorage.setItem(LS,lim(w)):localStorage.removeItem(LS)}catch(e){}window.dispatchEvent(new Event('resize'))};
  try{const w=+localStorage.getItem(LS);if(w)setW(w,false)}catch(e){}
- sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const mv=ev=>setW(innerWidth-ev.clientX,false),up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(innerWidth-ev.clientX)};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
+ sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const x0=e.clientX,w0=$('ldPanel').getBoundingClientRect().width;let moved=false;   /* relativ ziehen: ein bloßer Klick (z. B. beim Doppelklick) verschiebt nichts */
+  const mv=ev=>{if(!moved&&Math.abs(ev.clientX-x0)<3)return;moved=true;setW(w0+(x0-ev.clientX),false)},up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);if(moved)setW(w0+(x0-ev.clientX))};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
  sp.addEventListener('dblclick',()=>setW(0));
  /* Eingabebereich je Tab (Admin „Felder je Tab“ → Tabs → Eingabebereich %), wie im Bikefitting; ohne Eintrag gilt die selbst gezogene Breite */
  {/* Wert: zuerst das Feld in der Admin-Tabelle (wirkt sofort, auch vor „Speichern“), sonst die gespeicherte Einstellung */
@@ -3358,6 +3359,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   sp.addEventListener('pointerdown',()=>{man=true});sp.addEventListener('keydown',()=>{man=true});
   const apply=k=>{k=k||key();lastK=k;man=false;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
   window.LD_TW_APPLY=apply;
+  sp.addEventListener('dblclick',()=>setTimeout(()=>apply(key()),0));   /* Doppelklick auf die Trennlinie: zurück zur Standardbreite des Tabs (wie im Bikefitting) */
   /* jeder Tabwechsel zählt – Tableiste, „Weiter zu …“-Knöpfe, Reiter „Daten“ */
   const chk=()=>{const k=key();if(k!==lastK)apply(k)};
   new MutationObserver(chk).observe(document.getElementById('ldPanel')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
