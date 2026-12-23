@@ -114,7 +114,7 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 .cprow.off .cpimgs{opacity:.4}
 #vFrameList,#vRepList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}
 #vFrameList .cprow,#vRepList .cprow{grid-template-columns:1fr 28px;margin:6px 0}
-.vNewRow .btn{flex:1 1 0;min-width:0;justify-content:center}
+.vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
 .vAnaTools{margin-top:10px}
 #vAnaTop .frow{margin-top:0}
 .vSubBack{padding-bottom:0!important}
@@ -934,8 +934,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="list" data-vt="rec">
         <h2>Neue Aufnahme</h2>
         <p class="note" style="margin-top:0">Live mit Seiten- und Rückenkamera aufnehmen oder ein vorhandenes Video (z. B. vom iPhone) laden.</p>
-        <div class="row vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button></div>
-        <div class="row" style="margin-top:12px"><button class="btn ghost small" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button></div>
+        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button></div>
         <p class="note" id="vClipNote"></p>
         <div class="vDlg" id="vLoadDlg" role="dialog" aria-modal="true" aria-labelledby="vLoadDlgH" hidden><div class="vDlgBox">
           <div class="vDlgT" id="vLoadDlgH" role="heading" aria-level="2">Video laden</div>
