@@ -157,11 +157,11 @@
   function scrollAct(){ const el=list.querySelector(".selit.act"); if(el) el.scrollIntoView({block:"nearest"}); }
   function setAct(i){ if(!items.length) return; act=(i+items.length)%items.length; list.querySelectorAll(".selit").forEach((d,k)=>d.classList.toggle("act",k===act)); scrollAct(); }
   function open(el,text=""){ if(cur) close(false); cur=el; pop.hidden=false; q.value=text; place(); filter(); q.focus(); if(text) q.setSelectionRange(text.length,text.length); }
-  function close(apply){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
+  function close(apply,noFocus){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
     const key=el.id, su=el.dataset.su;
     if(apply&&o&&o.index!==el.selectedIndex){ el.selectedIndex=o.index;   /* nach Position wählen: auch Optionen mit gleichem Wert (z. B. „Größe“ neben „nicht verwenden“) */ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
     const findEl=()=>(key&&document.getElementById(key))||(su&&document.querySelector(`select[data-su="${su}"]`))||el;
-    const back=findEl(), ae=document.activeElement; if(back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
+    const back=findEl(), ae=document.activeElement; if(!noFocus&&back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
     return findEl; }
   q.addEventListener("input",filter);
   q.addEventListener("keydown",e=>{
@@ -171,8 +171,8 @@
     else if(e.key==="PageUp"){ e.preventDefault(); setAct(Math.max(0,act-8)); }
     else if(e.key==="Enter"){ e.preventDefault(); close(true); }
     else if(e.key==="Escape"){ e.preventDefault(); close(false); }
-    else if(e.key==="Tab"){ e.preventDefault(); const findEl=close(true), shift=e.shiftKey;
-      if(findEl) setTimeout(()=>{ const back=findEl(); back.focus({preventScroll:true}); const ev=new KeyboardEvent("keydown",{key:"Tab",shiftKey:shift,bubbles:true,cancelable:true});
+    else if(e.key==="Tab"){ e.preventDefault(); const findEl=close(true,true), shift=e.shiftKey;   /* direkt zum nächsten Feld, ohne die Markierung kurz zurück auf das alte Feld zu setzen */
+      if(findEl) setTimeout(()=>{ const back=findEl(); const ev=new KeyboardEvent("keydown",{key:"Tab",shiftKey:shift,bubbles:true,cancelable:true});
         if(!back.isConnected||back.dispatchEvent(ev)) moveFocus(back,shift); },0); } });
   function moveFocus(from,back){   // normales Tab-Verhalten nachbilden (auch Auswahllisten und Knöpfe, wie in Safari ohne „Tab hebt alle Objekte hervor“ sonst nicht)
     const box=(from&&from.closest&&from.closest("dialog[open]"))||document;
