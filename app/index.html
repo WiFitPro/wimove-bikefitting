@@ -6037,7 +6037,9 @@ function applySetupOv(){
 function suCalc(w){
   const U=ensureSetup(), p=U.pos[w], bk=w==="ist"||!(U.bikeOpt&&U.bikeOpt.b)?U.bike:U.bikeOpt, hit=bk&&bk.b?matchSel(bk):null;
   const v=hit?valuesFor(hit,false).v:null, ok=validPos(p);
-  return {sh:ok?Math.hypot(p.sx,p.sy):NaN, drop:ok?p.sy-p.gy:NaN, dist:ok?Math.hypot(p.sy-p.gy,p.sx+p.gx):NaN, reach:v?v.reach:NaN, stack:v?v.stack:NaN};
+  /* Griffposition, die sich aus Rad + eingetragenen Bauteilen dieser Spalte ergibt (zum Vergleich mit der gemessenen) */
+  let cg=null; if(v&&v.stack) try{ const c={...compsFrom(w).c,gripDX:0,gripDY:0}, g=compute(v,c).grip; if(g&&isFinite(g.x)&&isFinite(g.y)) cg=g; }catch(e){}
+  return {sh:ok?Math.hypot(p.sx,p.sy):NaN, drop:ok?p.sy-p.gy:NaN, dist:ok?Math.hypot(p.sy-p.gy,p.sx+p.gx):NaN, reach:v?v.reach:NaN, stack:v?v.stack:NaN, cgx:cg?cg.x:NaN, cgy:cg?cg.y:NaN, mgx:p&&isFinite(p.gx)&&p.gx?p.gx:NaN, mgy:p&&isFinite(p.gy)&&p.gy?p.gy:NaN};
 }
 /* eigene Werte unabhängig von den Excel-Vorlagen: Eingabefeld statt Liste */
 const suCustom={};
@@ -6074,6 +6076,10 @@ function renderSetup(){
     if(r[0]==="h"){ h+=`<div class="suh">${r[1]}</div>`; continue; }
     if(r[0]==="calc"){
       const a=suCalc("ist"), o=suCalc("opt"), f=x=>isFinite(x)?Math.round(x*10)/10+" mm":"–";
+      /* Griffposition aus Rad + Bauteilen neben der gemessenen; Abweichung klein dahinter */
+      const gw=S.bar==="aero"?"Armpad":"Griff", fd=(x,m)=>{ if(!isFinite(x)) return "–"; const d=isFinite(m)?Math.round((x-m)*10)/10:NaN; return isFinite(d)&&Math.abs(d)>=0.5?`<span style="white-space:nowrap"><small style="display:inline;color:var(--dim);font-size:12px;margin:0 6px 0 0">${d>0?"+":""}${d} mm zur Eingabe</small>${f(x)}</span>`:f(x); };
+      for(const [lab,k,m] of [[gw+" X aus Bauteilen","cgx","mgx"],[gw+" Y aus Bauteilen","cgy","mgy"]])
+        h+=`<span title="Ergibt sich aus Rad und eingetragenen Bauteilen. In Klammern: Abweichung zur eingetragenen ${gw}position.">${lab}</span><span class="suv">${fd(a[k],a[m])}</span><span class="suv">${fd(o[k],o[m])}</span>`;
       for(const [lab,k] of [["Sattelhöhe","sh"],["Sattelüberhöhung","drop"],[S.bar==="aero"?"Abstand Sattel – Armpad":"Abstand Sattel – Griff","dist"]])
         h+=`<span>${lab}</span><span class="suv">${f(a[k])}</span><span class="suv">${f(o[k])}</span>`;
       continue;
