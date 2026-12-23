@@ -3903,7 +3903,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  const n=((document.getElementById('kunde')||{}).value||'').trim(),d=(document.getElementById('datum')||{}).value||'';
  const t=`${n||'Kein Name eingetragen (Tab „Befund“)'} · ${d?new Date(d+'T12:00').toLocaleDateString('de-DE'):''}`;if(p.textContent!==t)p.textContent=t};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ntab'))setTimeout(upd,60)},true);document.addEventListener('input',e=>{if(e.target&&(e.target.id==='kunde'||e.target.id==='datum'))upd()},true);document.addEventListener('change',e=>{if(e.target&&(e.target.id==='kunde'||e.target.id==='datum'))upd()},true);
- setTimeout(upd,900);setInterval(upd,2000);})();
+ setTimeout(upd,900);setInterval(upd,2000);const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */__tabMO(upd);})();
 </script>
 <script id="ldDataTab">
 /* Reiter „Daten“ wie im Bikefitting: Datensicherung (Kundendaten sichern / laden / Neu, aus der unteren Leiste hierher verschoben) und Konto (An- und Abmelden, nur in der Web-App) */
@@ -4074,7 +4074,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
         st.insertBefore(c,st.firstChild); }
       const on=isRep(); c.hidden=!on; const t=target(); if(t) t.style.zoom=on?String(z):""; };
     document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(mk,80); },true);
-    setTimeout(mk,900); setInterval(mk,2000); })();
+    setTimeout(mk,900); setInterval(mk,2000); { const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */ __tabMO(mk); } })();
   /* Jeder Tab: Kopfzeile wie im Bikefitting – Tab-Name als Überschrift, rechts „… leeren“ (Befund, Laktattest) */
   const CLR={befund:"Befund leeren",laktat:"Laktattest leeren"};
   const mkHead=()=>{ const sc=document.getElementById("ldScroll"); if(!sc) return; let hd=document.getElementById("wmLdHead");
@@ -4097,6 +4097,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     if(tn) document.querySelectorAll("#ldPanel :is(section.ldAcc>:is(h2,h3,header,button):first-child, details>summary)").forEach(s=>{ if(!s.getClientRects().length) return; const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(norm(n.nodeValue)===tn){ n.nodeValue=n.nodeValue.replace(/\S.*\S|\S/,m=>m+"-Einstellungen"); break; } } }); };
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(()=>{ try{ mkHead(); }catch(err){} },40); },true);
   setTimeout(()=>{ try{ mkHead(); }catch(e){} },700); setInterval(()=>{ try{ mkHead(); }catch(e){} },2500);
+  { const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */ __tabMO(mkHead); }
   /* Tab-Überschrift „Daten“ ganz oben, im Stil der Bereichsüberschriften (z. B. „Personendaten“) */
   const mkH=()=>{ const box=document.getElementById("wmLdData"); if(!box) return false; if(document.getElementById("wmLdDataH")) return true;
     const ref=document.querySelector("#dg section:not(.ldAcc)>h2, #dg h2"); const h=document.createElement("h2"); h.id="wmLdDataH"; if(ref) h.className=ref.className; h.textContent="Daten"; box.insertBefore(h,box.firstChild); return true; };
