@@ -371,10 +371,10 @@ body:not(.bar-drop) #man_lever,body:not(.bar-drop) #selLever,body:not(.bar-drop)
 .authForm .startBtn{font-size:4.6cqi;margin-top:1cqi}
 .authBtns{display:flex;flex-direction:column;gap:2cqi;width:min(100%,58cqi);align-items:center}
 .authBtns .startBtn{width:100%;font-size:4.6cqi}
-.authLinks{display:grid;grid-template-columns:1fr 1fr;gap:2cqi;width:min(100%,62cqi);margin-top:.6cqi}
+.authLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqi;width:min(100%,62cqi);margin-top:.6cqi}   /* nie breiter als „Anmelden“ */
 .authLinks>.authLink:only-child{grid-column:1/-1}
 /* Zweit-Buttons im Glas-Stil der Startseite (statt unterstrichener Links) */
-html body .authLink{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:0;box-sizing:border-box;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.6);border-radius:1.8cqi;color:#fff;font:600 3cqi/1.15 "Barlow",system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer;padding:2.2cqi 1.6cqi;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,40,70,.12);transition:background .15s}
+html body .authLink{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:0;box-sizing:border-box;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.6);border-radius:1.8cqi;color:#fff;font:600 2.6cqi/1.15 "Barlow",system-ui,sans-serif;white-space:normal;text-wrap:balance;min-width:0;overflow:hidden;text-decoration:none;cursor:pointer;padding:2cqi 1.2cqi;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,40,70,.12);transition:background .15s}
 html body .authLink:hover{background:rgba(255,255,255,.26)}
 html body .authLink:focus-visible{outline:3px solid #fff;outline-offset:2px}
 html body .authLink svg{display:none}
