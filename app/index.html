@@ -965,7 +965,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin:8px 0 14px"><button class="btn ghost small" type="button" id="vRecCamBtn">Kameraeinstellungen</button></div>
         <div class="frow"><label class="f" for="vName">Bezeichnung</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
-        <div class="vRecRow"><button class="btn vRecBig" type="button" id="vRecBtn">Aufnahme starten</button></div><p id="vRecStat" class="note" style="text-align:right;margin-top:4px"></p>
+        <div class="vRecRow"><button class="btn vRecBig" type="button" id="vRecBtn" title="Aufnahme starten / stoppen (Leertaste)">Aufnahme starten</button></div><p id="vRecStat" class="note" style="text-align:right;margin-top:4px"></p>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLiveView" hidden>Zurück zum Live-Bild</button></div>
         <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach öffnet sich „Messen“: dort Situationen markieren und messen.</p>
       </section>
@@ -9101,7 +9101,12 @@ const VID=(()=>{
     document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||V.mode==="list"||ev.target.closest("input,select,textarea")) return;
       if((ev.key==="Delete"||ev.key==="Backspace")&&V.selPt){ ev.preventDefault(); delSel(); return; }
       if(ev.key==="Escape"&&V.selPt){ V.selPt=null; drawAll(); return; }
-      if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){ play(); ev.preventDefault(); } });
+      if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){
+        /* Leertaste: im Live-Bild Aufnahme starten/stoppen, in den Vorschauen abspielen/anhalten – auch wenn gerade ein Button den Fokus hat */
+        if(!$("vCamDlg").hidden||!$("vLoadDlg").hidden||ev.target.closest(".selpop,[role=dialog]")) return;
+        ev.preventDefault(); if(ev.repeat) return;
+        if(V.mode==="rec"&&!V.review){ if(V.rec||PS.some(p=>CAM[p].stream)) $("vRecBtn").click(); else camDlgOpen(); }
+        else play(); } });
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
