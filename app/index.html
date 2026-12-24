@@ -958,6 +958,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="rec" data-vt="rec">
         <h2>Aufnahme</h2>
         <p class="note" id="vRecCam" style="margin-top:0"></p>
+        <div class="row" style="margin:8px 0 14px"><button class="btn ghost small" type="button" id="vRecCamBtn">Kameraeinstellungen</button></div>
         <div class="frow"><label class="f" for="vName">Bezeichnung</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
         <div class="vRecRow"><button class="btn vRecBig" type="button" id="vRecBtn">Aufnahme starten</button></div><p id="vRecStat" class="note" style="text-align:right;margin-top:4px"></p>
@@ -8565,7 +8566,7 @@ const VID=(()=>{
     PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ setB(lb,live?"stop":"cam",live?"Live beenden":"Live starten"); lb.classList.toggle("ghost",live); }
       const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}${st.frameRate&&cam.want&&st.frameRate<cam.want*.9?` · ⚠ Kamera liefert in diesem Format nur ${Math.round(st.frameRate)} statt ${cam.want} fps. Anderes Format wählen`:cam.mfps&&st.frameRate&&cam.mfps<st.frameRate*.8?` · ⚠ weniger Bilder als eingestellt, meist zu wenig Licht (Belichtungszeit zu lang) oder kein USB-3-Anschluss`:""}`:""; });
     const rec=!!V.rec; setB($("vRecBtn"),rec?"stop":"rec",rec?"Aufnahme stoppen":"Aufnahme starten"); $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
-    dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); rc.innerHTML=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:`Noch keine Kamera live. Unter <a href="#" data-gocam>Kameras</a> starten.`; const a=rc.querySelector("[data-gocam]"); if(a) a.onclick=e=>{ e.preventDefault(); V.vt="cam"; vtApply(); }; } }
+    dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); const tx=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:"Noch keine Kamera live."; if(rc.textContent!==tx) rc.textContent=tx; } }
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext","vStart","vB10","vF10"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
     renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); { const d=!PANES.some(hasMedia); if($("vFrame").disabled!==d) $("vFrame").disabled=d; if($("vFrame2").disabled!==d) $("vFrame2").disabled=d; } renderSel();
@@ -8998,6 +8999,7 @@ const VID=(()=>{
     const camDlgClose=()=>{ const d=$("vCamDlg"); if(d.hidden) return; d.hidden=true; $("vCamSec").appendChild($("vCamAcc")); $("vCamAcc").open=!PS.some(p=>CAM[p].stream); ui(); try{ $("vNew").offsetParent?$("vNew").focus():$("vRecBtn").focus(); }catch(e){} };
     $("vCamAcc").addEventListener("toggle",()=>{ if(!$("vCamDlg").hidden){ if(!$("vCamAcc").open) $("vCamAcc").open=true; camDlgStat(); } });
     PS.forEach(p=>$("vLive_"+p).addEventListener("click",()=>setTimeout(camDlgStat,1500)));
+    $("vRecCamBtn").onclick=()=>camDlgOpen();
     $("vCamDlgOk").onclick=camDlgClose; $("vCamDlgLater").onclick=camDlgClose;
     $("vCamDlg").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); camDlgClose(); } });
     $("vCamDlg").addEventListener("pointerdown",e=>{ if(e.target===$("vCamDlg")) camDlgClose(); });
@@ -9098,7 +9100,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
