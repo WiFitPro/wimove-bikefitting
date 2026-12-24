@@ -982,7 +982,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       </section>
       <section data-vm="rec cmp" data-vt="ana cmp" id="vAnaTop">
         <div class="frow" data-vm2="rec" id="vAnaTakeRow"><label class="f" for="vAnaTake">Aufnahme</label><select id="vAnaTake"></select></div>
-        <div class="row vAnaTools"><button class="btn ghost small" type="button" id="vGoLens">Bild &amp; Linse</button><button class="btn ghost small" type="button" id="vGoDl">Ausschnitt herunterladen</button></div>
+        <div class="row vAnaTools"><button class="btn ghost small" type="button" id="vGoDl">Ausschnitt herunterladen</button></div>
       </section>
       <section data-vm="rec" data-vt="ana">
         <h2>Situationen markieren</h2>
@@ -8911,7 +8911,7 @@ const VID=(()=>{
     document.querySelectorAll("#vSub [data-vt]").forEach(b=>{ const v=String(b.dataset.vt===st); if(b.getAttribute("aria-selected")!==v) b.setAttribute("aria-selected",v); });
     const H=$("vVtHint"), T=$("vVtHintT"), B=$("vVtHintB"); H.hidden=any; if(any) return; B.innerHTML="";
     const btn=(txt,fn,ghost)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(ghost?" ghost":""); b.textContent=txt; b.onclick=fn; B.appendChild(b); };
-    if(t==="cam"){ T.textContent="Kameras auswählen, starten und kalibrieren. Dafür das Live-Bild öffnen. Ausschnitt und Linse einer vorhandenen Aufnahme: unter „Messen“ → „Bild & Linse“."; btn("Live-Bild öffnen",()=>setMode("rec",{vt:"cam"})); }
+    if(t==="cam"){ T.textContent="Kameras auswählen, starten und kalibrieren. Dafür das Live-Bild öffnen. Hier stellst du auch Ausschnitt, Drehung und Linse ein."; btn("Live-Bild öffnen",()=>setMode("rec",{vt:"cam"})); }
     else if(t==="dl"){ T.textContent="Zum Herunterladen eine Aufnahme unter „Messen“ öffnen, dann den Bereich wählen. Ganze Aufnahmen: ⋯ auf der Karte → Herunterladen."; }
     else if(t==="ana"){ T.textContent="Noch keine Aufnahme zum Messen. Unter „Aufnahmen“ live aufnehmen oder ein Video laden."; btn("Zu den Aufnahmen",()=>goStep("rec")); }
     else { T.textContent=""; btn("Neue Aufnahme",()=>setMode("rec",{vt:"rec"})); } }
@@ -8969,7 +8969,7 @@ const VID=(()=>{
       $("vLoadGo").onclick=()=>{ const b=$("vLoadP").querySelector('[aria-pressed="true"]'); $("vFile").dataset.p=b?b.dataset.p:"side"; $("vFile").value=""; dlg.hidden=true; $("vFile").click(); }; }
     $("vCamGo").onclick=()=>setMode("rec",{vt:"cam"});
     $("vAnaTake").onchange=e=>{ if(takeOf(e.target.value)) setMode("rec",{review:e.target.value,vt:"ana"}); };
-    $("vGoLens").onclick=()=>{ V.vt="cam"; vtApply(); ui(); drawAll(); }; $("vGoDl").onclick=()=>{ V.vt="dl"; vtApply(); ui(); drawAll(); };
+    $("vGoDl").onclick=()=>{ V.vt="dl"; vtApply(); ui(); drawAll(); };
     $("vSubBack").onclick=()=>{ V.vt=V.mode==="cmp"?"cmp":V.mode==="rec"&&V.review?"ana":"rec"; vtApply(); ui(); drawAll(); };
     $("vFrame2").onclick=()=>frameShot();
     $("vBack").onclick=()=>{ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; } setMode("list"); };
@@ -9065,7 +9065,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vGoLens","crop"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
