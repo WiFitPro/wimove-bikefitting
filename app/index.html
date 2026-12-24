@@ -115,7 +115,7 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 #vFrameList,#vRepList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}
 #vFrameList .cprow,#vRepList .cprow{grid-template-columns:1fr 28px;margin:6px 0}
 #vRepList>p.note{grid-column:1/-1;margin:14px 0 0!important}   /* Hinweis „Noch keine Bilder“ über die volle Breite, mit Abstand zu den Knöpfen */
-#vShotNote:empty{display:none}
+#vShotNote:empty,#vMarkNote:empty,#vMarkList:empty{display:none}
 .vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
 .vAnaTools{margin-top:10px}
 #vAnaTop .frow{margin-top:0}
@@ -8779,14 +8779,14 @@ const VID=(()=>{
   /* Markierungen (je Video gespeichert) – in der Zeitleiste anklickbar; gekoppelt springt das andere Video zur gleichnamigen Marke */
   function addMark(k,n){ const ks=($("vCouple").checked?PANES.filter(hasMedia):[k]).filter(x=>clip(x)&&hasMedia(x)); if(!ks.length){ $("vMarkNote").textContent="Erst eine Aufnahme machen (oder in der Übersicht bei einer Aufnahme „Marken“ wählen) und die Stelle einstellen."; return; }
     ks.forEach(x=>{ const c=clip(x); c.marks=(c.marks||[]).filter(m=>m.n!==n); c.marks.push({n,t:Math.round(el(x).vid.currentTime*1000)/1000}); c.marks.sort((a,b)=>a.t-b.t); dbPut(c); });
-    $("vMarkNote").textContent=`„${n}“ bei ${fmt(el(ks[0]).vid.currentTime,3)} s markiert${ks.length>1?" (Seite und Rücken)":""}.`; renderMarks(); }
+    $("vMarkNote").textContent=""; renderMarks(); }   /* Marke erscheint in der Liste – kein Hinweis nötig */
   function goMark(k,n){ const ks=$("vCouple").checked?PANES.filter(hasMedia):[k]; let hit=0;
     ks.forEach(x=>{ const c=clip(x), m=c&&(c.marks||[]).find(q=>q.n===n); if(m){ const v=el(x).vid; v.pause(); v.currentTime=m.t; hit++; } });
     $("vMarkNote").textContent=hit<ks.length&&ks.length>1?`„${n}“ ist nur in einem Video markiert.`:""; setTimeout(()=>{ tick(); drawAll(); },80); }
   function renderMarks(){ PANES.forEach(k=>{ const box=$("vMk_"+k), c=clip(k), v=el(k).vid, d=v.duration; if(!box) return;
       box.innerHTML=c&&hasMedia(k)&&isFinite(d)&&d>0?(c.marks||[]).map(m=>`<button type="button" class="vMkB" data-mk="${esc(m.n)}" style="left:${Math.max(0,Math.min(100,m.t/d*100))}%" title="${esc(m.n)} · ${fmt(m.t,3)} s">${crankIc(m.n,"crS")}${esc(m.n.replace("Kurbel ",""))}</button>`).join(""):""; });
     const c=clip(V.act), L=$("vMarkList"); if(!L) return;
-    L.innerHTML=c&&(c.marks||[]).length?c.marks.map((m,i)=>`<span class="vMarkI"><button type="button" class="btn ghost small" data-mgo="${i}">${esc(m.n)} · ${fmt(m.t,2)} s</button><button type="button" class="btn ghost small" data-mdel="${i}" aria-label="Marke löschen">✕</button></span>`).join(""):`<span class="note" style="margin:0">${c?"Noch keine Marken in diesem Video.":"Kein Video gewählt."}</span>`; }
+    L.innerHTML=c&&(c.marks||[]).length?c.marks.map((m,i)=>`<span class="vMarkI"><button type="button" class="btn ghost small" data-mgo="${i}">${esc(m.n)} · ${fmt(m.t,2)} s</button><button type="button" class="btn ghost small" data-mdel="${i}" aria-label="Marke löschen">✕</button></span>`).join(""):""; }   /* keine Leer-Hinweise */
 
   /* Messungen */
   function renderMeas(){ const M=meas(), LT=[...CL.filter(c=>c.lot).map(c=>({id:c.id,n:c.name,v:c.persp})),...PANES.filter(k=>P[k].lot).map(k=>({id:"live:"+k,n:"live",v:P[k].persp}))];
