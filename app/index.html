@@ -137,6 +137,10 @@ html body .vDlg .vSeg button[aria-pressed="true"]{background:linear-gradient(180
 .vDlgA{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vDlgBox{background:rgba(28,40,50,.62);border-color:rgba(255,255,255,.14)} :root:not([data-theme="light"]) .vDlg .vSeg{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important} :root:not([data-theme="light"]) .vDlg .vSeg button[aria-pressed="true"]{background:rgba(255,255,255,.18)!important} :root:not([data-theme="light"]) .vDlg{background:rgba(0,0,0,.25)}}
 :root[data-theme="dark"] .vDlgBox{background:rgba(28,40,50,.62);border-color:rgba(255,255,255,.14)} :root[data-theme="dark"] .vDlg .vSeg{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important} :root[data-theme="dark"] .vDlg .vSeg button[aria-pressed="true"]{background:rgba(255,255,255,.18)!important} :root[data-theme="dark"] .vDlg{background:rgba(0,0,0,.25)}
+.vCamDlgBox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#vCamDlg #vCamAcc>summary{display:none}
+#vCamDlg #vCamAcc{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+#vCamDlg .vCamRow h3{margin-top:16px}
 .vMoreW{position:relative;margin-left:auto}
 .vMore{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--panel,#fff);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);min-width:150px}
 .vMore[hidden]{display:none}
@@ -931,6 +935,13 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Aufnahmen</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Messen</button><button class="subtab" type="button" role="tab" data-vt="cmp" aria-selected="false">Vergleich &amp; Report</button></div>
         <p class="note" id="vModeNote"></p>
       </section>
+      <div class="vDlg" id="vCamDlg" role="dialog" aria-modal="true" aria-labelledby="vCamDlgH" hidden><div class="vDlgBox vCamDlgBox">
+        <div class="vDlgT" id="vCamDlgH" role="heading" aria-level="2">Kameras verbinden</div>
+        <p class="vDlgN" style="margin-top:0">Für eine Live-Aufnahme zuerst die Kameras für Seite und Rücken wählen und starten. Eine Kamera genügt auch.</p>
+        <div id="vCamDlgBody"></div>
+        <p class="vDlgN" id="vCamDlgStat"></p>
+        <div class="vDlgA"><button class="btn ghost small" type="button" id="vCamDlgLater">Später</button><button class="btn small" type="button" id="vCamDlgOk">Fertig</button></div>
+      </div></div>
       <section id="vVtHint" hidden><p class="note" id="vVtHintT" style="margin-top:0"></p><div class="row" id="vVtHintB"></div></section>
       <section data-vm="rec" data-vt="rec">
         <h2>Aufnahme</h2>
@@ -8877,6 +8888,7 @@ const VID=(()=>{
   /* Unterreiter im Tab Video: Videoaufnahme · Analyse · Kamera · Download – zeigen die passenden Abschnitte der aktuellen Ansicht */
   const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
   /* Schritte oben: Aufnahmen → Messen → Vergleich & Report */
+  let camDlgOpen=()=>{};
   async function goStep(t){ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; }
     if(t==="rec"){ if(V.mode==="rec"&&!V.review){ V.vt="rec"; vtApply(); ui(); return; } await setMode("list",{vt:"rec"}); return; }
     if(t==="ana"){ if(V.mode==="rec"&&V.review){ V.vt="ana"; vtApply(); ui(); drawAll(); return; }
@@ -8968,12 +8980,21 @@ const VID=(()=>{
       $("vLoadP").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; $("vLoadP").querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); };
       $("vLoadGo").onclick=()=>{ const b=$("vLoadP").querySelector('[aria-pressed="true"]'); $("vFile").dataset.p=b?b.dataset.p:"side"; $("vFile").value=""; dlg.hidden=true; $("vFile").click(); }; }
     $("vCamGo").onclick=()=>setMode("rec",{vt:"cam"});
+    /* Kamera-Dialog: der Abschnitt „Kameras“ wird für die Dauer in den Dialog gehängt und danach zurück */
+    const camDlgStat=()=>{ const on=PS.filter(p=>CAM[p].stream); $("vCamDlgStat").textContent=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}. Mit „Fertig“ zur Aufnahme.`:"Noch keine Kamera live."; };
+    camDlgOpen=()=>{ const d=$("vCamDlg"), a=$("vCamAcc"); $("vCamDlgBody").appendChild(a); a.open=true; camDlgStat(); d.hidden=false; setTimeout(()=>$("vFind").focus(),30); };
+    const camDlgClose=()=>{ const d=$("vCamDlg"); if(d.hidden) return; d.hidden=true; $("vCamSec").appendChild($("vCamAcc")); $("vCamAcc").open=!PS.some(p=>CAM[p].stream); ui(); try{ $("vNew").offsetParent?$("vNew").focus():$("vRecBtn").focus(); }catch(e){} };
+    $("vCamAcc").addEventListener("toggle",()=>{ if(!$("vCamDlg").hidden){ if(!$("vCamAcc").open) $("vCamAcc").open=true; camDlgStat(); } });
+    PS.forEach(p=>$("vLive_"+p).addEventListener("click",()=>setTimeout(camDlgStat,1500)));
+    $("vCamDlgOk").onclick=camDlgClose; $("vCamDlgLater").onclick=camDlgClose;
+    $("vCamDlg").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); camDlgClose(); } });
+    $("vCamDlg").addEventListener("pointerdown",e=>{ if(e.target===$("vCamDlg")) camDlgClose(); });
     $("vAnaTake").onchange=e=>{ if(takeOf(e.target.value)) setMode("rec",{review:e.target.value,vt:"ana"}); };
     $("vGoDl").onclick=()=>{ V.vt="dl"; vtApply(); ui(); drawAll(); };
     $("vSubBack").onclick=()=>{ V.vt=V.mode==="cmp"?"cmp":V.mode==="rec"&&V.review?"ana":"rec"; vtApply(); ui(); drawAll(); };
     $("vFrame2").onclick=()=>frameShot();
     $("vBack").onclick=()=>{ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; } setMode("list"); };
-    $("vNew").onclick=()=>setMode("rec",{vt:"rec"}); $("vLiveView").onclick=()=>setMode("rec",{vt:"rec"});
+    $("vNew").onclick=async()=>{ await setMode("rec",{vt:"rec"}); if(!PS.some(p=>CAM[p].stream)) camDlgOpen(); }; $("vLiveView").onclick=()=>setMode("rec",{vt:"rec"});
     $("vCmpGo").onclick=()=>{ if(V.sel.length>=2) setMode("cmp",{sel:V.sel.slice(0,2)}); };
     $("vSelClr").onclick=()=>{ V.sel=[]; renderList(); renderSel(); };
     PANES.forEach(k=>{ const e=el(k);
