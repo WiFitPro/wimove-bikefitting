@@ -1003,7 +1003,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="list" data-vt="rec">
         <h2>Neue Aufnahme</h2>
         <p class="note" style="margin-top:0">Live mit Seiten- und Rückenkamera aufnehmen oder ein vorhandenes Video (z. B. vom iPhone) laden.</p>
-        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button><button class="btn ghost" type="button" id="vCmpStep" title="Zwei Aufnahmen nebeneinander vergleichen (vorher/nachher)">Aufnahmen vergleichen</button></div>
+        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost wmBtnStd" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button><button class="btn ghost wmBtnStd" type="button" id="vCmpStep" title="Zwei Aufnahmen nebeneinander vergleichen (vorher/nachher)">Aufnahmen vergleichen</button></div>
         <p class="note" id="vClipNote"></p>
         <div class="vDlg" id="vLoadDlg" role="dialog" aria-modal="true" aria-labelledby="vLoadDlgH" hidden><div class="vDlgBox">
           <div class="vDlgT" id="vLoadDlgH" role="heading" aria-level="2">Video laden</div>
@@ -3900,7 +3900,10 @@ function idealToFit(){
 /* Übergroße Knöpfe (z. B. Räder/Teile verwalten: „+ Größe hinzufügen“, „Modell entfernen“, „Speichern“) auf die normale Knopfgröße bringen (Stil: .wmBtnStd in wimove-design.css) */
 (()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary,.vTools,#vPickList,#vSub")||b.matches(".tab,.infoBtn,.chip")) return;
     const r=b.getBoundingClientRect(); if(!r.height) return; if(r.height>40&&(b.textContent||"").trim().length>2) b.classList.add("wmBtnStd"); }); };
-  setInterval(run,1500); document.addEventListener("click",()=>setTimeout(run,120),true); setTimeout(run,800); })();
+  setInterval(run,1500); document.addEventListener("click",()=>setTimeout(run,120),true); setTimeout(run,800);
+  /* sofort beim Einblenden (vor dem nächsten Bild), damit Knöpfe beim ersten Öffnen eines Tabs nicht springen */
+  let q=0; const sched=()=>{ if(!q) q=requestAnimationFrame(()=>{ q=0; run(); }); };
+  const a=document.querySelector("aside"); if(a) new MutationObserver(sched).observe(a,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class"]}); })();
 /* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
 (()=>{ const mv=()=>{ const p=document.getElementById("tab-pdf"); if(!p) return; const cards=[...p.querySelectorAll("details")];
     const sum=d=>((d.querySelector(":scope>summary")||{}).textContent||"").trim();
