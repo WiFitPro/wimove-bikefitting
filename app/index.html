@@ -991,6 +991,9 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden>
         </div></div>
       </section>
+      <section data-vm="rec cmp" data-vt="cam dl" class="vSubBack">
+        <div class="row"><button class="btn ghost small" type="button" id="vSubBack">‹ zurück</button></div>
+      </section>
       <section data-vm="rec" data-vt="cam" id="vCamSec">
         <details class="acc" id="vCamAcc" open><summary>Kameras</summary>
         <p class="note" id="vCamNote" style="margin-top:0">Kameras werden erst nach Freigabe im Browser angezeigt.</p>
@@ -1007,9 +1010,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div id="vCamSaved"></div>
         </details>
       </section>
-      <section data-vm="rec cmp" data-vt="cam dl" class="vSubBack">
-        <div class="row"><button class="btn ghost small" type="button" id="vSubBack">‹ zurück</button></div>
-      </section>
       <section data-vm="rec cmp" data-vt="ana cmp" id="vAnaTop">
         <div class="frow" data-vm2="rec" id="vAnaTakeRow"><label class="f" for="vAnaTake">Aufnahme</label><select id="vAnaTake"></select></div>
         <div class="row vAnaTools"><button class="btn ghost small" type="button" id="vGoDl">Ausschnitt herunterladen</button></div>
@@ -1023,11 +1023,12 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="vMarkNote"></p>
       </section>
       <section data-vm="rec cmp" data-vt="cam" id="vFpsSec">
-        <h2>Bildrate</h2>
+        <details class="acc" id="vFpsAcc"><summary>Bildrate</summary>
         <div class="frow"><label class="f" for="vFps">Bildrate des aktiven Videos<button type="button" class="infoBtn" data-tip="Für die Schritte Bild für Bild. Wird bei eigenen Aufnahmen übernommen und bei geladenen Videos beim Abspielen geschätzt; bei Bedarf hier korrigieren (z. B. 240 für iPhone-Zeitlupe). Gilt für das gerade aktive Video.">i</button></label><span class="row" style="flex-wrap:nowrap"><input class="bfi" id="vFps" inputmode="decimal" style="width:80px" placeholder="30"><span class="note" style="margin:0">fps</span></span></div>
+              </details>
       </section>
       <section data-vm="rec cmp" data-vt="cam" id="vLensSec">
-        <h2>Kamerabild: Ausschnitt &amp; Linse<button type="button" class="infoBtn" data-tip="Ausschnitt und Fischauge-Korrektur werden beim Anzeigen angewendet. Das Video selbst bleibt unverändert (volle Bildrate, jederzeit änderbar). Live gilt die Einstellung für die Kamera (in diesem Browser) und wird an jede neue Aufnahme weitergegeben; bei einer Aufnahme gilt sie nur für diese. Messungen beziehen sich auf das angezeigte Bild. Linse daher vor dem Messen einstellen.">i</button></h2>
+        <details class="acc" id="vLensAcc"><summary>Kamerabild: Ausschnitt &amp; Linse<button type="button" class="infoBtn" data-tip="Ausschnitt und Fischauge-Korrektur werden beim Anzeigen angewendet. Das Video selbst bleibt unverändert (volle Bildrate, jederzeit änderbar). Live gilt die Einstellung für die Kamera (in diesem Browser) und wird an jede neue Aufnahme weitergegeben; bei einer Aufnahme gilt sie nur für diese. Messungen beziehen sich auf das angezeigte Bild. Linse daher vor dem Messen einstellen.">i</button></summary>
         <p class="note" style="margin-top:0" id="vLensFor"></p>
         <h3>Fischauge verringern</h3>
         <p class="note" style="margin-top:0">Am einfachsten automatisch: „Kalibrieren“, dann Punkte auf einer Kante klicken, die in Wirklichkeit gerade ist (Türrahmen, Wandkante, Lot, Rahmenrohr), möglichst weit außen im Bild, gern 2–3 Kanten.</p>
@@ -1047,6 +1048,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="frow"><label class="f" for="vLensY">Oben ↕ unten</label><span class="row" style="flex-wrap:nowrap"><input type="range" id="vLensY" min="0" max="100" step="1" value="50" style="width:160px;accent-color:var(--frame)"><span class="note" id="vLensYV" style="margin:0;min-width:3em;text-align:right">50 %</span></span></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="vLensReset">Zurücksetzen</button></div>
         <p class="note" id="vLensNote"></p>
+              </details>
       </section>
       <section data-vm="rec cmp" data-vt="ana cmp">
         <h2>Messen</h2>
