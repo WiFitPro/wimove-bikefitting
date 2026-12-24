@@ -3469,12 +3469,12 @@ function headVol(k,G,id,nape){
     +L([[150,330],[190,410],[232,470]],D,30,.46)+L([[232,460],[190,505],[135,545]],D,20,.4)    // Hals unter dem Kiefer
     +L([[70,350],[62,385],[18,412]],D,10,.3)                                      // Nacken unter dem Haar
     +L([[128,360],[112,420],[118,500]],"#fff",13,.2)                              // Halsmuskel im Licht
-    +L([[272,318],[325,330],[378,316]],"#fff",12,.34)+L([[300,232],[360,226],[420,232]],"#fff",7,.2)   // Jochbein, Stirn
-    +O([365,430],20,13,-15,"#fff",.24)+`</g><g filter="url(#${id}b2)">`
-    +L([[399,300],[414,322],[426,338]],"#fff",4.5,.42)                            // Nasenrücken
+    +L([[272,318],[325,330],[378,316]],"#fff",12,.19)+L([[300,232],[360,226],[420,232]],"#fff",7,.12)   // Jochbein, Stirn
+    +O([365,430],20,13,-15,"#fff",.14)+`</g><g filter="url(#${id}b2)">`
+    +L([[399,300],[414,322],[426,338]],"#fff",4.5,.25)                            // Nasenrücken
     +L([[366,330],[372,344],[392,349]],D,3.6,.42)+L([[356,346],[342,358],[336,374]],D,3,.26)+L([[372,395],[380,401],[392,398]],D,3.2,.3)   // Nasenflügel, Wangenfalte, Kinnmulde
     +L([[352,372],[368,370],[386,373]],"#A4483C",3.2,.34)+L([[354,383],[368,388],[384,383]],"#A4483C",3.8,.34)   // Lippen
-    +L([[160,232],[148,268],[160,312]],D,4,.34)+L([[168,250],[186,268],[182,300]],D,5,.34)+L([[172,226],[196,222],[206,240]],"#fff",3.4,.4)+O([186,318],7,5,0,"#fff",.28)   // Ohrmuschel
+    +L([[160,232],[148,268],[160,312]],D,4,.34)+L([[168,250],[186,268],[182,300]],D,5,.34)+L([[172,226],[196,222],[206,240]],"#fff",3.4,.26)+O([186,318],7,5,0,"#fff",.18)   // Ohrmuschel
     +L([[212,232],[222,286],[206,334]],D,4.5,.3)+`</g></g>`;                      // Schatten vor dem Ohr
   o+=NOSE(m);
   { /* Haar: dunkler zum Ansatz, einzelne Strähnen in Wuchsrichtung */
@@ -3499,7 +3499,7 @@ function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
     const G=(u,v)=>{ const dx=IN[0]-IE[0], dy=IN[1]-IE[1]; return [IE[0]+u*dx+v*dy, IE[1]+u*dy-v*dx]; }, GP=pts=>pts.map(([u,v])=>G(u,v).map(x=>x.toFixed(1)).join(" ")), gl=(a,b,c,w,op)=>{ const [A,B2,C2]=GP([a,b,c]); return `<path d="M${A} Q${B2} ${C2}" stroke="#fff" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${op}"/>`; };
     const blob=(u,v,rx,ry,rot,op,id2)=>{ const [x,y]=G(u,v); return `<radialGradient id="${id2}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id2})"/>`; }, gid2="hg"+(headSVG.g=(headSVG.g||0)+1);
     /* Glanz wie am Körper: Helm – breiter weicher Streifen und feine Glanzlinie über der Kuppe, Lichtpunkt vorn; Gesicht – weiche Lichtflecken auf Stirn, Wangenknochen und Hals statt Linien */
-    const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.5,gid2+"o")+blob(0.07,0.02,9,6,-30,.3,gid2+"p")+blob(0.1,-0.7,40,22,-60,.12,gid2+"c");   // Glanz wie am Körper: nur Helmkuppe
+    const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.28,gid2+"o")+blob(0.07,0.02,9,6,-30,.17,gid2+"p")+blob(0.1,-0.7,40,22,-60,.12,gid2+"c");   // Glanz wie am Körper: nur Helmkuppe
     const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`${NAPEFIX[k]?NAPEFIX[k](sc):""}<use href="#hv-${k}"/><!--vol-->${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
     { /* scharfe Kopie des Kopfes ohne Filter darüber (Safari rechnet gefilterte Ebenen grob → feine Details wie Riemen, Brille, Ohr wirkten verpixelt); unten am Hals abgeschnitten, damit sie nicht über das Trikot reicht */
       { const ca=Math.cos(ang), sa=Math.sin(ang); HEADMAP=(x,y)=>{ const X=(x-IE[0])*sc, Y=(y-IE[1])*sc; return {x:E.x+X*ca-Y*sa, y:-(E.y+X*sa+Y*ca)}; }; }   // Vorlagenpunkt → Modellkoordinaten
@@ -9902,7 +9902,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=178">
-<script src="wimove-ui.js?v=178"></script>
+<link rel="stylesheet" href="wimove-design.css?v=179">
+<script src="wimove-ui.js?v=179"></script>
 </body>
 </html>
