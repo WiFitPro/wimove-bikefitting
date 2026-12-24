@@ -657,7 +657,7 @@ details.acc[open]>summary::after{transform:rotate(-135deg)}
 .subtab{font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px;color:var(--muted);cursor:pointer;margin-bottom:-1px}
 .subtab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--frame)}
 /* Video-Schritte: drei gleich breite Spalten, Text bricht bei schmalem Panel um statt überzulaufen */
-html body #vSub{display:grid;grid-template-columns:.8fr 1fr .9fr 1.3fr;gap:2px;align-items:end;container-type:inline-size}
+html body #vSub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;align-items:end;container-type:inline-size}
 html body #vSub .subtab{min-width:0;width:100%;height:auto!important;min-height:0!important;white-space:normal!important;display:block!important;text-wrap:balance;hyphens:manual;text-align:center;font-size:clamp(12px,5.2cqi,15px)!important;justify-content:center;line-height:1.15!important;padding:6px 4px 7px!important;background:none!important;border-radius:0!important;box-shadow:none!important;border-top:0!important;border-left:0!important;border-right:0!important}
 .tg label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .tg input{width:100%;font:500 16px "Barlow Condensed","Arial Narrow",sans-serif;padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--field);color:var(--ink);text-align:right}
