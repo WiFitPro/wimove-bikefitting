@@ -9044,7 +9044,7 @@ const VID=(()=>{
       $("vLoadP").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; $("vLoadP").querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); };
       $("vLoadGo").onclick=()=>{ const b=$("vLoadP").querySelector('[aria-pressed="true"]'); $("vFile").dataset.p=b?b.dataset.p:"side"; $("vFile").value=""; dlg.hidden=true; $("vFile").click(); }; }
     $("vCamGo").onclick=()=>setMode("rec",{vt:"cam"});
-    $("vCmpStep").onclick=()=>goStep("cmp");
+    $("vCmpStep").onclick=()=>{ if(V.sel.filter(n=>takeOf(n)).length>=2) $("vCmpGo").click(); else goStep("cmp"); };   /* zwei ausgewählt → direkt in den Vergleich */
     /* Kamera-Dialog: der Abschnitt „Kameras“ wird für die Dauer in den Dialog gehängt und danach zurück */
     const camDlgStat=()=>{ const on=PS.filter(p=>CAM[p].stream); $("vCamDlgStat").textContent=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}. Mit „Fertig“ zur Aufnahme.`:"Noch keine Kamera live."; };
     camDlgOpen=()=>{ const d=$("vCamDlg"), a=$("vCamAcc"); $("vCamDlgBody").appendChild(a); a.open=true; camDlgStat(); d.hidden=false; setTimeout(()=>$("vFind").focus(),30); };
