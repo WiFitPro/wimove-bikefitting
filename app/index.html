@@ -8652,9 +8652,9 @@ const VID=(()=>{
     const want=$("vName").value.trim(), name=want&&!takeOf(want)?want:want?`${want} (${takeNo()})`:"Aufnahme "+takeNo(), prev=takes().slice(-1)[0];
     for(const [p,r] of R.recs){ const type=(r.mimeType||MIME||"video/webm").split(";")[0], blob=new Blob(R.parts[p],{type}), fps=Math.round(CAM[p].set&&CAM[p].set.frameRate||0);
       await addClip(blob,p,name,fps,type.includes("mp4")?"mp4":"webm",camLens(p)); }   // Linse/Ausschnitt der Kamera wird mit der Aufnahme gemerkt (Video selbst bleibt unverändert)
-    $("vName").value=""; $("vRecStat").textContent=`„${name}“ gespeichert.`;
-    /* gleich hier abspielen, damit Situationen markiert werden können – kein Sprung in den Vergleich */
-    renderClips(); if(V.mode==="rec") await setMode("rec",{review:name,vt:"ana"}); else ui(); }
+    $("vName").value=""; $("vRecStat").textContent=`„${name}“ gespeichert. Zum Auswerten oben auf „Messen“.`;
+    /* im Live-Bild bleiben (weitere Aufnahmen möglich); „Messen“ öffnet dann diese Aufnahme, oben in „Aufnahme“ umschaltbar */
+    V.lastTake=name; renderClips(); ui(); }
   const fname=c=>{ const n=(()=>{ try{ return (bf().name||"Person").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_"); }catch(e){ return "Person"; } })(); return `Video_${n}_${String(c.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")}_${PN[c.persp]}_${new Date(c.created).toISOString().slice(0,10)}.${c.ext}`; };
   function dl(c){ const a=document.createElement("a"); a.href=c.url; a.download=fname(c); document.body.appendChild(a); a.click(); a.remove(); }
 
