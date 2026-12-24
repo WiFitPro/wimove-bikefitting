@@ -2920,6 +2920,7 @@ const MTBHAND={w:800,h:450,wr:[29.7,103.8],gr:[516,268],len:0.052,fade:[0.894,0.
 const XTIP_IN=6;   // Aufliegerende: Abstand zur Faustkontur (Vorlagenpixel der Hand)
 const TRI_EDGE={handTop:[[380,8],[400,3],[420,2],[440,3],[460,3],[480,4],[500,5],[520,6],[540,7],[560,9],[575,11],[590,18],[602,28],[612,40],[622,54],[630,66]],rStep:7,band:3.2,glossIn:7,hIn:9,hGap:18,topCut:1,fistM:[475.7,66.6],fistW:[495.2,61.2],faAng:13.73,bend:[412,208],pxmm:1.56,barDir:[280,93],back:45,blend:0.18,backB:150,backLift:7,botUp:2,padIn:90,padDrop:6,top:[[155,190],[185,188],[210,185],[240,175],[270,163],[300,152],[330,140],[350,128],[370,115],[390,107]],bot:[[165,280],[190,270],[220,258],[250,245],[280,235],[305,228],[330,221],[348,218]]};   // Vorgabe-Kontur (Pixel der Skizze), Bezug: Knick und Spitze des Aufliegers
 const TRIHAND={len:150,tilt:20,rot:20,tix:380,tiy:62,topBack:0.08,slope:-12,off:40,bw:0.8,edRot:-8,lift:0.001,heel:95,hix:330,hiy:330,wUp:8,fDown:5,topDown:7,hbx:200,hby:390,hbs:0};   // Triathlon-Hand: Abstand Handgelenk→Faustvorderseite (mm), Neigung, Drehung
+const SHR=0.0312, SHR_T=0.0245;   // Schulterkappe: Radius am Gelenk (= Ärmelansatz, daher vorn keine Kugel und keine Kerbe) und am Acromion (Anteil Körpergröße)
 const UPPERARM_W=0.88, HANDWRIST_BACK=10;   // HANDWRIST_BACK: Handgelenk (und Unterarmende) in mm Richtung Ellbogen
 function armSVG(R,B,g){
   const h=B.height*(isFem()?0.88:1); let wrist=(g&&g.sti)?(()=>{ const c=S.comp, d=dir(hood0()+c.leverAngle), n={x:-d.y,y:d.x};   // Handgelenk knapp hinter und über dem Handballen auf dem Hood
@@ -2948,11 +2949,11 @@ function armSVG(R,B,g){
     s+=`<path d="M${P(o1)} Q${P(o2)} ${P(o3)}" stroke="${VOL_SKIN}" stroke-width="${r1(0.0022*h)}" fill="none" stroke-linecap="round" opacity=".28"/>`; }
   const cuffEnd=add(R.sh,mul(sub(R.elbow,R.sh),0.8)), cuffStart=add(R.sh,mul(sub(R.elbow,R.sh),0.68));
   /* Trikot-Schulter und Ärmel reichen bis zum Acromion (oberhalb des Schultergelenks) */
-  const NK=0.8, acro=add(R.sh,mul(dir(R.back),NK*(isFinite(B.shoulderDrop)?B.shoulderDrop:45)));   // Nacken (Trikot über der Schulter): 20 % kürzer, 10 % schmaler gezeichnet
+  const NK=0.8, shOff=mul(dir(R.back+128),0.0125*h), acro=add(add(R.sh,mul(dir(R.back),NK*(isFinite(B.shoulderDrop)?B.shoulderDrop:45))),shOff);   // shOff: Kappe etwas nach hinten, damit die Schulter vorn flach in den Ärmel läuft   // Nacken (Trikot über der Schulter): 20 % kürzer, 10 % schmaler gezeichnet
   /* Protraktion: Trikot von der Ruhe-Schulter bis zur nach vorn geschobenen Schulter schließen (Hals–Schulter-Übergang) */
-  if(R.sh0&&len(sub(R.sh,R.sh0))>1){ const acro0=add(R.sh0,mul(dir(R.back),NK*(isFinite(B.shoulderDrop)?B.shoulderDrop:45)));
-    s+=limbShape(acro0,acro,0.0306*h,0.0306*h,0,0,0.5,"var(--jersey)"); s+=limbShape(R.sh0,R.sh,0.036*h,0.036*h,0,0,0.5,"var(--jersey)"); }
-  s+=limbShape(acro,R.sh,0.0297*h,0.036*h,0,0,0.5,"var(--jersey)");
+  if(R.sh0&&len(sub(R.sh,R.sh0))>1){ const acro0=add(add(R.sh0,mul(dir(R.back),NK*(isFinite(B.shoulderDrop)?B.shoulderDrop:45))),shOff);
+    s+=limbShape(acro0,acro,SHR_T*h,SHR_T*h,0,0,0.5,"var(--jersey)"); s+=limbShape(R.sh0,R.sh,SHR*h,SHR*h,0,0,0.5,"var(--jersey)"); }
+  s+=limbShape(acro,R.sh,SHR_T*h,SHR*h,0,0,0.5,"var(--jersey)");
   const UA=UPPERARM_W;   // Oberarm schmaler (Ärmel und Arm)
   { const sl=limbShapeFlat(R.sh,cuffEnd,0.036*h*UA,0.0245*h*UA,0.002*h,0.001*h,0.45,"var(--jersey)"), sd=pathD(sl), d=relFrame(R.sh,R.elbow,h,{x:1,y:0}), K=VOL_CLOTH;   // Ärmel mit geradem Abschluss wie das Hosenbein
     s+=sl+volShade(sd,cuffEnd,R.sh,0.031*h,K,{fade:[0.35,0.95],dark:0.5,light:0.24});
@@ -3109,7 +3110,7 @@ const NECKBAND={w:0.0045,back:0.04};   // Kragenbund: Mittelpunkt am Halsansatz,
 function torsoSVG(R,B){
   const top=R.chest||R.sh, h=B.height, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip));
   /* leichte Flexion am thorakolumbalen Übergang: Kontur wölbt sich dort nach dorsal, Endpunkte Hüfte und Schulter bleiben */
-  const bend=t=>0.015*h*(Math.exp(-(((t-0.45)/0.27)**2))-(1-t)*Math.exp(-((0.45/0.27)**2))-t*Math.exp(-((0.55/0.27)**2)));
+  const bend=t=>0.006*h*(Math.exp(-(((t-0.45)/0.27)**2))-(1-t)*Math.exp(-((0.45/0.27)**2))-t*Math.exp(-((0.55/0.27)**2)));
   let q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h+bend(Math.max(0,Math.min(1,t)))));   // +n = Rücken
   const fem=isFem();
   /* Becken: gerundetes Gesäß, das ohne Kante in den hinteren Oberschenkel läuft; torsoSVG.pre liegt flächig unter dem Bein, darüber blendet das schattierte Becken zum Oberschenkel hin aus */
@@ -3120,8 +3121,8 @@ function torsoSVG(R,B){
   /* Trikotsaum: gewölbter Bogen um die Hüfte, hinten etwas tiefer; Ecken sitzen knapp außerhalb der Hose (Stoff liegt auf) */
   const HB=fem?[0.035,0.0605]:[0.03,0.0563], HF=fem?[0.225,-0.0305]:[0.232,-0.0385], hem=(e=0)=>[HB,[0.052,0.045],[0.095,0.019],[0.155,-0.011],HF].map(([t,o])=>q(t+e,o));
   const open=p=>{ let d=`M${P(p[0])}`; for(let i=0;i<p.length-1;i++){ const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],e=p[Math.min(p.length-1,i+2)]; d+=` C${P(add(b,mul(sub(c,a),1/6)))} ${P(sub(c,mul(sub(e,b),1/6)))} ${P(c)}`; } return d; };
-  const H0=hem(), up=fem?[H0[0],q(0.1,0.0652),q(0.19,0.0692),q(0.262,0.0694),q(0.3,0.0672),q(0.42,0.062),q(0.72,0.058),q(0.93,0.042),q(1.04,0.013),q(1.02,-0.024),q(0.92,-0.04),q(0.82,-0.064),q(0.69,-0.063),q(0.56,-0.043),q(0.4,-0.0335),q(0.3,-0.031),H0[4]]
-    :[H0[0],q(0.1,0.0622),q(0.19,0.0676),q(0.262,0.0686),q(0.3,0.0676),q(0.42,0.068),q(0.72,0.065),q(0.93,0.049),q(1.05,0.016),q(1.03,-0.028),q(0.9,-0.05),q(0.72,-0.057),q(0.5,-0.046),q(0.33,-0.0395),H0[4]];
+  const H0=hem(), up=fem?[H0[0],q(0.1,0.0648),q(0.19,0.0682),q(0.262,0.0674),q(0.42,0.062),q(0.72,0.058),q(0.93,0.042),q(1.04,0.013),q(1.03,-0.016),q(0.965,-0.0305),q(0.9,-0.043),q(0.82,-0.0605),q(0.69,-0.063),q(0.56,-0.043),q(0.4,-0.0335),q(0.3,-0.031),H0[4]]
+    :[H0[0],q(0.1,0.0618),q(0.19,0.0664),q(0.262,0.0676),q(0.42,0.068),q(0.72,0.065),q(0.93,0.049),q(1.05,0.016),q(1.035,-0.018),q(0.965,-0.0345),q(0.87,-0.0445),q(0.72,-0.0545),q(0.5,-0.046),q(0.33,-0.0395),H0[4]];
   const jer=`<path d="${open(up)}${open(H0.slice().reverse()).replace(/^M\S+/,"")} Z" fill="var(--jersey)"/>`;   // zwei Bögen mit echten Ecken am Saum
   const jd=pathD(jer), cid="jb"+(torsoSVG.n=(torsoSVG.n||0)+1);
   let s="";
@@ -3489,7 +3490,7 @@ function riderFront(R,B,g){
   if(HEADVEC_ON){ /* Hals endet am Oberkörper: Halsteil vor der Brust unterhalb des Kragens ausblenden (keine freie Spitze vor dem Trikot) */
     const top=R.chest||R.sh, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip)), h=B.height, Q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h)), cid="nkc"+(riderFront.n=(riderFront.n||0)+1);
     const NC=NECKCUT[isFem()?"w":"m"], Jw=HEADMAP?HEADMAP(NC.jaw[0],NC.jaw[1]):Q(1.19,NC.o0), Ex=HEADMAP?HEADMAP(NC.jaw[0]-150,NC.jaw[1]+3000):Q(1.25,-1.5), Ex2=HEADMAP?HEADMAP(NC.jaw[0]-15,NC.jaw[1]+300):Ex, pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),Ex,Jw,Q(1,NC.o0),Q(-3,NC.o0)];   // Kehle als glatte Linie bis zum Trikot (statt frei hängender Halsunterkante)
-    NECKL=`<mask id="${cid}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></mask><path d="M${P(add(Q(1,NC.o0),mul(sub(Q(1,NC.o0),Jw),0.35)))} L${P(Q(1,NC.o0))} L${P(Jw)} L${P(Ex2)}" stroke="#24160F" stroke-width="${r1(0.0032*B.height)}" fill="none" stroke-linecap="round" stroke-linejoin="round" mask="url(#${cid}s)"/>`;
+    NECKL=`<mask id="${cid}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></mask><path d="M${P(add(Q(1,NC.o0),mul(sub(Q(1,NC.o0),Jw),0.35)))} L${P(Q(1,NC.o0))} L${P(Jw)} L${P(Ex2)}" stroke="#24160F" stroke-width="${r1(0.0015*B.height)}" fill="none" stroke-linecap="round" stroke-linejoin="round" mask="url(#${cid}s)"/>`;
     hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   let kb="", farJ="";   // farJ: hintere Schulter am Hals in Trikotfarbe (über dem Hals, unter dem vorderen Trikot – Kragen und Ärmeldetails bleiben sichtbar)
@@ -3507,7 +3508,7 @@ function riderFront(R,B,g){
       { const C=R.chest||R.sh, cu=unit(sub(R.head,C)); let nb={x:-cu.y,y:cu.x}; if(nb.x>0) nb=mul(nb,-1);   // nb: zum Rücken
         const o=add(C,mul(nb,NECKBAND.back*h)), far_=5000, pts=[add(o,mul(cu,far_)),add(o,mul(cu,-far_)),add(add(o,mul(cu,-far_)),mul(nb,-far_)),add(add(o,mul(cu,far_)),mul(nb,-far_))];
         kb+=`<clipPath id="${id}h"><polygon points="${pts.map(P).join(" ")}"/></clipPath>`; }   // Bund nur am Hals, nicht über den Rücken
-      farJ=`<g clip-path="url(#${id}h)">${sh(far,"var(--jersey)")}</g>`; kb+=`<g clip-path="url(#${id}h)"><g mask="url(#${id}A)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="var(--jersey2)" opacity=".45" mask="url(#${id}B)"/></g></g>`;   // hintere Schulter (Ärmel) am Hals in Trikotfarbe gefüllt, nicht von Hals/Nacken überdeckt
+      farJ=`<g clip-path="url(#${id}h)">${sh(far,"var(--jersey)")}</g>`; kb+=`<g clip-path="url(#${id}h)"><g mask="url(#${id}A)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="var(--jersey2)" opacity=".22" mask="url(#${id}B)"/></g></g>`;   // hintere Schulter (Ärmel) am Hals in Trikotfarbe gefüllt, nicht von Hals/Nacken überdeckt
       /* weicher Schatten des Kragens auf dem Hals: fließender Übergang Hals → Trikot */
       const SD=`<filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(0.012*h)}"/><feGaussianBlur stdDeviation="${r1(0.006*h)}"/></filter>`;
       kb+=SD+M("N",`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`)+M("S",`<g filter="url(#${id}s)">${sh(nearT.length?nearT:near,"#fff")}</g>`)
