@@ -2598,12 +2598,21 @@ function bikeSVG(v,g,c){
       const lu=unit(sub(g.fAxle,Tp)), a0=Math.atan2(-lu.y,-lu.x)+0.62, rr={x:Math.cos(a0),y:Math.sin(a0)}, tt={x:-rr.y,y:rr.x}, t=tt.y>0?tt:mul(tt,-1), C=add(g.fAxle,mul(rr,100));
       const Q_=(x,y)=>add(add(C,mul(rr,x)),mul(t,y)), DK="#23282D";
       const pj=(C.x-g.fAxle.x)*-lu.x+(C.y-g.fAxle.y)*-lu.y, Lc=sub(g.fAxle,mul(lu,pj));   // Punkt am Gabelbein auf Höhe des Sattels
-      const CR=gLin(Q_(-20,20),Q_(20,-20),[[0,"#FFFFFF"],[.22,"#DDE3E7"],[.45,"#98A2A9"],[.55,"#E3E8EB"],[.8,"#A9B2B8"],[1,"#7A848B"]]);
-      let o=CR[0]+`<path d="M${P(Q_(-10,20))} L${P(sub(Lc,mul(lu,18)))} L${P(sub(Lc,mul(lu,-18)))} L${P(Q_(-10,-18))} Z" fill="#2B3035" stroke="#2B3035" stroke-width="6" stroke-linejoin="round"/>`;   // kleiner Adapter
-      o+=`<path d="M${P(Q_(-12,-34))} L${P(Q_(10,-34))} Q${P(Q_(20,-34))} ${P(Q_(20,-24))} L${P(Q_(20,26))} Q${P(Q_(20,36))} ${P(Q_(10,36))} L${P(Q_(-12,36))} Q${P(Q_(-20,36))} ${P(Q_(-20,28))} L${P(Q_(-20,-26))} Q${P(Q_(-20,-34))} ${P(Q_(-12,-34))} Z" fill="${CR[1]}" stroke="${BOL}" stroke-width="1.2"/>`;   // Sattelkörper
-      o+=frameGloss([[Q_(0,-30),Q_(0,32),36]]);
-      for(const [x,y] of [[10,-24],[10,24],[-10,-24],[-10,24],[10,0]]) o+=circ(Q_(x,y),3.2,"#15181B",1,"#6F787F");   // Schrauben
-      o+=circ(Q_(-4,44),6,"#15181B",1,"#3A4046")+line(Q_(-4,48),sub(g.fAxle,mul(lu,260)),4,"#1E2226");   // Leitungsanschluss und Leitung
+      /* Vierkolben-Sattel: Adapter mit zwei Schrauben, geteilter Körper, zwei Kolbendeckel, Belagschacht mit Belag und Sicherungsstift, Banjo-Anschluss und Leitung */
+      const EK=(d,f,w=1.2)=>`<path d="${d}" fill="${f}" stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"/>`, up=Q_(0,1).y>=Q_(0,-1).y?1:-1;
+      const CR=gLin(Q_(-18,34*up),Q_(18,-34*up),[[0,"#FFFFFF"],[.16,"#EEF2F4"],[.36,"#C3CBD1"],[.47,"#8E989F"],[.55,"#DCE2E6"],[.74,"#B0B9C0"],[1,"#79838A"]]), DG=gLin(Q_(-30,20),Q_(-10,-20),[[0,"#6A737A"],[.3,"#3A4147"],[1,"#15181B"]]);
+      let o=CR[0]+DG[0];
+      o+=EK(rPoly([Q_(-12,47),Q_(-24,48),sub(Lc,mul(lu,34)),sub(Lc,mul(lu,-34)),Q_(-24,-46),Q_(-12,-45),Q_(-13,-20),Q_(-20,-8),Q_(-20,10),Q_(-13,22)],6),DG[1]);   // Adapter
+      { const e=sub(g.fAxle,mul(lu,275)), h=`M${P(Q_(6,46))} C${P(Q_(4,74))} ${P(add(sub(g.fAxle,mul(lu,175)),mul(rr,34)))} ${P(e)}`; o+=`<path d="${h}" stroke="${BOL}" stroke-width="6.6" fill="none" stroke-linecap="round"/><path d="${h}" stroke="#3A4147" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="${h}" stroke="#fff" stroke-width="1.1" fill="none" opacity=".3" stroke-linecap="round"/>`; }   // Leitung
+      { const [d,u]=gLin(Q_(24,0),Q_(38,0),[[0,"#8B949B"],[.5,"#E6EAED"],[1,"#8B949B"]]); o+=d+EK(rPoly([Q_(20,-9),Q_(34,-8),Q_(38,-4),Q_(38,5),Q_(34,9),Q_(20,10)],2.5),u,1)+circ(Q_(32.5,.5),2,BOL,.8,"#23282D"); }   // Belagträger schaut außen heraus
+      const bD=rPoly([Q_(-23,-27),Q_(-16,-39),Q_(4,-40),Q_(18,-35),Q_(27,-22),Q_(29,-11),Q_(29,12),Q_(27,24),Q_(18,36),Q_(4,41),Q_(-16,40),Q_(-23,28)],7);
+      o+=EK(bD,CR[1])+softIn(bD,softL([Q_(-18,34*up),Q_(4,37*up),Q_(22,24*up)],"#fff",5,.8)+softL([Q_(-18,-34*up),Q_(4,-36*up),Q_(24,-22*up)],"#1A2A36",6,.36),1.8);
+      o+=`<path d="M${P(Q_(-13,-39.4))} C${P(Q_(-9,-26))} ${P(Q_(-19,-10))} ${P(Q_(-19,0))} C${P(Q_(-19,12))} ${P(Q_(-9,26))} ${P(Q_(-13,39.4))}" stroke="#4A5259" stroke-width="1.3" fill="none"/><path d="M${P(Q_(-11.6,-39))} C${P(Q_(-7.6,-26))} ${P(Q_(-17.6,-10))} ${P(Q_(-17.6,0))} C${P(Q_(-17.6,12))} ${P(Q_(-7.6,26))} ${P(Q_(-11.6,39))}" stroke="#fff" stroke-width=".8" fill="none" opacity=".7"/>`;   // Trennfuge der Hälften
+      o+=`<path d="${rPoly([Q_(29.4,-6.5),Q_(12,-6),Q_(8,-3),Q_(8,4),Q_(12,7),Q_(29.4,7.5)],2.5)}" fill="#15181B"/><path d="M${P(Q_(11,-1.6))} L${P(Q_(28.6,-1.8))} M${P(Q_(11,2.6))} L${P(Q_(28.6,2.8))}" stroke="#B87A4B" stroke-width="2.2"/><path d="M${P(Q_(18,-9))} L${P(Q_(18,10))}" stroke="#E6EAED" stroke-width="2.2" stroke-linecap="round"/>`+circ(Q_(18,-9.5),2.6,BOL,.8,"#C3CBD1");   // Belagschacht, Beläge, Sicherungsstift
+      for(const [x,y,r] of [[3,-22,11],[3,23,12.5]]){ const p=Q_(x,y), [d,u]=gRad(p,r,[[0,"#FFFFFF"],[.45,"#D3D9DD"],[.8,"#929CA3"],[1,"#6B757C"]],{x:p.x-r*.4,y:p.y+r*.45}); let h=""; for(let i=0;i<6;i++) h+=(i?" L":"M")+P(polar(p,r*.4,i*Math.PI/3+.2));
+        o+=circ(p,r+1.8,"#4A5259",1,"#A3ACB3")+d+circ(p,r,BOL,.8,u)+circ(p,r*.72,"#6B757C",.9)+glossArc(p,r*.86,100,172,1.3,.8)+`<path d="${h} Z" fill="#23282D"/>`; }   // Kolbendeckel (unten größer als oben, wie beim Vierkolben-Sattel üblich)
+      o+=bolt(Q_(20,-24),3.2)+bolt(Q_(20,26),3.2)+bolt(Q_(-19,-41),4.8)+bolt(Q_(-19,43),4.8)+bolt(Q_(-17,-19),2.4)+bolt(Q_(-17,20),2.4);   // Verbindungs- und Befestigungsschrauben
+      o+=circ(Q_(6,43),6.6,BOL,1,"#C3CBD1")+bolt(Q_(6,43),4.2,"#C9B27A");   // Banjo-Schraube
       return o; })():(()=>{ /* direkt hinten an der (gebogenen) Gabel anliegend: Richtung zum Gabelpunkt in 80 mm Abstand, um halbe Gabelbreite + Sattel nach hinten gedreht */
       const A=g.crown, Cq=fkC, B=g.fAxle; let F=A;
       for(let i=60;i>=0;i--){ const t=i/60, q=add(add(mul(A,(1-t)*(1-t)),mul(Cq,2*t*(1-t))),mul(B,t*t)); if(len(sub(q,B))>=80){ F=q; break; } }
@@ -3667,7 +3676,7 @@ if(SFX==="off") return ["","",""];
     return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="nonzero" d="${rect} ${d} ${disc}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`]; }
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 let NECKL="";
-const NKT={t:0.93,o:-0.075,jx:9,jy:-3,jyW:-20,jxW:13,k1x:0.02,k1y:0.001,k2x:0.018,k2y:0.02};   // Kehle bei flachem Rücken: Endpunkt am Rumpf (t entlang, o quer), Ansatz am Kiefer, Bogenführung
+const NKT={m:[[232,446],[221,465],[211,486],[196,502],[180,508],[158,532],[140,566],[112,640]],w:[[388,406],[368,421],[349,441],[325,461],[301,481],[268,509],[238,546],[200,620]]};   // Kehle bei flachem Rücken (Punkte in der Kopfvorlage)
 const NECKCUT={m:{o0:-0.029,jaw:[285,460]},w:{o0:-0.025,jaw:[415,430]}};   // Kehle: o0 = Halsansatz vorn am Trikot (Anteil Körpergröße vor der Rumpfachse), jaw = Kieferwinkel in der Kopfvorlage
 function riderFront(R,B,g){
   R=aeroLift(R,g);
@@ -3678,14 +3687,14 @@ function riderFront(R,B,g){
     NECKL=`<mask id="${cid}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></mask><path d="M${P(add(Q(1,NC.o0),mul(sub(Q(1,NC.o0),Jw),0.35)))} L${P(Q(1,NC.o0))} L${P(Jw)} L${P(Ex2)}" stroke="#24160F" stroke-width="${r1(0.0015*B.height)}" fill="none" stroke-linecap="round" stroke-linejoin="round" mask="url(#${cid}s)"/>`;
     /* flacher Rücken (Triathlon/Aero): Kehle als Bogen vom Kiefer nach unten hinter die Schulter statt waagerechter Schnittkante; Hautfläche ergänzt die Kopfvorlage */
     const flat=HEADMAP?Math.max(0,Math.min(1,(38-degs(Math.atan2(u.y,Math.abs(u.x))))/10)):0;
-    if(flat>0){ const T=add(Q(1,NC.o0),mul(sub(Q(NKT.t,NKT.o),Q(1,NC.o0)),flat)), J=HEADMAP(NC.jaw[0]+NKT.jx+(isFem()?NKT.jxW:0),NC.jaw[1]+NKT.jy+(isFem()?NKT.jyW:0)), K1=add(J,mul({x:-NKT.k1x*h,y:-NKT.k1y*h},flat)), K2=add(T,mul({x:NKT.k2x*h,y:NKT.k2y*h},flat));
-      for(let i=0;i<=16;i++){ const a=i/16,b=1-a; thr.push(add(add(mul(J,b*b*b),mul(K1,3*b*b*a)),add(mul(K2,3*b*a*a),mul(T,a*a*a)))); }
-      pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),Ex,...thr,Q(-3,NKT.o)];
-      nkP=`M${thr.map(P).join(" L")} L${P(Q(0.9,-0.02))} L${P(Q(1.02,0.012))} L${P(HEADMAP(NC.jaw[0]-60,NC.jaw[1]-60))} L${P(HEADMAP(NC.jaw[0]+NKT.jx,NC.jaw[1]+NKT.jy-30))} Z`;
-      NECKL=""; }
+    if(flat>0&&HEADMAP){ /* Punkte in der Kopfvorlage: Kieferwinkel am Riemen → Zungenbein (Knick) → Kehlkopf → Halsgrube unter dem Kragen; sitzt damit immer passend am Kopf */
+      const N=NKT[isFem()?"w":"m"], p=N.map(([x,y])=>HEADMAP(x,y)); thr.push(p[0]);
+      for(let i=1;i<p.length-1;i++){ const a=i===1?p[0]:mul(add(p[i-1],p[i]),.5), b=i===p.length-2?p[p.length-1]:mul(add(p[i],p[i+1]),.5); for(let k=1;k<=6;k++){ const t=k/6, q=1-t; thr.push(add(add(mul(a,q*q),mul(p[i],2*q*t)),mul(b,t*t))); } }
+      pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),HEADMAP(N[0][0],N[0][1]+3000),...thr,Q(-3,-0.12)];
+      nkP=`M${thr.map(P).join(" L")} L${P(Q(0.9,-0.02))} L${P(Q(1.02,0.012))} L${P(HEADMAP(N[0][0]-70,N[0][1]-40))} Z`; NECKL=""; }
     const nkS=nkP?`<path d="${nkP}" fill="var(--skin)"/>`:"";
     riderFront.nk=nkP;
-    hd=`<filter id="${cid}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${nkS?hd.replace(/(<g id="kopf")/,()=>nkS+'<g id="kopf"'):hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${nkS}${hdC}${nkP?`<g transform="${HEADTR}"><path d="${isFem()?"M369 417 L346 440 L302 477 L262 506":"M220 457 L200 490 L166 510 L140 536 L128 560"}" stroke="var(--skin)" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${cid}n)"/></g>`+softIn(nkP,softL([thr[0],thr[8],thr[16]],VOL_SKIN,0.013*h,.5),0.006*h):""}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
+    hd=`<filter id="${cid}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${nkS?hd.replace(/(<g id="kopf")/,()=>nkS+'<g id="kopf"'):hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${nkS}${hdC}${nkP?`<g transform="${HEADTR}"><path d="${isFem()?"M364 420 L346 439 L302 476 L262 506":"M227 455 L214 470 L200 490 L166 510 L140 536 L128 560"}" stroke="var(--skin)" stroke-width="${isFem()?12:9}" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${cid}n)"/></g>`+softIn(nkP,softL([thr[2],thr[Math.round(thr.length*0.45)],thr[thr.length-8]],VOL_SKIN,0.011*h,.42)+softL([HEADMAP(NKT[isFem()?"w":"m"][1][0]-4,NKT[isFem()?"w":"m"][1][1]-26),HEADMAP(NKT[isFem()?"w":"m"][2][0]-12,NKT[isFem()?"w":"m"][2][1]-12),HEADMAP(NKT[isFem()?"w":"m"][3][0]-24,NKT[isFem()?"w":"m"][3][1]+2)],VOL_SKIN,0.007*h,.3),0.006*h):""}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   /* Kragenlinie quer zur Rumpfachse; alles vom Trikot, was am Hals darüber hinausragt (Schulterkappe, Rumpfoberkante), wird abgeschnitten → dort ist Hals zu sehen */
   const colH=B.height, colT=R.chest||R.sh, colU=unit(sub(colT,R.hip)), colN={x:-colU.y,y:colU.x}, colK=isFem()?0.88:1;
@@ -9845,7 +9854,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=164">
-<script src="wimove-ui.js?v=164"></script>
+<link rel="stylesheet" href="wimove-design.css?v=165">
+<script src="wimove-ui.js?v=165"></script>
 </body>
 </html>
