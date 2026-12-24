@@ -380,9 +380,6 @@ html body .authLink:focus-visible{outline:3px solid #fff;outline-offset:2px}
 html body .authLink svg{display:none}
 .authMsg{margin:0;padding:1.8cqi 2.4cqi;border-radius:1.6cqi;background:rgba(176,58,46,.92);font:500 3.1cqi/1.35 "Barlow",system-ui,sans-serif;text-align:left}
 .authMsg.ok{background:rgba(46,125,79,.92)}
-.startAcc{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;color:#fff;font:400 2.7cqi/1.4 "Barlow",system-ui,sans-serif}
-.startAcc button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 1cqi}
-html body#body #startScr .startAcc button.wfOut:is(*,:hover,:active,:focus):not(:disabled){box-shadow:none!important;background:none!important;border:0!important;transform:none!important;filter:none!important;border-radius:0!important;min-height:0!important}   /* „Abmelden“ ist ein Textlink, kein Knopf */
 body:not(.isAdmin) .adminOnly{display:none!important}
 .barSelRow>.barAllT{margin:0 0 0 auto;white-space:nowrap;flex:none;font-size:13px}.barSelRow>select{margin-left:0}
 .notReady{display:none!important}
@@ -681,7 +678,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <button class="startBtn basic" type="button" data-bt="mtb">Mountainbike</button>
     </div>
     <button class="startBack" type="button" id="startBack" hidden>‹ zurück</button>
-  </div><div class="startAcc">Angemeldet: <span class="wfWho"></span><button class="wfOut" type="button">Abmelden</button></div></div>
+  </div></div>
 </div>
 <div id="bfImgOv" hidden role="dialog" aria-modal="true" aria-label="Bild zum Test"><div class="bfImgBox"><div class="row"><p></p><button type="button" class="btn ghost small">Schließen</button></div><img alt=""></div></div>
 <div class="app">
