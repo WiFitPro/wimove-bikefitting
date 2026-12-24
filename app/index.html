@@ -561,7 +561,10 @@ html body .vCamRow{padding:12px 14px 14px;margin-top:10px}
 html body .vCamRow h3{margin:0 0 6px}
 html body .vCamSv{justify-content:space-between;flex-wrap:nowrap;align-items:center;margin-top:8px;padding:8px 8px 8px 14px}
 html body .vCamSv b{font-size:14px}
-html body .vCamSv .btn{flex:none}
+html body .vCamSv{min-height:58px;box-sizing:border-box}
+html body .vCamSv>span{flex:1;min-width:0}
+html body .vCamSv b,html body .vCamSv small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .vCamSv .btn{flex:none;height:34px!important;min-height:34px!important;max-height:34px;min-width:34px;margin:0!important;line-height:1!important;box-sizing:border-box}   /* „Löschen?“ ändert die Kachelhöhe nicht */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vCamRow,:root:not([data-theme="light"]) .vCamSv{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important}}
 :root[data-theme="dark"] .vCamRow,:root[data-theme="dark"] .vCamSv{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important}
 .vCamRow h3{margin:0 0 4px}
