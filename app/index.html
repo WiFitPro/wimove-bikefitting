@@ -3298,6 +3298,7 @@ function armSVG(R,B,g){
 }
 const TORSO_BACK=15;
 const NECKTIP="M-25 468 L112 468 L134 538 L128 600 L-25 600 Z";   // Hals unten links über die Vorlage hinaus verlängern (Fahrer)
+const COLLAR_M={tilt:0.15,cutF:-0.0285};   // Fahrer: Kragen vorne schräg nach unten (nicht bei flachem Rücken)
 const COLLAR_W={tilt:0.13,down:3,cutF:-0.034};   // Fahrerin: Kragen vorne tiefer (Neigung quer zum Hals, am Nacken unverändert)
 const COLLAR={up:0.0012,w:0.0105,sag:0.003,tilt:0,front:-0.027,down:8,cutF:-0.06};   // Kragenbund: down = tiefer in mm, cutF = vordere Grenze des Halsausschnitts; Höhe über der Schulterkappe, Bundhöhe, Durchhang, Neigung (Anteile Körpergröße)
 const NECKBAND={w:0.0045,back:0.04};   // Kragenbund: Mittelpunkt am Halsansatz, Bundbreite, Reichweite (Anteile Körpergröße)
@@ -3372,7 +3373,7 @@ const HANDADJ={dropBack:5,fwd:10,back:0.014,fx:82,fy:52,rot:40,scale:0.6615,dx:1
 const FACEFIX={
   w:`<path d="M476 214 L494 211 L506 212 L514 215 L523 220 L531 226 L533 229 L524 229.5 L512 229 L503 228 L499 224 L490 222 L476 220Z" fill="var(--skin)"/><path d="M458 236 Q462 230 474 230.5 L490 231.5 L486 240 Q478 250 466 254 L462 250 Z" fill="#1c1d20"/><path d="M466 240 Q470 234 480 234 L484 235 Q480 243 471 249 Z" fill="#45484d"/><path d="M450 229 Q500 227.6 547 233.6" stroke="#1c1d20" stroke-width="9.5" fill="none" stroke-linecap="round"/><path d="M456 225.4 Q500 224 542 229.4" stroke="#5f636a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M522 348.6 Q505 349.6 492 347.6 Q488.5 346.6 486 341.5" stroke="#3A2214" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M456 232.5 L498 232.5 L537 235.5 L531 257 L521.5 279 L512 282.5 L463.5 266 Z" fill="#1c1d20"/>`,
   m:`<path d="M378 378.2 Q358 379.4 342 375.8 Q337.5 374.6 334.5 368.5" stroke="#3A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M377 287 L385 240 L403.5 242 L402 262 L393 275 L387 287 Z" fill="#1c1d20"/>`};
-const HEADVEC_ON=true, HEADADJ={triUp:5,mtbRight:-14,mtbDown:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:32,mDrop:12};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
+const HEADVEC_ON=true, HEADADJ={triUp:15,backX:9,mtbRight:-19,mtbDown:5,triUpW:33,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:32,mDrop:12};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
 /* Strichreste der Vorlage am Gesichtsrand (Profil Nase–Kinn, Kieferlinie) entfernen: sonst doppelte schwarze Linie neben der Kontur */
 const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[[400,284],[445,284],[445,485],[259,485],[259,425],[330,402],[396,330]],[[-10,343],[58,339],[66,430],[-10,430]]]}}};
 let HV_DEFS=null;
@@ -3422,7 +3423,7 @@ function hvSkin(svg){ if(!HV_DEFS) return; const hx=c=>{ c=(c||"").trim(); if(/^
   for(const [k,v] of Object.entries(HEADVEC)){ const R0=hx(((part===1&&v.refIdx!=null)?v.L[v.refIdx]:v.L.find(l=>l[2]===part)||[])[0]); if(!R0) continue; const f=T.map((x,i)=>x/R0[i]);   // Hauptton der Vorlage → eingestellte Haut- bzw. Haarfarbe
     HV_DEFS.querySelectorAll(`#hv-${k} .${cls}`).forEach(el=>{ const o=hx(el.getAttribute("data-o")); if(!o) return;
       el.setAttribute("fill","#"+o.map((x,i)=>Math.max(0,Math.min(255,Math.round(x*f[i]))).toString(16).padStart(2,"0")).join("")); }); } } }
-const NAPEFIX={m:sc=>`<path d="M60 334 C38 350 22 378 -25 425 L-25 480 L90 480 L90 334Z" fill="var(--skin)"/><path d="M62 333 C40 350 24 378 -22 422" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`,w:sc=>`<path d="M268 343 C248 352 222 362 168 364 L100 372 L100 480 L300 490 L300 343Z" fill="var(--skin)"/><path d="M272 341 C248 352 222 362 150 366" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`};   // Nacken der Fahrerin: schwarze Nackenlinie vom Haaransatz flach bis ins Trikot (keine Kante, keine Lücke)
+const NAPEFIX={m:sc=>riderFront.nf?`<path d="M62 332 C46 337 30 344 11 350 L-90 386 L-90 480 L90 480 L90 334Z" fill="var(--skin)"/><path d="M63 332 C46 337 30 344 11 350 L-60 374" stroke="#24160F" stroke-width="${(1.5/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`:`<path d="M60 334 C38 350 22 378 -25 425 L-25 480 L90 480 L90 334Z" fill="var(--skin)"/><path d="M62 333 C40 350 24 378 -22 422" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`,w:sc=>riderFront.nf?`<path d="M268 343 C248 348 215 351 178 352 L60 358 L60 480 L300 490 L300 343Z" fill="var(--skin)"/><path d="M272 341 C248 347 215 350 178 351 L120 354" stroke="#24160F" stroke-width="${(1.5/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`:`<path d="M268 343 C248 352 222 362 168 364 L100 372 L100 480 L300 490 L300 343Z" fill="var(--skin)"/><path d="M272 341 C248 352 222 362 150 366" stroke="#24160F" stroke-width="${(2.6/sc).toFixed(2)}" fill="none" stroke-linecap="round"/>`};   // Nacken der Fahrerin: schwarze Nackenlinie vom Haaransatz flach bis ins Trikot (keine Kante, keine Lücke)
 /* Kopf plastisch wie der Körper: Licht und Schatten auf Gesicht, Ohr und Hals, Strähnen im Haar, Wölbung des Helms.
    Punkte in Pixeln der Herrenvorlage; für die Fahrerin über Ohr und Nasenspitze umgerechnet. Jeweils auf Haut-, Haar- bzw. Helmflächen maskiert */
 function headVol(k,G,id,nape){
@@ -3448,6 +3449,7 @@ function headVol(k,G,id,nape){
     +L([[352,372],[368,370],[386,373]],"#A4483C",3.2,.34)+L([[354,383],[368,388],[384,383]],"#A4483C",3.8,.34)   // Lippen
     +L([[160,232],[148,268],[160,312]],D,4,.34)+L([[168,250],[186,268],[182,300]],D,5,.34)+L([[172,226],[196,222],[206,240]],"#fff",3.4,.4)+O([186,318],7,5,0,"#fff",.28)   // Ohrmuschel
     +L([[212,232],[222,286],[206,334]],D,4.5,.3)+`</g></g>`;                      // Schatten vor dem Ohr
+  o+=NOSE(m);
   { /* Haar: dunkler zum Ansatz, einzelne Strähnen in Wuchsrichtung */
     const H=k==="m"?[[[72,250],[62,290],[72,330]],[[84,248],[76,292],[86,332]],[[96,256],[92,296],[100,332]],[[108,268],[108,300],[114,330]],[[120,284],[122,306],[128,326]],[[118,240],[160,196],[214,188]],[[132,250],[160,210],[206,202]],[[126,226],[176,186],[250,192]],[[218,238],[232,214],[262,206]]]
       :[[[214,235],[212,285],[232,330]],[[232,232],[232,280],[250,326]],[[252,240],[254,285],[270,322]],[[270,226],[272,270],[288,312]],[[262,212],[300,192],[360,196]],[[176,232],[110,236],[40,360]],[[182,252],[130,270],[66,380]],[[182,280],[150,340],[80,390]],[[180,306],[170,360],[110,392]],[[170,226],[90,240],[70,330]],[[70,352],[40,380],[40,430]]];
@@ -3464,7 +3466,7 @@ function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
   const fem=isFem();
   let s="";
   if(HEADVEC_ON){ const k=fem?"w":"m", HV=HEADVEC[k], tl=rad(R.headTilt||0), qq=(x,y)=>add(c,rot({x:x*r,y:y*r},tl));
-    const bk=HEADADJ.back+(fem?HEADADJ.wBack:0), dY=HEADADJ.dropY+(fem?HEADADJ.wDrop:HEADADJ.mDrop)-(btype()==="tri"?(fem?HEADADJ.triUpW:HEADADJ.triUp):0)+(btype()==="mtb"?HEADADJ.mtbDown:0), e=qq(-0.045-bk,0.03-HEADADJ.down), n=qq((fem?1.1:1.13)-bk,(fem?-0.21:-0.23)-HEADADJ.down), dX=((btype()==="tri"&&fem)?-HEADADJ.triLeftW:0)+(btype()==="mtb"?HEADADJ.mtbRight:0), E={x:e.x+dX,y:-e.y+dY}, N={x:n.x+dX,y:-n.y+dY}, IE=HV.ear, IN=HV.nose;
+    const bk=HEADADJ.back+(fem?HEADADJ.wBack:0), dY=HEADADJ.dropY+(fem?HEADADJ.wDrop:HEADADJ.mDrop)-(btype()==="tri"?(fem?HEADADJ.triUpW:HEADADJ.triUp):0)+(btype()==="mtb"?HEADADJ.mtbDown:0), e=qq(-0.045-bk,0.03-HEADADJ.down), n=qq((fem?1.1:1.13)-bk,(fem?-0.21:-0.23)-HEADADJ.down), dX=((btype()==="tri"&&fem)?-HEADADJ.triLeftW:0)+(btype()==="mtb"?HEADADJ.mtbRight:btype()==="tri"?0:-HEADADJ.backX), E={x:e.x+dX,y:-e.y+dY}, N={x:n.x+dX,y:-n.y+dY}, IE=HV.ear, IN=HV.nose;
     const ang=Math.atan2(N.y-E.y,N.x-E.x)-Math.atan2(IN[1]-IE[1],IN[0]-IE[0])+rad(HEADADJ.rot), sc=Math.hypot(N.x-E.x,N.y-E.y)/Math.hypot(IN[0]-IE[0],IN[1]-IE[1])*HEADADJ.scale;
     const G=(u,v)=>{ const dx=IN[0]-IE[0], dy=IN[1]-IE[1]; return [IE[0]+u*dx+v*dy, IE[1]+u*dy-v*dx]; }, GP=pts=>pts.map(([u,v])=>G(u,v).map(x=>x.toFixed(1)).join(" ")), gl=(a,b,c,w,op)=>{ const [A,B2,C2]=GP([a,b,c]); return `<path d="M${A} Q${B2} ${C2}" stroke="#fff" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${op}"/>`; };
     const blob=(u,v,rx,ry,rot,op,id2)=>{ const [x,y]=G(u,v); return `<radialGradient id="${id2}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id2})"/>`; }, gid2="hg"+(headSVG.g=(headSVG.g||0)+1);
@@ -3677,11 +3679,15 @@ if(SFX==="off") return ["","",""];
     return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="nonzero" d="${rect} ${d} ${disc}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`]; }
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 let NECKL="";
-const NAPE_M=[[-120,520],[-34,452],[4,418],[32,388],[52,362],[63,344],[66,336],[50,328]];   // Nackenlinie des Fahrers (Kopfvorlage), schlank vom Haaransatz in den Kragen
+/* Nasenloch und Kante des Nasenflügels als feine Kontur (Punkte in der Vorlage des Fahrers, m rechnet auf die Fahrerin um) */
+const NOSE=m=>{ const q=(x,y)=>m([x,y]).map(v=>v.toFixed(1)).join(" "); return `<path d="M${q(387,345)} C${q(389,338.5)} ${q(397,337)} ${q(402,341)} C${q(399,342)} ${q(393,343)} ${q(387,345)} Z" fill="#4A261A" opacity=".85"/><path d="M${q(377,331)} C${q(372,337)} ${q(373,346)} ${q(381,347)}" stroke="#6E3E2C" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>`; };
+const NAPE_MF=[[-120,392],[-60,372],[11,348],[30,341],[46,335],[62,329],[50,322]];   // Nackenlinie bei flachem Rücken: läuft ohne Kerbe aus der Rückenlinie
+const NAPE_M=[[-120,520],[-50,452],[-8,416],[26,386],[50,362],[63,344],[66,336],[50,328]];   // Nackenlinie des Fahrers (Kopfvorlage), schlank vom Haaransatz in den Kragen
 const NKT={m:[[232,446],[216,449],[200,458],[184,472],[168,479],[146,492],[120,514],[80,560]],w:[[388,406],[370,410],[352,419],[330,433],[306,447],[274,466],[238,494],[196,548]]};   // Kehle bei flachem Rücken (Punkte in der Kopfvorlage)
 const NECKCUT={m:{o0:-0.029,jaw:[285,460]},w:{o0:-0.025,jaw:[415,430]}};   // Kehle: o0 = Halsansatz vorn am Trikot (Anteil Körpergröße vor der Rumpfachse), jaw = Kieferwinkel in der Kopfvorlage
 function riderFront(R,B,g){
   R=aeroLift(R,g);
+  { const c0=R.chest||R.sh, u0=unit(sub(c0,R.hip)); riderFront.nf=degs(Math.atan2(u0.y,Math.abs(u0.x)))<30; }   // flacher Rücken: Nacken setzt hoch an
   let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="", olG=(headSVG.last&&headSVG.last.ol)||""; NECKL="";
   if(HEADVEC_ON){ /* Hals endet am Oberkörper: Halsteil vor der Brust unterhalb des Kragens ausblenden (keine freie Spitze vor dem Trikot) */
     const top=R.chest||R.sh, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip)), h=B.height, Q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h)), cid="nkc"+(riderFront.n=(riderFront.n||0)+1);
@@ -3692,20 +3698,24 @@ function riderFront(R,B,g){
     riderFront.flat=flat>0; if(HEADMAP){ /* Punkte in der Kopfvorlage: Kieferwinkel am Riemen → Zungenbein (Knick) → Kehlkopf → Halsgrube unter dem Kragen; sitzt damit immer passend am Kopf */
       const N=NKT[isFem()?"w":"m"], p=N.map(([x,y])=>HEADMAP(x,y)); thr.push(p[0]);
       for(let i=1;i<p.length-1;i++){ const a=i===1?p[0]:mul(add(p[i-1],p[i]),.5), b=i===p.length-2?p[p.length-1]:mul(add(p[i],p[i+1]),.5); for(let k=1;k<=6;k++){ const t=k/6, q=1-t; thr.push(add(add(mul(a,q*q),mul(p[i],2*q*t)),mul(b,t*t))); } }
-      pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),HEADMAP(N[0][0],N[0][1]+3000),...thr,Q(-3,-0.12),...(isFem()?[]:NAPE_M.map(([x,y])=>HEADMAP(x,y)))]; if(!isFem()) pts=[...pts.slice(1),HEADMAP(-3000,326)];
+      pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),HEADMAP(N[0][0],N[0][1]+3000),...thr,Q(-3,-0.12),...(isFem()?[]:(riderFront.nf?NAPE_MF:NAPE_M).map(([x,y])=>HEADMAP(x,y)))]; if(!isFem()) pts=[...pts.slice(1),HEADMAP(-3000,326)];
       nkP=`M${thr.map(P).join(" L")} L${P(Q(0.9,-0.02))} L${P(Q(1.02,0.012))} L${P(HEADMAP(N[0][0]-70,N[0][1]-40))} Z`; NECKL=""; }
     const nkS=nkP?`<path d="${nkP}" fill="var(--skin)"/>`:"";
-    riderFront.nk=nkP;
-    hd=`<filter id="${cid}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${nkS?hd.replace(/(<g id="kopf")/,()=>nkS+'<g id="kopf"'):hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${nkS}${hdC}${nkP?`<g transform="${HEADTR}"><path d="${isFem()?"M364 420 L346 439 L302 476 L262 506":"M227 455 L214 470 L200 490 L166 510 L140 536 L128 560"}" stroke="var(--skin)" stroke-width="${isFem()?12:9}" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${cid}n)"/></g>`+softIn(nkP,softL([thr[2],thr[Math.round(thr.length*0.45)],thr[thr.length-8]],VOL_SKIN,0.011*h,.42)+softL([HEADMAP(NKT[isFem()?"w":"m"][1][0]-4,NKT[isFem()?"w":"m"][1][1]-26),HEADMAP(NKT[isFem()?"w":"m"][2][0]-12,NKT[isFem()?"w":"m"][2][1]-12),HEADMAP(NKT[isFem()?"w":"m"][3][0]-24,NKT[isFem()?"w":"m"][3][1]+2)],VOL_SKIN,0.007*h,.3),0.006*h):""}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
+    riderFront.nk=nkP; riderFront.thr=thr;
+    hd=`<filter id="${cid}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${nkS?hd.replace(/(<g id="kopf")/,()=>nkS+'<g id="kopf"'):hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${nkS}${hdC}${nkP?`<g transform="${HEADTR}"><path d="${isFem()?"M364 420 L346 439 L302 476 L262 506"+(riderFront.nf?" M262 354 L248 358 L226 361 L200 362 L160 364":""):"M227 455 L214 470 L200 490 L166 510 L140 536 L128 560"}" stroke="var(--skin)" stroke-width="${isFem()?12:9}" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${cid}n)"/></g>`+softIn(nkP,softL([thr[2],thr[Math.round(thr.length*0.45)],thr[thr.length-8]],VOL_SKIN,0.011*h,.42)+softL([HEADMAP(NKT[isFem()?"w":"m"][1][0]-4,NKT[isFem()?"w":"m"][1][1]-26),HEADMAP(NKT[isFem()?"w":"m"][2][0]-12,NKT[isFem()?"w":"m"][2][1]-12),HEADMAP(NKT[isFem()?"w":"m"][3][0]-24,NKT[isFem()?"w":"m"][3][1]+2)],VOL_SKIN,0.007*h,.3),0.006*h):""}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   /* Kragenlinie quer zur Rumpfachse; alles vom Trikot, was am Hals darüber hinausragt (Schulterkappe, Rumpfoberkante), wird abgeschnitten → dort ist Hals zu sehen */
   const colH=B.height, colT=R.chest||R.sh, colU=unit(sub(colT,R.hip)), colN={x:-colU.y,y:colU.x}, colK=isFem()?0.88:1;
   const colA=add(add(R.sh,mul(dir(R.back),0.8*(isFinite(B.shoulderDrop)?B.shoulderDrop:45))),mul(dir(R.back+128),0.0125*colH*colK));
   const colDn=COLLAR.down*Math.max(0,Math.min(1,(degs(Math.atan2(colU.y,Math.abs(colU.x)))-28)/10));   // bei flachem Rücken (Triathlon/Aero) bleibt der Kragen oben, sonst läge die hintere Schulter frei
   const colTc=Math.max((colA.x-colT.x)*colU.x+(colA.y-colT.y)*colU.y+SHR_T*colK*colH,0.056*len(sub(colT,R.hip)))+COLLAR.up*colH-colDn;
-  const colF=colDn>0.5?(isFem()?-0.0305:-0.0345):COLLAR.front;
-  const colW=(t,o)=>add(add(colT,mul(colU,colTc+(t+(isFem()?COLLAR_W.tilt*(o-0.05)-COLLAR_W.down/colH:0))*colH)),mul(colN,o*colH)), colCF=isFem()?(colDn>0.5?COLLAR_W.cutF:-0.0282):COLLAR.cutF, colId="ccl"+(++VOL_N), colOn=HEADVEC_ON&&COMIC_ON&&(colDn>0.5||isFem());
-  const colDef=`<clipPath id="${colId}"><path clip-rule="evenodd" d="M-5000 -5000 H5000 V5000 H-5000 Z M${P(colW(-0.0015,0.075))} Q${P(colW(-0.0015-COLLAR.sag,0))} ${P(colW(-0.0015,colCF))} L${P(colW(0.09,colCF))} L${P(colW(0.09,0.075))} Z"/></clipPath>`, colC=colOn?` clip-path="url(#${colId})"`:"";
+  const colF=colDn>0.5?-0.05:COLLAR.front;
+  const colFlat=!(colDn>0.5);
+  const colW=(t,o)=>add(add(colT,mul(colU,colTc+(t+(isFem()?COLLAR_W.tilt*(o-0.05)-COLLAR_W.down/colH:colFlat?0:COLLAR_M.tilt*(o-0.045)))*colH)),mul(colN,o*colH)); const colOE=(()=>{ const loc=p=>{ const d=sub(p,colT), o=(d.x*colN.x+d.y*colN.y)/colH, z=colW(0,o); return {o,t:(p.x-z.x)*colU.x+(p.y-z.y)*colU.y}; }, th=(riderFront.thr||[]).map(loc); for(let q=1;q<th.length;q++) if(th[q-1].t>0&&th[q].t<=0){ const a=th[q-1], b=th[q]; return a.o+(b.o-a.o)*a.t/(a.t-b.t); } return -0.03; })();   // Stelle, an der die Kehle auf den Kragen trifft
+  const colCF=!isFem()&&colFlat?COLLAR.cutF:colOE-(colFlat?0.0008:0.0012), colId="ccl"+(++VOL_N), colOn=HEADVEC_ON&&COMIC_ON&&(colDn>0.5||isFem());
+  const colDef=`<clipPath id="${colId}"><path clip-rule="evenodd" d="M-5000 -5000 H5000 V5000 H-5000 Z M${P(colW(-0.0015,0.075))} Q${P(colW(-0.0015-COLLAR.sag,0))} ${P(colW(-0.0015,btype()==="mtb"&&!colFlat?(isFem()?-0.0275:-0.0205):colCF))}${btype()==="mtb"&&!colFlat?` L${P(isFem()?colW(-0.0125,-0.0385):colW(-0.0125,-0.0342))} L${P(colW(-0.0125,-0.09))} L${P(colW(0.09,-0.09))}`:` L${P(colW(0.09,colCF))}`} L${P(colW(0.09,0.075))} Z"/></clipPath>`, colC=colOn?` clip-path="url(#${colId})"`:"";
+  /* flacher Rücken: Trapezmuskel – Trikotfläche führt die Rückenlinie weich bis an den Kragen */
+  const trapD=!riderFront.nf?"":isFem()?`M${P(colW(-0.0384,0.0431))} Q${P(colW(-0.0153,0.0357))} ${P(colW(0,0.0236))} L${P(colW(-0.006,-0.01))} L${P(colW(-0.05,0))} Z`:`M${P(colW(-0.036,0.0462))} Q${P(colW(-0.0125,0.0358))} ${P(colW(0,0.0235))} L${P(colW(-0.006,-0.01))} L${P(colW(-0.05,0))} Z`;
   let kb="", farJ="";   // farJ: hintere Schulter am Hals in Trikotfarbe (über dem Hals, unter dem vorderen Trikot – Kragen und Ärmeldetails bleiben sichtbar)
   const [sfm,sfa,sfs]=shFrontMask(R,B);   // Schultervorderseite (vor dem Kragenbund berechnet)
   { /* Kragenbund: Rand am sichtbaren Trikot entlang der Halskante (vorne wie hinten) – Trikot ∩ (Hals verbreitert − Hals) */
@@ -3716,24 +3726,28 @@ function riderFront(R,B,g){
       const DL=`<filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(NECKBAND.w*h)}"/></filter>`;
       const V=`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`, dilV=`<g filter="url(#${id}d)">${V}</g>`;
       const M=(n,c)=>`<mask id="${id}${n}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000">${c}</mask>`;
-      hdCm=M("X",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${sh(near,"#000")}`); hdCr=`<g mask="url(#${id}X)">${hdCr}</g>`; NECKL=`<g mask="url(#${id}X)">${NECKL}</g>`;   // scharfe Kopfkopie mit Kinn und Hals, aber nicht über dem Trikot
+      hdCm=M("X",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${sh(near,"#000")}${trapD?`<path d="${trapD}" fill="#000"/>`:""}`); hdCr=`<g mask="url(#${id}X)">${hdCr}</g>`; NECKL=`<g mask="url(#${id}X)">${NECKL}</g>`;   // scharfe Kopfkopie mit Kinn und Hals, aber nicht über dem Trikot
       kb=WH+BK+DL+M("v",dilV)+M("B",dilV+`<g filter="url(#${id}b)">${hd}</g>${HEADTR?`<g filter="url(#${id}b)"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></g>`:""}<g mask="url(#${id}v)">${sh(nearT.length?nearT:near,"#fff")}</g>`)+M("A",sh(near.concat(far),"#fff"))
       { const C=R.chest||R.sh, cu=unit(sub(R.head,C)); let nb={x:-cu.y,y:cu.x}; if(nb.x>0) nb=mul(nb,-1);   // nb: zum Rücken
         const o=add(C,mul(nb,NECKBAND.back*h)), far_=5000, pts=[add(o,mul(cu,far_)),add(o,mul(cu,-far_)),add(add(o,mul(cu,-far_)),mul(nb,-far_)),add(add(o,mul(cu,far_)),mul(nb,-far_))];
         kb+=`<clipPath id="${id}h"><polygon points="${pts.map(P).join(" ")}"/></clipPath>`; }   // Bund nur am Hals, nicht über den Rücken
-      farJ=`<g clip-path="url(#${id}h)"><g${isFem()?colC:""}>${sh(far,"var(--jersey)")}</g></g>`;    // hintere Schulter (Ärmel) am Hals in Trikotfarbe gefüllt, nicht von Hals/Nacken überdeckt
+      farJ=`<g clip-path="url(#${id}h)"><g${isFem()||!colFlat?colC:""}>${sh(far,"var(--jersey)")}</g></g>${trapD?`<path d="${trapD}" fill="var(--jersey)"/>`+softIn(trapD,softL([colW(-0.045,0.046),colW(-0.014,0.031),colW(-0.012,0.026)],"#fff",0.012*B.height,.3),0.004*B.height):""}`;    // hintere Schulter (Ärmel) am Hals in Trikotfarbe gefüllt, nicht von Hals/Nacken überdeckt
       /* weicher Schatten des Kragens auf dem Hals: fließender Übergang Hals → Trikot */
       const SD=`<filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${r1(0.012*h)}"/><feGaussianBlur stdDeviation="${r1(0.006*h)}"/></filter>`;
       kb+=SD+M("N",`<g filter="url(#${id}w)">${hd}</g>${sh(near,"#000")}`)+M("S",`<g filter="url(#${id}s)">${sh(nearT.length?nearT:near,"#fff")}</g>`)
         +`<g clip-path="url(#${id}h)"><g mask="url(#${id}N)"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#3A2418" opacity=".1" mask="url(#${id}S)"/></g></g>`;
       { /* Kragen: gerader Bund quer zur Rumpfachse um den Hals. Höhe = Oberkante der Schulterkappe, damit deren Rundung nicht herausschaut; seitlich endet er an der Halskontur */
         const W=colW, T=COLLAR.tilt;
-        const edge=e=>`M${P(W(e+T*0.07,0.07))} Q${P(W(e-COLLAR.sag,0))} ${P(W(e-T*0.07,-0.07))}`, back=e=>`L${P(W(e-T*0.07,-0.07))} Q${P(W(e-COLLAR.sag,0))} ${P(W(e+T*0.07,0.07))} Z`, bd=edge(0)+" "+back(-COLLAR.w), fd=`M${P(W(0,isFem()?0.03:0.045))} L${P(W(-COLLAR.sag/2,0))} L${P(W(0,-0.07))} L${P(W(-0.05,-0.07))} L${P(W(-0.05,isFem()?0.03:0.045))} Z`;
+        /* Bund endet vorn dort, wo die Kehle auf das Trikot trifft; die untere Naht zieht im Bogen dorthin hoch (läuft nicht auf den Ärmel) */
+        const oE=colOE;
+        const oB=oE+0.034, kF=o=>{ const x=Math.max(0,Math.min(1,(o-oE+0.0015)/(oB-oE))); return Math.sqrt(Math.max(0,1-(1-x)*(1-x))); };
+        const eP=(e,o)=>{ const t=(0.07-o)/0.14; return W((e<0?e*kF(o):e)-COLLAR.sag*2*t*(1-t),o); }, oL=[]; for(let q=0;q<=30;q++) oL.push(0.07+(oE-0.0015-0.07)*q/30);
+        const edge=e=>"M"+oL.map(o=>P(eP(e,o))).join(" L"), back=e=>"L"+oL.slice().reverse().map(o=>P(eP(e,o))).join(" L")+" Z", bd=edge(0)+" "+back(-COLLAR.w), fd=`M${P(W(0,isFem()?0.03:0.045))} L${P(W(-COLLAR.sag/2,0))} L${P(W(0,-0.07))} L${P(W(-0.05,-0.07))} L${P(W(-0.05,isFem()?0.03:0.045))} Z`;
         const hs=`<g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mS"/>${NAPEFIX[HEADK]?NAPEFIX[HEADK](1).replace(/fill="var\(--skin\)"/g,'fill="#fff"').replace(/stroke="#24160F"/g,'stroke="none"'):""}${HEADK==="m"?`<path d="${NECKTIP}" fill="#fff"/>`:""}</g>${riderFront.nk?`<path d="${riderFront.nk}" fill="#fff"/>`:""}</g>`;
-        const [fd0,fu0]=riderFront.flat?gLin(W(-0.005,-0.026),W(-0.005,-0.052),[[0,"#fff"],[1,"#000"]]):["",""], fadeO=riderFront.flat?fd0+M("F",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="${fu0}"/>`)+`<g mask="url(#${id}F)">`:"", fadeC=fadeO?"</g>":"";
+        const [fd0,fu0]=false?gLin(W(-0.005,-0.026),W(-0.005,-0.052),[[0,"#fff"],[1,"#000"]]):["",""], fadeO=false&&riderFront.flat?fd0+M("F",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="${fu0}"/>`)+`<g mask="url(#${id}F)">`:"", fadeC=fadeO?"</g>":"";
         const ln=(e,c,w,op)=>`<path d="${edge(e)}" stroke="${c}" stroke-width="${r1(w*h)}" fill="none" opacity="${op}"/>`;
-        if(HEADK==="m") kb+=`<g mask="url(#${id}X)"><g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><path d="${NECKTIP}" fill="var(--skin)"/></g></g></g>`;   // Hals bis unter den tieferen Kragen verlängert, sonst Lücke
-        kb+=`<clipPath id="${id}o"><path d="M${P(W(0.05,0.07))} L${P(W(0.05,colF))} L${P(W(-0.05,colF))} L${P(W(-0.05,0.07))} Z"/></clipPath>`+M("K",hs+`<g clip-path="url(#${id}o)">${sh(near,"#fff")}</g>`)+M("L",hs+sh(near,"#000"))+softIn(edge(0.03)+" "+back(0),ln(0.0005,VOL_SKIN,0.0065,.5),0.0022*h).replace('<g clip-path',`<g mask="url(#${id}L)"><g clip-path`)+`</g>`
+        if(HEADK==="m") kb+=`<g mask="url(#${id}X)"><g clip-path="url(#nkc${riderFront.n})"><filter id="${id}nt" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter><g transform="${HEADTR}" filter="url(#${id}nt)"><path d="${NECKTIP}" fill="var(--skin)"/><path d="${NECKTIP}" fill="${VOL_SKIN}" opacity=".22"/></g></g></g>`;   // Hals bis unter den tieferen Kragen verlängert, sonst Lücke
+        kb+=`<clipPath id="${id}o"><path d="M${P(W(0.05,0.07))} L${P(W(0.05,colF))} L${P(W(-0.05,colF))} L${P(W(-0.05,0.07))} Z"/></clipPath>`+M("K",hs+(trapD?`<path d="${trapD}" fill="#fff"/>`:"")+`<g clip-path="url(#${id}o)">${sh(near,"#fff")}</g>`)+M("L",hs+sh(near,"#000"))+softIn(edge(0.03)+" "+back(0),ln(0.0005,VOL_SKIN,0.0065,.5),0.0022*h).replace('<g clip-path',`<g mask="url(#${id}L)"><g clip-path`)+`</g>`
           +`<g mask="url(#${id}L)"><path d="${fd}" fill="var(--jersey)"/></g>${fadeO}<g mask="url(#${id}K)"><path d="${bd}" fill="var(--jersey)"/>${volShade(bd,W(-0.02,0.004),W(0.02,0.004),0.05*h,VOL_CLOTH,{dark:0.42,light:0.16})}${ln(-COLLAR.w,"#000",0.0012,.32)}${ln(-COLLAR.w-0.0012,"#fff",0.0009,.18)}${ln(-0.0006,"#000",0.0013,.5)}${ln(-0.0018,"#fff",0.0011,.26)}</g>${fadeC}`; } } }   // Halsschatten nur am Hals, nicht über den Rücken
   if(!COMIC_ON) return CF(legSVG(R.near,R.hip,B,"ln")+(HEADVEC_ON?hd+ts:ts+hd))+as+kb;
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
@@ -9856,7 +9870,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=168">
-<script src="wimove-ui.js?v=168"></script>
+<link rel="stylesheet" href="wimove-design.css?v=169">
+<script src="wimove-ui.js?v=169"></script>
 </body>
 </html>
