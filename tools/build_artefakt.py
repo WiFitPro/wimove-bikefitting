@@ -43,6 +43,12 @@ def check_scripts(path):
     return bad
 
 
+def strip_version(p):
+    """Versionsanhang (?v=…) an Design und Funktionen nur in der Web-App, nicht im Artefakt."""
+    t = open(p, encoding="utf-8").read()
+    open(p, "w", encoding="utf-8").write(re.sub(r'(wimove-design\.css|wimove-ui\.js|guard\.js)\?v=\d+"', r'\1"', t))
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -50,11 +56,13 @@ def main():
     os.makedirs(os.path.join(out, "leistung"), exist_ok=True)
     tgt = os.path.join(out, "index.html")
     shutil.copyfile(os.path.join(APP, "index.html"), tgt)
+    strip_version(tgt)
     r = subprocess.run(["patch", "--no-backup-if-mismatch", "-r", "-", "-s", tgt, PATCH], capture_output=True, text=True)
     if r.returncode:
         sys.exit("Patch passt nicht sauber:\n" + r.stdout + r.stderr)
     for rel in ["leistung/index.html", "leistung/guard.js", "wimove-design.css", "wimove-ui.js"]:
         shutil.copyfile(os.path.join(APP, rel), os.path.join(out, rel))
+    strip_version(os.path.join(out, "leistung", "index.html"))
     bad = sum(check_scripts(os.path.join(out, rel)) for rel in ["index.html", "leistung/index.html", "wimove-ui.js"])
     if bad:
         sys.exit(f"{bad} Skript(e) mit Syntaxfehler – nicht hochladen.")
