@@ -3676,7 +3676,7 @@ if(SFX==="off") return ["","",""];
     return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="nonzero" d="${rect} ${d} ${disc}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`]; }
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 let NECKL="";
-const NKT={m:[[232,446],[221,465],[211,486],[196,502],[180,508],[158,532],[140,566],[112,640]],w:[[388,406],[368,421],[349,441],[325,461],[301,481],[268,509],[238,546],[200,620]]};   // Kehle bei flachem Rücken (Punkte in der Kopfvorlage)
+const NKT={m:[[232,446],[216,449],[200,458],[184,472],[168,479],[146,492],[120,514],[80,560]],w:[[388,406],[370,410],[352,419],[330,433],[306,447],[274,466],[238,494],[196,548]]};   // Kehle bei flachem Rücken (Punkte in der Kopfvorlage)
 const NECKCUT={m:{o0:-0.029,jaw:[285,460]},w:{o0:-0.025,jaw:[415,430]}};   // Kehle: o0 = Halsansatz vorn am Trikot (Anteil Körpergröße vor der Rumpfachse), jaw = Kieferwinkel in der Kopfvorlage
 function riderFront(R,B,g){
   R=aeroLift(R,g);
@@ -9854,7 +9854,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=165">
-<script src="wimove-ui.js?v=165"></script>
+<link rel="stylesheet" href="wimove-design.css?v=166">
+<script src="wimove-ui.js?v=166"></script>
 </body>
 </html>
