@@ -116,10 +116,14 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 #vFrameList .cprow,#vRepList .cprow{grid-template-columns:1fr 28px;margin:6px 0}
 #vRepList>p.note{grid-column:1/-1;margin:14px 0 0!important}   /* Hinweis „Noch keine Bilder“ über die volle Breite, mit Abstand zu den Knöpfen */
 #vShotNote:empty,#vMarkNote:empty,#vMarkList:empty{display:none}
-.vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
+.vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow>#vCmpStep{grid-column:1/-1}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
 .vAnaTools{margin-top:10px}
 #vAnaTop .frow{margin-top:0}
 .vSubBack{padding-bottom:0!important}
+/* Kameraeinstellungen: aufklappbare Abschnitte ohne Trennstriche, 10 px Abstand */
+html body aside section:not(.ldAcc):is(.vSubBack,#vCamSec,#vFpsSec,#vLensSec){border-bottom:0!important;border-top:0!important;padding-bottom:10px!important;margin-bottom:0!important}
+html body aside section:not(.ldAcc):is(#vCamSec,#vFpsSec,#vLensSec){padding-top:0!important;margin-top:0!important}
+html body aside :is(#vCamSec,#vFpsSec,#vLensSec)>details.acc{margin:0!important}
 .vDlg{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(207,233,246,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .vDlg[hidden]{display:none!important}
 html body .selpop{z-index:2100!important}
@@ -653,7 +657,7 @@ details.acc[open]>summary::after{transform:rotate(-135deg)}
 .subtab{font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px;color:var(--muted);cursor:pointer;margin-bottom:-1px}
 .subtab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--frame)}
 /* Video-Schritte: drei gleich breite Spalten, Text bricht bei schmalem Panel um statt überzulaufen */
-html body #vSub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:end;container-type:inline-size}
+html body #vSub{display:grid;grid-template-columns:.8fr 1fr .9fr 1.3fr;gap:2px;align-items:end;container-type:inline-size}
 html body #vSub .subtab{min-width:0;width:100%;height:auto!important;min-height:0!important;white-space:normal!important;display:block!important;text-wrap:balance;hyphens:manual;text-align:center;font-size:clamp(12px,5.2cqi,15px)!important;justify-content:center;line-height:1.15!important;padding:6px 4px 7px!important;background:none!important;border-radius:0!important;box-shadow:none!important;border-top:0!important;border-left:0!important;border-right:0!important}
 .tg label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .tg input{width:100%;font:500 16px "Barlow Condensed","Arial Narrow",sans-serif;padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--field);color:var(--ink);text-align:right}
@@ -968,7 +972,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section>
         <button class="btn ghost small vBackBtn" type="button" id="vBack" data-vm="rec cmp">‹ Aufnahmen</button>
         <h2>Videoanalyse<button type="button" class="infoBtn" data-tip="Drei Schritte. Aufnahmen: live mit Seiten- und Rückenkamera aufnehmen oder ein Video laden; alle Aufnahmen dieser Sitzung als Karten. Messen: eine Aufnahme öffnen, Situationen wie Kurbel 6 Uhr markieren, Winkel und Knielot einzeichnen, Bilder für den Report speichern. Vergleich &amp; Report: zwei Aufnahmen nebeneinander (vorher/nachher), Messwerte mit Unterschied, Vergleichsbilder und alle Bilder für den Report. Aufnahmen bleiben in diesem Browser gespeichert.">i</button></h2>
-        <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Aufnahmen</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Messen</button><button class="subtab" type="button" role="tab" data-vt="cmp" aria-selected="false">Vergleich &amp; Report</button></div>
+        <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="cam" aria-selected="false">Kamera</button><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Aufnahmen</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Messen</button><button class="subtab" type="button" role="tab" data-vt="cmp" aria-selected="false">Vergleich &amp; Report</button></div>
         <p class="note" id="vModeNote"></p>
       </section>
       <div class="vDlg" id="vCamDlg" role="dialog" aria-modal="true" aria-labelledby="vCamDlgH" hidden><div class="vDlgBox vCamDlgBox">
@@ -1003,7 +1007,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="list" data-vt="rec">
         <h2>Neue Aufnahme</h2>
         <p class="note" style="margin-top:0">Live mit Seiten- und Rückenkamera aufnehmen oder ein vorhandenes Video (z. B. vom iPhone) laden.</p>
-        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost wmBtnStd" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button><button class="btn ghost wmBtnStd" type="button" id="vCmpStep" title="Zwei Aufnahmen nebeneinander vergleichen (vorher/nachher)">Aufnahmen vergleichen</button></div>
+        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost wmBtnStd" type="button" id="vCmpStep" title="Zwei Aufnahmen nebeneinander vergleichen (vorher/nachher)">Aufnahmen vergleichen</button></div>
         <p class="note" id="vClipNote"></p>
         <div class="vDlg" id="vLoadDlg" role="dialog" aria-modal="true" aria-labelledby="vLoadDlgH" hidden><div class="vDlgBox">
           <div class="vDlgT" id="vLoadDlgH" role="heading" aria-level="2">Video laden</div>
@@ -1014,7 +1018,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden>
         </div></div>
       </section>
-      <section data-vm="rec cmp" data-vt="cam dl" class="vSubBack">
+      <section data-vm="rec cmp" data-vt="dl" class="vSubBack">
         <div class="row"><button class="btn ghost small" type="button" id="vSubBack">‹ zurück</button></div>
       </section>
       <section data-vm="rec" data-vt="cam" id="vCamSec">
@@ -8957,7 +8961,8 @@ const VID=(()=>{
     L.onclick=async e=>{ const b=e.target.closest("[data-pt]"); if(!b) return; d.hidden=true; await setMode("rec",{review:b.dataset.pt,vt:"ana"}); };
     d.hidden=false; setTimeout(()=>{ const f=L.querySelector(".cur")||L.querySelector("[data-pt]"); if(f) f.focus(); },30); }
   async function goStep(t){ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; }
-    if(t==="rec"){ if(V.mode==="rec"&&!V.review){ V.vt="rec"; vtApply(); ui(); return; } await setMode("list",{vt:"rec"}); return; }
+    if(t==="cam"){ await setMode("rec",{vt:"cam"}); return; }   /* eigener Reiter: Kameras, Bildrate, Kamerabild */
+    if(t==="rec"){ if(V.mode==="rec"&&!V.review&&V.vt==="rec") return; await setMode("list",{vt:"rec"}); return; }   /* von „Kamera“ zurück zur Übersicht */
     if(t==="ana"){ if(V.mode==="rec"&&V.review){ V.vt="ana"; vtApply(); ui(); drawAll(); return; }
       const T=takes(), c=V.mode==="cmp"?P[V.act].take:(V.lastTake&&takeOf(V.lastTake)?V.lastTake:(V.sel[0]||(T.length?T[T.length-1].name:"")));
       if(T.length){ pickOpen(c); return; } await setMode("list",{vt:"ana"}); return; }
@@ -8986,7 +8991,7 @@ const VID=(()=>{
   function vtApply(){ const m=V.mode, t=V.vt||"rec"; let any=false;
     document.querySelectorAll("#tab-video [data-vm]").forEach(x=>{ const okM=x.dataset.vm.split(" ").includes(m), okT=!x.dataset.vt||x.dataset.vt.split(" ").includes(t); x.hidden=!(okM&&okT); if(!x.hidden&&x.tagName==="SECTION") any=true; });
     document.querySelectorAll("#tab-video [data-vm2]").forEach(x=>{ const h=!x.dataset.vm2.split(" ").includes(m)||(x.id==="vAnaTakeRow"&&!V.review); if(x.hidden!==h) x.hidden=h; });
-    const st=t==="cam"?(m==="rec"&&!V.review?"rec":m==="cmp"?"cmp":"ana"):t==="dl"?(m==="cmp"?"cmp":"ana"):t;
+    const st=t==="dl"?(m==="cmp"?"cmp":"ana"):t;
     document.querySelectorAll("#vSub [data-vt]").forEach(b=>{ const v=String(b.dataset.vt===st); if(b.getAttribute("aria-selected")!==v) b.setAttribute("aria-selected",v); });
     const H=$("vVtHint"), T=$("vVtHintT"), B=$("vVtHintB"); H.hidden=any; if(any) return; B.innerHTML="";
     const btn=(txt,fn,ghost)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(ghost?" ghost":""); b.textContent=txt; b.onclick=fn; B.appendChild(b); };
@@ -9046,7 +9051,6 @@ const VID=(()=>{
       $("vLoadCancel").onclick=close; dlg.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }); dlg.addEventListener("pointerdown",e=>{ if(e.target===dlg) close(); });
       $("vLoadP").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; $("vLoadP").querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); };
       $("vLoadGo").onclick=()=>{ const b=$("vLoadP").querySelector('[aria-pressed="true"]'); $("vFile").dataset.p=b?b.dataset.p:"side"; $("vFile").value=""; dlg.hidden=true; $("vFile").click(); }; }
-    $("vCamGo").onclick=()=>setMode("rec",{vt:"cam"});
     $("vCmpStep").onclick=()=>{ if(V.sel.filter(n=>takeOf(n)).length>=2) $("vCmpGo").click(); else goStep("cmp"); };   /* zwei ausgewählt → direkt in den Vergleich */
     /* Kamera-Dialog: der Abschnitt „Kameras“ wird für die Dauer in den Dialog gehängt und danach zurück */
     const camDlgStat=()=>{ const on=PS.filter(p=>CAM[p].stream); $("vCamDlgStat").textContent=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}. Mit „Fertig“ zur Aufnahme.`:"Noch keine Kamera live."; };
@@ -9165,7 +9169,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vCmpStep","cmp"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCmpStep","cmp"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
