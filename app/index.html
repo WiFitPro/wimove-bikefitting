@@ -307,6 +307,7 @@ select.bfi.ppRegion{font:500 15px/1.25 "Barlow",system-ui,sans-serif;padding:6px
 #startScr .startIn>.startArea{position:static;margin:.4cqi 0 0;line-height:1;font-size:5.8cqi}
 #startScr .startIn .startBtns{margin-top:5cqi!important}
 #authScr .authLogo+*{margin-top:4.7cqi}
+#startScr>.startBack.startOut{left:auto;right:calc(16px + env(safe-area-inset-right,0px))}   /* Abmelden: oben rechts */
 #startScr>.startBack:hover,#startScr>.startBack:focus-visible{background:#fff;color:#0389B8;text-decoration:none}   /* keine Frage auf dem Startbildschirm */
 .startBtns.dom .startBtn{font-size:5cqi}   /* „Leistungsdiagnostik“ passt in den Knopf */
 .startBtns.types{gap:1.8cqi;margin-top:.5cqi}
@@ -678,6 +679,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <button class="startBtn basic" type="button" data-bt="mtb">Mountainbike</button>
     </div>
     <button class="startBack" type="button" id="startBack" hidden>‹ zurück</button>
+    <button class="startBack startOut wfOut" type="button" title="Abmelden">Abmelden</button>
   </div></div>
 </div>
 <div id="bfImgOv" hidden role="dialog" aria-modal="true" aria-label="Bild zum Test"><div class="bfImgBox"><div class="row"><p></p><button type="button" class="btn ghost small">Schließen</button></div><img alt=""></div></div>
@@ -5008,6 +5010,7 @@ const START_TAB="";   // leer: Pro startet bei Befund, Basic bei Person
   if(location.hash==="#bikefitting"){ stage(1); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }   /* aus der Leistungsdiagnostik: gleich zur Fitting-Auswahl */   /* ohne Freigabe: gleich zur Fitting-Auswahl */
   $("startBack").onclick=()=>stage($("startTypes").hidden?0:1);
   scr.appendChild($("startBack"));   /* oben links im Startbildschirm */
+  { const so=document.querySelector(".startOut"); if(so) scr.appendChild(so); }   /* Abmelden oben rechts */
 }
 $("pwSet").onclick=async()=>{
   const a=$("pwNew").value, b=$("pwNew2").value;
