@@ -2348,7 +2348,7 @@ function caliper(c,toward,deg,k=1,rad=80,mt=null){   // mt(p): Befestigungspunkt
   return s;
 }
 /* Antrieb je Radart: Kettenblatt-Radius (Zahnspitzen) und Radius des größten Ritzels. Gravel und MTB: 1-fach, kleineres Blatt, größere Kassette */
-const DRV={road:{ring:100,cas:62,x1:false},tri:{ring:100,cas:62,x1:false},gravel:{ring:84,cas:82,x1:true},mtb:{ring:70,cas:98,x1:true}};
+const DRV={road:{ring:100,cas:62,x1:false},tri:{ring:117,cas:62,x1:false},gravel:{ring:84,cas:82,x1:true},mtb:{ring:70,cas:98,x1:true}};
 const drv=()=>DRV[btype()]||DRV.road;
 function bikeRear(g){   // hinter dem Rahmen: Kassette und Schaltwerk
   const a=g.rAxle, C=drv().cas; let s="";
@@ -2521,12 +2521,12 @@ function chainWrap(g,rd){
 }
 function chainringSVG(aero){
   const o={x:0,y:0};
-  if(aero){ const Li=unit({x:-0.62,y:0.78}), [d1,u1]=gLin(mul(Li,100),mul(Li,-100),[[0,"#FFFFFF"],[.22,"#D3D9DD"],[.42,"#A3ACB3"],[.56,"#E0E5E9"],[.76,"#A9B2B8"],[1,"#737D84"]]), [d2,u2]=gLin(mul(Li,90),mul(Li,-90),[[0,"#565F66"],[.3,"#363D43"],[.62,"#23282D"],[1,"#15181B"]]), [d3,u3]=gLin(mul(Li,40),mul(Li,-40),[[0,"#4E565D"],[.5,"#2A3035"],[1,"#171A1E"]]);
-    const ws=(a,w,op)=>{ const p=polar(o,84,a-w), q=polar(o,84,a+w), i0=polar(o,40,a+w), i1=polar(o,40,a-w); return `<path d="M${P(i1)} L${P(p)} A84 84 0 0 0 ${P(q)} L${P(i0)} A40 40 0 0 1 ${P(i1)} Z" fill="#fff" opacity="${op}"/>`; }, id="ac"+(++BKN);
-    let hb=""; for(let i=0;i<4;i++) hb+=bolt(polar(o,54,0.5+i*Math.PI/2),3.4);
-    return d1+d2+d3+`<path d="${gearD(o,92,101.5,Math.round(2*Math.PI*97/12.7),0)}" fill="${u1}" stroke="#59636B" stroke-width=".9" stroke-linejoin="round"/>`+circ(o,87,BOL,1.2,u2)
-      +`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter><g filter="url(#${id})">${ws(2.15,.2,.2)+ws(2.15,.07,.22)+ws(2.15+Math.PI,.16,.1)}</g>`   // weicher Lichtfächer der Scheibe
-      +circ(o,84.6,"#fff",.9,"none",`opacity=".22"`)+circ(o,66,"#000",1.2,"none",`opacity=".45"`)+circ(o,65,"#fff",.7,"none",`opacity=".16"`)+circ(o,42,BOL,1.1,u3)+circ(o,40.4,"#fff",.7,"none",`opacity=".2"`)+hb; }   // geschlossenes Aero-Kettenblatt (Scheibe)
+  if(aero){ /* 1-fach-Aero-Kettenblatt: großes, geschlossenes, glattes Scheibenblatt mit schmalem Zahnkranz; Größe aus DRV */
+    const Z=drv().ring, k=Z/100, Li=unit({x:-0.62,y:0.78}), [d1,u1]=gLin(mul(Li,Z),mul(Li,-Z),[[0,"#FFFFFF"],[.22,"#D3D9DD"],[.42,"#A3ACB3"],[.56,"#E0E5E9"],[.76,"#A9B2B8"],[1,"#737D84"]]), [d2,u2]=gLin(mul(Li,Z*.92),mul(Li,-Z*.92),[[0,"#59626A"],[.28,"#3A4147"],[.6,"#23282D"],[1,"#14171A"]]), [d3,u3]=gLin(mul(Li,38),mul(Li,-38),[[0,"#4E565D"],[.5,"#2A3035"],[1,"#171A1E"]]);
+    const rD=Z-8.5, ws=(a,w,op)=>{ const p=polar(o,rD-2,a-w), q=polar(o,rD-2,a+w), i0=polar(o,39,a+w), i1=polar(o,39,a-w); return `<path d="M${P(i1)} L${P(p)} A${r1(rD-2)} ${r1(rD-2)} 0 0 0 ${P(q)} L${P(i0)} A39 39 0 0 1 ${P(i1)} Z" fill="#fff" opacity="${op}"/>`; }, id="ac"+(++BKN);
+    return d1+d2+d3+`<path d="${gearD(o,Z-7,Z+1.5,Math.round(2*Math.PI*(Z-3)/12.7),0)}" fill="${u1}" stroke="#59636B" stroke-width=".9" stroke-linejoin="round"/>`+circ(o,rD,BOL,1.2,u2)
+      +`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><g filter="url(#${id})">${ws(2.15,.22,.2)+ws(2.15,.07,.24)+ws(2.15+Math.PI,.17,.1)}</g>`   // weicher Lichtfächer der Scheibe
+      +circ(o,rD-2.2,"#fff",1,"none",`opacity=".26"`)+circ(o,rD-9*k,"#000",1.1,"none",`opacity=".4"`)+circ(o,rD-10*k,"#fff",.7,"none",`opacity=".16"`)+circ(o,40,BOL,1.1,u3)+circ(o,38.4,"#fff",.7,"none",`opacity=".2"`); }   // geschlossenes Aero-Kettenblatt (Scheibe)
   /* Kettenblatt (eigene Gestaltung ohne Schriftzüge): gezahnter silberner Kranz, dunkle Fläche mit großen offenen Fenstern (Rahmen und Reifen scheinen durch),
      vier breite Doppelarme, geschlossener Stern in der Mitte. Rennrad 2-fach mit kleinem Blatt dahinter, Gravel/MTB 1-fach und kleiner */
   const x1=drv().x1, Z=drv().ring, k=Z/100, ph=0.5, pol=(r,a)=>polar(o,r,a), L_=unit({x:-0.62,y:0.78});
@@ -2738,8 +2738,8 @@ function bikeSVG(v,g,c){
   s+=circ(g.fAxle,9.5,BOL,1.1,"#3A4147")+bolt(g.fAxle,6);   // Steckachse vorn
   if(!tri&&bt!=="mtb"){ const d=unit(g.dtFront), n0={x:-d.y,y:d.x}, n=n0.y>0?n0:mul(n0,-1), Ld=len(g.dtFront); for(const t of [0.44,0.57]) s+=bolt(add(mul(d,Ld*t),mul(n,W.dt/2+(bt==="road"?50-W.dt:0)-7)),3.1);   // Flaschenhalter-Gewinde
     if(g.stCut) s+=bolt(add(mul(add(g.stCut.f,g.stCut.r),0.5),add(mul(unit(g.stTop),-22),mul({x:1,y:0},(len(sub(g.stCut.f,g.stCut.r))/2-8)))),3.1); }   // Klemmschraube der Sattelstütze
-  if(bt==="road"||tri) s+=frontDerailleur(g);   // Umwerfer an Rennrad und Triathlon
-  else if(!drv().x1){ const st=unit(g.stTop), fd=add(mul(st,150),{x:14,y:0}); s+=limbShape(fd,add(fd,mul(st,-34)),9,7,"band",0,0,"var(--parts)"); }   // Umwerfer
+  if(bt==="road") s+=frontDerailleur(g);   // Umwerfer nur am Rennrad (Triathlon: 1-fach)
+  else if(!tri&&!drv().x1){ const st=unit(g.stTop), fd=add(mul(st,150),{x:14,y:0}); s+=limbShape(fd,add(fd,mul(st,-34)),9,7,"band",0,0,"var(--parts)"); }   // Umwerfer
   { /* Spacer und Vorbauklemmung enden bündig oben am Vorbau, kein Gabelschaft darüber */
     const bl=(a,b,w)=>`<line x1="${r1(a.x)}" y1="${r1(-a.y)}" x2="${r1(b.x)}" y2="${r1(-b.y)}" stroke="${Pt}" stroke-width="${w}" stroke-linecap="butt"/>`;
     const spTop=add(g.htTop,mul(g.u,capOf(c)+c.spacer));
@@ -9897,7 +9897,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=175">
-<script src="wimove-ui.js?v=175"></script>
+<link rel="stylesheet" href="wimove-design.css?v=176">
+<script src="wimove-ui.js?v=176"></script>
 </body>
 </html>
