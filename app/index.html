@@ -1022,7 +1022,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="rec" data-vt="cam" id="vCamSec">
         <details class="acc" id="vCamAcc" open><summary>Kameras</summary>
         <p class="note" id="vCamNote" style="margin-top:0">Kameras werden erst nach Freigabe im Browser angezeigt.</p>
-        <div class="row"><button class="btn small" type="button" id="vFind">Kameras suchen</button></div>
+        <div class="row"><button class="btn small" type="button" id="vFind">Kameras suchen</button><button class="btn small" type="button" id="vLiveAll" title="Seiten- und Rückenkamera nacheinander live starten">Beide live starten</button></div>
         <div class="vCamRow"><h3>Seite</h3>
           <div class="frow"><label class="f" for="vDev_side">Kamera</label><select id="vDev_side"></select></div>
           <div class="frow"><label class="f" for="vFmt_side">Format</label><select id="vFmt_side"></select></div>
@@ -9042,6 +9042,9 @@ const VID=(()=>{
     PS.forEach(p=>{ $("vFmt_"+p).innerHTML=FMTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); const sv=S.vid&&S.vid.fmt&&S.vid.fmt[p]; if(sv&&FMTS.some(f=>f[0]===sv)) $("vFmt_"+p).value=sv;
       $("vDev_"+p).innerHTML=`<option value="">– erst „Kameras suchen“ –</option>`; $("vDev_"+p).addEventListener("change",()=>camPick(p));
       $("vLive_"+p).onclick=()=>{ if(!hasCam){ find(); return; } if(CAM[p].stream){ stopLive(p); ui(); } else startLive(p); };
+      if(p===PS[PS.length-1]) $("vLiveAll").onclick=async()=>{ if(!hasCam){ find(); return; }   /* alle gewählten Kameras, die noch nicht laufen */
+        const todo=PS.filter(q=>!CAM[q].stream&&$("vDev_"+q).value); if(!todo.length){ PS.forEach(q=>{ if(!CAM[q].stream) $("vStat_"+q).textContent="Bitte erst eine Kamera wählen."; }); return; }
+        for(const q of todo){ try{ await startLive(q); }catch(e){} } };
     });
     { const dlg=$("vLoadDlg");   /* bleibt im Panel, damit die App-Stile greifen; position:fixed legt ihn über alles */
       const close=()=>{ dlg.hidden=true; try{ $("vLoadOpen").focus(); }catch(e){} };
@@ -9167,7 +9170,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCmpStep","cmp"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCmpStep","cmp"],["vLiveAll","cam"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec){ if(PS.some(p=>CAM[p].stream)) setMode("list"); else goStep("cam"); } else ui();   /* ohne verbundene Kamera im Reiter „Kamera“ starten */ setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
