@@ -883,4 +883,4 @@ html body main.stage::after,html body aside::after,html body #ldStage::after,htm
   html body#body aside #tab-bike .wmTabHead>label.toggle{flex:0 0 100%!important;margin:4px 0 0!important}
 }
 /* Sehr schmale Handys: Gelenkwinkel-Tabelle passt in die Breite */
-@media (max-width:389px){html body#body aside table.t{font-size:12px!important;width:100%!important}html body#body aside table.t :is(th,td){padding-left:3px!important;padding-right:3px!important}}
+@media (max-width:389px){html body#body aside table.t{font-size:12px!important;width:100%!important}html body#body aside table.t :is(th,td),html body#body aside table.t :is(th,td) *{font-size:12px!important}html body#body aside table.t :is(th,td){padding-left:3px!important;padding-right:3px!important}html body#body aside table.t :is(th,td):last-child{white-space:normal!important}}
