@@ -2770,26 +2770,50 @@ function relFrame(a,b,h,pref){
   return (t,o)=>add(add(a,mul(u,t*L)),mul(n,o*h));
 }
 const relLine=(pts,col,w,op)=>`<path d="M${P(pts[0])} Q${P(pts[1])} ${P(pts[2])}" stroke="${col}" stroke-width="${r1(w)}" fill="none" stroke-linecap="round" opacity="${op}"/>`;
-function thighRelief(hip,knee,h){   // sichtbarer Teil unterhalb der Hose: Quadrizeps, Kniescheibe, Beugesehnen
-  const q=relFrame(hip,knee,h,{x:0,y:1});
-  return smooth([q(0.8,-0.002),q(0.9,0.004),q(0.97,-0.003),q(0.93,-0.014),q(0.84,-0.013)],"var(--skin2)",`opacity="0.51"`)
-    +relLine([q(0.79,0.005),q(0.88,0.012),q(0.97,0.006)],"var(--skin2)",0.0022*h,0.68)
-    +relLine([q(0.8,-0.019),q(0.9,-0.021),q(0.99,-0.016)],"var(--skin2)",0.006*h,0.37)
-    +relLine([q(0.8,0.018),q(0.88,0.021),q(0.95,0.017)],"#fff",0.007*h,0.22)
-    +relLine([q(0.96,0.021),q(1.04,0.024),q(1.03,0.008)],"var(--skin2)",0.0025*h,0.68);
-}
-function shankRelief(knee,ank,h){   // Wade (Gastrocnemius) als weicher Schatten hinten, Licht auf der Wölbung
-  const q=relFrame(knee,ank,h,{x:-1,y:0});
-  return smooth([q(0.08,0.004),q(0.22,0.012),q(0.42,0.009),q(0.52,0.002),q(0.3,-0.002),q(0.14,-0.002)],"var(--skin2)",`opacity="0.54"`)
-    +relLine([q(0.1,0.003),q(0.28,0.013),q(0.5,0.004)],"var(--skin2)",0.0025*h,0.68)
-    +relLine([q(0.14,0.019),q(0.26,0.024),q(0.4,0.019)],"#fff",0.008*h,0.22);
-}
-function armRelief(sh,elbow,wrist,h){   // Bizeps/Trizeps unter dem Ärmel, Unterarmmuskel als weiche Wölbung
-  const a=relFrame(sh,elbow,h,{x:1,y:0}), f=relFrame(elbow,wrist,h,{x:0,y:1});
-  return { upper:relLine([a(0.8,-0.012),a(0.9,-0.016),a(0.98,-0.012)],"var(--skin2)",0.006*h,0.37),
-           fore:smooth([f(0.04,0.002),f(0.2,0.008),f(0.45,0.006),f(0.62,0.0),f(0.35,-0.004),f(0.12,-0.004)],"var(--skin2)",`opacity="0.44"`)
-                +relLine([f(0.06,0.003),f(0.28,0.009),f(0.55,0.002)],"var(--skin2)",0.0022*h,0.65)
-                +relLine([f(0.08,0.013),f(0.28,0.0148),f(0.52,0.0118),f(0.75,0.0082),f(0.94,0.0058)],"#fff",0.006*h,0.22) };   // Glanz über den ganzen Unterarm
+/* Plastische Schattierung: Licht von oben, leicht von hinten. Verlauf quer zur Körperachse (Lichtkante – Mittelton – Kernschatten – Reflexlicht),
+   stetig mit der Lage des Körperteils, damit beim Kurbeln nichts springt. Muskeln und Falten als weichgezeichnete Flächen, auf die Form begrenzt. */
+const VOL_L=unit({x:-0.35,y:0.94}), VOL_SKIN="#5A2410", VOL_CLOTH="#04121E"; let VOL_N=0;
+const pathD=x=>(x.match(/ d="([^"]+)"/)||[])[1]||"";
+function volShade(d,a,b,r,dark,o={}){   // fade:[t0,t1] blendet die Schattierung entlang a→b aus (Gelenke ohne sichtbare Naht)
+  const u=unit(sub(b,a)), n={x:-u.y,y:u.x}, k=n.x*VOL_L.x+n.y*VOL_L.y, m=mul(add(a,b),0.5), p0=add(m,mul(n,r)), p1=add(m,mul(n,-r)), id="vo"+(++VOL_N), D=o.dark??0.42, W=o.light??0.26;
+  const dA=D*(1-k)/2+0.03, dB=D*(1+k)/2+0.03, pk=0.5-0.27*k, st=(f,c,op)=>`<stop offset="${f.toFixed(3)}" stop-color="${c}" stop-opacity="${op.toFixed(3)}"/>`;
+  const G=()=>`gradientUnits="userSpaceOnUse" x1="${r1(p0.x)}" y1="${r1(-p0.y)}" x2="${r1(p1.x)}" y2="${r1(-p1.y)}"`;
+  let out=`<linearGradient id="${id}d" ${G()}>${st(0,dark,dA*0.8)}${st(0.1,dark,dA)}${st(Math.max(0.14,pk-0.16),dark,0)}${st(Math.min(0.86,pk+0.14),dark,0)}${st(0.88,dark,dB)}${st(1,dark,dB*0.72)}</linearGradient>`
+    +`<linearGradient id="${id}w" ${G()}>${st(Math.max(0,pk-0.2),"#fff",0)}${st(pk,"#fff",W)}${st(Math.min(1,pk+0.24),"#fff",0)}</linearGradient>`;
+  let body=`<path d="${d}" fill="url(#${id}d)"/><path d="${d}" fill="url(#${id}w)"/>`;
+  if(o.fade){ const F=o.fade.length>2?o.fade:[-1,-0.9,...o.fade], L=sub(b,a), A=add(a,mul(L,F[0])), B_=add(a,mul(L,F[3])), pc=t=>((t-F[0])/(F[3]-F[0])).toFixed(3);   // [ab, voll ab, voll bis, aus]
+    out+=`<linearGradient id="${id}f" gradientUnits="userSpaceOnUse" x1="${r1(A.x)}" y1="${r1(-A.y)}" x2="${r1(B_.x)}" y2="${r1(-B_.y)}"><stop offset="0" stop-color="#000"/><stop offset="${pc(F[1])}" stop-color="#fff"/><stop offset="${pc(F[2])}" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#${id}f)"/></mask>`;
+    body=`<g mask="url(#${id}m)">${body}</g>`; }
+  return out+body; }
+function softIn(d,inner,sd){ const id="so"+(++VOL_N);
+  return `<clipPath id="${id}c"><path d="${d}"/></clipPath><filter id="${id}f" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${r1(sd)}"/></filter><g clip-path="url(#${id}c)"><g filter="url(#${id}f)">${inner}</g></g>`; }
+function softL(pts,col,w,op){ const [a,c,b]=pts, u=unit(sub(b,a)), n=mul({x:-u.y,y:u.x},w*1.15);   // Falte/Muskelrand: in der Mitte breit, an beiden Enden spitz auslaufend
+  return `<path d="M${P(a)} Q${P(add(c,n))} ${P(b)} Q${P(sub(c,n))} ${P(a)} Z" fill="${col}" opacity="${op}"/>`; }
+function thighRelief(hip,knee,h,d){   // unterhalb der Hose: Vastus lateralis/medialis, Sehnenplatte, Kniescheibe, Beugesehne
+  const q=relFrame(hip,knee,h,{x:0,y:1}), D=VOL_SKIN;
+  return softIn(d,softL([q(0.72,0.004),q(0.86,0.009),q(0.945,0.001)],D,0.0055*h,.34)      // Rand des äußeren Schenkelmuskels
+    +softL([q(0.74,-0.012),q(0.88,-0.012),q(1.0,-0.009)],D,0.0045*h,.26)                    // Sehnenstrang außen
+    +softL([q(0.76,0.019),q(0.86,0.02),q(0.93,0.0145)],"#fff",0.0075*h,.3)                  // Licht auf dem Muskelbauch
+    +softL([q(0.78,-0.004),q(0.86,-0.0025),q(0.92,-0.005)],"#fff",0.0055*h,.16)
+    +softL([q(0.955,0.0215),q(0.945,0.008),q(1.0,0.001)],D,0.0042*h,.36)                    // oberer/hinterer Rand der Kniescheibe
+    +softL([q(1.0,0.001),q(1.05,0.002),q(1.075,0.012)],D,0.004*h,.3)                        // unterer Rand
+    +softL([q(0.985,0.0165),q(1.02,0.0155),q(1.035,0.0115)],"#fff",0.0085*h,.36),0.0021*h); }   // Glanz auf der Kniescheibe
+function shankRelief(knee,ank,h,d){   // Wade (zwei Köpfe), Achillessehne, Schienbeinmuskel
+  const q=relFrame(knee,ank,h,{x:-1,y:0}), D=VOL_SKIN;
+  return softIn(d,softL([q(0.15,0.006),q(0.33,0.013),q(0.56,0.0125)],D,0.0062*h,.34)       // Vorderrand des Wadenmuskels
+    +softL([q(0.5,0.026),q(0.585,0.019),q(0.6,0.009)],D,0.0055*h,.26)                       // unteres Ende des Muskelbauchs
+    +softL([q(0.6,0.0085),q(0.74,0.0065),q(0.9,0.0075)],D,0.0036*h,.24)                     // Rinne vor der Achillessehne
+    +softL([q(0.13,0.024),q(0.28,0.0285),q(0.44,0.0235)],"#fff",0.0095*h,.26)               // Licht auf der Wölbung
+    +softL([q(0.16,-0.0075),q(0.36,-0.006),q(0.58,-0.0065)],"#fff",0.0065*h,.2)             // Schienbeinmuskel
+    +softL([q(0.2,-0.0155),q(0.36,-0.0145),q(0.62,-0.011)],D,0.0035*h,.22),0.0023*h); }     // Schienbeinkante
+function armRelief(sh,elbow,wrist,h){   // Bizeps/Trizeps am Ärmelende, Unterarmmuskeln
+  const a=relFrame(sh,elbow,h,{x:1,y:0}), f=relFrame(elbow,wrist,h,{x:0,y:1}), D=VOL_SKIN;
+  return { upper:d=>softIn(d,softL([a(0.72,0.002),a(0.86,0.001),a(0.97,0.006)],D,0.0048*h,.3)+softL([a(0.76,0.012),a(0.86,0.013),a(0.94,0.011)],"#fff",0.0065*h,.22),0.0019*h),
+           fore:d=>softIn(d,softL([f(0.15,0.005),f(0.34,0.0055),f(0.62,-0.001)],D,0.0048*h,.32)     // Grenze Strecker/Beuger
+                +softL([f(0.3,-0.0045),f(0.55,-0.005),f(0.82,-0.003)],D,0.003*h,.2)
+                +softL([f(0.13,0.0135),f(0.28,0.0145),f(0.5,0.0095)],"#fff",0.0072*h,.28)
+                +softL([f(0.55,0.0068),f(0.75,0.0048),f(0.94,0.0036)],"#fff",0.0042*h,.22)
+                +softL([f(0.12,-0.0075),f(0.3,-0.0085),f(0.48,-0.0065)],"#fff",0.005*h,.12),0.0018*h) };
 }
 const SHOE_K=0.93;   // Schuh: Darstellungsgröße (Faktor), Maße und Berechnung unverändert
 function shoeSVG(L,B){
@@ -2836,28 +2860,51 @@ function legSVG(L,hip,B,id){
   const knee=L.kneeDraw||L.knee, ank=L.shankEnd, ax=unit(sub(ank,knee));
   /* Unterschenkel nach Vorlage: unter dem Knie schon schmaler, hinten deutlicher Wadenmuskel, Schienbein vorn fast gerade, zum Knöchel schlank; reicht in die Schuhöffnung */
   const ankX=add(ank,mul(ax,0.012*h)), sU=unit(sub(ankX,knee)), sL=len(sub(ankX,knee)); let sN={x:-sU.y,y:sU.x}; if(sN.x>0) sN=mul(sN,-1);   // sN zeigt nach hinten (Wade)
-  const SF=[[0,0.016],[0.08,0.0205],[0.17,0.0203],[0.3,0.0188],[0.5,0.0165],[0.7,0.0145],[0.88,0.0145],[1,0.0148]], SB=[[1,0.0148],[0.86,0.0142],[0.7,0.0148],[0.56,0.021],[0.42,0.031],[0.27,0.0335],[0.13,0.025],[0.03,0.0185]];
+  const SF=[[0,0.016],[0.08,0.0205],[0.17,0.0203],[0.3,0.0188],[0.5,0.0165],[0.7,0.0142],[0.88,0.0136],[1,0.0142]], SB=[[1,0.0142],[0.86,0.0132],[0.72,0.0138],[0.6,0.0188],[0.46,0.0296],[0.31,0.0345],[0.16,0.0285],[0.04,0.019]];
   const SW=1.227;   // Gesamtbreite des Unterschenkels
   const shPts=[...SF.map(([t,w])=>add(add(knee,mul(sU,t*sL)),mul(sN,-w*h*SW))),...SB.map(([t,w])=>add(add(knee,mul(sU,t*sL)),mul(sN,w*h*SW)))];
   const shank=(fill,extra="")=>smooth(shPts,fill,extra);
   s+=shank("var(--skin)");
-  s+=shankRelief(knee,ank,h);
+  const tL=len(sub(knee,hip)), tU=unit(sub(knee,hip)), tn={x:-tU.y,y:tU.x}, tq=(t,o)=>add(add(hip,mul(tU,t*tL)),mul(tn,o*h)), kd=0.0243*h/tL, hd=0.044*h/tL;
+  {let tN=tn; if(tN.x*sN.x+tN.y*sN.y>0) tN=mul(tN,-1);
+    const kF=add(add(knee,mul(tN,0.0245*h)),mul(tU,-0.02*h)), kM=add(knee,mul(tU,0.014*h)), sF=add(add(knee,mul(sU,0.22*sL)),mul(sN,-0.0198*h*SW));
+    const fill=`<path d="M${P(kF)} L${P(kM)} L${P(sF)} L${P(add(knee,mul(sU,0.22*sL)))} L${P(knee)} Z" fill="var(--skin)"/>`;
+    s+=fill; }
+  { const d=pathD(shank("x")); s+=volShade(d,ankX,knee,0.031*h,VOL_SKIN,{fade:[0.72,0.9]})+shankRelief(knee,ank,h,d); }
   /* Socke: exakt die Unterschenkelform, nur unterhalb der Sockenkante */
   const sockTop=add(ank,mul(sub(knee,ank),0.4)), cuffEnd=add(sockTop,mul(ax,0.012*h)), far=add(ank,mul(ax,0.06*h));
   s+=`<clipPath id="${id}s">${limbShape(sockTop,far,0.08*h,0.08*h,"band",0,0,"#000")}</clipPath>`;
   s+=`<clipPath id="${id}c">${limbShape(sockTop,cuffEnd,0.08*h,0.08*h,"band",0,0,"#000")}</clipPath>`;
   s+=`<g clip-path="url(#${id}s)">${shank("var(--sock)",`stroke="var(--shoeline)" stroke-width="3"`)}</g>`;
   s+=`<g clip-path="url(#${id}c)">${shank("var(--sock)",`stroke="var(--shoeline)" stroke-width="3"`)}</g>`;   // Sockenbund weiß
+  { /* Socke plastisch: Zylinderschatten, Bund mit Kante, feine Rippen und Falten am Spann */
+    const d=pathD(shank("x")), sq=relFrame(knee,ank,h,{x:-1,y:0}), C="#3C4B58", tS=len(sub(sockTop,knee))/len(sub(ank,knee)), z=t=>tS+(1-tS)*t;
+    s+=`<g clip-path="url(#${id}s)">${volShade(d,ankX,knee,0.021*h,C,{dark:0.5,light:0})}`
+      +softIn(d,softL([sq(z(0.72),-0.017),sq(z(0.8),-0.006),sq(z(0.78),0.004)],C,0.0032*h,.3)+softL([sq(z(0.88),-0.017),sq(z(0.93),-0.004),sq(z(0.88),0.008)],C,0.0034*h,.3)+softL([sq(z(0.6),0.016),sq(z(0.68),0.008),sq(z(0.66),0)],C,0.0028*h,.2),0.0013*h)
+      +`</g><clipPath id="${id}k"><path d="${d}"/></clipPath><path clip-path="url(#${id}k)" d="M${P(sq(z(0.1),-0.03))} L${P(sq(z(0.1),0.03))}" stroke="${C}" stroke-width="${r1(0.0011*h)}" opacity=".3"/>`
+      +softIn(d,softL([sq(z(-0.035),-0.03),sq(z(-0.03),0),sq(z(-0.035),0.03)],VOL_SKIN,0.005*h,.38),0.0014*h); }
   { const c=L.plantar||L.pedal, k=SHOE_K; s+=`<g transform="translate(${r1(c.x)} ${r1(-c.y)}) scale(${k}) translate(${r1(-c.x)} ${r1(c.y)})">${shoeSVG(L,B)}</g>`; }   // Schuh kleiner gezeichnet, Mittelpunkt auf dem Pedal (bleibt mit dem Pedal verbunden)
-  s+=limbShape(hip,knee,0.041*h,0.025*h,0.005*h,0.004*h,0.4,"var(--skin)");
-  { /* Knie vorn: Kerbe zwischen Oberschenkelende und Schienbein füllen – gerade Linie von der Knievorderseite zum Schienbein */
-    const tD=unit(sub(knee,hip)); let tN={x:-tD.y,y:tD.x}; if(tN.x*sN.x+tN.y*sN.y>0) tN=mul(tN,-1);
-    const kF=add(add(knee,mul(tN,0.0245*h)),mul(tD,-0.02*h)), kM=add(knee,mul(tD,0.014*h)), sF=add(add(knee,mul(sU,0.22*sL)),mul(sN,-0.0198*h*SW));
-    s+=`<path d="M${P(kF)} L${P(kM)} L${P(sF)} L${P(add(knee,mul(sU,0.22*sL)))} L${P(knee)} Z" fill="var(--skin)"/>`; }
-  s+=thighRelief(hip,knee,h);
-  s+=limbShapeFlat(hip,add(hip,mul(sub(knee,hip),0.76)),0.044*h,0.0335*h,0.005*h,0.004*h,0.45,"var(--shorts)");
-  { const e=add(hip,mul(sub(knee,hip),0.76)), b0=add(hip,mul(sub(knee,hip),0.69)); s+=limbShape(b0,e,0.0345*h,0.0337*h,"band",0,0,"#000",`opacity=".28"`)+line(b0==b0?add(b0,mul(unit(sub(knee,hip)),0)):b0,b0,0,"none");   // Beinabschluss (Silikonband)
-    const u=unit(sub(knee,hip)), n={x:-u.y,y:u.x}; s+=`<path d="M${P(add(add(hip,mul(sub(knee,hip),0.15)),mul(n,0.012*h)))} Q${P(add(add(hip,mul(sub(knee,hip),0.45)),mul(n,0.006*h)))} ${P(add(add(hip,mul(sub(knee,hip),0.69)),mul(n,0.004*h)))}" stroke="#000" stroke-width="${r1(0.003*h)}" fill="none" opacity=".35"/>`; }   // Naht der Hose   // gerader Beinabschluss, so breit wie der Oberschenkel an dieser Stelle (≈0,032·h), damit vorn und hinten keine Haut übersteht
+  /* Oberschenkel mit anatomischer Kontur: vorn gewölbter Quadrizeps, der über dem Knie ausläuft, hinten Beuger mit eigener Wölbung; Drehpunkte unverändert */
+  const TF=[[0,0.044],[0.16,0.0475],[0.34,0.0488],[0.52,0.0468],[0.68,0.0412],[0.8,0.0345],[0.9,0.0278],[0.97,0.0252]], TB=[[1,0.0222],[0.92,0.0232],[0.8,0.0282],[0.66,0.0352],[0.48,0.0418],[0.3,0.0452],[0.14,0.0478],[0,0.0482]];
+  const thPts=e=>[...TF.map(([t,o])=>tq(t,o+e)),tq(1+kd*0.62,0.019+e),tq(1+kd,0.002),tq(1+kd*0.7,-0.0165-e),...TB.map(([t,o])=>tq(t,-o-e)),tq(-hd*0.7,-0.0345),tq(-hd,0),tq(-hd*0.7,0.031)];
+  { const sd=pathD(shank("x")), bk=add(knee,mul(sN,0.02*h));   // Kniekehle: weicher Schatten des Oberschenkels auf der Wade
+    s+=softIn(sd,`<ellipse cx="${r1(bk.x)}" cy="${r1(-bk.y)}" rx="${r1(0.022*h)}" ry="${r1(0.022*h)}" fill="${VOL_SKIN}" opacity=".42"/>`,0.0055*h);
+    }
+  const thS=smooth(thPts(0),"var(--skin)"), thD=pathD(thS);
+  s+=thS+volShade(thD,hip,knee,0.036*h,VOL_SKIN,{fade:[0.82,1.0]})+thighRelief(hip,knee,h,thD);
+  { /* Hose: gleiche Kontur, minimal weiter, mit leicht gewölbtem Beinabschluss */
+    const e=0.76, d=pathD(smooth(thPts(0.0008),"x")), cid=id+"h", w=0.07, K="#000";
+    const edge=`M${P(tq(e-0.004,w))} Q${P(tq(e+0.028,0))} ${P(tq(e-0.004,-w))}`, reg=`${edge} L${P(tq(-0.6,-0.12))} L${P(tq(-0.6,0.12))} Z`;
+    s+=softIn(thD,`<path d="M${P(tq(e+0.012,w))} Q${P(tq(e+0.044,0))} ${P(tq(e+0.012,-w))}" stroke="${VOL_SKIN}" stroke-width="${r1(0.007*h)}" fill="none" opacity=".5"/>`,0.0018*h);   // Schatten des Hosenbunds auf der Haut
+    s+=`<clipPath id="${cid}"><path d="${reg}"/></clipPath><g clip-path="url(#${cid})"><path d="${d}" fill="var(--shorts)"/>${volShade(d,hip,knee,0.049*h,K,{dark:0.5,light:0.2,fade:[0.1,0.5,1.2,1.3]})}`;
+    s+=softIn(d,softL([tq(0.02,0.03),tq(0.14,0.012),tq(0.2,-0.012)],K,0.0055*h,.3)+softL([tq(0.09,0.04),tq(0.22,0.022),tq(0.32,0.004)],K,0.005*h,.26)+softL([tq(0.19,0.043),tq(0.33,0.03),tq(0.46,0.018)],K,0.004*h,.18)   // Zugfalten aus der Hüftbeuge
+      +softL([tq(0.12,0.033),tq(0.24,0.014),tq(0.32,-0.004)],"#fff",0.004*h,.13)
+      +softL([tq(0.3,0.008),tq(0.52,0.004),tq(0.72,0.0)],K,0.008*h,.16)                       // Übergang Quadrizeps/Beuger
+      +softL([tq(0.08,-0.03),tq(0.2,-0.034),tq(0.3,-0.026)],K,0.006*h,.2),0.0026*h);          // Gesäßfalte
+    const seam=(o0,o1,o2)=>`M${P(tq(0.12,o0))} Q${P(tq(0.45,o1))} ${P(tq(0.7,o2))}`;
+    s+=`<path d="${seam(0.012,0.007,0.004)}" stroke="#000" stroke-width="${r1(0.0011*h)}" fill="none" opacity=".45"/><path d="${seam(0.0108,0.0058,0.0028)}" stroke="#fff" stroke-width="${r1(0.0008*h)}" fill="none" opacity=".16"/>`;   // Naht mit Lichtkante
+    const b0=`M${P(tq(e-0.07,w))} Q${P(tq(e-0.038,0))} ${P(tq(e-0.07,-w))}`;
+    s+=`<clipPath id="${id}g"><path d="${d}"/></clipPath><g clip-path="url(#${id}g)"><path d="${b0} L${P(tq(e-0.004,-w))} Q${P(tq(e+0.028,0))} ${P(tq(e-0.004,w))} Z" fill="#000" opacity=".26"/><path d="${b0}" stroke="#fff" stroke-width="${r1(0.0009*h)}" fill="none" opacity=".18"/></g></g>`; }   // Beinabschluss (Silikonband)
   return s;
 }
 /* Mountainbike-Hand: Vorlage (Bild mit Transparenz), Bildpixel: Handgelenk-Mitte, Griffmitte; len = Handgelenk→Griff (Anteil Körpergröße) */
@@ -2872,7 +2919,7 @@ function armSVG(R,B,g){
   const aeroH=!!(g&&!g.sti&&S.bar==="aero"&&HEADVEC_ON&&HEADVEC.h); if(!aeroH) armSVG.aeroHandT="";   // Triathlon: gleiche Hand wie am Rennrad, greift das Ende des Aufliegers
   const mtbH=!!(g&&!g.sti&&!aeroH&&btype()==="mtb"&&HEADVEC_ON); let mtbImg="";   // Mountainbike: Hand nach Bildvorlage
   let mtbW=null, mtbG=null; if(mtbH){ mtbG={x:R.hand.x+MTBHAND.right,y:R.hand.y-MTBHAND.down}; const u0=unit(sub(mtbG,R.elbow)); mtbW=sub(mtbG,mul(u0,MTBHAND.len*h)); wrist=sub(mtbW,mul(u0,(MTBHAND.bridgeBack-0.004)*h)); }   // Unterarm endet am Brückenansatz (Brücke führt in die Hand)
-  let aeroFr=null, wristArm=wrist;
+  let aeroFr=null, wristArm=wrist, aeroShade=null;
   if(aeroH){ /* Faust bleibt am Aufliegerende; Handgelenk um die Faust nach oben gedreht (Unterarmende folgt) */
     const fa0=unit(sub(R.hand,R.elbow)), W00=sub(wrist,mul(fa0,HANDADJ.back*h)); aeroFr=add(W00,mul(dir(degs(Math.atan2(fa0.y,fa0.x))+TRIHAND.tilt),TRIHAND.len));
     const fn={x:-fa0.y,y:fa0.x}; wristArm=sub(wrist,mul(fn.y>0?fn:mul(fn,-1),TRIHAND.fDown));   // Unterarmende bleibt (etwas tiefer), nur die Hand dreht
@@ -2881,13 +2928,16 @@ function armSVG(R,B,g){
   const rel=armRelief(R.sh,R.elbow,wristF,h);
   { let wE=wristF, rE=0.0086*h; if(aeroH&&TRIHAND.topDown){ const fu0=unit(sub(wristF,R.elbow)); let nu={x:-fu0.y,y:fu0.x}; if(nu.y<0) nu=mul(nu,-1); wE=sub(wristF,mul(nu,TRIHAND.topDown/2)); rE-=TRIHAND.topDown/2; }   // Triathlon: Oberkante am Unterarmende tiefer, Unterkante bleibt
     if(mtbH) rE=MTBHAND.armR*h;
-    s+=limbShape(R.elbow,wE,0.0191*h,rE,0.0052*h,0.0031*h,0.22,"var(--skin)")+rel.fore; }   // Unterarm: kräftig am Ellbogen, zum Handgelenk deutlich schmaler
-  s+=limbShape(R.sh,R.elbow,0.027*h,0.019*h,0.003*h,0.002*h,0.4,"var(--skin)")+rel.upper;
+    const fs=limbShape(R.elbow,wE,0.0191*h,rE,0.0052*h,0.0031*h,0.22,"var(--skin)"), fd=pathD(fs);
+    s+=fs; const u_=unit(sub(wE,R.elbow)), n_={x:-u_.y,y:u_.x}, big=aeroH?`M${[add(R.elbow,mul(n_,0.04*h)),add(wE,mul(n_,0.04*h)),add(wE,mul(n_,-0.04*h)),add(R.elbow,mul(n_,-0.04*h))].map(P).join(" L")} Z`:fd;
+      const sh_=volShade(big,wE,R.elbow,0.0178*h,VOL_SKIN,{fade:[0,0.2,0.68,0.86],dark:0.4,light:0.2})+rel.fore(big); if(aeroH) aeroShade=[fd,sh_]; else s+=sh_; }   // Unterarm: kräftig am Ellbogen, zum Handgelenk deutlich schmaler
+  { const us=limbShape(R.sh,R.elbow,0.027*h,0.019*h,0.003*h,0.002*h,0.4,"var(--skin)"), ud=pathD(us); s+=us+volShade(ud,R.sh,R.elbow,0.022*h,VOL_SKIN,{fade:[0.84,1.0],dark:0.4,light:0.18})+rel.upper(ud);
+    const ue=unit(sub(R.elbow,R.sh)), un={x:-ue.y,y:ue.x}, uc=add(R.sh,mul(sub(R.elbow,R.sh),0.825)); s+=softIn(ud,`<path d="M${P(add(uc,mul(un,0.03*h)))} L${P(add(uc,mul(un,-0.03*h)))}" stroke="${VOL_SKIN}" stroke-width="${r1(0.007*h)}" fill="none" opacity=".5"/>`,0.0018*h); }   // Schatten des Ärmels auf dem Arm
   { /* Olecranon: knöcherner Höcker hinten am Ellbogen (außen an der Beugung), mit feiner Kontur */
     const ob=unit(mul(add(unit(sub(R.sh,R.elbow)),unit(sub(wrist,R.elbow))),-1)), oc=add(R.elbow,mul(ob,0.0115*h)), oa=Math.atan2(ob.y,ob.x)*180/Math.PI;
     s+=`<ellipse cx="${r1(oc.x)}" cy="${r1(-oc.y)}" rx="${r1(0.0085*h)}" ry="${r1(0.006*h)}" transform="rotate(${r1(-oa)} ${r1(oc.x)} ${r1(-oc.y)})" fill="var(--skin)"/>`;
     const o1=add(R.elbow,add(mul(ob,0.0115*h),mul({x:-ob.y,y:ob.x},0.0085*h))), o2=add(R.elbow,mul(ob,0.0165*h)), o3=add(R.elbow,add(mul(ob,0.0115*h),mul({x:-ob.y,y:ob.x},-0.0085*h)));
-    s+=`<path d="M${P(o1)} Q${P(o2)} ${P(o3)}" stroke="var(--skin2)" stroke-width="${r1(0.0028*h)}" fill="none" stroke-linecap="round" opacity=".7"/>`; }
+    s+=`<path d="M${P(o1)} Q${P(o2)} ${P(o3)}" stroke="${VOL_SKIN}" stroke-width="${r1(0.0022*h)}" fill="none" stroke-linecap="round" opacity=".28"/>`; }
   const cuffEnd=add(R.sh,mul(sub(R.elbow,R.sh),0.8)), cuffStart=add(R.sh,mul(sub(R.elbow,R.sh),0.68));
   /* Trikot-Schulter und Ärmel reichen bis zum Acromion (oberhalb des Schultergelenks) */
   const NK=0.8, acro=add(R.sh,mul(dir(R.back),NK*(isFinite(B.shoulderDrop)?B.shoulderDrop:45)));   // Nacken (Trikot über der Schulter): 20 % kürzer, 10 % schmaler gezeichnet
@@ -2896,14 +2946,17 @@ function armSVG(R,B,g){
     s+=limbShape(acro0,acro,0.0306*h,0.0306*h,0,0,0.5,"var(--jersey)"); s+=limbShape(R.sh0,R.sh,0.036*h,0.036*h,0,0,0.5,"var(--jersey)"); }
   s+=limbShape(acro,R.sh,0.0297*h,0.036*h,0,0,0.5,"var(--jersey)");
   const UA=UPPERARM_W;   // Oberarm schmaler (Ärmel und Arm)
-  s+=limbShapeFlat(R.sh,cuffEnd,0.036*h*UA,0.0245*h*UA,0.002*h,0.001*h,0.45,"var(--jersey)");   // Ärmel mit geradem Abschluss wie das Hosenbein
-  { const c0=add(R.sh,mul(sub(R.elbow,R.sh),0.73)); s+=limbShape(c0,cuffEnd,0.026*h*UA,0.0248*h*UA,"band",0,0,"var(--jersey2)"); }   // Ärmelbund
+  { const sl=limbShapeFlat(R.sh,cuffEnd,0.036*h*UA,0.0245*h*UA,0.002*h,0.001*h,0.45,"var(--jersey)"), sd=pathD(sl), d=relFrame(R.sh,R.elbow,h,{x:1,y:0}), K=VOL_CLOTH;   // Ärmel mit geradem Abschluss wie das Hosenbein
+    s+=sl+volShade(sd,cuffEnd,R.sh,0.031*h,K,{fade:[0.35,0.95],dark:0.5,light:0.24});
+    { const c0=add(R.sh,mul(sub(R.elbow,R.sh),0.745)); s+=limbShape(c0,cuffEnd,0.0262*h*UA,0.0248*h*UA,"band",0,0,"#000",`opacity=".16"`)+line(add(c0,mul(unit({x:-(R.elbow.y-R.sh.y),y:R.elbow.x-R.sh.x}),0.0225*h)),add(c0,mul(unit({x:-(R.elbow.y-R.sh.y),y:R.elbow.x-R.sh.x}),-0.0225*h)),r1(0.0009*h),"#fff",`opacity=".25"`); }   // Ärmelbund
+    s+=softIn(sd,softL([d(0.16,-0.024),d(0.28,-0.008),d(0.34,0.012)],K,0.0045*h,.26)+softL([d(0.3,-0.024),d(0.42,-0.01),d(0.47,0.008)],K,0.004*h,.24)+softL([d(0.47,-0.022),d(0.58,-0.008),d(0.6,0.01)],K,0.0034*h,.18)   // Falten aus der Achsel
+      +softL([d(0.22,-0.02),d(0.35,-0.004),d(0.41,0.012)],"#fff",0.0035*h,.16)+softL([d(0.12,0.017),d(0.33,0.019),d(0.6,0.013)],"#fff",0.0085*h,.2),0.0021*h);
+    { const hi=add(R.sh,{x:0.002*h,y:0.014*h}), lo=add(R.sh,{x:-0.012*h,y:-0.014*h}), g=(c,rx,ry,col,op,n)=>{ const i="dl"+(++VOL_N); return `<radialGradient id="${i}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${r1(c.x)}" cy="${r1(-c.y)}" rx="${r1(rx*h)}" ry="${r1(ry*h)}" fill="url(#${i})"/>`; };
+      s+=g(hi,0.03,0.022,"#fff",.22)+g(lo,0.022,0.02,K,.1); } }   // Schulterkappe: Licht oben, weicher Schatten zur Achsel
   { /* Oberkante des Oberarms (zum Rumpf hin) wieder als feine Konturlinie */
     const a=R.sh, b=cuffEnd, ra=0.036*h*UA, rb=0.0245*h*UA, L=len(sub(b,a)), u=unit(sub(b,a)); let nn={x:-u.y,y:u.x}, bf=0.002*h; if(nn.x>0){ nn=mul(nn,-1); bf=0.001*h; }
     const tm=0.45, m=add(a,mul(u,tm*L)), rm=ra+(rb-ra)*tm, A1=add(add(a,mul(u,0.06*L)),mul(nn,ra*0.99)), C=add(m,mul(nn,rm+2*bf)), B1=add(b,mul(nn,rb));
     s+=`<path d="M${P(A1)} Q${P(C)} ${P(B1)}" stroke="#24160F" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".5"/>`; }
-  { const d=relFrame(R.sh,R.elbow,h,{x:1,y:0});   // Deltamuskel und Oberarm unter dem Ärmel
-    s+=relLine([d(0.1,0.019),d(0.33,0.022),d(0.6,0.016)],"#fff",0.009*h,.18)+relLine([d(0.12,-0.019),d(0.36,-0.022),d(0.64,-0.016)],"#000",0.007*h,.2); }   // Schulter: ein heller Streifen vorn, eine Schattenlinie hinten (mit Abstand)   // heller Streifen weiter unten
   const fa=unit(sub(R.hand,R.elbow)), an=degs(Math.atan2(fa.y,fa.x));
   const ha=add(add(R.hand,mul(fa,-0.016*h)),{x:-0.011*h,y:0.005*h}),   /* Hand auf dem Griff waagerecht nach hinten versetzt */ hd=unit(add(mul(fa,0.55),{x:0.45,y:0})), hq=(x,y)=>add(ha,add(mul(hd,x*h),mul({x:-hd.y,y:hd.x},y*h)));   // Hand flacher als der Unterarm
   if(HEADVEC_ON&&HEADVEC.h&&g&&(g.sti||aeroH)){ /* Hand nach Vorlage: Handgelenk am Unterarmende, Handrücken auf dem Hood, Finger greifen vorn um den Hood */
@@ -2964,6 +3017,7 @@ function armSVG(R,B,g){
       const top=TRI_EDGE.top.slice(0,TRI_EDGE.top.length-TRI_EDGE.topCut).map(M), bot=TRI_EDGE.bot.map(M).map(q=>add(q,mul(VY,TRI_EDGE.botUp))), ex=unit(mv), up=VY, bk=unit(sub(R.elbow,top[0]));
       const fill=[...crs(top).slice(0,-8),...bot.slice().reverse()];
       s+=`<path d="M${fill.map(P).join(" L")} Z" fill="var(--skin)"/>`;
+      if(aeroShade){ const i="as"+(++VOL_N); s+=`<clipPath id="${i}"><path d="${aeroShade[0]}"/><path d="M${fill.map(P).join(" L")} Z"/></clipPath><g clip-path="url(#${i})">${aeroShade[1]}</g>`; }   // Schattierung über Unterarm und Brücke gemeinsam
       const T0=top[0], B0=bot[0], Tn=top[top.length-1], Bn=bot[bot.length-1];
       const cid=hcid+"tc", FB=add(T0,mul(bk,700));
       const bb0=unit(sub(bot[0],bot[1])), Bb=add(add(bot[0],mul(bb0,TRI_EDGE.backB)),mul(VY,TRI_EDGE.backLift)), tb=unit(sub(top[0],top[1])), Tb=add(T0,mul(tb,TRI_EDGE.back)), Tb2=add(Tb,mul(tb,40)), lift=add(Tb2,mul(up,30));
@@ -3039,8 +3093,10 @@ function torsoSVG(R,B){
   let q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h+bend(Math.max(0,Math.min(1,t)))));   // +n = Rücken
   const fem=isFem(), qd=(p,dx,dy)=>add(p,{x:dx,y:dy});
   let s=fem
-    ? smooth([q(-0.09,0.012),q(0.02,0.066),q(0.2,0.062),q(0.4,0.052),q(0.38,-0.01),q(0.24,-0.022),q(0.08,-0.038),q(-0.07,-0.03)],"var(--shorts)")
-    : smooth([q(-0.08,0.01),q(0.02,0.058),q(0.2,0.06),q(0.4,0.052),q(0.38,-0.027),q(0.24,-0.031),q(0.08,-0.037),q(-0.06,-0.028)],"var(--shorts)");
+    ? smooth([q(-0.12,0.024),q(-0.06,0.054),q(0.02,0.069),q(0.1,0.0695),q(0.2,0.065),q(0.4,0.052),q(0.38,-0.01),q(0.24,-0.022),q(0.08,-0.038),q(-0.07,-0.03)],"var(--shorts)")
+    : smooth([q(-0.12,0.024),q(-0.06,0.05),q(0.02,0.0635),q(0.1,0.0665),q(0.2,0.064),q(0.4,0.052),q(0.38,-0.027),q(0.24,-0.031),q(0.08,-0.037),q(-0.06,-0.028)],"var(--shorts)");
+  { const d=pathD(s);   // Becken: Licht auf dem Gesäß, Schlagschatten des Trikotsaums
+    s+=softIn(d,softL([q(0.12,0.053),q(0.02,0.05),q(-0.08,0.036)],"#fff",0.017*h,.24)+`<path d="M${P(q(0.17,0.08))} L${P(q(0.27,-0.05))}" stroke="#000" stroke-width="${r1(0.03*h)}" opacity=".32"/>`+softL([q(0.2,-0.03),q(0.09,-0.012),q(0.04,-0.03)],"#000",0.006*h,.3),0.0055*h); }
   { const q0=q; q=(t,o)=>{ const w=Math.max(0,Math.min(1,(0.85-t)/0.55)); return add(q0(t,o),{x:-TORSO_BACK*w,y:0}); }; }   // Oberkörper (Trikot) unten nach hinten versetzt, liegt auf der Hose auf; Schulter bleibt
   const jer=fem
     ? smooth([qd(q(0.04,0.0592),3,0),qd(q(0.11,0.0675),1.5,0),q(0.25,0.0685),q(0.42,0.062),q(0.72,0.058),q(0.93,0.042),q(1.04,0.013),q(1.02,-0.024),q(0.92,-0.04),q(0.82,-0.064),q(0.69,-0.063),q(0.56,-0.043),qd(q(0.4,-0.032),-1,-2.5),qd(q(0.28,-0.022),-2,-5),qd(q(0.2,-0.002),-2,-5),qd(q(0.12,0.022),-0.5,-3),qd(q(0.06,0.044),2.5,-1)],"var(--jersey)")
@@ -3049,15 +3105,18 @@ function torsoSVG(R,B){
   { /* Bund am unteren Trikotrand wie am Ärmel, etwas heller */
     jd=(jer.match(/ d="([^"]+)"/)||[])[1]||""; cid="jb"+(torsoSVG.n=(torsoSVG.n||0)+1);
     const hp=(fem?[[0.31,-0.04,-1.5,-3.5],[0.26,-0.022,-2,-5],[0.19,-0.002,-2,-5],[0.11,0.022,-0.5,-3],[0.05,0.042,2.5,-1],[0.03,0.052,3,-0.5],[0.05,0.07,3,0]]:[[0.3,-0.045],[0.26,-0.031],[0.2,-0.006],[0.14,0.022],[0.08,0.044],[0.05,0.056],[0.07,0.072]]).map(([t,o,dx=0,dy=0])=>qd(q(t,o),dx,dy));
-    s+=`<clipPath id="${cid}"><path d="${jd}"/></clipPath><path d="M${hp.map(P).join(" L")}" stroke="var(--jersey2)" stroke-width="${r1((fem?0.032:0.022)*h)}" fill="none" stroke-linejoin="round" opacity=".6" clip-path="url(#${cid})"/>`; }   // Saum vorn höher (nicht im Oberschenkel), hinten tiefer
-  /* Körperstrukturen unter dem Trikot: Schulterblatt, Rückenstrecker, Latissimus, Brust, Bauchfalte */
-  const st=(pts,col,w,op)=>`<g clip-path="url(#${cid})">`+relLine(pts.map(([t,o])=>q(t,o)),col,w*h,op)+`</g>`;   // Strukturen/Glanz nur innerhalb des Trikots
-  s+=st([[0.6,0.044],[0.74,0.03],[0.88,0.042]],"#000",0.006,.14);
-  s+=st([[0.6,0.056],[0.75,0.061],[0.9,0.05]],"#fff",0.009,.12);
-  s+=st([[0.2,0.054],[0.35,0.062],[0.52,0.06]],"#fff",0.008,.1);
-  s+=st([[0.4,0.0],[0.55,0.012],[0.72,0.01]],"#000",0.005,.12);
-  s+=fem?st([[0.66,-0.05],[0.78,-0.066],[0.9,-0.045]],"#000",0.005,.16):st([[0.72,-0.04],[0.86,-0.052],[0.98,-0.03]],"#000",0.005,.15);
-  s+=st([[0.4,-0.03],[0.46,-0.02],[0.53,-0.026]],"#000",0.004,.12);
+    s+=`<clipPath id="${cid}"><path d="${jd}"/></clipPath><path d="M${hp.map(P).join(" L")}" stroke="#000" stroke-width="${r1((fem?0.032:0.022)*h)}" fill="none" stroke-linejoin="round" opacity=".12" clip-path="url(#${cid})"/>`; }   // Saum vorn höher (nicht im Oberschenkel), hinten tiefer
+  /* Trikot plastisch: Licht auf Rücken und Schulter, Schatten zum Bauch, Faltenwurf aus Achsel und Hüfte, Rückentasche, Seitennaht, Schlagschatten des Arms */
+  { const K=VOL_CLOTH, fr=fem?0.9:1, sp=(...a)=>a.map(([t,o])=>q(t,o*fr)), L=(pts,c,w,op)=>softL(sp(...pts),c,w*h,op);
+    s+=volShade(jd,q(0.12,0.006),q(0.95,0.0),0.07*h,K,{dark:0.62,light:0.2,fade:[0.5,0.86]});
+    s+=softIn(jd,`<path d="M${P(add(R.sh,mul(sub(R.elbow,R.sh),0.42)))} L${P(add(R.sh,mul(sub(R.elbow,R.sh),0.8)))}" stroke="${K}" stroke-width="${r1(0.078*h)}" fill="none" stroke-linecap="round" opacity=".34"/>`,0.0085*h);   // Schatten unter Arm und Achsel
+    s+=softIn(jd,L([[0.83,-0.012],[0.68,0.004],[0.5,0.004]],K,0.008,.24)+L([[0.8,-0.03],[0.63,-0.02],[0.46,-0.022]],K,0.007,.26)+L([[0.86,0.008],[0.74,0.026],[0.6,0.03]],K,0.006,.18)   // Zug von der Achsel zum Rücken
+      +L([[0.78,-0.02],[0.64,-0.008],[0.48,-0.009]],"#fff",0.005,.17)+L([[0.82,0.0],[0.68,0.017],[0.52,0.019]],"#fff",0.005,.13)
+      +L([[0.27,-0.028],[0.34,-0.006],[0.36,0.022]],K,0.007,.28)+L([[0.35,-0.034],[0.43,-0.014],[0.46,0.012]],K,0.006,.24)+L([[0.2,-0.006],[0.25,0.014],[0.25,0.036]],K,0.005,.2)   // Stauchfalten an Bauch und Taille
+      +L([[0.31,-0.03],[0.39,-0.01],[0.415,0.016]],"#fff",0.005,.15)
+      +L([[0.62,0.05],[0.77,0.037],[0.92,0.036]],K,0.007,.2)+L([[0.6,0.058],[0.76,0.057],[0.93,0.043]],"#fff",0.009,.16),0.0034*h);   // Schulterblatt
+    const fine=(pts,w,op,c="#000")=>`<path d="M${P(q(...pts[0]))} Q${P(q(...pts[1]))} ${P(q(...pts[2]))}" stroke="${c}" stroke-width="${r1(w*h)}" fill="none" stroke-linecap="round" opacity="${op}"/>`;
+    s+=`<g clip-path="url(#${cid})">`+fine([[0.24,-0.012],[0.5,-0.004],[0.8,-0.014]],0.001,.2)+`</g>`; }   // Seitennaht
   return s;
 }
 /* Helm-Vektordaten (aus der Vorlage nachgezeichnet): Ebenen [Farbe, Polygone "x,y x,y …|…"] in Bildpixeln, back/front = hinterste/vorderste Spitze */
@@ -3141,7 +3200,7 @@ function headSVG(R,B){ HEADCRISP=""; headSVG.last=null;
     const G=(u,v)=>{ const dx=IN[0]-IE[0], dy=IN[1]-IE[1]; return [IE[0]+u*dx+v*dy, IE[1]+u*dy-v*dx]; }, GP=pts=>pts.map(([u,v])=>G(u,v).map(x=>x.toFixed(1)).join(" ")), gl=(a,b,c,w,op)=>{ const [A,B2,C2]=GP([a,b,c]); return `<path d="M${A} Q${B2} ${C2}" stroke="#fff" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${op}"/>`; };
     const blob=(u,v,rx,ry,rot,op,id2)=>{ const [x,y]=G(u,v); return `<radialGradient id="${id2}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id2})"/>`; }, gid2="hg"+(headSVG.g=(headSVG.g||0)+1);
     /* Glanz wie am Körper: Helm – breiter weicher Streifen und feine Glanzlinie über der Kuppe, Lichtpunkt vorn; Gesicht – weiche Lichtflecken auf Stirn, Wangenknochen und Hals statt Linien */
-    const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.5,gid2+"o")+blob(0.07,0.02,9,6,-30,.3,gid2+"p")+blob(0.1,-0.7,40,22,-60,.2,gid2+"c");   // Glanz wie am Körper: nur Helmkuppe
+    const glossH=gl([-0.5,0.7],[0.12,1.06],[0.75,0.86],34,.28)+gl([-0.38,0.78],[0.14,1.01],[0.64,0.86],9,.65), gloss=blob(-0.03,0.13,17,8,-72,.5,gid2+"o")+blob(0.07,0.02,9,6,-30,.3,gid2+"p")+blob(0.1,-0.7,40,22,-60,.12,gid2+"c")+[blob(0.2,-0.62,62,74,20,.27,gid2+"q")].join("").split("#fff").join(VOL_SKIN);   // Glanz wie am Körper: nur Helmkuppe
     const TR=`translate(${r1(E.x)} ${r1(E.y)}) rotate(${(ang*180/Math.PI).toFixed(2)}) scale(${sc.toFixed(5)}) translate(${-IE[0]} ${-IE[1]})`, INNER=`${NAPEFIX[k]?NAPEFIX[k](sc):""}<use href="#hv-${k}"/>${FACEFIX[k]||""}<mask id="${gid2}k" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mA"/></mask><g mask="url(#${gid2}k)">${gloss}</g><mask id="${gid2}hm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><use href="#hv-${k}-mH"/></mask><g mask="url(#${gid2}hm)">${glossH}</g>`;
     { /* scharfe Kopie des Kopfes ohne Filter darüber (Safari rechnet gefilterte Ebenen grob → feine Details wie Riemen, Brille, Ohr wirkten verpixelt); unten am Hals abgeschnitten, damit sie nicht über das Trikot reicht */
       { const ca=Math.cos(ang), sa=Math.sin(ang); HEADMAP=(x,y)=>{ const X=(x-IE[0])*sc, Y=(y-IE[1])*sc; return {x:E.x+X*ca-Y*sa, y:-(E.y+X*sa+Y*ca)}; }; }   // Vorlagenpunkt → Modellkoordinaten
@@ -3309,7 +3368,7 @@ function riderBack(R,B,c,g){ // Körperseite hinter dem Rad, abgedunkelt
   R=aeroLift(R,g);
   /* hinterer Arm deckend und etwas dunkler statt halbtransparent, damit er nicht durch den vorderen Arm schimmert */
   const [sfm,sfa]=shFrontMask(R,B);   // ferne Schulter vor dem Hals: gleiche Vorderkante wie vorn
-  return COMIC_DEFS+sfm+`<g opacity=".55">${CF(legSVG(R.far,R.hip,B,"lf"))}</g><g${sfa}><g style="filter:brightness(.8)">${armSVG({...R,elbow:R.elbowL||R.elbow,hand:R.handL||R.hand},B,g)}</g></g>`;
+  return COMIC_DEFS+sfm+`<g style="filter:brightness(.76) saturate(.92)">${CF(legSVG(R.far,R.hip,B,"lf"))}</g><g${sfa}><g style="filter:brightness(.8)">${armSVG({...R,elbow:R.elbowL||R.elbow,hand:R.handL||R.hand},B,g)}</g></g>`;
 }
 /* Arm: Kontur zur Schulter hin ausblenden (zwischen Oberarm und Oberkörper fast keine Linie), zum Unterarm und zur Hand voll */
 function armSoft(R,B,g){ const a=armSVG(R,B,g); if(!COMIC_ON) return a;
