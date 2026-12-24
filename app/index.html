@@ -114,6 +114,8 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 .cprow.off .cpimgs{opacity:.4}
 #vFrameList,#vRepList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}
 #vFrameList .cprow,#vRepList .cprow{grid-template-columns:1fr 28px;margin:6px 0}
+#vRepList>p.note{grid-column:1/-1;margin:14px 0 0!important}   /* Hinweis „Noch keine Bilder“ über die volle Breite, mit Abstand zu den Knöpfen */
+#vShotNote:empty{display:none}
 .vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
 .vAnaTools{margin-top:10px}
 #vAnaTop .frow{margin-top:0}
