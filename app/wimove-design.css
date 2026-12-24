@@ -788,6 +788,10 @@ html:root body #startScr .startIn .startBtns{margin-top:.6cqi!important}
 html:root body #start#start>div.sb>.sk:first-of-type,html:root body #start#start>div.sb>.sk{margin-top:.6cqi!important}
 html:root body #start#start>div.sb>.sk button{width:100%!important;box-sizing:border-box!important;min-height:0!important}
 html:root body #start#start>div.sb>.sk button{font-size:5.1cqi!important}
+/* Alle Startseiten-Knöpfe (Fitting und Diagnostik, jede Stufe) einheitlich wie „Anmelden“ auf der Anmeldeseite */
+html:root body #startScr .startIn .startBtns,html:root body #start#start>div.sb>.sk{width:min(100%,52cqi)!important;gap:1.7cqi!important}
+html:root body #startScr .startIn .startBtns .startBtn,html:root body #startScr .startIn .startBtns.dom .startBtn,html:root body #startScr .startIn .startBtns.types .startBtn,html:root body #start#start>div.sb>.sk button,html:root body #start#start>div.sb>.sk .sm{font-size:3.9cqi!important;padding:2.1cqi 3cqi!important;border-radius:1.8cqi!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;line-height:1!important}
+html:root body #start#start>div.sb>.sk+.sk{margin-top:1.7cqi!important}
 /* Reiter „Daten“ (Fitting und Diagnostik): Karten mit 10 px Abstand wie überall */
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{margin-bottom:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:has(>details){margin:0!important;padding:0!important;border:0!important}
