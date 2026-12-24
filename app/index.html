@@ -2547,12 +2547,13 @@ function bottleSVG(g){
 }
 
 /* Extensions und Armschalen (Triathlon) – auch über der Person gezeichnet, damit sie sichtbar bleiben */
+const TIPL=68;   // Länge des hochgebogenen Griffstücks (mm): läuft durch die Faust, das Ende schaut oben heraus
 function aeroTopSVG(g,c){ if(!g.pad||!g.ext0||!g.extD) return ""; const Pt="var(--parts)"; let s="";
-    const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-thumbLen()-eo-34*Math.cos(40*Math.PI/180)));   /* Zeichnung: Daumenanteil abgezogen, damit die Extension wie bisher am Handende liegt */   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen bis zur Spitze (inkl. Endbogen): bei Länge = Unterarm bis Griffpunkt liegt der Bogen in der Hand */
-  { const tip=line(e1,add(e1,mul(dir(extAngTot(c)+40),34)),15,Pt), HT=(showRider()&&HEADVEC_ON&&HEADVEC.h&&armSVG.aeroHandT)||"";
+    const eo=(g.ext0.x-g.grip.x)*g.extD.x+(g.ext0.y-g.grip.y)*g.extD.y, e1=add(g.ext0,mul(g.extD,(isFinite(c.extLen)?c.extLen:340)-thumbLen()-eo-TIPL*Math.cos(40*Math.PI/180)));   /* Zeichnung: Daumenanteil abgezogen, damit die Extension wie bisher am Handende liegt */   /* Extensions-Länge ab der Armschalen-Kante am Ellbogen bis zur Spitze (inkl. Endbogen): bei Länge = Unterarm bis Griffpunkt liegt der Bogen in der Hand */
+  { const tipE=add(e1,mul(dir(extAngTot(c)+40),TIPL)), tip=`<path d="M${P(sub(e1,mul(g.extD,16)))} Q${P(add(e1,mul(g.extD,2)))} ${P(add(e1,mul(dir(extAngTot(c)+40),18)))} L${P(tipE)}" stroke="${Pt}" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`+frameGloss([[add(e1,mul(dir(extAngTot(c)+40),18)),tipE,15]]), HT=(showRider()&&HEADVEC_ON&&HEADVEC.h&&armSVG.aeroHandT)||"";
     if(HT){ const id="xtm"+(aeroTopSVG.n=(aeroTopSVG.n||0)+1);   /* Aufliegerende verschwindet in der Faust: Hand-Silhouette (leicht geschrumpft) ausgespart */
-      s+=`<filter id="${id}f"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/><feMorphology operator="erode" radius="${XTIP_IN}"/></filter><mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${armSVG.aeroClipD?`<clipPath id="${id}c"><path d="M${armSVG.aeroClipD} Z"/></clipPath>`:""}<g${armSVG.aeroClipD?` clip-path="url(#${id}c)"`:""}><use href="#hv-h" transform="${HT}" filter="url(#${id}f)"/></g></mask><g mask="url(#${id})">${line(g.ext0,e1,15,Pt)+frameGloss([[g.ext0,e1,15]])+tip}</g>`; }   // ganzes Rohr hinter der Hand (kleiner Finger liegt davor)
-    else s+=line(g.ext0,e1,15,Pt)+frameGloss([[g.ext0,e1,15]])+tip; }
+      s+=`<filter id="${id}f"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/><feMorphology operator="erode" radius="${XTIP_IN}"/></filter><mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/>${armSVG.aeroClipD?`<clipPath id="${id}c"><path d="M${armSVG.aeroClipD} Z"/></clipPath>`:""}<g${armSVG.aeroClipD?` clip-path="url(#${id}c)"`:""}><use href="#hv-h" transform="${HT}" filter="url(#${id}f)"/></g></mask><g mask="url(#${id})">${line(g.ext0,sub(e1,mul(g.extD,14)),15,Pt)+frameGloss([[g.ext0,sub(e1,mul(g.extD,10)),15]])+tip}</g>`; }   // ganzes Rohr hinter der Hand (kleiner Finger liegt davor)
+    else s+=line(g.ext0,sub(e1,mul(g.extD,14)),15,Pt)+frameGloss([[g.ext0,sub(e1,mul(g.extD,10)),15]])+tip; }
   { const pd=g.extD||dir(10), pn={x:-pd.y,y:pd.x};   /* Armschale im gleichen Winkel wie die Extensions */
     const up=pn.y<0?mul(pn,-1):pn, rise=Math.max(0,shellOf(c)-1), L0=(x,y)=>add(add(g.pad,mul(pd,x)),mul(up,y)), L=(x,y)=>L0(x,y+rise);   /* Aufbauhöhe der Schale als Sockel unter der Schale: Schale samt Polster sitzt höher, der Arm bleibt in der Schale */
     if(rise>0.5) s+=`<path d="M${P(L0(-46,-5))} L${P(L0(32,-5))} L${P(L0(32,-6+rise))} L${P(L0(-46,-6+rise))} Z" fill="${Pt}" stroke="${Pt}" stroke-width="4" stroke-linejoin="round"/>`;   /* Sockel mit runden Ecken */
@@ -3690,7 +3691,7 @@ const NOSE=m=>{ const q=(x,y)=>m([x,y]).map(v=>v.toFixed(1)).join(" "); return `
 const NAPE_WF={skin:"M162.6 346.9 C188.5 348.1 218.0 341.7 239.9 327.3 L292.0 315.8 L296.5 330.5 L238.7 356.7 L179.3 377.7 Z",hair:"M224.5 315.0 C230.3 322.1 234.9 325.1 240.4 326.4 L240.7 330.0 L249.9 328.8 C246.9 323.8 239.2 315.1 230.4 310.4 Z",hl:"M205.8 294.3 C211.8 307.1 225.2 322.1 241.1 326.2",nl:"M162.6 346.9 C188.5 348.1 218.0 341.7 241.1 326.2"};   // Fahrerin, flacher Rücken: sauberer Nacken vom Kragen bis zum Haaransatz
 const NAPE_MF=[[-120,402],[-60,380],[11,354],[30,346],[46,338],[62,330],[50,322]];   // Nackenlinie bei flachem Rücken: läuft ohne Kerbe aus der Rückenlinie
 const NAPE_M=[[-120,520],[-50,452],[-8,416],[26,386],[50,362],[63,344],[66,336],[50,328]];   // Nackenlinie des Fahrers (Kopfvorlage), schlank vom Haaransatz in den Kragen
-const NKT={mf:[[232,446],[216,443],[199,446],[180,452],[160,459],[136,470],[108,488],[66,530]],wf:[[388,406],[370,409.5],[352,418],[330,431],[306,445],[274,463],[238,490],[196,544]],m:[[232,446],[216,449],[200,458],[184,472],[168,479],[146,492],[120,514],[80,560]],w:[[388,406],[370,410],[352,419],[330,433],[306,447],[274,466],[238,494],[196,548]]};   // Kehle bei flachem Rücken (Punkte in der Kopfvorlage)
+const NKT={mf:[[232,446],[216,440],[199,438],[180,440],[160,444],[136,451],[108,463],[66,494]],wf:[[388,406],[370,409.5],[352,418],[330,431],[306,445],[274,463],[238,490],[196,544]],m:[[232,446],[216,449],[200,458],[184,472],[168,479],[146,492],[120,514],[80,560]],w:[[388,406],[370,410],[352,419],[330,433],[306,447],[274,466],[238,494],[196,548]]};   // Kehle bei flachem Rücken (Punkte in der Kopfvorlage)
 const NECKCUT={m:{o0:-0.029,jaw:[285,460]},w:{o0:-0.025,jaw:[415,430]}};   // Kehle: o0 = Halsansatz vorn am Trikot (Anteil Körpergröße vor der Rumpfachse), jaw = Kieferwinkel in der Kopfvorlage
 function riderFront(R,B,g){
   R=aeroLift(R,g);
@@ -9880,7 +9881,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=172">
-<script src="wimove-ui.js?v=172"></script>
+<link rel="stylesheet" href="wimove-design.css?v=173">
+<script src="wimove-ui.js?v=173"></script>
 </body>
 </html>
