@@ -11,7 +11,10 @@
 /* Einblenden erst, wenn Design, Schriften und die ersten Anpassungen (Tab-Köpfe, Karten, Symbole) stehen */
 (()=>{ const de=document.documentElement; if(de.classList.contains("wmReady")) return;
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), fonts=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,wait(1200)]):Promise.resolve();
-  Promise.all([fonts,wait(950)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.add("wmReady")))); })();
+  /* Startbilder (Logo, Foto) abwarten, höchstens 4 s: sonst erscheint die Startseite erst leer und füllt sich ruckweise */
+  const img=s=>s?new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=s;if(i.complete)r()}):0, st=document.querySelector('#startScr:not([hidden]),#start:not([hidden])'), lo=st&&st.querySelector('img');
+  const pics=st?Promise.race([Promise.all([img(lo&&lo.src),img(document.getElementById('startScr')?'brand/start_bg.jpg':'assets/start-bg.jpg')]),wait(4000)]):0;
+  Promise.all([fonts,pics,wait(950)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.add("wmReady")))); })();
 /* Logo und Schriftzug wie die Glas-Knöpfe: Schatten darunter, milchige Glasfüllung, helle Lichtkante entlang der Form */
 (function(){
  const sel='#startLogo,#authScr .authLogo,#start>img';

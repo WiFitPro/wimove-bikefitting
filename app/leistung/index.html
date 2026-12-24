@@ -6,6 +6,7 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
@@ -228,7 +229,7 @@ button{cursor:pointer}
 #viewR.cap{position:fixed!important;left:-30000px;top:0;width:900px;display:block!important}
 
 </style>
-<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("assets/start-bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1}</style>
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("assets/start-bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 </head>
 <body>
 <div id="start" role="dialog" aria-label="Start"><div class="stArea">Leistungsdiagnostik</div><div class="sb"><h1 id="stT">Diagnostik</h1><p id="stQ">Was möchtest du machen?</p><div class="sk" id="st1"><button id="startL">Leistungsdiagnostik</button><button id="startA">Rohdaten Analyse</button></div><div class="sk" id="stS" hidden><button data-s="rad">Radfahren</button><button data-s="lauf">Laufen</button></div><div class="sk" id="startK" hidden></div><button class="stBack" id="stBack">‹ zurück</button></div><img src="assets/logo-stack.png" alt="wimove" class="wmLogoW"></div>
@@ -933,10 +934,10 @@ body.sdrag{cursor:col-resize;user-select:none}
 #start{background:#fff!important;isolation:isolate}
 #start::before{content:"";position:absolute;inset:0;z-index:-1;background:#0ba2d6 url(assets/start-bg.jpg) center/cover no-repeat;pointer-events:none}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -4113,12 +4114,5 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
 </script>
 <link rel="stylesheet" href="../wimove-design.css">
 <script src="../wimove-ui.js"></script>
-<script>
-/* Startseite auf dem Handy: Bereichsname („Leistungsdiagnostik“) direkt unter das Logo setzen, wie im Fitting */
-(()=>{const st=document.getElementById('start');if(!st)return;const pos=()=>{const a=st.querySelector('.stArea'),l=st.querySelector('img.wmLogoW');if(!a||!l)return;
- if(innerWidth>760||st.hidden||!l.offsetParent){['position','top','left','right'].forEach(k=>a.style.removeProperty(k));return}
- const r=l.getBoundingClientRect(),sr=st.getBoundingClientRect();a.style.setProperty('position','absolute','important');a.style.setProperty('left','0','important');a.style.setProperty('right','0','important');a.style.setProperty('top',Math.round(r.bottom-sr.top+16)+'px','important')};
- addEventListener('resize',pos);new ResizeObserver(pos).observe(st);[200,800,2000].forEach(t=>setTimeout(pos,t));document.addEventListener('click',()=>setTimeout(pos,50),true)})();
-</script>
 </body>
 </html>

@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css und Schriften bereit sind (wimove-ui.js setzt .wmReady; nach 2,5 s auf jeden Fall sichtbar) */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;animation:wmShow .2s 2.5s forwards}html:not(.wmReady){background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat!important}html.wmReady body{opacity:1}</style>
+<style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
     <img class="startLogo" id="startLogo" src="brand/logo_stack.png" alt="wimove"><div class="startArea" id="startArea" style="visibility:hidden">Bikefitting</div><h2 id="startT" hidden>Bikefitting</h2>
@@ -3257,7 +3257,7 @@ const HANDADJ={dropBack:5,fwd:10,back:0.014,fx:82,fy:52,rot:40,scale:0.6615,dx:1
 const FACEFIX={
   w:`<path d="M476 214 L494 211 L506 212 L514 215 L523 220 L531 226 L533 229 L524 229.5 L512 229 L503 228 L499 224 L490 222 L476 220Z" fill="var(--skin)"/><path d="M458 236 Q462 230 474 230.5 L490 231.5 L486 240 Q478 250 466 254 L462 250 Z" fill="#1c1d20"/><path d="M466 240 Q470 234 480 234 L484 235 Q480 243 471 249 Z" fill="#45484d"/><path d="M450 229 Q500 227.6 547 233.6" stroke="#1c1d20" stroke-width="9.5" fill="none" stroke-linecap="round"/><path d="M456 225.4 Q500 224 542 229.4" stroke="#5f636a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M522 348.6 Q505 349.6 492 347.6 Q488.5 346.6 486 341.5" stroke="#3A2214" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M456 232.5 L498 232.5 L537 235.5 L531 257 L521.5 279 L512 282.5 L463.5 266 Z" fill="#1c1d20"/>`,
   m:`<path d="M378 378.2 Q358 379.4 342 375.8 Q337.5 374.6 334.5 368.5" stroke="#3A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M377 287 L385 240 L403.5 242 L402 262 L393 275 L387 287 Z" fill="#1c1d20"/>`};
-const HEADVEC_ON=true, HEADADJ={triUp:5,mtbRight:15,mtbDown:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:32,mDrop:12};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
+const HEADVEC_ON=true, HEADADJ={triUp:5,mtbRight:-14,mtbDown:5,triUpW:25,triLeftW:5,down:-0.18,back:0.28,rot:-6,scale:1.1563,dropY:14,wBack:0.033,wDrop:32,mDrop:12};   // wBack/wDrop: Fahrerin – Kopf zusätzlich nach hinten (Kopfradien) und tiefer (mm)   // dropY: Kopf senkrecht tiefer (mm)   // Lage: tiefer (Kopfradien), Drehung (Grad, negativ = Nase hoch), Größe
 /* Strichreste der Vorlage am Gesichtsrand (Profil Nase–Kinn, Kieferlinie) entfernen: sonst doppelte schwarze Linie neben der Kontur */
 const HV_LINEFIX={w:{8:{drop:[1],cut:[[[410,390],[500,400],[500,424],[410,418]],[[530,268],[578,268],[578,318],[530,318]]]}},m:{7:{cut:[[[400,284],[445,284],[445,485],[259,485],[259,425],[330,402],[396,330]],[[-10,343],[58,339],[66,430],[-10,430]]]}}};
 let HV_DEFS=null;
@@ -7380,7 +7380,7 @@ function renderPdfTab(){
   box.innerHTML=fldRows("pdf",PDF_SECS,r=>r[0],1).filter(([k])=>!S.basic||BASIC_PDF.includes(k)).map(([k,l])=>`<label class="toggle" style="display:flex;margin:6px 0"><input type="checkbox" data-pdf="${k}"${pdfOn(k)?" checked":""}> ${esc(l)}</label>`).join("");
   box.querySelectorAll("[data-pdf]").forEach(el=>el.onchange=()=>{ S.pdfSel=S.pdfSel||{}; S.pdfSel[el.dataset.pdf]=el.checked; S.pdfTouched=true; pdfToggleLabel(); save(); });
   pdfToggleLabel(); renderPkgMgr();
-  const Bf=bf(); $("pdfWho").textContent=`${Bf.name||"Kein Name eingetragen (Tab „Befund“)"} · ${Bf.date?new Date(Bf.date).toLocaleDateString("de-DE"):""}`;
+  const Bf=bf(); $("pdfWho").textContent=`${Bf.name||`Kein Name eingetragen (Tab „${document.querySelector('.tab[data-tab="befund"]')?.offsetWidth?"Befund":"Person"}“)`} · ${Bf.date?new Date(Bf.date).toLocaleDateString("de-DE"):""}`;
 }
 /* ===== Bedienungsanleitung als PDF (Tab „Daten“) =====
    WICHTIG: Bei jeder Änderung an Abläufen, Tabs oder Buttons diesen Text mitpflegen und GUIDE_STAND/GUIDE_STAND_ISO anpassen
