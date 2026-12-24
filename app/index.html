@@ -9046,7 +9046,7 @@ const VID=(()=>{
       $("vLive_"+p).onclick=()=>{ if(!hasCam){ find(); return; } if(CAM[p].stream){ stopLive(p); ui(); } else startLive(p); };
       if(p===PS[PS.length-1]) $("vLiveAll").onclick=async()=>{ if(!hasCam){ find(); return; }   /* alle gewählten Kameras, die noch nicht laufen */
         const todo=PS.filter(q=>!CAM[q].stream&&$("vDev_"+q).value); if(!todo.length){ PS.forEach(q=>{ if(!CAM[q].stream) $("vStat_"+q).textContent="Bitte erst eine Kamera wählen."; }); return; }
-        for(const q of todo){ try{ await startLive(q); }catch(e){} } };
+        for(const q of todo){ try{ await startLive(q); }catch(e){} } if(PS.some(q=>CAM[q].stream)) camDlgClose(); };   /* Pop-up schließen, sobald live */
     });
     { const dlg=$("vLoadDlg");   /* bleibt im Panel, damit die App-Stile greifen; position:fixed legt ihn über alles */
       const close=()=>{ dlg.hidden=true; try{ $("vLoadOpen").focus(); }catch(e){} };
