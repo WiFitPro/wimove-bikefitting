@@ -9112,7 +9112,11 @@ const VID=(()=>{
       if(c&&P[k].src!==c.id){ P[k].take=c.name; P[k].persp=c.persp; await show(k); renderHeads(); }
       const v=el(k).vid; if(hasMedia(k)&&isFinite(m.t)){ v.pause(); v.currentTime=m.t; } ui(); draw(k); upd(); };
     $("vMeasClr").onclick=()=>{ if(!meas().length) return; S.vid.meas=[]; save(); renderMeas(); drawAll(); };
-    $("vToCal").onclick=()=>{ const kn=meas().filter(m=>m.tool==="angle"&&/^Knie(winkel)?(\s|$|\()/.test(m.j)&&!/gebeugt|12 Uhr|3 Uhr/.test(m.j)).map(m=>m.val); if(!kn.length){ $("vMeasNote").textContent="Keine Knie-Messung gespeichert."; return; } const ci=$("calKnee"); if(ci){ ci.value=String(Math.max(...kn)).replace(".",","); $("vMeasNote").textContent=`Kniestreckung ${fmt(Math.max(...kn))}° unter Sitzposition → Kalibrierung eingetragen.`; } };
+    $("vToCal").onclick=()=>{   /* nur die Messungen der geöffneten Aufnahme – im Vergleich die des zuletzt angeklickten Videos (nicht vorher und nachher gemischt) */
+      const tn=V.mode==="cmp"?P[V.act].take:V.review, t=tn&&takeOf(tn), I=t?[t.side,t.back].filter(Boolean).map(c=>c.id):null;
+      const kn=meas().filter(m=>(!I||I.includes(m.cid))&&m.tool==="angle"&&/^Knie(winkel)?(\s|$|\()/.test(m.j)&&!/gebeugt|12 Uhr|3 Uhr/.test(m.j)).map(m=>m.val);
+      if(!kn.length){ $("vMeasNote").textContent=`Keine Knie-Messung (gestreckt) in „${tn||"dieser Aufnahme"}“ gespeichert.`; return; }
+      const ci=$("calKnee"); if(ci){ ci.value=String(Math.max(...kn)).replace(".",","); ci.dispatchEvent(new Event("change",{bubbles:true})); $("vMeasNote").textContent=`Kniestreckung ${fmt(Math.max(...kn))}° aus „${tn||"Aufnahme"}“ → unter Sitzposition als Kalibrierung eingetragen.`; } };
     document.addEventListener("keydown",ev=>{ if(S.tab!=="video"||V.mode==="list"||ev.target.closest("input,select,textarea")) return;
       if((ev.key==="Delete"||ev.key==="Backspace")&&V.selPt){ ev.preventDefault(); delSel(); return; }
       if(ev.key==="Escape"&&V.selPt){ V.selPt=null; drawAll(); return; }
