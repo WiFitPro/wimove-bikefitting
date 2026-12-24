@@ -2346,79 +2346,82 @@ function bikeRear(g){   // hinter dem Rahmen: Kassette und Schaltwerk
   s+=circ(a,17.5,BOL,1,"#3A4147")+circ(a,14.6,"#A9B1B7",2.6,"none",`stroke-dasharray="2.6 2.5"`)+circ(a,11,BOL,.8,"#23282D")+glossArc(a,16,105,170,1.8,.5);
   return s;
 }
-const RPUL=18;   // Radius der Schaltröllchen (Kettenmitte)
+const RPU=22, RPL=27;   // Radius der Kettenmitte am oberen und am (größeren) unteren Schaltröllchen
 function derailleur(g){
-  const a=g.rAxle, C=drv().cas, up=add(a,{x:10,y:-(C+9)}), lo=add(a,{x:-4,y:-(C+80)});
-  /* Elektronisches Schaltwerk (eigene Gestaltung ohne Schriftzüge): Schaltauge mit Steckachse, B-Gelenk, Parallelogramm aus zwei Schwingen,
-     Akku hinten, P-Gelenk mit Dämpfer am oberen Röllchen, durchbrochener Käfig */
-  const A_=(x,y)=>add(a,{x,y}), EK=(d,f,w=1.2)=>`<path d="${d}" fill="${f}" stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"/>`, sh=(pts,f,w=1.2)=>smooth(pts,f,`stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"`);
-  const dkG=(p,q)=>gLin(p,q,[[0,"#6A737A"],[.22,"#3E454B"],[.6,"#23282D"],[1,"#121518"]]);
-  const B=A_(-15,-30), Kb=A_(-49,-(C*0.55+15)), Pk=add(up,{x:-9,y:8});
-  let t="";
+  const a=g.rAxle, C=drv().cas, A_=(x,y)=>add(a,{x,y}), V=(x,y)=>add(a,{x,y:y-(C-62)}), up=V(18,-81), lo=V(-19,-147);
+  /* Elektronisches Funk-Schaltwerk (Aufbau wie am aktuellen Rennrad, eigene Formen ohne Schriftzüge): polierter Halter am Schaltauge, Akku hinten,
+     gebogene Schwinge, Motorgehäuse in der Kettenschlaufe, nach hinten geneigter Käfig mit großem unterem Röllchen */
+  const BP=(pts,r=3)=>{ /* Vieleck mit gerundeten Ecken */ let d=""; const n=pts.length; for(let i=0;i<n;i++){ const p=pts[i], v=pts[(i+n-1)%n], w=pts[(i+1)%n], q=Math.min(r,len(sub(v,p))*0.45,len(sub(w,p))*0.45); d+=(i?" L":"M")+P(add(p,mul(unit(sub(v,p)),q)))+" Q"+P(p)+" "+P(add(p,mul(unit(sub(w,p)),q))); } return d+" Z"; };
+  const EK=(d,f,w=1.2)=>`<path d="${d}" fill="${f}" stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"/>`, dk=(p,q)=>gLin(p,q,[[0,"#6A737A"],[.2,"#41494F"],[.6,"#24292E"],[1,"#121518"]]), sv=(p,q)=>gLin(p,q,[[0,"#FFFFFF"],[.2,"#E6EBEE"],[.45,"#A9B2B8"],[.58,"#DFE4E8"],[1,"#6F797F"]]);
+  const B=A_(-16,-23), K=V(-46,-63), k=(x,y)=>add(K,{x,y});
+  let s="", t="";
+  /* ---- unter der Kette: hintere Käfigplatte, Röllchen ---- */
+  { const [d,u]=dk(V(-5,-110),V(25,-125)); s+=d+EK(BP([V(12,-84),V(30,-86),V(33,-100),V(4,-152),V(-19,-160),V(-30,-147),V(-20,-134),V(-6,-128)],8),u,1); }
+  { const [d,u]=gRad(up,RPU,[[0,"#8B949B"],[.5,"#4A5259"],[1,"#23282D"]],{x:up.x-6,y:up.y+7}); s+=d+`<path d="${gearD(up,RPU-4,RPU+2,14,0.2)}" fill="${u}" stroke="${BOL}" stroke-width=".9" stroke-linejoin="round"/>`; }
+  { /* großes unteres Röllchen: gezahnter Ring, heller Laufring, schräge Speichen, offene Fenster */
+    const ci=(r,rev)=>`M${r1(lo.x-r)} ${r1(-lo.y)}a${r} ${r} 0 1 ${rev?0:1} ${2*r} 0a${r} ${r} 0 1 ${rev?0:1} ${-2*r} 0Z`, [d,u]=gRad(lo,RPL+2,[[.55,"#4A5259"],[.8,"#2B3035"],[1,"#171B1E"]],{x:lo.x-6,y:lo.y+8});
+    s+=d+`<path d="${gearD(lo,RPL-4,RPL+2,17,0.1)} ${ci(18.5,1)}" fill="${u}" fill-rule="evenodd" stroke="${BOL}" stroke-width=".9" stroke-linejoin="round"/>`;
+    let sp=""; for(let i=0;i<7;i++){ const w=i*2*Math.PI/7+0.3; sp+=`M${P(polar(lo,7,w))} L${P(polar(lo,18.4,w+0.42))}`; }
+    s+=`<path d="${sp}" stroke="#59636B" stroke-width="3.6"/><path d="${sp}" stroke="#D3D9DD" stroke-width="2.2"/>`+circ(lo,18.6,"#59636B",3)+circ(lo,18.6,"#DDE3E7",1.9)+circ(lo,8.5,BOL,1,"#2B3035"); }
+  /* ---- über der Kette ---- */
   { /* Schaltauge */
-    const [d,u]=dkG(A_(-14,4),A_(8,-24)); t+=d+sh([A_(-9,7),A_(2,11),A_(11,5),A_(11,-6),A_(3,-14),A_(-3,-27),A_(-9,-38),A_(-20,-38),A_(-25,-28),A_(-19,-15),A_(-12,-4)],u)+bolt(A_(0,0),6.6); }
-  { /* hintere Schwinge (innen, im Schatten) */
-    const u=unit(sub(Pk,Kb)), n={x:-u.y,y:u.x}; t+=line(add(Kb,mul(n,9)),add(Pk,mul(n,10)),10,BOL)+line(add(Kb,mul(n,9)),add(Pk,mul(n,10)),8,"#1E2327"); }
-  { /* Akku mit Rastclip und Fuge, hinten am B-Gelenk */
-    const v=unit({x:-0.30,y:-0.95}), w={x:v.y,y:-v.x}, O=add(Kb,{x:-19,y:20}), Q=(x,y)=>add(add(O,mul(w,-x)),mul(v,y)), sg=Q(10,0).x<O.x?1:-1, q=(x,y)=>Q(x*sg,y);
-    const D=`M${P(q(-9,2))} Q${P(q(-9,-3))} ${P(q(-4,-3))} L${P(q(12,-3))} Q${P(q(17,-3))} ${P(q(17,2))} L${P(q(17,33))} Q${P(q(17,38))} ${P(q(12,38))} L${P(q(-4,38))} Q${P(q(-9,38))} ${P(q(-9,33))} Z`, [d,u]=gLin(q(17,0),q(-9,8),[[0,"#4A5259"],[.25,"#7B858C"],[.4,"#3E454B"],[1,"#171B1E"]]);
-    t+=d+EK(D,u)+`<path d="M${P(q(-9,8))} L${P(q(17,8))}" stroke="#000" stroke-width="1.3" opacity=".7"/><path d="M${P(q(-9,9.3))} L${P(q(17,9.3))}" stroke="#fff" stroke-width=".8" opacity=".28"/>`
-      +`<path d="M${P(q(0,-3))} L${P(q(1,-6.5))} L${P(q(9,-6.5))} L${P(q(10,-3))} Z" fill="#8B949B" stroke="${BOL}" stroke-width=".9" stroke-linejoin="round"/>`;
-    for(let i=0;i<4;i++) t+=`<path d="M${P(q(3,17+i*4))} L${P(q(12,17+i*4))}" stroke="#000" stroke-width="1.2" opacity=".35"/>`; }
-  { /* B-Gelenk mit Motorgehäuse: vom Schaltauge nach hinten unten zu den Drehpunkten der Schwingen */
-    const [d,u]=dkG(add(B,{x:-22,y:12}),add(Kb,{x:12,y:-10}));
-    t+=d+sh([add(B,{x:-3,y:13}),add(B,{x:10,y:8}),add(B,{x:13,y:-3}),add(B,{x:5,y:-14}),add(Kb,{x:17,y:2}),add(Kb,{x:12,y:-11}),add(Kb,{x:0,y:-16}),add(Kb,{x:-12,y:-10}),add(Kb,{x:-15,y:2}),add(Kb,{x:-9,y:17}),add(B,{x:-19,y:9})],u);
-    t+=`<path d="M${P(add(Kb,{x:-9,y:14}))} Q${P(add(B,{x:-20,y:5}))} ${P(add(B,{x:-5,y:10}))}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".42"/>`
-      +circ(B,9.5,BOL,1,"#2B3035")+circ(B,7.6,"#8B949B",1.6)+bolt(B,5)+circ(add(B,{x:-15,y:-2}),1.7,BOL,.6,"#59C28A"); }   // Achsschraube, Funktions-LED
-  { /* vordere Schwinge: breite, polierte Platte mit abgesetzter Fläche */
-    const u=unit(sub(Pk,Kb)), n0={x:-u.y,y:u.x}, n=n0.y>0?n0:mul(n0,-1), L=len(sub(Pk,Kb)), Q=(x,y)=>add(add(Kb,mul(u,x)),mul(n,y));
-    const [d,g_]=gLin(Q(L/2,11),Q(L/2,-11),[[0,"#FFFFFF"],[.2,"#E4E9EC"],[.45,"#AEB7BD"],[.58,"#DDE3E7"],[1,"#737D84"]]);
-    t+=d+sh([Q(-9,0),Q(-6,8),Q(2,10.5),Q(L*0.5,8.5),Q(L-3,10),Q(L+7,6),Q(L+9,-1),Q(L+5,-8),Q(L-4,-10),Q(L*0.5,-9),Q(2,-10.5),Q(-6,-8)],g_)
-      +`<path d="M${P(Q(12,4))} L${P(Q(L-13,3.4))} Q${P(Q(L-9,0))} ${P(Q(L-13,-3.8))} L${P(Q(12,-4.4))} Q${P(Q(8,0))} ${P(Q(12,4))} Z" fill="#59636B" stroke="#3A444B" stroke-width=".8"/><path d="M${P(Q(13,-3.6))} L${P(Q(L-14,-3))}" stroke="#fff" stroke-width=".9" opacity=".6"/>`
-      +bolt(Q(1,0),4.4)+bolt(Q(L-1,0),3.6); }
-  { /* P-Gelenk mit Dämpfer: runder Deckel über dem Käfigdrehpunkt */
-    const r=13.5, o=add(up,{x:-3,y:3}), [d,u]=gRad(o,r+3,[[0,"#7B858C"],[.4,"#454D54"],[.8,"#23282D"],[1,"#101316"]],{x:o.x-5,y:o.y+6});
-    t+=d+circ(o,r,BOL,1.2,u)+circ(o,r-3,"#A9B1B7",1.5)+glossArc(o,r-1.4,100,172,1.7,.5)+circ(o,r-5.4,BOL,.8,"#2B3035")+bolt(o,4.6); }
-  /* Käfig: hintere Platte und Röllchen liegen unter der Kette, vordere Platte darüber */
-  const cu=unit(sub(lo,up)), cf={x:-cu.y,y:cu.x}, fr=cf.x>0?cf:mul(cf,-1), Lc=len(sub(lo,up)), K_=(x,y)=>add(add(up,mul(cu,x)),mul(fr,y));   // x: nach unten, y: nach vorn
-  const cage=(w0,w1,w2,off,slot)=>{ const r=pathD(smooth([K_(-w0*0.95,0),K_(-w0*0.6,w0*0.8),K_(w0*0.4,w0*0.95),K_(Lc*0.38,w1+off),K_(Lc*0.7,w1+off*0.8),K_(Lc-2,w2),K_(Lc+w2*0.75,w2*0.66),K_(Lc+w2,0),K_(Lc+w2*0.7,-w2*0.7),K_(Lc-2,-w2),K_(Lc*0.7,-w1+off*0.8),K_(Lc*0.38,-w1+off),K_(w0*0.4,-w0*0.95),K_(-w0*0.6,-w0*0.8)],"x"));
-    if(!slot) return r; let h=""; for(const [x0,x1] of slot){ const w=w1*0.5, o0=off*0.95; h+=` M${P(K_(x0,o0-w))} L${P(K_(x1,o0-w))} Q${P(K_(x1+w*1.7,o0))} ${P(K_(x1,o0+w))} L${P(K_(x0,o0+w))} Q${P(K_(x0-w*1.7,o0))} ${P(K_(x0,o0-w))} Z`; } return r+h; };
-  let s=""; { const [d,u]=dkG(K_(30,-14),K_(30,14)); s+=d+EK(cage(15,9,14,-3,null),u,1); }
-  for(const p of [up,lo]){ /* Röllchen: Zähne, durchbrochene Scheibe, Lager */
-    const [d,u]=gRad(p,RPUL,[[0,"#8B949B"],[.5,"#5A636A"],[1,"#2B3035"]],{x:p.x-5,y:p.y+6}); s+=d+`<path d="${gearD(p,RPUL-3.8,RPUL+2,12,0.2)}" fill="${u}" stroke="${BOL}" stroke-width=".9" stroke-linejoin="round"/>`;
-    for(let i=0;i<6;i++) s+=circ(polar(p,9.6,i*Math.PI/3+0.25),2.5,"#0D1013",.5,"#171B1E"); s+=circ(p,5.6,BOL,.8,"#C3CBD1"); }
-  let ct=""; { const [d,u]=gLin(K_(40,-11),K_(44,11),[[0,"#5A636A"],[.2,"#7B858C"],[.45,"#3A4147"],[1,"#15181B"]]);
-    ct+=d+`<path d="${cage(12.5,6.6,10.5,-4.5,[[23,34],[45,54]])}" fill="${u}" fill-rule="evenodd" stroke="${BOL}" stroke-width="1.2" stroke-linejoin="round"/>`
-      +`<path d="M${P(K_(12,-10.4))} Q${P(K_(Lc*0.4,-10.2))} ${P(K_(Lc*0.8,-8.6))}" stroke="#fff" stroke-width="1.1" fill="none" opacity=".45" stroke-linecap="round"/>`
-      +circ(lo,7.6,"#A9B1B7",1.3,"#23282D")+glossArc(lo,6,100,172,1.4,.5)+bolt(lo,4.2); }
-  return {s,up,lo,top:ct+t};
+    const [d,u]=dk(A_(-14,4),A_(8,-22)); t+=d+EK(pathD(smooth([A_(-9,7),A_(2,11),A_(11,5),A_(11,-6),A_(2,-15),A_(-7,-31),A_(-18,-33),A_(-25,-24),A_(-19,-12),A_(-12,-4)],"x")),u)+bolt(A_(0,0),6.6); }
+  { /* untere Schwinge (dunkel) */
+    const p=k(2,-17), q=V(2,-95); t+=line(p,q,12.4,BOL)+line(p,q,10,"#2B3035")+line(add(p,{x:0,y:2.6}),add(q,{x:0,y:2.6}),1.2,"#fff",`opacity=".3"`); }
+  { /* Motorgehäuse: füllt die Kettenschlaufe am oberen Röllchen und reicht nach hinten unten */
+    const D=BP([V(-8,-64),V(8,-67),V(20,-65),V(30,-70),V(34.6,-81),V(31,-92),V(22,-103),V(4,-107),V(-15,-113),V(-19,-109),V(-19,-90),V(-13,-76)],6), [d,u]=gLin(V(-12,-66),V(22,-108),[[0,"#6A737A"],[.18,"#454D54"],[.5,"#2B3035"],[1,"#14171A"]]);
+    t+=d+EK(D,u)+`<path d="M${P(V(8,-68))} L${P(V(10,-84))} L${P(V(3,-106))}" stroke="#000" stroke-width="1.3" fill="none" opacity=".6" stroke-linejoin="round"/><path d="M${P(V(9.3,-68))} L${P(V(11.3,-84))} L${P(V(4.4,-105.5))}" stroke="#fff" stroke-width=".8" fill="none" opacity=".25" stroke-linejoin="round"/>`
+      +`<path d="M${P(V(-5,-66.5))} L${P(V(19,-67.6))} Q${P(V(28,-71))} ${P(V(31.4,-79))}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".34" stroke-linecap="round"/><path d="${BP([V(15,-73),V(25,-76),V(28,-83),V(24,-90),V(16,-86)],3)}" fill="#15181B" opacity=".55"/>`
+      +circ(V(22.5,-72.5),1.8,BOL,.6,"#59C28A")+bolt(V(-14,-107),2.2)+bolt(V(13,-97),2.2); }
+  { /* Akku mit Fuge und Rastclip */
+    const D=BP([k(-1,31),k(-20,25),k(-38,15),k(-40,-15),k(-36,-20),k(-8,-20),k(-3,-6),k(5,18)],4), [d,u]=gLin(k(-38,8),k(2,-6),[[0,"#59636B"],[.14,"#343B41"],[.42,"#4A5259"],[.56,"#23282D"],[1,"#121518"]]);
+    t+=d+EK(D,u)+`<path d="M${P(k(-14,27))} L${P(k(-21,-20))}" stroke="#000" stroke-width="1.4" opacity=".7"/><path d="M${P(k(-15.4,26.4))} L${P(k(-22.4,-20))}" stroke="#fff" stroke-width=".9" opacity=".26"/><path d="M${P(k(-35.5,13))} L${P(k(-20,21.6))} L${P(k(-4,27))}" stroke="#fff" stroke-width="1.5" fill="none" opacity=".4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  { /* polierter Halter: vom Schaltauge nach hinten und abgewinkelt hinunter zum hinteren Gelenk */
+    const E=add(B,{x:-25,y:-13}), D=BP([add(B,{x:-5,y:11}),add(B,{x:9,y:9}),add(B,{x:11,y:-4}),add(B,{x:2,y:-11}),add(E,{x:9,y:-7}),k(8,4),k(9,-5),k(-4,-7),k(-6,2),add(E,{x:-3,y:-3}),add(E,{x:-3,y:6})],4.5), [d,u]=sv(add(E,{x:-4,y:8}),add(K,{x:18,y:4}));
+    t+=d+EK(D,u)+`<path d="M${P(add(E,{x:1,y:4.5}))} L${P(add(B,{x:-6,y:8}))}" stroke="#fff" stroke-width="1.6" opacity=".9" stroke-linecap="round"/><path d="M${P(add(E,{x:4,y:-4}))} L${P(k(1.5,1))}" stroke="#59636B" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>`
+      +circ(B,8,"#6B757C",1,"#DDE3E7")+glossArc(B,6.6,100,172,1.5,.9)+bolt(B,4.8); }
+  { /* gebogene obere Schwinge */
+    const p=k(4,-3), q=V(5,-82), m=add(mul(add(p,q),.5),{x:4,y:17}), pa=o=>`M${P(add(p,{x:0,y:o}))} Q${P(add(m,{x:0,y:o}))} ${P(add(q,{x:o*0.5,y:o}))}`, [d,u]=sv(add(m,{x:-3,y:6}),add(m,{x:3,y:-14}));
+    t+=d+`<path d="${pa(0)}" stroke="${BOL}" stroke-width="10.4" fill="none" stroke-linecap="round"/><path d="${pa(0)}" stroke="${u}" stroke-width="8.2" fill="none" stroke-linecap="round"/><path d="${pa(2.2)}" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".85"/>`+circ(q,6.4,BOL,1,"#2B3035")+bolt(q,4)+circ(p,5.6,BOL,1,"#2B3035")+bolt(p,3.4); }
+  { /* Einstellschrauben hinten */
+    for(const y of [-14,-22]) t+=line(k(-6,y),k(1,y),6.6,BOL)+line(k(-6,y),k(1,y),5,"#C3CBD1")+line(k(-5.6,y+1.2),k(.6,y+1.2),1,"#fff",`opacity=".8"`); }
+  { /* vordere Käfigplatte: Arm vom Drehpunkt zur Achse des unteren Röllchens, runder Kettenfang außen herum */
+    const Pv=V(25,-98), uA=unit(sub(lo,Pv)), nA={x:-uA.y,y:uA.x}, fr=nA.x>0?nA:mul(nA,-1), L=len(sub(lo,Pv)), Q=(x,y)=>add(add(Pv,mul(uA,x)),mul(fr,y));
+    const arm=BP([Q(-13,-9),Q(-15,6),Q(-7,13),Q(6,13.5),Q(L-20,17),Q(L-8,20),Q(L+9,9),Q(L+10,-4),Q(L+2,-10),Q(L-10,-9),Q(L*0.45,-7.5),Q(6,-11)],7), a0=lo, RA=RPL+5.5, g0=polar(a0,RA,rad(14)), g1=polar(a0,RA,rad(-142)), arc=(r,x0,x1)=>`M${P(polar(a0,r,rad(x0)))} A${r1(r)} ${r1(r)} 0 0 1 ${P(polar(a0,r,rad(x1)))}`;
+    const strut=`M${P(polar(a0,RA,rad(-142)))} L${P(polar(a0,6,rad(-160)))}`, [d,u]=dk(Q(20,-10),Q(24,18));
+    t+=d+`<path d="${arc(RA,14,-142)}" stroke="${BOL}" stroke-width="9.4" fill="none" stroke-linecap="round"/><path d="${strut}" stroke="${BOL}" stroke-width="7.6" fill="none"/><path d="${arm}" fill="none" stroke="${BOL}" stroke-width="2.4" stroke-linejoin="round"/>`
+      +`<path d="${arc(RA,14,-142)}" stroke="#23282D" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${strut}" stroke="#23282D" stroke-width="5.2" fill="none"/><path d="${arm}" fill="${u}"/>`
+      +`<path d="M${P(Q(8,9.5))} L${P(Q(L-20,13))} L${P(Q(L-9,15.5))}" stroke="#D3D9DD" stroke-width="1.3" fill="none" opacity=".75" stroke-linecap="round" stroke-linejoin="round"/><path d="${arc(RA+1.4,-12,-128)}" stroke="#fff" stroke-width="1.1" fill="none" opacity=".3" stroke-linecap="round"/>`
+      +`<path d="${BP([Q(14,-4),Q(16,5),Q(L-24,8),Q(L-19,-2)],3.5)}" fill="#0D1013" opacity=".45"/><path d="M${P(Q(6,-8))} L${P(Q(L*0.5,-5.4))}" stroke="#fff" stroke-width="1" opacity=".32" stroke-linecap="round"/>`
+      +circ(Pv,6.6,BOL,1,"#23282D")+bolt(Pv,4.4)+circ(lo,8,BOL,1,"#2B3035")+circ(lo,6,"#6B757C",1)+bolt(lo,4); }
+  return {s,up,lo,top:t};
 }
-/* Umwerfer (elektronisch, eigene Gestaltung): Anlötsockel am Sitzrohr, Gehäuse mit Akku, Hebelarm und Leitblech, das dem großen Kettenblatt folgt */
+/* Umwerfer (elektronisch, eigene Gestaltung ohne Schriftzüge): schmale gerade Klinge über dem großen Kettenblatt, darüber Parallelogramm, Motor und Akku */
 function frontDerailleur(g){
-  const st=unit(g.stTop), n0={x:-st.y,y:st.x}, f=n0.x>0?n0:mul(n0,-1), W0=g.stX||0, S_=(t,o)=>add(mul(st,t),mul(f,o)), o={x:0,y:0}, pl=(r,d)=>polar(o,r,rad(d));
-  const EK=(d,u,w=1.2)=>`<path d="${d}" fill="${u}" stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"/>`; let s="";
-  const arc=(r,a0,a1)=>{ let d=""; for(let i=1;i<=10;i++) d+=" L"+P(pl(r,a0+(a1-a0)*i/10)); return d; };
-  { /* Akku hinter dem Gehäuse */
-    const D=`M${P(S_(143,-40))} Q${P(S_(143,-44))} ${P(S_(147,-44))} L${P(S_(178,-43))} Q${P(S_(182,-43))} ${P(S_(182,-39))} L${P(S_(181,-14))} L${P(S_(143,-14))} Z`, [d,u]=gLin(S_(160,-44),S_(160,-14),[[0,"#4A5259"],[.25,"#7B858C"],[.42,"#3A4147"],[1,"#171B1E"]]);
-    s+=d+EK(D,u)+`<path d="M${P(S_(172,-43))} L${P(S_(172,-14))}" stroke="#000" stroke-width="1.3" opacity=".6"/><path d="M${P(S_(170.7,-43))} L${P(S_(170.7,-14))}" stroke="#fff" stroke-width=".8" opacity=".25"/>`; }
-  { /* Leitblech: innere Platte, dann äußere Platte mit Prägung */
-    const [d0,u0]=gLin(pl(118,110),pl(100,110),[[0,"#59636B"],[1,"#23282D"]]);
-    s+=d0+EK(`M${P(pl(107,84))}${arc(107,84,128)} L${P(pl(124,125))}${arc(127,125,88)} Z`,u0,1);
-    const D=`M${P(pl(103.5,77))}${arc(103.5,77,131)} Q${P(pl(104.5,135))} ${P(pl(109,134.5))} L${P(pl(120,129))} Q${P(pl(124,122))} ${P(pl(124.5,112))}${arc(124.5,112,88)} Q${P(pl(123,80))} ${P(pl(112,76.5))} Q${P(pl(106,75))} ${P(pl(103.5,77))} Z`, [d,u]=gLin(pl(125,100),pl(102,100),[[0,"#FFFFFF"],[.16,"#DDE3E7"],[.42,"#A3ACB3"],[.56,"#D3D9DD"],[1,"#7A848B"]]);
-    s+=d+EK(D,u)+`<path d="M${P(pl(112,82))}${arc(112,82,126)}" stroke="#3A444B" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".5"/><path d="M${P(pl(110.6,82))}${arc(110.6,82,126)}" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/>`+bolt(pl(114,131),2.6)+bolt(pl(117,83),2.6); }
-  { /* Hebelarm vom Gehäuse zum Leitblech */
-    const [d,u]=gLin(S_(140,-20),S_(140,16),[[0,"#8B949B"],[.3,"#C3CBD1"],[.6,"#6B757C"],[1,"#343B41"]]); s+=d+EK(`M${P(S_(152,-15))} L${P(S_(152,13))} L${P(pl(117,97))} L${P(pl(117,113))} Z`,u); }
-  { /* Gehäuse mit Drehpunkten, Sockelschraube am Sitzrohr */
-    const D=`M${P(S_(134,-17))} Q${P(S_(131,-10))} ${P(S_(133,-1))} L${P(S_(136,12))} Q${P(S_(138,19))} ${P(S_(146,19))} L${P(S_(171,17))} Q${P(S_(181,16))} ${P(S_(185,7))} L${P(S_(187,-8))} Q${P(S_(187,-18))} ${P(S_(178,-20))} L${P(S_(146,-22))} Q${P(S_(137,-22))} ${P(S_(134,-17))} Z`, [d,u]=gLin(S_(172,-22),S_(148,20),[[0,"#7B858C"],[.2,"#4A5259"],[.55,"#2B3035"],[1,"#121518"]]);
-    s+=d+EK(D,u)+`<path d="M${P(S_(142,-18.5))} L${P(S_(178,-16.5))}" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".4"/><path d="M${P(S_(156,-21))} Q${P(S_(159,0))} ${P(S_(155,18))}" stroke="#000" stroke-width="1.2" fill="none" opacity=".6"/><path d="M${P(S_(157.4,-21))} Q${P(S_(160.4,0))} ${P(S_(156.4,18))}" stroke="#fff" stroke-width=".7" fill="none" opacity=".25"/>`
-      +bolt(S_(172,-1),6)+bolt(S_(144,-9),4)+bolt(S_(145,9),4)+circ(S_(163,-13),1.6,BOL,.6,"#59C28A"); }
+  const o={x:0,y:0}, q=(x,y)=>({x,y}), pl=(r,d)=>polar(o,r,rad(d)); let s="";
+  const BP=(pts,r=3)=>{ let d=""; const n=pts.length; for(let i=0;i<n;i++){ const p=pts[i], v=pts[(i+n-1)%n], w=pts[(i+1)%n], k=Math.min(r,len(sub(v,p))*0.45,len(sub(w,p))*0.45); d+=(i?" L":"M")+P(add(p,mul(unit(sub(v,p)),k)))+" Q"+P(p)+" "+P(add(p,mul(unit(sub(w,p)),k))); } return d+" Z"; };
+  const EK=(d,f,w=1.2)=>`<path d="${d}" fill="${f}" stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  s+=EK(BP([q(-20,124),q(12,125),q(16,119),q(11,104),q(-8,105)],3),"#1C2024",1);   // innere Leitplatte
+  { /* Klinge: Unterkante folgt dem Kettenblatt, Oberkante gerade nach hinten unten */
+    const lo=[]; for(let w=138;w>=93;w-=5) lo.push(pl(104,w)); const D=BP([q(-82,76),q(-36,127),q(4,127),q(7,119),q(-3,104.5),...lo.slice().reverse()],2.5), [d,u]=gLin(q(-52,112),q(-36,92),[[0,"#7B858C"],[.14,"#4A5259"],[.5,"#2B3035"],[1,"#15181B"]]);
+    s+=d+EK(D,u)+`<path d="${BP([q(-46,113),q(-34.5,125),q(-21,125),q(-37,110)],1.5)}" fill="#DDE3E7"/><path d="M${P(q(-79,76))} L${P(q(-48,110.5))}" stroke="#fff" stroke-width="1.3" opacity=".45" stroke-linecap="round"/><path d="${BP([q(-66,86),q(-40,107),q(-14,120),q(-2,120),q(-10,111),q(-38,100)],3)}" fill="#0D1013" opacity=".4"/>`; }
+  { /* Gelenke zwischen Klinge und Motor */
+    const L_=(a,b)=>line(a,b,8.4,BOL)+line(a,b,6.2,"#343B41")+line(add(a,q(-1.5,0)),add(b,q(-1.5,0)),1,"#fff",`opacity=".35"`);
+    s+=L_(q(-30,144),q(-24,129))+L_(q(-8,146),q(-3,129))+line(q(-27,129),q(0,129),8,BOL)+line(q(-27,129),q(0,129),5.8,"#23282D")+bolt(q(-26,129),3.2)+bolt(q(-1,129),3.2); }
+  { /* Akku hinten */
+    const D=BP([q(-79,178),q(-56,185),q(-44,184),q(-44,142),q(-74,140),q(-78,146)],4), [d,u]=gLin(q(-80,165),q(-44,158),[[0,"#6A737A"],[.12,"#343B41"],[.6,"#454D54"],[1,"#23282D"]]);
+    s+=d+EK(D,u)+`<path d="M${P(q(-74,177))} L${P(q(-56,182.4))}" stroke="#fff" stroke-width="1.3" opacity=".4" stroke-linecap="round"/><path d="${BP([q(-72,170),q(-58,174),q(-58,147),q(-71,146)],3)}" fill="#0D1013" opacity=".28"/>`; }
+  { /* Motorgehäuse mit abgeschrägten Flächen */
+    const D=BP([q(-57,187),q(-24,191),q(-15,187),q(4,162),q(5,153),q(-2,148),q(-36,143),q(-50,147),q(-60,162)],4), [d,u]=gLin(q(-34,192),q(-26,144),[[0,"#7B858C"],[.14,"#4A5259"],[.42,"#2B3035"],[1,"#101316"]]);
+    s+=d+EK(D,u)+`<path d="M${P(q(-57,185))} L${P(q(-52,175))} L${P(q(-24,177))} L${P(q(-15,185))} M${P(q(-52,175))} L${P(q(-58,162))} M${P(q(-24,177))} L${P(q(1,155))}" stroke="#fff" stroke-width=".9" fill="none" opacity=".28" stroke-linejoin="round"/><path d="${BP([q(-51,174),q(-25,176),q(-8,161),q(-28,152),q(-50,150),q(-56,162)],3)}" fill="#0D1013" opacity=".32"/><path d="M${P(q(-22,188.6))} L${P(q(-16,185))} L${P(q(1,163))}" stroke="#fff" stroke-width="1.5" fill="none" opacity=".42" stroke-linecap="round" stroke-linejoin="round"/>`
+      +bolt(q(-3,155),4.4)+bolt(q(-30,147),2.6)+circ(q(-42,166),1.7,BOL,.6,"#59C28A"); }
   return s;
 }
 /* Kettenverlauf: Obertrum Kassette → Blatt oben, vorn ums Blatt, Untertrum → unteres Röllchen (hinten herum) → oberes Röllchen (vorn herum) → Kassette.
    Hinterer Teil liegt unter der Sitzstrebe, vorderer Teil über dem Kettenblatt; Stoßstellen mit geraden Enden, damit keine Kante entsteht */
 function chainGeo(g,rd){
   const a=g.rAxle, r=drv().ring-3, cy=Math.round(drv().cas*44/62);
-  const topC=add(a,{x:0,y:cy}), topR={x:0,y:r}, botR={x:0,y:-r}, loIn=add(rd.lo,{x:4,y:-13});
+  const topC=add(a,{x:0,y:cy}), topR={x:0,y:r}, botR={x:0,y:-r}, loIn=add(rd.lo,{x:0,y:-RPL});
   const cut=(p,q)=>add(p,mul(unit(sub(q,p)),r*0.55+20));   // Stoßstelle kurz vor dem Blatt
   return {a,r,cy,topC,topR,botR,loIn,jT:cut(topR,topC),jB:cut(botR,loIn)};
 }
@@ -2435,7 +2438,7 @@ const chainPath=(d0,off=0,p=12.7)=>{ const DA=`stroke-dasharray="${r1(p)} ${r1(p
 function chainSVG(g,rd){
   const k=chainGeo(g,rd), up=rd.up, lo=rd.lo;
   /* ein Zug: Untertrum → Schaltwerk → Ritzel unten, hinten um die Kassette herum → Ritzel oben → Obertrum */
-  const cy=k.cy, A_=k.a, RP=RPUL;
+  const cy=k.cy, A_=k.a;
   /* Tangente zwischen zwei Kreisen; dir +1 = gegen, -1 = im Uhrzeigersinn umlaufen. Liefert Ablauf- und Auflaufpunkt */
   const tang=(c1,r1,d1,c2,r2,d2)=>{ const D=sub(c2,c1), L=len(D), kk=d1===d2?r1-r2:r1+r2, th=Math.acos(Math.max(-1,Math.min(1,kk/L))), b=Math.atan2(D.y,D.x);
     for(const sg of [1,-1]){ const n={x:Math.cos(b+sg*th),y:Math.sin(b+sg*th)}, t1=add(c1,mul(n,r1)), t2=add(c2,mul(n,d1===d2?r2:-r2)), v={x:-n.y*d1,y:n.x*d1}, d=sub(t2,t1);
@@ -2443,11 +2446,11 @@ function chainSVG(g,rd){
   /* Bogen auf Kreis c von p nach q in Laufrichtung dir */
   const arcTo=(c,r,p,q,dir)=>{ let a1=Math.atan2(p.y-c.y,p.x-c.x), a2=Math.atan2(q.y-c.y,q.x-c.x), dA=(a2-a1)*dir; while(dA<0) dA+=2*Math.PI; while(dA>=2*Math.PI) dA-=2*Math.PI;
     return ` A${r} ${r} 0 ${dA>Math.PI?1:0} ${dir>0?0:1} ${P(q)}`; };
-  const loIn=add(lo,{x:0,y:-RP});
-  const [l1,u1]=tang(lo,RP,-1,up,RP,1);      // unteres Röllchen hinten herum → oberes Röllchen vorn herum
-  const [u2,c1]=tang(up,RP,1,A_,cy,-1);      // oberes Röllchen → Ritzel unten, glatt ohne Knick
+  const loIn=add(lo,{x:0,y:-RPL});
+  const [l1,u1]=tang(lo,RPL,-1,up,RPU,1);      // unteres Röllchen hinten herum → oberes Röllchen vorn herum
+  const [u2,c1]=tang(up,RPU,1,A_,cy,-1);      // oberes Röllchen → Ritzel unten, glatt ohne Knick
   const cL=add(A_,{x:-cy,y:0});
-  const dR=`M${P(k.jB)} L${P(loIn)}${arcTo(lo,RP,loIn,l1,-1)} L${P(u1)}${arcTo(up,RP,u1,u2,1)} L${P(c1)}${arcTo(A_,cy,c1,cL,-1)}${arcTo(A_,cy,cL,k.topC,-1)} L${P(k.jT)}`;
+  const dR=`M${P(k.jB)} L${P(loIn)}${arcTo(lo,RPL,loIn,l1,-1)} L${P(u1)}${arcTo(up,RPU,u1,u2,1)} L${P(c1)}${arcTo(A_,cy,c1,cL,-1)}${arcTo(A_,cy,cL,k.topC,-1)} L${P(k.jT)}`;
   /* ganze Kette = Blatt-Teil + hinterer Teil; Gliedteilung so angepasst, dass die Glieder an beiden Stoßstellen nahtlos weiterlaufen */
   const Lw=pathLen(chainWrapD(g,rd)), Lr=pathLen(dR), n=Math.max(1,Math.round((Lw+Lr)/25.4)); g.chainPitch=Lw+Lr>0?(Lw+Lr)/(2*n):12.7;
   let s=chainPath(dR,Lw,g.chainPitch);
@@ -9782,7 +9785,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=160">
-<script src="wimove-ui.js?v=160"></script>
+<link rel="stylesheet" href="wimove-design.css?v=161">
+<script src="wimove-ui.js?v=161"></script>
 </body>
 </html>
