@@ -139,6 +139,18 @@ html body .vDlg .vSeg button[aria-pressed="true"]{background:linear-gradient(180
 .vDlgA{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vDlgBox{background:rgba(28,40,50,.62);border-color:rgba(255,255,255,.14)} :root:not([data-theme="light"]) .vDlg .vSeg{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important} :root:not([data-theme="light"]) .vDlg .vSeg button[aria-pressed="true"]{background:rgba(255,255,255,.18)!important} :root:not([data-theme="light"]) .vDlg{background:rgba(0,0,0,.25)}}
 :root[data-theme="dark"] .vDlgBox{background:rgba(28,40,50,.62);border-color:rgba(255,255,255,.14)} :root[data-theme="dark"] .vDlg .vSeg{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important} :root[data-theme="dark"] .vDlg .vSeg button[aria-pressed="true"]{background:rgba(255,255,255,.18)!important} :root[data-theme="dark"] .vDlg{background:rgba(0,0,0,.25)}
+.vPickBox{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#vPickList{display:flex;flex-direction:column;gap:8px}
+html body .vPickI{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;padding:8px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,48,78,.07);color:var(--ink);font:inherit}
+html body .vPickI:hover,html body .vPickI:focus-visible{background:#fff;box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 6px 16px rgba(0,48,78,.12);outline:0}
+html body .vPickI.cur{box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 4px 12px rgba(0,48,78,.07)}
+.vPickI .vThumbs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vPickI .vThumb{aspect-ratio:4/3;border-radius:8px;position:relative;overflow:hidden;min-width:0}
+.vPickI .vThumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html body .vPickI{height:auto!important;min-height:0!important;max-height:none!important;line-height:normal!important;justify-content:stretch!important}
+.vPickI .vThumb span{font-size:9px;padding:2px 5px;left:3px;bottom:3px}
+.vPickI b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vPickI small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .vCamDlgBox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
 #vCamDlg #vCamAcc>summary{display:none}
 #vCamDlg #vCamAcc{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
@@ -961,6 +973,11 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div id="vCamDlgBody"></div>
         <p class="vDlgN" id="vCamDlgStat"></p>
         <div class="vDlgA"><button class="btn ghost small" type="button" id="vCamDlgLater">Später</button><button class="btn small" type="button" id="vCamDlgOk">Fertig</button></div>
+      </div></div>
+      <div class="vDlg" id="vPickDlg" role="dialog" aria-modal="true" aria-labelledby="vPickDlgH" hidden><div class="vDlgBox vPickBox">
+        <div class="vDlgT" id="vPickDlgH" role="heading" aria-level="2">Aufnahme zum Messen wählen</div>
+        <div id="vPickList" role="list"></div>
+        <div class="vDlgA"><button class="btn ghost small" type="button" id="vPickCancel">Abbrechen</button></div>
       </div></div>
       <section id="vVtHint" hidden><p class="note" id="vVtHintT" style="margin-top:0"></p><div class="row" id="vVtHintB"></div></section>
       <section data-vm="rec" data-vt="rec">
@@ -3877,7 +3894,7 @@ function idealToFit(){
   const scan=()=>document.querySelectorAll("select").forEach(s=>{ if(isMap(s)) addOpt(s); });
   new MutationObserver(()=>{ clearTimeout(scan.t); scan.t=setTimeout(scan,60); }).observe(document.body,{childList:true,subtree:true}); scan(); })();
 /* Übergroße Knöpfe (z. B. Räder/Teile verwalten: „+ Größe hinzufügen“, „Modell entfernen“, „Speichern“) auf die normale Knopfgröße bringen (Stil: .wmBtnStd in wimove-design.css) */
-(()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary,.vTools")||b.matches(".tab,.infoBtn,.chip")) return;
+(()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary,.vTools,#vPickList")||b.matches(".tab,.infoBtn,.chip")) return;
     const r=b.getBoundingClientRect(); if(!r.height) return; if(r.height>40&&(b.textContent||"").trim().length>2) b.classList.add("wmBtnStd"); }); };
   setInterval(run,1500); document.addEventListener("click",()=>setTimeout(run,120),true); setTimeout(run,800); })();
 /* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
@@ -8925,11 +8942,18 @@ const VID=(()=>{
   const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
   /* Schritte oben: Aufnahmen → Messen → Vergleich & Report */
   let camDlgOpen=()=>{};
+  /* „Messen“: Fenster mit allen Aufnahmen (neueste oben), die zuletzt genutzte ist markiert */
+  function pickOpen(cur){ const d=$("vPickDlg"), L=$("vPickList"), T=takes().slice().reverse(), tm=x=>{ try{ return new Date(x).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
+    const th=(t,p)=>t[p]?`<div class="vThumb"><video src="${t[p].url}#t=0.3" muted playsinline preload="metadata"></video><span>${PN[p]}</span></div>`:`<div class="vThumb none"><span>${PN[p]}</span><i>–</i></div>`;
+    L.innerHTML=T.map(t=>{ const ids=[t.side,t.back].filter(Boolean).map(c=>c.id), nm=meas().filter(m=>ids.includes(m.cid)).length;
+      return `<button type="button" role="listitem" class="vPickI${t.name===cur?" cur":""}" data-pt="${esc(t.name)}"><div class="vThumbs">${th(t,"side")}${th(t,"back")}</div><span><b>${esc(t.name)}</b><small>${tm(t.created)}${nm?` · ${nm} Messung${nm>1?"en":""}`:""}</small></span></button>`; }).join("");
+    L.onclick=async e=>{ const b=e.target.closest("[data-pt]"); if(!b) return; d.hidden=true; await setMode("rec",{review:b.dataset.pt,vt:"ana"}); };
+    d.hidden=false; setTimeout(()=>{ const f=L.querySelector(".cur")||L.querySelector("[data-pt]"); if(f) f.focus(); },30); }
   async function goStep(t){ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; }
     if(t==="rec"){ if(V.mode==="rec"&&!V.review){ V.vt="rec"; vtApply(); ui(); return; } await setMode("list",{vt:"rec"}); return; }
     if(t==="ana"){ if(V.mode==="rec"&&V.review){ V.vt="ana"; vtApply(); ui(); drawAll(); return; }
       const T=takes(), c=V.mode==="cmp"?P[V.act].take:(V.lastTake&&takeOf(V.lastTake)?V.lastTake:(V.sel[0]||(T.length?T[T.length-1].name:"")));
-      if(c&&takeOf(c)){ await setMode("rec",{review:c,vt:"ana"}); return; } await setMode("list",{vt:"ana"}); return; }
+      if(T.length){ pickOpen(c); return; } await setMode("list",{vt:"ana"}); return; }
     if(V.mode==="cmp"){ V.vt="cmp"; vtApply(); ui(); drawAll(); return; }
     if(V.sel.length<2&&V.lastTake&&takeOf(V.lastTake)&&!V.sel.includes(V.lastTake)) V.sel.unshift(V.lastTake);
     await setMode("list",{vt:"cmp"}); renderSel(); }
@@ -9024,7 +9048,8 @@ const VID=(()=>{
     $("vCamAcc").addEventListener("toggle",()=>{ if(!$("vCamDlg").hidden){ if(!$("vCamAcc").open) $("vCamAcc").open=true; camDlgStat(); } });
     PS.forEach(p=>$("vLive_"+p).addEventListener("click",()=>setTimeout(camDlgStat,1500)));
     $("vRecCamBtn").onclick=()=>camDlgOpen();
-    $("vCamDlgOk").onclick=camDlgClose; $("vCamDlgLater").onclick=camDlgClose;
+    $("vCamDlgOk").onclick=camDlgClose;
+    { const d=$("vPickDlg"), close=()=>{ d.hidden=true; }; $("vPickCancel").onclick=close; d.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }); d.addEventListener("pointerdown",e=>{ if(e.target===d) close(); }); } $("vCamDlgLater").onclick=camDlgClose;
     $("vCamDlg").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); camDlgClose(); } });
     $("vCamDlg").addEventListener("pointerdown",e=>{ if(e.target===$("vCamDlg")) camDlgClose(); });
     $("vAnaTake").onchange=e=>{ if(takeOf(e.target.value)) setMode("rec",{review:e.target.value,vt:"ana"}); };
@@ -9126,7 +9151,7 @@ const VID=(()=>{
       if(ev.key==="Escape"&&V.selPt){ V.selPt=null; drawAll(); return; }
       if(ev.key==="ArrowRight"){ step(1); ev.preventDefault(); } else if(ev.key==="ArrowLeft"){ step(-1); ev.preventDefault(); } else if(ev.key===" "){
         /* Leertaste: im Live-Bild Aufnahme starten/stoppen, in den Vorschauen abspielen/anhalten – auch wenn gerade ein Button den Fokus hat */
-        if(!$("vCamDlg").hidden||!$("vLoadDlg").hidden||ev.target.closest(".selpop,[role=dialog]")) return;
+        if(!$("vCamDlg").hidden||!$("vLoadDlg").hidden||!$("vPickDlg").hidden||ev.target.closest(".selpop,[role=dialog]")) return;
         ev.preventDefault(); if(ev.repeat) return;
         if(V.mode==="rec"&&!V.review){ if(V.rec||PS.some(p=>CAM[p].stream)) $("vRecBtn").click(); else camDlgOpen(); }
         else play(); } });
