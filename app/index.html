@@ -980,7 +980,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <section data-vm="list" data-vt="rec">
         <h2>Neue Aufnahme</h2>
         <p class="note" style="margin-top:0">Live mit Seiten- und Rückenkamera aufnehmen oder ein vorhandenes Video (z. B. vom iPhone) laden.</p>
-        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button></div>
+        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button><button class="btn ghost" type="button" id="vCmpStep" title="Zwei Aufnahmen nebeneinander vergleichen (vorher/nachher)">Aufnahmen vergleichen</button></div>
         <p class="note" id="vClipNote"></p>
         <div class="vDlg" id="vLoadDlg" role="dialog" aria-modal="true" aria-labelledby="vLoadDlgH" hidden><div class="vDlgBox">
           <div class="vDlgT" id="vLoadDlgH" role="heading" aria-level="2">Video laden</div>
@@ -9012,6 +9012,7 @@ const VID=(()=>{
       $("vLoadP").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; $("vLoadP").querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); };
       $("vLoadGo").onclick=()=>{ const b=$("vLoadP").querySelector('[aria-pressed="true"]'); $("vFile").dataset.p=b?b.dataset.p:"side"; $("vFile").value=""; dlg.hidden=true; $("vFile").click(); }; }
     $("vCamGo").onclick=()=>setMode("rec",{vt:"cam"});
+    $("vCmpStep").onclick=()=>goStep("cmp");
     /* Kamera-Dialog: der Abschnitt „Kameras“ wird für die Dauer in den Dialog gehängt und danach zurück */
     const camDlgStat=()=>{ const on=PS.filter(p=>CAM[p].stream); $("vCamDlgStat").textContent=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}. Mit „Fertig“ zur Aufnahme.`:"Noch keine Kamera live."; };
     camDlgOpen=()=>{ const d=$("vCamDlg"), a=$("vCamAcc"); $("vCamDlgBody").appendChild(a); a.open=true; camDlgStat(); d.hidden=false; setTimeout(()=>$("vFind").focus(),30); };
@@ -9124,7 +9125,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vCmpStep","cmp"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
