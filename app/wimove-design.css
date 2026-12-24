@@ -828,7 +828,7 @@ html:root body #ldPanel#ldPanel#ldPanel .who>label>input,html:root body #ldPanel
   html:root body #ldPanel#ldPanel#ldPanel{padding-top:58px!important}
   /* Startseite: Logo, Bereichsname und Knöpfe wie im Fitting (Name klein direkt unter dem Logo) */
   html body #start#start img.wmLogoW,html body #start#start .lgLogoSh,html body #start#start .lgLogoRim{width:76vw!important;max-width:76vw!important}
-  html body #start#start .stArea{font-size:6.5vw!important;margin:0!important;max-width:none!important;position:absolute!important;left:0!important;right:0!important;top:calc(50vh - min(100vh,141.45vw)*.38 + 43.07vw + 16px)!important}   /* fest unter dem Logo (Logo 76vw breit, 900×510), ohne Skript – springt beim Laden nicht */
+  html body #start#start .stArea{font-size:6.5vw!important;margin:0!important;max-width:none!important;position:absolute!important;left:0!important;right:0!important;top:calc(50% - min(100vh,141.45vw)*.38 + 43.07vw + 16px)!important}   /* fest unter dem Logo (Logo 76vw breit, 900×510), ohne Skript – springt beim Laden nicht */
 }
 
 /* Dunkelmodus: Reiter-Leiste und Lupe mit hellem Symbol auf dunklem Glas */
