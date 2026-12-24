@@ -2262,9 +2262,13 @@ function frameGloss(T){
 }
 function crankArm(c,cd,col){
   const a=rad(cd), o={x:0,y:0}, p={x:Math.sin(a)*c.crank,y:Math.cos(a)*c.crank}, u=unit(p), n={x:-u.y,y:u.x}, A=(t,w)=>add(mul(u,t),mul(n,w)), C=c.crank;
-  /* Kurbelarm: am Tretlager breit, zum Pedalauge schlanker, mit Hohlkehle und Glanz */
-  const arm=smooth([A(-20,0),A(-14,14),A(6,19),A(C*0.4,15.5),A(C*0.75,13.5),A(C-8,14.5),A(C+7,11),A(C+14,0),A(C+7,-11),A(C-8,-14.5),A(C*0.75,-13.5),A(C*0.4,-15.5),A(6,-19),A(-14,-14)],col,`stroke="${BOL}" stroke-width="1.3" stroke-linejoin="round"`);
-  let s=arm+frameGloss([[A(-6,0),A(C+6,0),29]])+`<path d="M${P(A(34,0))} L${P(A(C-26,0))}" stroke="#000" stroke-width="5" stroke-linecap="round" opacity=".2"/><path d="M${P(A(34,-2.6))} L${P(A(C-26,-2.4))}" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".22"/>`;
+  /* Kurbelarm: breit und flach, vom Tretlagerauge leicht verjüngt zum Pedalauge, mit abgesetzter Fläche und gebrochener Kante */
+  const up=n.y>=0?1:-1, aD=pathD(smooth([A(-22,0),A(-17,16),A(0,24),A(20,21.5),A(46,18.5),A(C*0.6,17),A(C-12,16.5),A(C+6,15),A(C+15,7),A(C+17,0),A(C+15,-7),A(C+6,-15),A(C-12,-16.5),A(C*0.6,-17),A(46,-18.5),A(20,-21.5),A(0,-24),A(-17,-16)],"x"));
+  const [d1,u1]=gLin(A(C*0.5,18*up),A(C*0.5,-18*up),[[0,"#fff",.42],[.07,"#fff",.2],[.16,"#fff",.1],[.55,"#fff",.03],[.7,"#000",.12],[1,"#000",.46]]);
+  let s=d1+`<path d="${aD}" fill="${col}" stroke="${BOL}" stroke-width="1.3" stroke-linejoin="round"/><path d="${aD}" fill="${u1}"/>`;
+  s+=`<path d="M${P(A(34,-19*up))} L${P(A(C-34,-3*up))} L${P(A(C-8,-4*up))} L${P(A(C-10,-15.8*up))} L${P(A(C*0.6,-16.2*up))} Z" fill="#000" opacity=".22"/><path d="M${P(A(38,-17.4*up))} L${P(A(C-34,-2.6*up))} L${P(A(C-10,-3.4*up))}" stroke="#fff" stroke-width="1" fill="none" opacity=".26" stroke-linejoin="round"/>`   // schräge Facette
+    +`<path d="M${P(A(28,18.2*up))} L${P(A(C*0.6,14.8*up))} L${P(A(C-6,14*up))}" stroke="#fff" stroke-width="1.3" fill="none" opacity=".45" stroke-linecap="round" stroke-linejoin="round"/>`
+    +`<path d="M${P(A(40,7*up))} L${P(A(C-46,6*up))}" stroke="#8B949B" stroke-width="2.4" opacity=".75"/><path d="M${P(A(C-42,6*up))} L${P(A(C-30,5.7*up))}" stroke="#C3CBD1" stroke-width="2.4" opacity=".8"/>`;   // Zierlinie
   /* Pedal: Klickpedal mit Körper, vorderem Haken, hinterer Klaue, Achse */
   const q=(x,y)=>add(p,{x,y});
   s+=smooth([q(-47,1),q(-45,6),q(-34,8.5),q(-12,7.5),q(12,7.5),q(30,8.5),q(43,8),q(49,4),q(47,-1),q(36,-4),q(22,-9),q(0,-11),q(-20,-9.5),q(-34,-6),q(-43,-4)],col,`stroke="${BOL}" stroke-width="1.2" stroke-linejoin="round"`);
@@ -2272,8 +2276,8 @@ function crankArm(c,cd,col){
   s+=`<path d="M${P(q(-38,7.6))} L${P(q(-31,2.2))} L${P(q(-16,1.6))}" stroke="#000" stroke-width="1.6" fill="none" opacity=".5" stroke-linejoin="round"/><path d="M${P(q(20,7.4))} L${P(q(27,2.8))} L${P(q(44,2.4))}" stroke="#000" stroke-width="1.6" fill="none" opacity=".4" stroke-linejoin="round"/>`+line(q(-12,6.2),q(16,6.2),1.8,"#AEB6BC",`opacity=".8"`)+bolt(q(-36,-0.6),2.6);
   return s+circ(p,9.5,BOL,1,col)+glossArc(p,7.4,105,170,2.2,.4)+bolt(p,5.4);
 }
-function crankCap(){ const o={x:0,y:0}, [d,u]=gRad(o,23,[[0,"#6B747B"],[.5,"#353B41"],[.85,"#1E2226"],[1,"#101316"]],{x:-8,y:9});   // Kurbelauge mit Klemmring und Achsschraube
-  return circ(o,24,BOL,1.2,"var(--parts)")+d+circ(o,22.5,"none",0,u)+circ(o,16,"#8B949B",3,"none",`stroke-dasharray="3 3.28" opacity=".8"`)+circ(o,13,BOL,1,"#2B3035")+glossArc(o,20,105,168,2.2,.5)+bolt(o,8.5); }
+function crankCap(){ const o={x:0,y:0}, [d,u]=gRad(o,25,[[0,"#4A5259"],[.6,"#2F353A"],[.9,"#1E2226"],[1,"#101316"]],{x:-9,y:11});   // Kurbelauge, Vorspannring und durchgehende Hohlachse
+  return d+circ(o,22,"#000",1,u,`stroke-opacity=".55"`)+glossArc(o,20.4,100,172,1.6,.42)+circ(o,14.5,BOL,1,"#23282D")+circ(o,12.4,"#6B757C",1.2)+circ(o,9.4,"#59636B",1,"#D3D9DD")+circ(o,6.6,"#4A5259",1.2,"var(--paper)")+glossArc(o,8.2,290,340,1.2,.5,"#000"); }
 /* Glanz auf runden Teilen (Kettenblatt, Kassette, Röllchen): Bogenreflexe oben links, schwacher Schatten unten rechts */
 function glossArc(c,r,a0,a1,w,op,col="#fff"){ const R0=a0*Math.PI/180, R1=a1*Math.PI/180, p0=add(c,{x:Math.cos(R0)*r,y:Math.sin(R0)*r}), p1=add(c,{x:Math.cos(R1)*r,y:Math.sin(R1)*r});
   return `<path d="M${P(p0)} A${r1(r)} ${r1(r)} 0 0 0 ${P(p1)}" stroke="${col}" stroke-width="${r1(w)}" fill="none" stroke-linecap="round" opacity="${op}"/>`; }
@@ -2464,30 +2468,32 @@ function chainWrap(g,rd){
 function chainringSVG(aero){
   const o={x:0,y:0};
   if(aero) return circ(o,95,"var(--parts)",0,"var(--parts)")+circ(o,88,"#3E4449",2,"none",`opacity=".8"`)+circ(o,60,"#3E4449",1.5,"none",`opacity=".6"`)+circ(o,30,"#3E4449",2,"none",`opacity=".7"`)+ringGloss(o,62,66,1.2);   // geschlossenes Aero-Kettenblatt (Scheibe)
-  if(btype()==="road"){   /* Rennrad: Kettenblatt mit Zähnen, silbernem Außenring, dunklem Innenteil und vier geschwungenen Armen */
-    const SIL="#C3C9CE", SILE="#8E979E", DK="#23282D", HUB="#15181B", pol=(r,a)=>({x:Math.cos(a)*r,y:Math.sin(a)*r});
-    let t=""; const N=50; for(let i=0;i<N;i++){ const a=i*2*Math.PI/N, d=Math.PI/N; t+=(i?" L":"M")+P(pol(93,a-d*0.55))+" L"+P(pol(100,a-d*0.22))+" L"+P(pol(100,a+d*0.22))+" L"+P(pol(93,a+d*0.55)); }
-    let r=`<path d="${t} Z" fill="${SIL}" stroke="${SILE}" stroke-width="0.8" stroke-linejoin="round"/>`;
-    /* detaillierter nach Vorlage (ohne Schriftzüge/Markenmerkmale): zwei Blätter, Fensterreihen als runde Langlöcher, vier breite flache Arme mit Facette, Spider mit Lochstern */
-    const slot=(rm,a1,a2,w)=>`<path d="M${P(pol(rm,a1))} A${rm} ${rm} 0 0 0 ${P(pol(rm,a2))}" stroke="var(--paper)" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
-    r+=circ(o,89,SILE,1,DK)+circ(o,86,SIL,1.6,"none")+circ(o,70,SIL,1.8,"none")+circ(o,67,"#3A4046",1,"none");   // dunkler Innenteil, Kanten von großem und kleinem Blatt
-    for(let i=0;i<18;i++){ const a=i*2*Math.PI/18+0.1; r+=slot(79,a,a+0.2,6); }   // äußere Fensterreihe
-    for(let i=0;i<10;i++){ const a=i*2*Math.PI/10+0.25; r+=slot(56,a,a+0.3,9); }   // innere Fensterreihe
-    for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.5, sw=0.42, A1=pol(32,a+6.5/32), A2=pol(32,a-6.5/32), B1=pol(91,a+sw+8/91), B2=pol(91,a+sw-8/91), Am=pol(32,a), Bm=pol(91,a+sw);
-      r+=`<path d="M${P(A1)} L${P(B1)} L${P(B2)} L${P(A2)} Z" fill="${SIL}" stroke="${SILE}" stroke-width="1" stroke-linejoin="round"/>`   // breiter flacher Arm
-        +`<path d="M${P(Am)} L${P(Bm)} L${P(B2)} L${P(A2)} Z" fill="#A6ADB3"/>`   // Facette (Schattenseite)
-        +line(add(A1,mul(unit(sub(B1,A1)),4)),sub(B1,mul(unit(sub(B1,A1)),4)),1.6,"#fff",`opacity=".45"`); }   // Glanzkante
-    for(let i=0;i<4;i++){ const p=pol(87.5,i*Math.PI/2+0.5+0.42+Math.PI/4); r+=circ(p,2.2,SILE,0.8,"#D5DADE"); }   // Kettenblattschrauben
-    r+=circ(o,36,"#3A4046",1.5,HUB)+circ(o,20,"#3A4046",2,"#2B3035");   // Spider in der Mitte
-    for(let i=0;i<8;i++){ const p=pol(20,i*Math.PI/4+0.2); r+=circ(p,3.4,"none",0,HUB); }   // Lochstern
-    r+=circ(o,10,"#3A4046",1.2,"#1E2226");
-    r+=ringGloss(o,94,10,1.3)+ringGloss(o,28,16,1.2);   // Glanz auf Außenring und Spider
-    return r; }
-  const k=drv().ring/100;   /* Gravel/MTB: 1-fach-Blatt, kleiner – kein zweiter Ring */
-  let s=circ(o,96*k,"var(--parts)",9,"none")+(drv().x1?"":circ(o,80,"var(--parts)",6,"none"));
-  for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.5; s+=line({x:Math.cos(a)*22,y:Math.sin(a)*22},{x:Math.cos(a)*86*k,y:Math.sin(a)*86*k},16,"var(--parts)"); }
-  s+=ringGloss(o,96*k,9,1.3);   // Glanz am Kettenblatt
-  return s;
+  /* Kettenblatt (eigene Gestaltung ohne Schriftzüge): gezahnter silberner Kranz, dunkle Fläche mit großen offenen Fenstern (Rahmen und Reifen scheinen durch),
+     vier breite Doppelarme, geschlossener Stern in der Mitte. Rennrad 2-fach mit kleinem Blatt dahinter, Gravel/MTB 1-fach und kleiner */
+  const x1=drv().x1, Z=drv().ring, k=Z/100, ph=0.5, pol=(r,a)=>polar(o,r,a), L_=unit({x:-0.62,y:0.78});
+  const ci=(r,rev)=>`M${r1(-r)} 0a${r1(r)} ${r1(r)} 0 1 ${rev?0:1} ${r1(2*r)} 0a${r1(r)} ${r1(r)} 0 1 ${rev?0:1} ${r1(-2*r)} 0Z`;
+  const [dS,uS]=gLin(mul(L_,Z),mul(L_,-Z),[[0,"#FFFFFF"],[.22,"#D3D9DD"],[.42,"#A3ACB3"],[.56,"#E0E5E9"],[.76,"#A9B2B8"],[1,"#737D84"]]), [dD,uD]=gLin(mul(L_,Z),mul(L_,-Z),[[0,"#4E565D"],[.35,"#30363B"],[1,"#171A1E"]]);
+  let r=dS+dD;
+  if(!x1) r+=`<path d="${gearD(o,69,75,37,0.05)} ${ci(63,1)}" fill="${uS}" fill-rule="evenodd" stroke="#4A5259" stroke-width=".9" stroke-linejoin="round"/>`+circ(o,66.5,"#59636B",1,"none",`opacity=".6"`);   // kleines Blatt
+  r+=`<path d="${gearD(o,Z-7,Z,Math.round(2*Math.PI*(Z-3)/12.7),0)} ${ci(Z-15,1)}" fill="${uS}" fill-rule="evenodd" stroke="#59636B" stroke-width=".9" stroke-linejoin="round"/>`;   // Zahnkranz
+  const ri=(x1?0.58:0.76)*Z, ro=0.905*Z, hub=(x1?0.4:0.42)*Z, W=(x1?8.5:11)*Math.max(k,0.8), sw=0.2;
+  /* Fenster je Viertel: innen große Wabenöffnungen, dazwischen versetzt kleinere */
+  let h=""; const win=(rm,a,wr,wa,pt)=>{ const V=pt.map(([x,y])=>pol(rm+x*wr,a+y*wa)), n=V.length; let q=""; for(let i=0;i<n;i++){ const p=V[i], v=V[(i+n-1)%n], w=V[(i+1)%n], e=Math.min(3.2*k,len(sub(v,p))*0.4,len(sub(w,p))*0.4); q+=(i?" L":"M")+P(add(p,mul(unit(sub(v,p)),e)))+" Q"+P(p)+" "+P(add(p,mul(unit(sub(w,p)),e))); } return q+" Z "; };
+  const HX=[[1,-.55],[1,.55],[0,1],[-1,.5],[-1,-.5],[0,-1]], TX=[[1,-1],[1,1],[-.2,.8],[-1,.15],[-1,-.15],[-.2,-.8]];
+  for(let i=0;i<4;i++){ const a=ph+i*Math.PI/2+Math.PI/4+sw/2;
+    if(x1) for(const t of [-0.27,0.27]) h+=win(0.68*Z,a+t,0.17*Z,0.21,[[1,-.95],[1,.95],[-.5,.85],[-1,.35],[-1,-.35],[-.5,-.85]]);
+    else { for(const t of [-0.42,-0.14,0.14,0.42]) h+=win(68.5,a+t,6.4,0.115,HX); for(const t of [-0.28,0,0.28]) h+=win(55,a+t,6.6,0.115,TX); } }
+  r+=`<path d="${ci(ro)} ${h}" fill="${uD}" fill-rule="evenodd" stroke="${BOL}" stroke-width="1"/>`;
+  r+=circ(o,ro-0.6,"#fff",.9,"none",`opacity=".3"`)+(x1?"":circ(o,84,"#000",1,"none",`opacity=".5"`)+circ(o,83,"#fff",.7,"none",`opacity=".14"`)+circ(o,78.5,"#000",1,"none",`opacity=".45"`)+circ(o,77.5,"#fff",.7,"none",`opacity=".14"`));   // feine Nuten
+  /* breite Arme: dunkler Kern, links und rechts polierte Kante, laufen leicht schräg nach außen */
+  for(let i=0;i<4;i++){ const a=ph+i*Math.PI/2, b=a+sw, c0=pol(hub*0.8,a), c1=pol(Z*0.925,b), u=unit(sub(c1,c0)), n={x:-u.y,y:u.x}, q=(p,w)=>add(p,mul(n,w));
+    r+=`<path d="M${P(q(c0,W*0.85))} L${P(q(c1,W*1.12))} L${P(q(c1,-W*1.12))} L${P(q(c0,-W*0.85))} Z" fill="${uD}" stroke="${BOL}" stroke-width="1"/>`;
+    for(const g_ of [1,-1]) r+=`<path d="M${P(q(c0,g_*W*0.85))} L${P(q(c1,g_*W*1.12))} L${P(q(c1,g_*W*0.58))} L${P(q(c0,g_*W*0.42))} Z" fill="${uS}" stroke="#59636B" stroke-width=".7" stroke-linejoin="round"/>`+line(q(add(c0,mul(u,3)),g_*W*0.76),q(sub(c1,mul(u,3)),g_*W*1.0),.9,"#fff",`opacity=".75"`);
+    r+=bolt(q(sub(c1,mul(u,7*k)),0),2.7*Math.max(k,0.85)); }
+  { /* geschlossener Stern in der Mitte */
+    const [d,u]=gRad(o,hub,[[0,"#4A5259"],[.55,"#31373C"],[.9,"#1E2226"],[1,"#0F1214"]],{x:-hub*0.4,y:hub*0.5}); r+=d+circ(o,hub,BOL,1.2,u)+circ(o,hub-3,"#fff",.8,"none",`opacity=".14"`)+glossArc(o,hub-1.6,102,168,1.6,.4)+(x1?"":circ(pol(33,1.9),1.6,BOL,.6,"#59C28A")); }
+  r+=glint(o,ro-5*k,172,104,6*k,.16).replace(/0 0 0/g,"0 0 1");
+  return r;
 }
 function bottleSVG(g){
   const d=unit(g.dtFront), n={x:-d.y,y:d.x}, b0=add(mul(d,0.24*len(g.dtFront)),mul(n,38)), b1=add(mul(d,0.56*len(g.dtFront)),mul(n,38));
@@ -9785,7 +9791,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=161">
-<script src="wimove-ui.js?v=161"></script>
+<link rel="stylesheet" href="wimove-design.css?v=162">
+<script src="wimove-ui.js?v=162"></script>
 </body>
 </html>
