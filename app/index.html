@@ -2571,7 +2571,7 @@ function bikeSVG(v,g,c){
   const rd=drv().x1?derailleurDM(g):derailleur(g);   // Gravel/MTB: Direktmontage
   /* Rohrstärken: Triathlon mit tiefen Aero-Profilen, Rennrad mit etwas kräftigerer Gabel */
   const bt=btype(), W=bt==="tri"?{dt:68,st:46,tt:32,ht:58,fk:36,ss:13}:{dt:36,st:28,tt:26,ht:42,fk:bt==="road"?35:bt==="gravel"?37:24,ss:15};
-  const fkC=(bt==="road"||bt==="gravel")?mul(add(g.crown,g.fAxle),0.5):add(g.crown,mul(g.d,g.t*0.72));   /* Rennrad/Gravel: gerade Gabel (Kontrollpunkt mittig), sonst gebogen */
+  const fkC=(bt==="road"||bt==="gravel"||tri)?mul(add(g.crown,g.fAxle),0.5):add(g.crown,mul(g.d,g.t*0.72));   /* Rennrad/Gravel/Triathlon: gerade Gabel (Kontrollpunkt mittig), sonst gebogen */
   g.stX=bt==="road"?40-W.st:0; g.stW=W.st+g.stX;   /* Rennrad: Sitzrohr nach innen auf 40 mm verbreitert; Sattelstütze gleich breit */
   const ttR=bt==="mtb"?sub(g.ttRear,mul(unit(g.stTop),80)):g.ttRear;   /* Fully: Oberrohr setzt tiefer am Sitzrohr an, Sitzrohr ragt darüber hinaus */
   const ssTop=tri?mul(g.stDir,Math.min(len(g.ssTop),Math.max(200,len(g.stTop)*0.5))):bt==="mtb"&&g.ssTop?(()=>{ /* Fully: Sitzstreben laufen am Sitzrohr vorbei bis zum hinteren Dämpferauge vor dem Sitzrohr */
@@ -2626,10 +2626,10 @@ function bikeSVG(v,g,c){
     if((cT.x-g.ttFront.x)*nU.x+(cT.y-g.ttFront.y)*nU.y>W.tt/2) s+=`<polygon points="${P(back)} ${P(cT)} ${P(g.htTop)} ${P(g.ttFront)}" fill="${F}"/>`; }
   if(tri){ /* Steuerrohr: tiefes Profil, nach hinten verbreitert */
     const hn0={x:-g.d.y,y:g.d.x}, hf=hn0.x>0?hn0:mul(hn0,-1), hb=mul(hf,-1), T0=add(g.htTop,mul(g.d,-6)), B0=add(g.htBot,mul(g.d,-4));   /* bis zum Beginn der Gabelkrone: keine Kante */
-    const lA=add(g.htBot,mul(g.d,-4)), lB=add(g.crown,mul(g.d,60)), lu=unit(sub(lB,lA)), lL=len(sub(lB,lA)), dz=Math.min(24,lL*0.5), rz=W.ht/2+(W.fk/2-W.ht/2)*dz/Math.max(1,lL), C0=add(lA,mul(lu,dz));   /* Unterkante läuft entlang der Gabelkrone weiter: keine Kante, keine Fuge */
+    const lA=add(g.htBot,mul(g.d,-4)), lB=add(g.crown,mul(unit(sub(g.fAxle,g.crown)),70)), lu=unit(sub(lB,lA)), lL=len(sub(lB,lA)), dz=lL, rz=W.ht/2+(W.fk/2-W.ht/2)*dz/Math.max(1,lL), C0=add(lA,mul(lu,dz)), cF=unit(sub(g.fAxle,g.crown)), cN=cF.y<0?{x:-cF.y,y:cF.x}:{x:cF.y,y:-cF.x};   /* Unterkante läuft entlang der Gabelkrone weiter: keine Kante, keine Fuge */
     let FT=add(T0,mul(hf,W.ht/2));
     if(!(c.barTop&&g.armC)){ const TT=triTop(g,c,W); if(TT.above){ const r=g.u, t=sub(TT.Rt,TT.bT), d0=r.x*t.y-r.y*t.x; if(Math.abs(d0)>1e-9){ const k=((TT.bT.x-FT.x)*t.y-(TT.bT.y-FT.y)*t.x)/d0; if(k<0) FT=add(FT,mul(r,k-1)); } } }   /* stark abfallender Vorbau: vordere Steuerrohrkante bis unter die Vorbau-Oberkante abschneiden */
-    s+=`<path d="M${P(FT)} L${P(add(B0,mul(hf,W.ht/2)))} L${P(add(C0,mul(hf,rz)))} L${P(add(C0,mul(hb,rz)))} L${P(add(B0,mul(hb,W.ht/2+22)))} L${P(add(T0,mul(hb,W.ht/2+44)))} Z" fill="${F}"/>`; }
+    s+=`<path d="M${P(FT)} L${P(add(B0,mul(hf,W.ht/2)))} L${P(add(C0,mul(cN,rz-0.5)))} L${P(add(C0,mul(cN,-rz+0.5)))} L${P(add(B0,mul(hb,W.ht/2+22)))} L${P(add(T0,mul(hb,W.ht/2+44)))} Z" fill="${F}"/>`; }
   if(tri){ /* Aero-Sitzrohr: vorn gerade, hinten konkav um das Hinterrad, unten breit in das Tretlager übergehend */
     const su=unit(g.stTop), sn={x:-su.y,y:su.x}, fr=sn.x>0?sn:mul(sn,-1), L=len(g.stTop), bk=mul(fr,-1);
     const pt=(t,o)=>add(mul(su,t*L),mul(fr,o));
@@ -2661,7 +2661,7 @@ function bikeSVG(v,g,c){
       s+=frameGloss([[Q_(0,-hh),Q_(0,hh),2*hw]]); }   // Krone
     s+=circ(g.fAxle,9,"#6F787F",1.2,"#9AA2A8")+circ(g.rAxle,14,F,0,F); }
   else { s+=`<path d="M${P(g.crown)} Q${P(fkC)} ${P(g.fAxle)}" stroke="${F}" stroke-width="${W.fk}" fill="none" stroke-linecap="round"/>`;
-  s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul((bt==="road"||bt==="gravel")?unit(sub(g.fAxle,g.crown)):g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F); }   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
+  s+=limbShape(add(g.htBot,mul(g.d,-4)),add(g.crown,mul((bt==="road"||bt==="gravel"||tri)?unit(sub(g.fAxle,g.crown)):g.d,60)),W.ht/2,W.fk/2,"band",0,0,F)+circ(g.fAxle,14,F,0,F)+circ(g.rAxle,14,F,0,F); }   /* Gabelkrone: fließender Übergang vom Steuerrohr in die Gabel */
   s+=circ({x:0,y:0},W.dt/2+16,F,0,F);   // größeres Tretlagergehäuse
   const frameGl=()=>{ /* Glanz am Rahmen: Rohre als [Anfang, Ende, Breite]; Mittellinie bei verbreiterten Rohren mitversetzt */
     const T=[[{x:0,y:0},g.rAxle,18],[ttR,g.ttFront,W.tt]];
@@ -3667,15 +3667,25 @@ if(SFX==="off") return ["","",""];
     return [`<clipPath id="${id}c" clipPathUnits="userSpaceOnUse"><path clip-rule="nonzero" d="${rect} ${d} ${disc}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` clip-path="url(#${id}c)"`,` mask="url(#${id}s)"`]; }
 return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000"/></mask><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${r1(5*k)}"/></filter><mask id="${id}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff"/><path d="${d}" fill="#000" filter="url(#${id}f)"/></mask>`,` mask="url(#${id})"`,` mask="url(#${id}s)"`]; }   // weiche Maske für Kragen/Halsschatten
 let NECKL="";
+const NKT={t:0.93,o:-0.075,jx:9,jy:-3,jyW:-20,jxW:13,k1x:0.02,k1y:0.001,k2x:0.018,k2y:0.02};   // Kehle bei flachem Rücken: Endpunkt am Rumpf (t entlang, o quer), Ansatz am Kiefer, Bogenführung
 const NECKCUT={m:{o0:-0.029,jaw:[285,460]},w:{o0:-0.025,jaw:[415,430]}};   // Kehle: o0 = Halsansatz vorn am Trikot (Anteil Körpergröße vor der Rumpfachse), jaw = Kieferwinkel in der Kopfvorlage
 function riderFront(R,B,g){
   R=aeroLift(R,g);
   let hd=headSVG(R,B); const hdC=HEADCRISP; let hdCr=hdC, hdCm="", olG=(headSVG.last&&headSVG.last.ol)||""; NECKL="";
   if(HEADVEC_ON){ /* Hals endet am Oberkörper: Halsteil vor der Brust unterhalb des Kragens ausblenden (keine freie Spitze vor dem Trikot) */
     const top=R.chest||R.sh, u=unit(sub(top,R.hip)), n={x:-u.y,y:u.x}, Lt=len(sub(top,R.hip)), h=B.height, Q=(t,o)=>add(add(R.hip,mul(u,t*Lt)),mul(n,o*h)), cid="nkc"+(riderFront.n=(riderFront.n||0)+1);
-    const NC=NECKCUT[isFem()?"w":"m"], Jw=HEADMAP?HEADMAP(NC.jaw[0],NC.jaw[1]):Q(1.19,NC.o0), Ex=HEADMAP?HEADMAP(NC.jaw[0]-150,NC.jaw[1]+3000):Q(1.25,-1.5), Ex2=HEADMAP?HEADMAP(NC.jaw[0]-15,NC.jaw[1]+300):Ex, pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),Ex,Jw,Q(1,NC.o0),Q(-3,NC.o0)];   // Kehle als glatte Linie bis zum Trikot (statt frei hängender Halsunterkante)
+    const NC=NECKCUT[isFem()?"w":"m"], Jw=HEADMAP?HEADMAP(NC.jaw[0],NC.jaw[1]):Q(1.19,NC.o0), Ex=HEADMAP?HEADMAP(NC.jaw[0]-150,NC.jaw[1]+3000):Q(1.25,-1.5), Ex2=HEADMAP?HEADMAP(NC.jaw[0]-15,NC.jaw[1]+300):Ex, thr=[]; let pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),Ex,Jw,Q(1,NC.o0),Q(-3,NC.o0)], nkP="";   // Kehle als glatte Linie bis zum Trikot (statt frei hängender Halsunterkante)
     NECKL=`<mask id="${cid}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></mask><path d="M${P(add(Q(1,NC.o0),mul(sub(Q(1,NC.o0),Jw),0.35)))} L${P(Q(1,NC.o0))} L${P(Jw)} L${P(Ex2)}" stroke="#24160F" stroke-width="${r1(0.0015*B.height)}" fill="none" stroke-linecap="round" stroke-linejoin="round" mask="url(#${cid}s)"/>`;
-    hd=`<clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${hdC}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
+    /* flacher Rücken (Triathlon/Aero): Kehle als Bogen vom Kiefer nach unten hinter die Schulter statt waagerechter Schnittkante; Hautfläche ergänzt die Kopfvorlage */
+    const flat=HEADMAP?Math.max(0,Math.min(1,(38-degs(Math.atan2(u.y,Math.abs(u.x))))/10)):0;
+    if(flat>0){ const T=add(Q(1,NC.o0),mul(sub(Q(NKT.t,NKT.o),Q(1,NC.o0)),flat)), J=HEADMAP(NC.jaw[0]+NKT.jx+(isFem()?NKT.jxW:0),NC.jaw[1]+NKT.jy+(isFem()?NKT.jyW:0)), K1=add(J,mul({x:-NKT.k1x*h,y:-NKT.k1y*h},flat)), K2=add(T,mul({x:NKT.k2x*h,y:NKT.k2y*h},flat));
+      for(let i=0;i<=16;i++){ const a=i/16,b=1-a; thr.push(add(add(mul(J,b*b*b),mul(K1,3*b*b*a)),add(mul(K2,3*b*a*a),mul(T,a*a*a)))); }
+      pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),Ex,...thr,Q(-3,NKT.o)];
+      nkP=`M${thr.map(P).join(" L")} L${P(Q(0.9,-0.02))} L${P(Q(1.02,0.012))} L${P(HEADMAP(NC.jaw[0]-60,NC.jaw[1]-60))} L${P(HEADMAP(NC.jaw[0]+NKT.jx,NC.jaw[1]+NKT.jy-30))} Z`;
+      NECKL=""; }
+    const nkS=nkP?`<path d="${nkP}" fill="var(--skin)"/>`:"";
+    riderFront.nk=nkP;
+    hd=`<filter id="${cid}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="${cid}"><polygon points="${pts.map(P).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${nkS?hd.replace(/(<g id="kopf")/,()=>nkS+'<g id="kopf"'):hd}</g>`;  hdCr=`<g clip-path="url(#${cid})">${nkS}${hdC}${nkP?`<g transform="${HEADTR}"><path d="${isFem()?"M369 417 L346 440 L302 477 L262 506":"M220 457 L200 490 L166 510 L140 536 L128 560"}" stroke="var(--skin)" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${cid}n)"/></g>`+softIn(nkP,softL([thr[0],thr[8],thr[16]],VOL_SKIN,0.013*h,.5),0.006*h):""}</g>`; olG=`<g clip-path="url(#${cid})">${olG}</g>`; }
   const ts=torsoSVG(R,B), as=armSoft(R,B,g);
   /* Kragenlinie quer zur Rumpfachse; alles vom Trikot, was am Hals darüber hinausragt (Schulterkappe, Rumpfoberkante), wird abgeschnitten → dort ist Hals zu sehen */
   const colH=B.height, colT=R.chest||R.sh, colU=unit(sub(colT,R.hip)), colN={x:-colU.y,y:colU.x}, colK=isFem()?0.88:1;
@@ -3708,11 +3718,12 @@ function riderFront(R,B,g){
       { /* Kragen: gerader Bund quer zur Rumpfachse um den Hals. Höhe = Oberkante der Schulterkappe, damit deren Rundung nicht herausschaut; seitlich endet er an der Halskontur */
         const W=colW, T=COLLAR.tilt;
         const edge=e=>`M${P(W(e+T*0.07,0.07))} Q${P(W(e-COLLAR.sag,0))} ${P(W(e-T*0.07,-0.07))}`, back=e=>`L${P(W(e-T*0.07,-0.07))} Q${P(W(e-COLLAR.sag,0))} ${P(W(e+T*0.07,0.07))} Z`, bd=edge(0)+" "+back(-COLLAR.w), fd=`M${P(W(0,isFem()?0.03:0.045))} L${P(W(-COLLAR.sag/2,0))} L${P(W(0,-0.07))} L${P(W(-0.05,-0.07))} L${P(W(-0.05,isFem()?0.03:0.045))} Z`;
-        const hs=`<g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mS"/>${NAPEFIX[HEADK]?NAPEFIX[HEADK](1).replace(/fill="var\(--skin\)"/g,'fill="#fff"').replace(/stroke="#24160F"/g,'stroke="none"'):""}${HEADK==="m"?`<path d="${NECKTIP}" fill="#fff"/>`:""}</g></g>`;
+        const hs=`<g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mS"/>${NAPEFIX[HEADK]?NAPEFIX[HEADK](1).replace(/fill="var\(--skin\)"/g,'fill="#fff"').replace(/stroke="#24160F"/g,'stroke="none"'):""}${HEADK==="m"?`<path d="${NECKTIP}" fill="#fff"/>`:""}</g>${riderFront.nk?`<path d="${riderFront.nk}" fill="#fff"/>`:""}</g>`;
+        const [fd0,fu0]=riderFront.nk?gLin(W(-0.005,-0.026),W(-0.005,-0.052),[[0,"#fff"],[1,"#000"]]):["",""], fadeO=riderFront.nk?fd0+M("F",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="${fu0}"/>`)+`<g mask="url(#${id}F)">`:"", fadeC=fadeO?"</g>":"";
         const ln=(e,c,w,op)=>`<path d="${edge(e)}" stroke="${c}" stroke-width="${r1(w*h)}" fill="none" opacity="${op}"/>`;
         if(HEADK==="m") kb+=`<g mask="url(#${id}X)"><g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><path d="${NECKTIP}" fill="var(--skin)"/></g></g></g>`;   // Hals bis unter den tieferen Kragen verlängert, sonst Lücke
         kb+=`<clipPath id="${id}o"><path d="M${P(W(0.05,0.07))} L${P(W(0.05,colF))} L${P(W(-0.05,colF))} L${P(W(-0.05,0.07))} Z"/></clipPath>`+M("K",hs+`<g clip-path="url(#${id}o)">${sh(near,"#fff")}</g>`)+M("L",hs+sh(near,"#000"))+softIn(edge(0.03)+" "+back(0),ln(0.0005,VOL_SKIN,0.0065,.5),0.0022*h).replace('<g clip-path',`<g mask="url(#${id}L)"><g clip-path`)+`</g>`
-          +`<g mask="url(#${id}L)"><path d="${fd}" fill="var(--jersey)"/></g><g mask="url(#${id}K)"><path d="${bd}" fill="var(--jersey)"/>${volShade(bd,W(-0.02,0.004),W(0.02,0.004),0.05*h,VOL_CLOTH,{dark:0.42,light:0.16})}${ln(-COLLAR.w,"#000",0.0012,.32)}${ln(-COLLAR.w-0.0012,"#fff",0.0009,.18)}${ln(-0.0006,"#000",0.0013,.5)}${ln(-0.0018,"#fff",0.0011,.26)}</g>`; } } }   // Halsschatten nur am Hals, nicht über den Rücken
+          +`<g mask="url(#${id}L)"><path d="${fd}" fill="var(--jersey)"/></g>${fadeO}<g mask="url(#${id}K)"><path d="${bd}" fill="var(--jersey)"/>${volShade(bd,W(-0.02,0.004),W(0.02,0.004),0.05*h,VOL_CLOTH,{dark:0.42,light:0.16})}${ln(-COLLAR.w,"#000",0.0012,.32)}${ln(-COLLAR.w-0.0012,"#fff",0.0009,.18)}${ln(-0.0006,"#000",0.0013,.5)}${ln(-0.0018,"#fff",0.0011,.26)}</g>${fadeC}`; } } }   // Halsschatten nur am Hals, nicht über den Rücken
   if(!COMIC_ON) return CF(legSVG(R.near,R.hip,B,"ln")+(HEADVEC_ON?hd+ts:ts+hd))+as+kb;
   /* einheitliche Außenkontur für den ganzen Körper (Bein, Schuh, Rumpf, Kopf, Arm, Hand): Schattierung je Teil, Kontur einmal außen */
   const asS=armSVG(R,B,g).split('<g filter="url(#comicF)">').join('<g filter="url(#comicSA)">');   // Arm: schwächerer weißer Randglanz (Schulterrückseite)
@@ -9834,7 +9845,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=163">
-<script src="wimove-ui.js?v=163"></script>
+<link rel="stylesheet" href="wimove-design.css?v=164">
+<script src="wimove-ui.js?v=164"></script>
 </body>
 </html>
