@@ -8591,7 +8591,7 @@ const VID=(()=>{
     else{ if(opt.sel){ P.L.take=opt.sel[0]; P.R.take=opt.sel[1]; P.L.persp=P.R.persp=persp0(); } await cmpDefaults(); }
     $("vBar").hidden=m==="list"||(m==="rec"&&!V.review);
     $("vLiveView").hidden=!(m==="rec"&&V.review);
-    $("vModeNote").textContent=m==="list"?"":m==="rec"?(V.review?"":"Links die Seitenkamera, rechts die Rückenkamera, beide live. Beide werden gemeinsam als eine Aufnahme gespeichert."):"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
+    $("vModeNote").textContent=m==="list"?"":m==="rec"?"":"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
     { const a=$("vAnaTake"); if(a&&V.review&&a.value!==V.review) a.value=V.review; } vtApply();
     renderHeads(); renderList(); renderCmpT(); ui(); setTimeout(drawAll,60); }
   function renderHeads(){ setTimeout(renderCmpT,0); PANES.forEach(k=>{ const e=el(k), p=P[k], t=takeOf(p.take), cmp=V.mode==="cmp";
