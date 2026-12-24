@@ -142,20 +142,26 @@
     if(below>=Math.min(260,up)){ pop.style.top=(r.bottom+2)+"px"; pop.style.bottom=""; } else { pop.style.top=""; pop.style.bottom=(vh-r.top+2)+"px"; } }
   function filter(){
     const words=norm2(q.value).split(/\s+/).filter(Boolean), qq=norm2(q.value).trim();
-    const opts=[...cur.options].filter(o=>!o.hidden&&!o.disabled);
+    const all=[...cur.options].filter(o=>!o.hidden&&!o.disabled), isAdd=o=>/^\s*\+/.test(o.text), adds=all.filter(isAdd), opts=all.filter(o=>!isAdd(o));   /* „+ … hinzufügen/anlegen“ immer ganz unten und auch ohne Suchtreffer sichtbar */
     items=words.length?opts.filter(o=>{ const t=norm2(o.text); return words.every(w=>t.includes(w)); }):opts;
+    /* alphabetisch (Zahlen der Größe nach), bei längeren Listen; Platzhalter wie „–“, „Standard“, „Kein …“ bleiben oben. Kurze Listen mit fester Reihenfolge (z. B. XS–XL, Fahrstil) bleiben unverändert */
+    const sizeList=opts.every(o=>/^\s*([–\-]|\d*X{0,3}[SML]|X{1,3}L)\s*$/i.test(o.text));
+    if(opts.length>=6&&!sizeList){ const top=o=>/^\s*([–\-]|standard\b|kein|keine|bitte|alle\b|nicht\b)/i.test(o.text); const head=items.filter(top), rest=items.filter(o=>!top(o));
+      rest.sort((a,b)=>a.text.trim().localeCompare(b.text.trim(),"de",{numeric:true,sensitivity:"base"})); items=[...head,...rest]; }
     if(qq) items=items.slice().sort((a,b)=>(norm2(b.text).startsWith(qq)?1:0)-(norm2(a.text).startsWith(qq)?1:0));
+    const hits=items.length; items=[...items,...adds];
     act=Math.max(0,words.length?0:items.findIndex(o=>o.value===cur.value));
-    list.innerHTML=items.length?items.map((o,i)=>`<div class="selit${i===act?" act":""}${o.value===cur.value?" sel":""}" data-i="${i}" role="option">${esc(o.text)}</div>`).join(""):`<div class="selnone">kein Treffer</div>`;
+    const row=(o,i)=>`<div class="selit${i===act?" act":""}${o.value===cur.value?" sel":""}" data-i="${i}" role="option">${esc(o.text)}</div>`;
+    list.innerHTML=(hits?"":`<div class="selnone">kein Treffer</div>`)+items.map(row).join("");
     scrollAct(); }
   function scrollAct(){ const el=list.querySelector(".selit.act"); if(el) el.scrollIntoView({block:"nearest"}); }
   function setAct(i){ if(!items.length) return; act=(i+items.length)%items.length; list.querySelectorAll(".selit").forEach((d,k)=>d.classList.toggle("act",k===act)); scrollAct(); }
   function open(el,text=""){ if(cur) close(false); cur=el; pop.hidden=false; q.value=text; place(); filter(); q.focus(); if(text) q.setSelectionRange(text.length,text.length); }
-  function close(apply){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
+  function close(apply,noFocus){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
     const key=el.id, su=el.dataset.su;
-    if(apply&&o&&o.value!==el.value){ el.value=o.value; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
+    if(apply&&o&&o.index!==el.selectedIndex){ el.selectedIndex=o.index;   /* nach Position wählen: auch Optionen mit gleichem Wert (z. B. „Größe“ neben „nicht verwenden“) */ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
     const findEl=()=>(key&&document.getElementById(key))||(su&&document.querySelector(`select[data-su="${su}"]`))||el;
-    const back=findEl(), ae=document.activeElement; if(back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
+    const back=findEl(), ae=document.activeElement; if(!noFocus&&back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
     return findEl; }
   q.addEventListener("input",filter);
   q.addEventListener("keydown",e=>{
@@ -165,22 +171,29 @@
     else if(e.key==="PageUp"){ e.preventDefault(); setAct(Math.max(0,act-8)); }
     else if(e.key==="Enter"){ e.preventDefault(); close(true); }
     else if(e.key==="Escape"){ e.preventDefault(); close(false); }
-    else if(e.key==="Tab"){ e.preventDefault(); const findEl=close(true), shift=e.shiftKey;
-      if(findEl) setTimeout(()=>{ const back=findEl(); back.focus({preventScroll:true}); const ev=new KeyboardEvent("keydown",{key:"Tab",shiftKey:shift,bubbles:true,cancelable:true});
+    else if(e.key==="Tab"){ e.preventDefault(); const findEl=close(true,true), shift=e.shiftKey;   /* direkt zum nächsten Feld, ohne die Markierung kurz zurück auf das alte Feld zu setzen */
+      if(findEl) setTimeout(()=>{ const back=findEl(); const ev=new KeyboardEvent("keydown",{key:"Tab",shiftKey:shift,bubbles:true,cancelable:true});
         if(!back.isConnected||back.dispatchEvent(ev)) moveFocus(back,shift); },0); } });
-  function moveFocus(from,back){   // normales Tab-Verhalten nachbilden
-    const f=[...document.querySelectorAll('input,select,textarea,button,[tabindex]')].filter(x=>x.tabIndex>=0&&!x.disabled&&x.offsetParent!==null&&!x.closest(".selpop"));
-    const i=f.indexOf(from), n=f[i+(back?-1:1)]; if(n) n.focus(); }
+  function moveFocus(from,back){   // normales Tab-Verhalten nachbilden (auch Auswahllisten und Knöpfe, wie in Safari ohne „Tab hebt alle Objekte hervor“ sonst nicht)
+    const box=(from&&from.closest&&from.closest("dialog[open]"))||document;
+    const f=[...box.querySelectorAll('input,select,textarea,button,a[href],[tabindex]')].filter(x=>x.tabIndex>=0&&!x.disabled&&x.type!=="hidden"&&x.getClientRects().length&&getComputedStyle(x).visibility!=="hidden"&&!x.closest(".selpop,[inert],[hidden]")
+      &&!(x.type==="radio"&&x.name&&!x.checked&&box.querySelector(`input[type=radio][name="${CSS.escape(x.name)}"]:checked`)));
+    const i=f.indexOf(from), n=i<0?(back?f[f.length-1]:f[0]):f[i+(back?-1:1)]; if(n){ n.focus(); if(n.select&&/^(text|search|number|email|tel|url|password)$/.test(n.type||"")) try{ n.select(); }catch(e){} return true; } return false; }
+  /* Tab/Umschalt+Tab: selbst weiterschalten, damit Auswahllisten in allen Browsern erreichbar sind */
+  document.addEventListener("keydown",e=>{ if(e.key!=="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||cur) return;
+    const t=e.target; if(t&&t.closest&&t.closest(".selpop")) return; if(t&&t.tagName==="TEXTAREA"&&t.dataset&&t.dataset.tabIndent) return;
+    if(moveFocus(t===document.body?null:t,e.shiftKey)) e.preventDefault(); });
   list.addEventListener("mousedown",e=>e.preventDefault());
   list.addEventListener("click",e=>{ const d=e.target.closest(".selit"); if(!d) return; act=+d.dataset.i; close(true); });
   list.addEventListener("mousemove",e=>{ const d=e.target.closest(".selit"); if(d&&+d.dataset.i!==act) setAct(+d.dataset.i); });
-  document.addEventListener("mousedown",e=>{ if(cur&&!pop.contains(e.target)) close(false);
+  document.addEventListener("mousedown",e=>{ const was=cur; if(cur&&!pop.contains(e.target)) close(false);
     const el=e.target; if(coarse||el.tagName!=="SELECT"||el.multiple||el.disabled||e.button!==0) return;
+    if(was===el){ e.preventDefault(); return; }   /* erneuter Klick in die offene Auswahlleiste schließt die Liste */
     e.preventDefault(); el.focus({preventScroll:true}); open(el); },true);
   document.addEventListener("keydown",e=>{
     const el=e.target; if(el.tagName!=="SELECT"||el.multiple||e.ctrlKey||e.metaKey||e.altKey) return;
     if(e.key.length===1&&e.key!==" "){ e.preventDefault(); open(el,e.key); }
-    else if(e.key===" "||(e.key==="ArrowDown"&&e.altKey)){ if(!coarse){ e.preventDefault(); open(el); } } },true);
+    else if(e.key===" "||e.key==="Enter"||e.key==="ArrowDown"||e.key==="ArrowUp"){ if(!coarse){ e.preventDefault(); open(el); } } },true);   /* mit Leertaste, Enter oder Pfeiltasten öffnen, dann mit Pfeilen wählen und Enter übernehmen */
   addEventListener("resize",()=>place()); document.addEventListener("scroll",e=>{ if(cur&&!pop.contains(e.target)) place(); },true);
 })();
 
@@ -215,7 +228,7 @@
     const gap=f.el.getBoundingClientRect().top-f.bar.getBoundingClientRect().bottom; if(Math.abs(gap-GAP)<1) return;
     const m=parseFloat(getComputedStyle(f.el).marginTop)||0; f.el.style.setProperty("margin-top",Math.max(-60,Math.round(m+GAP-gap))+"px","important");
     if(k<2) requestAnimationFrame(()=>fix(k+1)); };
-  const later=()=>{ setTimeout(fix,60); setTimeout(fix,400); };
+  const later=()=>{ let n=0; const step=()=>{ fix(); if(++n<20) requestAnimationFrame(step); }; requestAnimationFrame(step); setTimeout(fix,400); };   /* vor jedem Bild prüfen (requestAnimationFrame), damit ein neu angezeigter Tab gleich richtig steht und nicht erst nach dem Zeichnen hüpft */
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".tab[data-tab],.ntab,.next button,.next a")) later(); },true);
   addEventListener("resize",later);
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{ setTimeout(fix,900); setTimeout(fix,2600); }); else { setTimeout(fix,900); setTimeout(fix,2600); } })();

@@ -109,6 +109,43 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 .cprow{display:grid;grid-template-columns:1fr 28px;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 .cpimgs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .cpimgs img{width:100%;height:auto;border-radius:4px;display:block}
+.cpimgs.one{grid-template-columns:1fr}
+.cprow .cpon{grid-column:1/-1;margin:0;font-size:13px}
+.cprow.off .cpimgs{opacity:.4}
+#vFrameList,#vRepList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}
+#vFrameList .cprow,#vRepList .cprow{grid-template-columns:1fr 28px;margin:6px 0}
+.vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
+.vAnaTools{margin-top:10px}
+#vAnaTop .frow{margin-top:0}
+.vSubBack{padding-bottom:0!important}
+.vDlg{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(207,233,246,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vDlg[hidden]{display:none!important}
+html body .selpop{z-index:2100!important}   /* Auswahlliste auch über dem Dialog „Video laden“ */
+/* Glas wie das ☰-Menü */
+.vDlgBox{width:min(420px,100%);color:var(--ink);font-size:15px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(30px) saturate(100%) brightness(1.1);backdrop-filter:blur(30px) saturate(100%) brightness(1.1);
+  border:1px solid rgba(255,255,255,.8);border-radius:24px;padding:20px 22px 22px;box-shadow:0 24px 60px rgba(0,48,78,.20),0 2px 8px rgba(0,48,78,.08),inset 0 1px 0 rgba(255,255,255,.95)}
+.vDlgT{font-size:20px;font-weight:700;margin:0 0 16px}
+.vDlgF{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:12px;margin-top:12px}
+.vDlgL{font-weight:600}
+.vDlgF select{width:100%}
+/* Segment wie Radart im ☰-Menü: heller Rahmen, gewählte Option als weiße Glaslinse */
+html body .vDlg .vSeg{display:flex;gap:2px;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:3px;box-shadow:inset 0 1px 3px rgba(0,40,70,.06)}
+html body .vDlg .vSeg button{flex:1 1 0;min-width:0;height:30px!important;min-height:30px!important;line-height:30px!important;padding:0 12px!important;justify-content:center;text-align:center;background:transparent!important;border:0!important;border-radius:13px!important;color:var(--muted)!important;font-weight:600!important;font-size:15px!important;box-shadow:none!important;margin:0!important;transition:background .15s,color .15s}
+html body .vDlg .vSeg button:hover{background:rgba(255,255,255,.45)!important;color:var(--ink)!important}
+html body .vDlg .vSeg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.78))!important;color:var(--ink)!important;box-shadow:var(--lgBtnRim),0 4px 12px rgba(0,48,78,.14)!important}
+.vDlgN{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.45}
+.vDlgA{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vDlgBox{background:rgba(28,40,50,.62);border-color:rgba(255,255,255,.14)} :root:not([data-theme="light"]) .vDlg .vSeg{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important} :root:not([data-theme="light"]) .vDlg .vSeg button[aria-pressed="true"]{background:rgba(255,255,255,.18)!important} :root:not([data-theme="light"]) .vDlg{background:rgba(0,0,0,.25)}}
+:root[data-theme="dark"] .vDlgBox{background:rgba(28,40,50,.62);border-color:rgba(255,255,255,.14)} :root[data-theme="dark"] .vDlg .vSeg{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important} :root[data-theme="dark"] .vDlg .vSeg button[aria-pressed="true"]{background:rgba(255,255,255,.18)!important} :root[data-theme="dark"] .vDlg{background:rgba(0,0,0,.25)}
+.vCamDlgBox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#vCamDlg #vCamAcc>summary{display:none}
+#vCamDlg #vCamAcc{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+
+.vMoreW{position:relative;margin-left:auto}
+.vMore{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--panel,#fff);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);min-width:150px}
+.vMore[hidden]{display:none}
+.vMore .btn{justify-content:flex-start;width:100%}
+.vMeasT .good,.vMeasT .bad{font-weight:700}
 .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .evitem img{width:100%;height:auto;border-radius:4px;display:block;background:#fff;margin-bottom:4px}
 .chip.pchip{font:500 13px Barlow,sans-serif;min-width:0;padding:4px 9px;text-align:left}
@@ -411,6 +448,22 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vCard.sel .vPick{background:var(--frame);border-color:var(--frame)}
 .vCardB .vClipN{width:100%;font-weight:600}
 .vCardA{display:flex;gap:6px;margin-top:6px}
+/* Karten im Glas-Design (wie Panels und ☰-Menü) */
+html body .vCard{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(24px) saturate(100%) brightness(1.08);backdrop-filter:blur(24px) saturate(100%) brightness(1.08);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:10px 10px 12px;gap:8px;box-shadow:0 12px 34px rgba(0,48,78,.12),0 2px 6px rgba(0,48,78,.05),inset 0 1px 0 rgba(255,255,255,.95);transition:box-shadow .15s}
+html body .vCard.sel{box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 12px 34px rgba(0,48,78,.16),inset 0 1px 0 rgba(255,255,255,.95)}
+html body .vThumbs{gap:6px}
+html body .vThumb{border-radius:12px}
+html body .vThumb span{left:6px;bottom:6px;font:600 11px/1 "Barlow",system-ui,sans-serif;padding:4px 8px;border-radius:8px;background:rgba(12,17,22,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body .vPick{top:16px;left:16px;width:24px;height:24px;font-size:13px;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.25)}
+html body .vCard.sel .vPick{background:rgb(var(--lgTint,3,163,218));box-shadow:inset 0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.25)}
+html body .vCardB{padding:0 2px}
+html body .vCardB .vClipN{font-weight:700;font-size:16px;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;padding:3px 6px;margin-left:-6px;width:calc(100% + 6px);border-radius:8px}
+html body .vCardB .vClipN:hover{border-color:var(--lgFieldEdge,rgba(120,160,185,.35))!important}
+html body .vCardB .vClipN:focus{background:var(--lgField,#fff)!important;border-color:rgb(var(--lgTint,3,163,218))!important}
+html body .vCardB .vClipD{font-size:12px;margin-top:0}
+html body .vCardA{margin-top:8px;align-items:center}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vCard{background:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 12px 34px rgba(0,0,0,.35)!important} :root:not([data-theme="light"]) .vCard.sel{box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 12px 34px rgba(0,0,0,.35)!important}}
+:root[data-theme="dark"] .vCard{background:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 12px 34px rgba(0,0,0,.35)!important} :root[data-theme="dark"] .vCard.sel{box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 12px 34px rgba(0,0,0,.35)!important}
 .vBackBtn{margin-bottom:8px}
 #vModeNote:empty{display:none}
 #tab-video>section:first-child{border-bottom:0;padding-bottom:4px;margin-bottom:12px}#vSub{margin-bottom:0}
@@ -502,6 +555,18 @@ body.vidMode .canvas,body.vidMode .toolbar,body.vidMode .legend,body.vidMode #su
 .vMeasT tr{cursor:pointer}.vMeasT tr:hover td{background:color-mix(in srgb,var(--frame) 8%,transparent)}
 #vVal{font:500 15px/1.3 "Barlow",system-ui,sans-serif;color:var(--muted)}
 .vCamRow{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-top:8px;background:var(--field)}
+/* Kacheln im Glas-Design (wie Aufnahme-Karten) */
+html body .vCamRow,html body .vCamSv{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 6px 18px rgba(0,48,78,.08),0 1px 3px rgba(0,48,78,.05),inset 0 1px 0 rgba(255,255,255,.95)}
+html body .vCamRow{padding:12px 14px 14px;margin-top:10px}
+html body .vCamRow h3{margin:0 0 6px}
+html body .vCamSv{justify-content:space-between;flex-wrap:nowrap;align-items:center;margin-top:8px;padding:8px 8px 8px 14px}
+html body .vCamSv b{font-size:14px}
+html body .vCamSv{min-height:58px;box-sizing:border-box}
+html body .vCamSv>span{flex:1;min-width:0}
+html body .vCamSv b,html body .vCamSv small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .vCamSv .btn{flex:none;height:34px!important;min-height:34px!important;max-height:34px;min-width:34px;margin:0!important;line-height:1!important;box-sizing:border-box}   /* „Löschen?“ ändert die Kachelhöhe nicht */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vCamRow,:root:not([data-theme="light"]) .vCamSv{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important}}
+:root[data-theme="dark"] .vCamRow,:root[data-theme="dark"] .vCamSv{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important}
 .vCamRow h3{margin:0 0 4px}
 @media (max-width:900px){#vidStage{min-height:0}.vGrid{grid-template-columns:minmax(0,1fr)}.vBox{min-height:0;aspect-ratio:4/3;flex:none}}
 section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--rule)}
@@ -662,7 +727,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
             <button class="vIco" id="vNext" type="button" title="Ein Bild vor (Pfeil rechts)"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
           </div>
           <div class="vCtlR">
-            <label class="vLink" title="Abspielen und Bild-Schritte gelten für beide Videos, so wie sie zueinander ausgerichtet sind. Ausrichten: in der jeweiligen Zeile ziehen."><input type="checkbox" id="vCouple" checked><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></label>
+            <label class="vLink" title="Abspielen und Bild-Schritte gelten für beide Videos, so wie sie zueinander ausgerichtet sind. Ausrichten: in der jeweiligen Zeile ziehen."><input type="checkbox" id="vCouple" checked><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></label><label class="vLink" title="Endlosschleife: am Ende wieder von vorn abspielen (gekoppelt: beide Videos, Ausrichtung bleibt)"><input type="checkbox" id="vLoop" aria-label="Endlosschleife"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></label>
             <div class="vRate" id="vRate" role="group" aria-label="Wiedergabegeschwindigkeit"><button type="button" data-r="0.1" aria-pressed="false" title="0,1×"><i style="height:6px"></i></button><button type="button" data-r="0.25" aria-pressed="true" title="¼×"><i style="height:11px"></i></button><button type="button" data-r="0.5" aria-pressed="false" title="½×"><i style="height:16px"></i></button><button type="button" data-r="1" aria-pressed="false" title="1×"><i style="height:22px"></i></button></div>
             <span class="vNow"><b id="vNow">0,000</b><small id="vRateT">¼×</small></span>
           </div>
@@ -877,39 +942,48 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 
     <div class="panel" id="tab-video" hidden>
       <section>
-        <button class="btn ghost small vBackBtn" type="button" id="vBack" data-vm="rec cmp">‹ zurück</button>
-        <h2>Videoanalyse<button type="button" class="infoBtn" data-tip="Übersicht: alle Aufnahmen dieser Sitzung. Neue Aufnahme: Seiten- und Rückenkamera live, beide werden gemeinsam gespeichert; danach Situationen wie Kurbel 3 Uhr markieren. Vergleich: zwei oder mehr Aufnahmen auswählen, links und rechts nebeneinander, über jedem Video Seite oder Rücken wählen, Winkel messen und Knielot einzeichnen. Aufnahmen bleiben in diesem Browser gespeichert. Zum Weitergeben herunterladen.">i</button></h2>
-        <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Videoaufnahme</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Analyse</button><button class="subtab" type="button" role="tab" data-vt="cam" aria-selected="false">Kamera</button><button class="subtab" type="button" role="tab" data-vt="dl" aria-selected="false">Download</button></div>
+        <button class="btn ghost small vBackBtn" type="button" id="vBack" data-vm="rec cmp">‹ Aufnahmen</button>
+        <h2>Videoanalyse<button type="button" class="infoBtn" data-tip="Drei Schritte. Aufnahmen: live mit Seiten- und Rückenkamera aufnehmen oder ein Video laden; alle Aufnahmen dieser Sitzung als Karten. Messen: eine Aufnahme öffnen, Situationen wie Kurbel 6 Uhr markieren, Winkel und Knielot einzeichnen, Bilder für den Report speichern. Vergleich &amp; Report: zwei Aufnahmen nebeneinander (vorher/nachher), Messwerte mit Unterschied, Vergleichsbilder und alle Bilder für den Report. Aufnahmen bleiben in diesem Browser gespeichert.">i</button></h2>
+        <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Aufnahmen</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Messen</button><button class="subtab" type="button" role="tab" data-vt="cmp" aria-selected="false">Vergleich &amp; Report</button></div>
         <p class="note" id="vModeNote"></p>
       </section>
+      <div class="vDlg" id="vCamDlg" role="dialog" aria-modal="true" aria-labelledby="vCamDlgH" hidden><div class="vDlgBox vCamDlgBox">
+        <div class="vDlgT" id="vCamDlgH" role="heading" aria-level="2">Kameras verbinden</div>
+        <p class="vDlgN" style="margin-top:0">Für eine Live-Aufnahme zuerst die Kameras für Seite und Rücken wählen und starten. Eine Kamera genügt auch.</p>
+        <div id="vCamDlgBody"></div>
+        <p class="vDlgN" id="vCamDlgStat"></p>
+        <div class="vDlgA"><button class="btn ghost small" type="button" id="vCamDlgLater">Später</button><button class="btn small" type="button" id="vCamDlgOk">Fertig</button></div>
+      </div></div>
       <section id="vVtHint" hidden><p class="note" id="vVtHintT" style="margin-top:0"></p><div class="row" id="vVtHintB"></div></section>
       <section data-vm="rec" data-vt="rec">
         <h2>Aufnahme</h2>
         <p class="note" id="vRecCam" style="margin-top:0"></p>
+        <div class="row" style="margin:8px 0 14px"><button class="btn ghost small" type="button" id="vRecCamBtn">Kameraeinstellungen</button></div>
         <div class="frow"><label class="f" for="vName">Bezeichnung</label><input class="bfi" id="vName" placeholder="z. B. vorher, nachher" style="max-width:220px"></div>
         <div class="frow"><label class="f" for="vDur">Dauer</label><select id="vDur"><option value="5">5 Sekunden</option><option value="10" selected>10 Sekunden</option><option value="20">20 Sekunden</option><option value="0">bis Stopp</option></select></div>
         <div class="vRecRow"><button class="btn vRecBig" type="button" id="vRecBtn">Aufnahme starten</button></div><p id="vRecStat" class="note" style="text-align:right;margin-top:4px"></p>
         <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLiveView" hidden>Zurück zum Live-Bild</button></div>
-        <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach wird sie abgespielt und der Reiter „Analyse“ öffnet sich. Dort Situationen markieren und messen. Ältere Aufnahmen: in der Übersicht doppelklicken.</p>
+        <p class="note">Nimmt Seite und Rücken gleichzeitig auf und speichert beide zusammen als eine Aufnahme. Danach öffnet sich „Messen“: dort Situationen markieren und messen.</p>
       </section>
-      <section data-vm="list" data-vt="ana">
+      <section data-vm="list" data-vt="cmp">
         <h2>Vergleichen</h2>
         <p class="note" id="vSelNote" style="margin-top:0"></p>
         <div class="row"><button class="btn small" type="button" id="vCmpGo" disabled>Zum Vergleich</button><button class="btn ghost small" type="button" id="vSelClr">Auswahl aufheben</button></div>
-        <p class="note">Eine Aufnahme bearbeiten (Marken, Winkel, Knielot): in der Übersicht doppelklicken.</p>
+        <p class="note">Zwei Aufnahmen auf den Karten antippen (Kreis oben links), z. B. vorher und nachher, dann vergleichen.</p>
       </section>
       <section data-vm="list" data-vt="rec">
         <h2>Neue Aufnahme</h2>
-        <p class="note" style="margin-top:0">Seite und Rücken live aufnehmen.</p>
-        <div class="row"><button class="btn" type="button" id="vNew"><svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neue Aufnahme</button></div>
-      </section>
-      <section data-vm="list" data-vt="rec">
-        <h2>Video laden</h2>
-        <p class="note" style="margin-top:0">Vorhandenes Video (z. B. vom iPhone) als Seite oder Rücken übernehmen, in eine neue oder eine bestehende Aufnahme.</p>
-        <div class="frow"><label class="f" for="vLoadTake">In Aufnahme</label><select id="vLoadTake" style="max-width:240px"></select></div>
-        <div class="row" style="margin-top:6px"><button class="btn ghost small" type="button" id="vLoad_side">Seite laden</button><button class="btn ghost small" type="button" id="vLoad_back">Rücken laden</button>
-          <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden></div>
+        <p class="note" style="margin-top:0">Live mit Seiten- und Rückenkamera aufnehmen oder ein vorhandenes Video (z. B. vom iPhone) laden.</p>
+        <div class="vNewRow"><button class="btn" type="button" id="vNew">Live aufnehmen</button><button class="btn" type="button" id="vLoadOpen">Video laden</button><button class="btn ghost" type="button" id="vCamGo" title="Kameras auswählen, starten und einstellen">Kameras einstellen</button></div>
         <p class="note" id="vClipNote"></p>
+        <div class="vDlg" id="vLoadDlg" role="dialog" aria-modal="true" aria-labelledby="vLoadDlgH" hidden><div class="vDlgBox">
+          <div class="vDlgT" id="vLoadDlgH" role="heading" aria-level="2">Video laden</div>
+          <div class="vDlgF"><span class="vDlgL">Ansicht</span><div class="vSeg" id="vLoadP" role="group" aria-label="Ansicht"><button type="button" data-p="side" aria-pressed="true">Seite</button><button type="button" data-p="back" aria-pressed="false">Rücken</button></div></div>
+          <div class="vDlgF"><label class="vDlgL" for="vLoadTake">Aufnahme</label><select id="vLoadTake"></select></div>
+          <p class="vDlgN">„Neue Aufnahme“ legt eine Karte mit dem Dateinamen an. Eine bestehende Aufnahme bekommt die gewählte Ansicht dazu (eine vorhandene wird ersetzt).</p>
+          <div class="vDlgA"><button class="btn ghost small" type="button" id="vLoadCancel">Abbrechen</button><button class="btn small" type="button" id="vLoadGo">Datei wählen</button></div>
+          <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden>
+        </div></div>
       </section>
       <section data-vm="rec" data-vt="cam" id="vCamSec">
         <details class="acc" id="vCamAcc" open><summary>Kameras</summary>
@@ -926,6 +1000,13 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h3>Gespeicherte Kameras<button type="button" class="infoBtn" data-tip="Jede Kamera wird mit ihrem Namen gespeichert, mit Format, Fischauge-Korrektur und Ausschnitt. Wählst oder verbindest du sie wieder (auch als Seite statt Rücken oder an einem anderen Rechner), werden die Einstellungen automatisch übernommen.">i</button></h3>
         <div id="vCamSaved"></div>
         </details>
+      </section>
+      <section data-vm="rec cmp" data-vt="cam dl" class="vSubBack">
+        <div class="row"><button class="btn ghost small" type="button" id="vSubBack">‹ zurück</button></div>
+      </section>
+      <section data-vm="rec cmp" data-vt="ana cmp" id="vAnaTop">
+        <div class="frow" data-vm2="rec" id="vAnaTakeRow"><label class="f" for="vAnaTake">Aufnahme</label><select id="vAnaTake"></select></div>
+        <div class="row vAnaTools"><button class="btn ghost small" type="button" id="vGoDl">Ausschnitt herunterladen</button></div>
       </section>
       <section data-vm="rec" data-vt="ana">
         <h2>Situationen markieren</h2>
@@ -961,7 +1042,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="vLensReset">Zurücksetzen</button></div>
         <p class="note" id="vLensNote"></p>
       </section>
-      <section data-vm="rec cmp" data-vt="ana">
+      <section data-vm="rec cmp" data-vt="ana cmp">
         <h2>Messen</h2>
         <div class="frow"><label class="f" for="vJoint">Nächste Messung</label><select id="vJoint"></select></div>
         <div class="vTools" id="vTool" role="group" aria-label="Messwerkzeug"><button type="button" data-t="angle" aria-pressed="true">Winkel</button><button type="button" data-t="hor" aria-pressed="false">Waagerechte</button><button type="button" data-t="ver" aria-pressed="false">Senkrechte</button><button type="button" data-t="lot" aria-pressed="false">Knielot</button></div>
@@ -972,6 +1053,17 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <table class="vMeasT" id="vMeas"></table>
         <div class="row" style="margin-top:8px"><button class="btn ghost small adminOnly" type="button" id="vToCal">Größte Kniestreckung in Kalibrierung übernehmen</button><button class="btn ghost small" type="button" id="vMeasClr">Messungen leeren</button></div>
         <p class="note" id="vMeasNote"></p>
+      </section>
+      <section data-vm="cmp" data-vt="cmp">
+        <h2>Messwerte im Vergleich</h2>
+        <div id="vCmpT"></div>
+      </section>
+      <section data-vm="rec" data-vt="ana">
+        <h2>Bilder für den Report</h2>
+        <p class="note" style="margin-top:0">Das gerade angezeigte Bild mit Messlinien speichern (das zuletzt angeklickte Video). Alle Bilder stehen unter „Vergleich &amp; Report“ und im Tab „Report“; dort einzeln ein- und ausblenden.</p>
+        <div class="row"><button class="btn small" type="button" id="vFrame">Bild speichern</button></div>
+        <p class="note" id="vFrameNote"></p>
+        <div id="vFrameList"></div>
       </section>
       <section data-vm="rec cmp" data-vt="dl" id="vDlSec">
         <h2>Herunterladen</h2>
@@ -984,11 +1076,12 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="vDlGo">Ausschnitt herunterladen</button><button class="btn ghost small" type="button" id="vDlFull">Ganzes Video</button></div>
         <p class="note" id="vDlNote">Der Ausschnitt wird bildgenau erstellt, jedes Bild bleibt erhalten, auch bei 120 fps. Das Erstellen dauert etwa so lange wie der Bereich, bei hoher Bildrate länger.</p>
       </section>
-      <section data-vm="cmp" data-vt="ana">
-        <h2>Vergleichsbild für den Report</h2>
-        <p class="note" style="margin-top:0">Links und rechts die Stelle einstellen und messen, dann beide Bilder mit den Messlinien übernehmen. Sie erscheinen im PDF unter „Videoanalyse“ als vorher/nachher.</p>
-        <div class="row"><button class="btn small" type="button" id="vShot">Vergleichsbild übernehmen</button></div>
+      <section data-vm="list cmp" data-vt="cmp">
+        <h2>Bilder für den Report</h2>
+        <p class="note" style="margin-top:0">Haken „im Report“ blendet ein Bild im PDF ein oder aus, ✕ löscht es. Vergleichsbild: links und rechts die Stelle einstellen und messen, dann beide Bilder mit den Messlinien übernehmen (vorher/nachher).</p>
+        <div class="row" data-vm2="cmp"><button class="btn small" type="button" id="vShot">Vergleichsbild speichern</button><button class="btn ghost small" type="button" id="vFrame2">Einzelbild speichern</button></div>
         <p class="note" id="vShotNote"></p>
+        <div id="vRepList"></div>
       </section>
     </div>
 
@@ -1027,8 +1120,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <h2>Report</h2>
         <p class="src-line" id="pdfWho"></p>
       </section>
-      <details class="acc"><summary>Videoanalyse (Vergleichsbilder)</summary>
-        <p class="note info" style="margin-top:0">Vergleichsbilder aus der eigenen Videoanalyse (Tab „Video“ → „Vergleichsbild übernehmen“) oder aus einem Contemplas-PDF. Links vorher, rechts nachher.</p>
+      <details class="acc"><summary>Videoanalyse (Bilder)</summary>
+        <p class="note info" style="margin-top:0">Einzelbilder und Vergleichsbilder aus der eigenen Videoanalyse (Tab „Video“ → „Messen“ bzw. „Vergleich &amp; Report“) oder aus einem Contemplas-PDF. Bei Vergleichsbildern links vorher, rechts nachher. Mit dem Haken „im Report“ wird ein Bild ein- oder ausgeblendet, ohne es zu löschen.</p>
         <div class="row"><button class="btn ghost small" id="cpBtn">Contemplas-PDF hinzufügen</button><button class="btn ghost small" type="button" id="cpClear" hidden>Alle entfernen</button></div><input type="file" id="cpIn" accept=".pdf,application/pdf" hidden>
         <p class="note" id="cpNote"></p>
         <div id="cpList"></div>
@@ -1084,7 +1177,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
     <div class="panel" id="tab-admin" hidden>
       <section><h2>Admin</h2><p class="note info" style="margin-top:0">Alle festgelegten Richtwerte und Modelle an einer Stelle. Änderungen gelten sofort für alle Fittings; mit „Modellwerte als Standard speichern“ (unten) als Werkseinstellung sichern. Oben wählst du die Seite: jede Radart hat ihre eigene, unabhängige Einstellungsseite (Startwerte der Bauteile, Vorbauwinkel, Standardschuh, Richtwerte, Disziplinen, Bewertungsmodell, Lenkerbreite und Kurbellänge. Gemeinsam für alle Radarten bleiben nur die Farben der Größenempfehlung.</p>
         <div class="btGroup" id="admBt" role="group" aria-label="Einstellungsseite der Radart" style="display:flex;margin-top:6px"></div>
-        <h3 id="admPageH" style="margin:16px 0 0;font-size:18px"></h3><div class="row" data-admpg="bt" style="margin-top:8px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
+        <div class="row" data-admpg="bt" style="margin-top:18px"><button class="btn ghost small" type="button" id="admCopy">Änderungen für alle Radarten übernehmen</button></div><p class="note" id="admCopyNote"></p></section>
       <details class="acc" id="admCfg" ontoggle="if(this.open)try{renderCfg()}catch(e){}"><summary id="admCfgSum">Grundeinstellungen</summary><div id="admCfgBox"></div></details>
       <details class="acc" id="admFld" ontoggle="if(this.open)try{renderAdmFld()}catch(e){}"><summary>Felder je Tab</summary><div id="admFldBox"></div></details>
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
@@ -1095,7 +1188,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
       <details class="acc" data-admpg="bt" id="admStyle"><summary>Richtwerte je Fahrstil</summary><div id="admStyleBox"></div></details>
       <details class="acc" data-admpg="bt" id="admSeg"><summary>Personenmodell: Segmente und Haltung</summary><p class="note info" style="margin-top:0">Grundwerte des Körpermodells für diese Radart, getrennt für Männer und Frauen (z. B. Einsinken im Sattel, Sitzpunkt). Gelten für jede Person, solange bei ihr nichts anderes eingestellt ist (Feinwerte einer einzelnen Person: Tab Person → Segmente).</p><div id="admSegBox"></div><div id="admHaltBox"></div><div id="admCleatBox"></div></details>
-      <div id="admMore" data-admpg="bt"></div>
+      <div id="admMore" data-admpg="bt" style="margin-top:0!important"></div>
       <div id="admStdBox"></div>
       <details class="acc adminOnly" data-admpg="all" style="margin-top:18px"><summary>Benutzerverwaltung</summary>
         <p class="note" style="margin-top:0">Neue Konten registrieren sich selbst und können erst arbeiten, wenn du sie freischaltest. Unter „Zugang“ legst du fest, ob jemand WiFitPro und WiFitBasic oder nur WiFitBasic nutzen darf. Mit dem Haken „Leistungsdiagnostik“ schaltest du zusätzlich die Leistungsdiagnostik frei. Admins haben immer alles und dürfen zusätzlich Teile, Räder und Standardwerte ändern und Benutzer verwalten. Gesperrte Konten kommen nicht mehr in die App; ganz löschen kannst du ein Konto in Supabase unter „Authentication → Users“.</p>
@@ -1221,9 +1314,9 @@ const COLOR_T={road:16,gravel:16,tri:16,mtb:16};   /* Standard-Rahmenfarbe je Ra
 const colorStd=bt=>{ const v=((cfgOf().color)||{})[bt]; if(typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)) return v; return Number.isInteger(+v)&&+v>=0&&+v<COLORS.length?+v:COLOR_T[bt]??16; };
 const WHEEL_OPTS=[[686,'32" (686)'],[622,'28" / 29" / 700c (622)'],[584,'27,5" / 650b (584)'],[571,'650c (571)'],[559,'26" (559)']];
 const wheelStd=bt=>{ const v=((cfgOf().wheel)||{})[bt]; return isFinite(+v)&&+v>300?+v:WHEEL_T[bt]||622; }, tireStd=bt=>{ const v=((cfgOf().tire)||{})[bt]; return isFinite(+v)&&+v>10?+v:TIRE_T[bt]||32; };
-function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={crank0:170,saddleH0:760,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padXMin:-60,padXMax:60,padXStep:5,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
+function cfgDefaults(){ if(!CFG_DEF) CFG_DEF={hood0:10,crank0:170,saddleH0:760,spacer0:20,cap0:5,stemLen0:100,stemH0:40,hose0:14,pad0:70,padMin:20,padMax:160,padStep:10,padX0:0,padXMin:-60,padXMax:60,padXStep:5,padThick:15,shellThick:1,padBase0:0,padSpW0:30,cupDeg0:0,cupDrop0:0,postFwd:35,postBack:35,padCupW:90,gapP_comfort:72,gapP_endurance:68,gapP_sportlich:64,gapP_ambitioniert:60,gapP_professional:55,extRes:30,thumbP:3.6,ext0:10,extLen0:340,extDx:0,extDy:-8,extMin:0,extMax:30,barReach:60,leverReach:50,pedalStack:16,sole:11,sd1:1,sd2:2,shoe:{...SHOE_DEF},stemA:{...STEM_ANGLE_T},wheel:{...WHEEL_T},tire:{...TIRE_T},color:{...COLOR_T},angles:JSON.parse(JSON.stringify(STEM_ANGLES_T)),tips:{}}; return CFG_DEF; }
 const cfgOf=()=>(S.modelStd&&S.modelStd.cfg)||{};
-const CFG_BT=["saddleH0","crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","postFwd","postBack"];   // Startwerte der Bauteile: je Radart
+const CFG_BT=["hood0","saddleH0","crank0","spacer0","cap0","stemLen0","stemH0","hose0","barReach","leverReach","pedalStack","postFwd","postBack"];   // Startwerte der Bauteile: je Radart
 const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v=T[k]; return v!==undefined&&v!==null&&v!==""&&isFinite(+v)?+v:undefined; }catch(e){ return undefined; } };
 function cfgV(k,bt){ if(CFG_BT.includes(k)){ const t=cfgBT(k,bt); if(t!==undefined) return t; if(k==="postFwd"&&(bt||btype())==="tri") return 70; }   /* Triathlon: moderne Stützen erlauben bis +70 mm */ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
@@ -1258,7 +1351,7 @@ function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document
       ${num("crank0","Kurbellänge beim Start","mm",2.5,"bis die Schrittlänge eingetragen ist; danach wählt die App die Kurbel nach Schrittlänge")}
       ${num("spacer0","Spacer unter dem Vorbau beim Start","mm",5,"Rennrad; Gravel/MTB nach Sitzposition (Bewertungsmodell → Vorlieben je Sitzposition), Triathlon 0")}${num("cap0","Steuersatzkappe","mm",1)}${num("postFwd","Sattelstütze: Sattel vor der Stützenachse bis","mm",5,"so weit kann der Sattel mit den üblichen Stützen dieser Radart vor der Sitzrohr-Achse sitzen (Triathlon: nach vorn versetzte Stütze, meist bis +70 mm). Darüber erscheint ein Hinweis")}${num("postBack","Sattelstütze: Sattel hinter der Stützenachse bis","mm",5,"so weit kann der Sattel mit den üblichen Stützen hinter der Sitzrohr-Achse sitzen (Versatzstütze). Darüber erscheint ein Hinweis")}
       ${num("saddleH0","Sattelhöhe beim Start","mm",5,"Tretlager bis Sattel; gilt, bis die Person erfasst ist")}${num("stemLen0","Vorbaulänge beim Start","mm",5,"Rennrad; andere Radarten nach Sitzposition")}${num("stemH0","Vorbauhöhe (Klemmung) ohne gewählten Vorbau","mm",1)}${num("hose0","Polsterdicke Hose","mm",1)}
-      ${abt==="tri"?"":num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)+num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}
+      ${abt==="tri"?"":num("barReach","Lenker-Reach (ohne gewählten Lenker)","mm",1)+num("leverReach","Schalt-/Bremsgriff-Reach (ohne gewählten Griff)","mm",1)}${abt==="road"||abt==="gravel"?num("hood0","Nullpunkt Bremsgriffwinkel","°",1,"Neigung der Hood-Oberkante zur Horizontalen bei Bremsgriffwinkel 0°. Ein eingetragener Bremsgriffwinkel kommt dazu (z. B. 10° + 5° = 15°); der Vorbauwinkel spielt keine Rolle. Standard 10°"):""}
       ${num("pedalStack","Pedal-Stackhöhe (ohne gewähltes Pedal)","mm",0.1)}
       ${abt==="tri"?`      <div class="suh">Armpads und Extensions</div>
       ${num("padBase0","Grundhöhe der Armpad-Halterung (ohne Angabe am Lenker)","mm",1,"Lenkermitte bis zur Auflage der Spacer. Je Lenker in der Teileverwaltung hinterlegbar (Spalte „Grundhöhe Armpads“)")}
@@ -1418,6 +1511,7 @@ const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}), sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), mu
 const len=a=>Math.hypot(a.x,a.y), unit=a=>mul(a,1/(len(a)||1));
 const rot=(a,t)=>({x:a.x*Math.cos(t)-a.y*Math.sin(t), y:a.x*Math.sin(t)+a.y*Math.cos(t)});
 const dir=d=>({x:Math.cos(rad(d)),y:Math.sin(rad(d))});
+const hood0=()=>{ try{ const v=+cfgV("hood0"); return isFinite(v)?v:10; }catch(e){ return 10; } };   // Nullpunkt Bremsgriffwinkel (Admin, je Radart)
 const angAt=(c,a,b)=>{ const u=sub(a,c), v=sub(b,c); return degs(Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/((len(u)*len(v))||1))))); };
 const mm=n=>Math.round(n), dg=n=>Math.round(n)+"°";
 const sgn=n=>(Math.round(n)>0?"+":Math.round(n)<0?"−":"±")+Math.abs(Math.round(n));
@@ -1734,10 +1828,10 @@ function compute0(v,c){
   const sd=rot(f.n,rad(c.stemAngle)), barC=add(armC,mul(sd,c.stemLen));
   let sti=null, grip, lev=null, pad=null, padRear=null, padBase=null, ext0=null, extD=null, padUp=null, padRN=null;
   if(S.bar==="drop"){
-    /* Griffpunkt = Mulde auf der Hood-Oberseite. Standardneigung des Hoods 20°, der Bremsgriffwinkel kommt dazu.
+    /* Griffpunkt = Mulde auf der Hood-Oberseite. Grundneigung der Hood-Oberkante zur Horizontalen bei Bremsgriffwinkel 0° (Admin: Nullpunkt, Standard 10°), der Bremsgriffwinkel kommt dazu; unabhängig vom Vorbauwinkel.
        Lenker-Reach: Mitte Oberlenker bis Klemmung, Griff-Reach: Klemmung bis Mulde. */
-    const hd=dir(20+c.leverAngle), hn={x:-hd.y,y:hd.x};
-    sti=add(barC,{x:c.barReach,y:-10});
+    const hd=dir(hood0()+c.leverAngle), hn={x:-hd.y,y:hd.x};
+    sti=add(barC,{x:c.barReach,y:-4.5});   /* Hood-Oberkante (15 mm über der Klemmung) bündig mit der Lenkeroberkante (10,5 mm über der Lenkermitte) */
     grip=add(add(sti,mul(hd,c.leverReach)),mul(hn,15));
     const p0=add(add(sti,mul(hd,c.leverReach+30)),mul(hn,-8));   /* Hebel hängt vorn unter dem Hood-Horn, kürzer */
     lev={p0, c1:add(p0,{x:10,y:-44}), p2:add(p0,{x:2,y:-86})}; }
@@ -2494,7 +2588,7 @@ function bikeSVG(v,g,c){
     if(R>70) s+=frameGloss([[{x:b.x+10,y:b.y},{x:b.x+R-36,y:b.y},21]]);   // Glanz am Oberlenker
     { /* Schalt-/Bremsgriff: Hood von der Klemmung nach vorn-oben, Griffpunkt (Reach) liegt im hinteren Teil,
          vorn die Hood-Spitze, darunter der Bremshebel vor dem Lenkerbogen */
-      const hd=dir(20+c.leverAngle), hn={x:-hd.y,y:hd.x}, Lr=c.leverReach;
+      const hd=dir(hood0()+c.leverAngle), hn={x:-hd.y,y:hd.x}, Lr=c.leverReach;
       const hp=(a,b)=>add(add(g.sti,mul(hd,a)),mul(hn,b));
       const lv0=g.lev.p0, lv2=g.lev.p2;
       /* Bremshebel: schlanke Klinge, unten leicht nach vorn auslaufend; dahinter der Schaltpaddel */
@@ -2733,7 +2827,7 @@ const TRI_EDGE={handTop:[[380,8],[400,3],[420,2],[440,3],[460,3],[480,4],[500,5]
 const TRIHAND={len:150,tilt:20,rot:20,tix:380,tiy:62,topBack:0.08,slope:-12,off:40,bw:0.8,edRot:-8,lift:0.001,heel:95,hix:330,hiy:330,wUp:8,fDown:5,topDown:7,hbx:200,hby:390,hbs:0};   // Triathlon-Hand: Abstand Handgelenk→Faustvorderseite (mm), Neigung, Drehung
 const UPPERARM_W=0.88, HANDWRIST_BACK=10;   // HANDWRIST_BACK: Handgelenk (und Unterarmende) in mm Richtung Ellbogen
 function armSVG(R,B,g){
-  const h=B.height*(isFem()?0.88:1); let wrist=(g&&g.sti)?(()=>{ const c=S.comp, d=dir(20+c.leverAngle), n={x:-d.y,y:d.x};   // Handgelenk knapp hinter und über dem Handballen auf dem Hood
+  const h=B.height*(isFem()?0.88:1); let wrist=(g&&g.sti)?(()=>{ const c=S.comp, d=dir(hood0()+c.leverAngle), n={x:-d.y,y:d.x};   // Handgelenk knapp hinter und über dem Handballen auf dem Hood
     return add(add(g.sti,mul(d,c.leverReach-54+HANDADJ.fwd)),mul(n,38)); })():add(sub(R.hand,mul(unit(sub(R.hand,R.elbow)),0.038*h)),{x:-0.011*h,y:-0.003*h}); let s="";   // Hand sitzt weiter hinten am Griff
   const aeroH=!!(g&&!g.sti&&S.bar==="aero"&&HEADVEC_ON&&HEADVEC.h); if(!aeroH) armSVG.aeroHandT="";   // Triathlon: gleiche Hand wie am Rennrad, greift das Ende des Aufliegers
   const mtbH=!!(g&&!g.sti&&!aeroH&&btype()==="mtb"&&HEADVEC_ON); let mtbImg="";   // Mountainbike: Hand nach Bildvorlage
@@ -2773,7 +2867,7 @@ function armSVG(R,B,g){
   const fa=unit(sub(R.hand,R.elbow)), an=degs(Math.atan2(fa.y,fa.x));
   const ha=add(add(R.hand,mul(fa,-0.016*h)),{x:-0.011*h,y:0.005*h}),   /* Hand auf dem Griff waagerecht nach hinten versetzt */ hd=unit(add(mul(fa,0.55),{x:0.45,y:0})), hq=(x,y)=>add(ha,add(mul(hd,x*h),mul({x:-hd.y,y:hd.x},y*h)));   // Hand flacher als der Unterarm
   if(HEADVEC_ON&&HEADVEC.h&&g&&(g.sti||aeroH)){ /* Hand nach Vorlage: Handgelenk am Unterarmende, Handrücken auf dem Hood, Finger greifen vorn um den Hood */
-    const c=S.comp, hd2=aeroH?fa:dir(20+c.leverAngle), hn2={x:-hd2.y,y:hd2.x}, hp=(a,b)=>add(add(aeroH?R.hand:g.sti,mul(hd2,a)),mul(hn2,b));
+    const c=S.comp, hd2=aeroH?fa:dir(hood0()+c.leverAngle), hn2={x:-hd2.y,y:hd2.x}, hp=(a,b)=>add(add(aeroH?R.hand:g.sti,mul(hd2,a)),mul(hn2,b));
     let Wm, bridgeSvg="", topSvg=""; const HV=HEADVEC.h, W0=sub(wrist,mul(fa,HANDADJ.back*h)), Fr=aeroH?aeroFr:hp(c.leverReach+HANDADJ.fx,HANDADJ.fy), hdx=HANDADJ.dx-(aeroH?0:HANDADJ.dropBack||0), Fm={x:Fr.x+hdx,y:-Fr.y}; Wm={x:W0.x+hdx,y:-W0.y};   // dx: Hand nach vorn versetzt (mm)
     let ang=Math.atan2(Fm.y-Wm.y,Fm.x-Wm.x)-Math.atan2(HV.fr[1]-HV.wr[1],HV.fr[0]-HV.wr[0])+rad(aeroH?TRIHAND.rot:HANDADJ.rot); const sc=Math.hypot(Fm.x-Wm.x,Fm.y-Wm.y)/Math.hypot(HV.fr[0]-HV.wr[0],HV.fr[1]-HV.wr[1])*HANDADJ.scale; let scx=sc;
     if(HANDWRIST_BACK){ /* Handgelenk weiter zum Ellbogen: Faust bleibt am Griff, Hand wird dafür nur in der Länge gestreckt (Dicke bleibt) */
@@ -2861,12 +2955,12 @@ function armSVG(R,B,g){
   if(!mtbH){ const nr={x:-fa.y,y:fa.x}, w0=sub(wrist,mul(fa,0.008*h));   // Handrücken und Handballen setzen genau an den Kanten des Unterarms an
     const wb=add(w0,mul(nr,-0.0134*h)), pb=hq(0.008,-0.0158), mb=add(mul(add(wb,pb),0.5),mul(nr,-0.0012*h));   // Handballen läuft weich aus dem Unterarm heraus
     if(g&&g.sti){   // schlanker Handrücken, Handballen liegt direkt oben auf dem Hood auf
-      const c=S.comp, hd2=dir(20+c.leverAngle), hn2={x:-hd2.y,y:hd2.x}, Lr=c.leverReach, hp=(a,b)=>add(add(g.sti,mul(hd2,a)),mul(hn2,b));
+      const c=S.comp, hd2=dir(hood0()+c.leverAngle), hn2={x:-hd2.y,y:hd2.x}, Lr=c.leverReach, hp=(a,b)=>add(add(g.sti,mul(hd2,a)),mul(hn2,b));
       s+=smooth([add(w0,mul(nr,0.0134*h)),hp(Lr-50,74),hp(Lr-34,63),hp(Lr-16,54),hp(Lr+2,47),hp(Lr+8,40),hp(Lr+14,32),hp(Lr+15,27),hp(Lr+8,23),hp(Lr+2,29),hp(Lr-8,28.5),hp(Lr-30,29),hp(Lr-44,31),wb,sub(w0,mul(fa,0.01*h))],"var(--skin)");
     } else
     s+=smooth([add(w0,mul(nr,0.0134*h)),hq(-0.008,0.0165),hq(0.014,0.0175),hq(0.03,0.01),hq(0.036,-0.004),hq(0.022,-0.017),pb,mb,add(wb,mul(fa,0.004*h)),wb,sub(w0,mul(fa,0.01*h))],"var(--skin)"); }
   if(g&&g.sti){   // Finger greifen außen um den Hood: von oben über die Seite nach unten, Zeigefinger vorn
-    const c=S.comp, hd2=dir(20+c.leverAngle), hn2={x:-hd2.y,y:hd2.x}, Lr=c.leverReach, hp=(a,b)=>add(add(g.sti,mul(hd2,a)),mul(hn2,b));
+    const c=S.comp, hd2=dir(hood0()+c.leverAngle), hn2={x:-hd2.y,y:hd2.x}, Lr=c.leverReach, hp=(a,b)=>add(add(g.sti,mul(hd2,a)),mul(hn2,b));
     for(const a of [Lr-33,Lr-17,Lr-1]){   // Finger reichen bis zur Unterseite des Hoods
       const d=`M${P(hp(a-4,19))} Q${P(hp(a+9,8))} ${P(hp(a+5,-11))}`;
       s+=`<path d="${d}" stroke="var(--skin2)" stroke-width="19" fill="none" stroke-linecap="round"/><path d="${d}" stroke="var(--skin)" stroke-width="15.5" fill="none" stroke-linecap="round"/>`;
@@ -3481,7 +3575,7 @@ function renderSug(){
   let idealMiss=""; if(I&&!RI.exact&&RI.J){ const J=RI.J, d=[["Rücken",J.back,r.backTarget],["Schulter",J.shoulder,Tg.shoulder],["Ellbogen",J.elbow,Tg.elbow]].filter(([,a,b])=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)>=1.5);
     if(d.length) idealMiss=`<p class="note" id="idealMiss">Die Zielwinkel passen bei diesen Körpermaßen nicht alle zusammen. Die Idealposition kommt ihnen am nächsten: ${d.map(([n,a,b])=>`${n} ${Math.round(a)}° statt ${Math.round(b)}°`).join(", ")}.</p>`; }
   let h=`<table class="t" style="table-layout:fixed"><colgroup><col>${I?'<col style="width:64px">':""}<col style="width:84px">${Bv?'<col style="width:72px"><col style="width:52px">':""}</colgroup><tr><th></th>${I?`<th style="white-space:nowrap">Ideal${infoH("Zielposition nur aus Messwerten und Fahrstil: Sattel und Griffpunkt so, dass Kniestreckung, Knielot, Rücken-, Schulter- und Ellbogenwinkel genau die Zielwerte treffen. Für jedes Rad gleich. Der Sattel richtet sich nach Kurbel, Pedalen, Schuh und Cleatposition wie gewählt; der Griffpunkt ergibt sich aus der Sattelposition und den Zielwinkeln für Rücken, Schulter und Ellbogen.")}</th>`:""}<th style="white-space:nowrap">Vorschlag${infoH(sugInfoBase()).replace('class="infoBtn"','class="infoBtn" id="sugInfo"')}</th>${Bv?`<th>${lbl}</th><th style="white-space:nowrap">Δ${infoH(I?"Unterschied zwischen Idealposition und "+lbl+" (Ideal minus "+lbl+"): so viel müsste sich ändern, um die Idealposition zu erreichen. Ohne Idealwert (z. B. Hüfte) wird der Vorschlag verglichen.":"Unterschied Vorschlag minus "+lbl+".")}</th>`:""}</tr>`;
-  const hHead=h;
+  const hHead=h.replace(/<button type="button" class="infoBtn"[^>]*>i<\/button>/g,"");   // i-Buttons nur in der ersten Tabelle (Sitzposition), bei Winkel/Bauteile nicht wiederholen
   const sugNo=!S.sel||!S.sel.b||S.sel.b==="Standard"||!(S.compSel&&S.compSel.bar)||(S.bar!=="aero"&&!(S.compSel&&S.compSel.lever));   // Vorschlag erst mit Rad, Lenker und Schaltgriffen
   const fmt=(v,u)=>!isFinite(v)?"–":u==="mm1"?String(Math.round(v*10)/10).replace(".",","):u==="mms"?(Math.round(v)>0?"+":"")+Math.round(v):Math.round(v)+(u==="°"?"°":"");
   const tblRows=(RR,A,Bv,I)=>{ let h=""; for(const [n,f,u,rk] of RR){ const av=f(A), b=Bv?f(Bv):NaN, iv=I?f(I):NaN, a=isFinite(iv)?iv:av; if(!isFinite(av)&&!isFinite(b)&&!isFinite(iv)) continue;
@@ -3494,13 +3588,13 @@ function renderSug(){
     h+=`<tr><td>${n}</td>${I?`<td class="r">${fmt(iv,u)}</td>`:""}<td>${sugNo?"–":(rk==="crank"&&isFinite(av)?infoH("Vorschlag: Kurbellänge nach Schrittlänge berechnet (Grundwert + Faktor × Schrittlänge, auf 2,5 mm gerundet). Ideal und Aktuell zeigen die eingestellte Kurbel.").replace('class="infoBtn"','class="infoBtn infoL"'):"")+fmt(av,u)}</td>${Bv?`<td>${fmt(b,u)}</td><td>${isFinite(a)&&isFinite(b)?(u==="mm1"?(a-b>0?"+":a-b<0?"−":"±")+String(Math.abs(Math.round((a-b)*10)/10)).replace(".",","):sgn(a-b)):"–"}</td>`:""}</tr>`; }
   let idealNote=""; if(I){ const dx=r.grip.x-I.gx, dy=r.grip.y-I.gy, d=Math.hypot(dx,dy);
     idealNote=`<p class="note" id="idealNote">${gripLbl()} im Vorschlag weicht ${d<3?"praktisch nicht":`um ${Math.round(d)} mm`} von der Idealposition ab${d<3?"":` (${Math.abs(dx)<1?"":`${Math.round(Math.abs(dx))} mm ${dx>0?"weiter vorn":"weiter hinten"}`}${Math.abs(dx)>=1&&Math.abs(dy)>=1?", ":""}${Math.abs(dy)<1?"":`${Math.round(Math.abs(dy))} mm ${dy>0?"höher":"tiefer"}`})`}.</p>`+(r.frameHint?`<p class="warn" id="frameHint">⚠ ${r.frameHint}.</p>`:""); }
-  $("sugTable").innerHTML=(sugNo?`<p class="warn" id="sugNoBike">Für den Vorschlag bitte Rad und Bauteile (mind. Lenker${S.bar==="aero"?"":" und Schaltgriffe"}) auswählen.</p>`:"")+h+"</table>"+(sugNo?"":idealNote)+(()=>{ const RW=rows.filter(x=>x[2]==="°"||x[3]==="kops"); return RW.length?`<h3 style="margin:14px 0 4px">Winkel</h3>`+hHead.replace(/ id="sugInfo"/,"")+tblRows(RW,A,Bv,I)+"</table>":""; })()+idealMiss+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
+  $("sugTable").innerHTML=(sugNo?`<p class="warn" id="sugNoBike">Für den Vorschlag fehlt noch: ${[(!S.sel||!S.sel.b||S.sel.b==="Standard")?"ein Rad (Tab „Rad“, aktuell ist das Standardrad eingestellt)":"",!(S.compSel&&S.compSel.bar)?"der Lenker (Tab „Komponenten“)":"",(S.bar!=="aero"&&!(S.compSel&&S.compSel.lever))?"die Schalt-/Bremsgriffe (Tab „Komponenten“)":""].filter(Boolean).join(", ")}.</p>`:"")   /* genau sagen, was fehlt */+h+"</table>"+(sugNo?"":idealNote)+(()=>{ const RW=rows.filter(x=>x[2]==="°"||x[3]==="kops"); return RW.length?`<h3 style="margin:14px 0 4px">Winkel</h3>`+hHead.replace(/ id="sugInfo"/,"")+tblRows(RW,A,Bv,I)+"</table>":""; })()+idealMiss+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
   const P2=r.parts;
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
     const ca=crankAdvice(), tip=`${S.bar==="aero"?"Mit dem Ellbogen auf dem Armpad":`Bei Ellbogen ${T.elbow}°`} ergibt das einen Rückenwinkel von ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und einen Schulterwinkel von ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°).\n`+
       `Vorschlag für ${cb?`${cb.b} ${cb.m} ${cb.s}`:"–"} (Stack ${Math.round(vals.stack)} / Reach ${Math.round(vals.reach)} mm, Sitzwinkel ${(Math.round(vals.sta*10)/10).toLocaleString("de-DE")}°). Sattelhöhe und -versatz hängen nur von Körper, Kurbel, Pedal und Schuh ab; ${S.bar==="aero"?"der Rahmen bestimmt die Spacer unter den Armpads und die Lage der Armschale.":"der Rahmen bestimmt Vorbau und Spacer."}`;
-    { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } }
+    { const ib=document.getElementById("sugInfo"); if(ib){ const t=sugInfoBase()+"\n\n"+tip; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } } }
     /* im Text bleiben nur Warnungen */
     $("sugParts").innerHTML=[ca&&!ca.ok?`Kurbel ${String(ca.L).replace(".",",")} mm: <span class="bad">Hüfte oben ${String(Math.floor(ca.hip*10)/10).replace(".",",")}° unter dem Mindestwert (${ca.hipT}°), kürzere Kurbel prüfen</span>.`:"",
       Math.abs(r.back-r.backTarget)>5||Math.abs(r.ev.shoulder-T.shoulder)>10?`<span class="bad">Rücken ${Math.round(r.back)}° (Ziel ${Math.round(r.backTarget)}°) und Schulter ${Math.round(r.ev.shoulder)}° (Ziel ${T.shoulder}°) lassen sich mit Vorbau und Spacern nicht gleichzeitig erreichen. Lenker-Reach oder ein anderer Rahmen (Stack/Reach) wären nötig.</span>`:"",
@@ -3761,6 +3855,21 @@ function idealToFit(){
 /* Report-Tab: „Eigene Pakete und Voreinstellung“ über der Paket-Auswahl (Wunsch des Besitzers; gleich in der Diagnostik) */
 (()=>{ let n=0; const mv=()=>{ const t=document.getElementById("pdfTierBox"), k=document.getElementById("pkgDetails"); if(!t||!k){ if(++n<30) setTimeout(mv,300); return; } if(t.previousElementSibling!==k) t.before(k); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mv); else mv(); })();
+/* Geometrie aus Bild: in der Spalten-Zuordnung zusätzlich „Größe“ wählbar – die Werte dieser Zeile werden als Größenbezeichnungen (Gr. 1, Gr. 2 …) eingetragen.
+   Die Option hat denselben Wert wie „nicht verwenden“, die Übernahme der Maße bleibt dadurch unverändert. */
+(()=>{ const isMap=s=>s.tagName==="SELECT"&&[...s.options].some(o=>/nicht verwenden/.test(o.text))&&[...s.options].some(o=>/^Reach$/.test(o.text.trim()));
+  const addOpt=s=>{ if(s.querySelector("option[data-wm-size]")) return; const none=[...s.options].find(o=>/nicht verwenden/.test(o.text)); const o=document.createElement("option"); o.value=none?none.value:""; o.textContent="Größe (Bezeichnung)"; o.dataset.wmSize="1"; (none&&none.nextSibling)?s.insertBefore(o,none.nextSibling):s.appendChild(o); };
+  const vals=row=>{ let t=""; row.querySelectorAll("*").forEach(e=>{ if(!e.children.length&&/·/.test(e.textContent||"")&&!t) t=e.textContent; }); if(!t&&/·/.test(row.textContent||"")) t=(row.textContent.match(/[^\n]*·[^\n]*/)||[""])[0]; return t.split("·").map(v=>v.trim()).filter(Boolean); };
+  const sizeInputs=root=>{ const lab=[...root.querySelectorAll("label,b,th,td,span,div")].find(e=>!e.children.length&&/^Größe$/.test((e.textContent||"").trim())); if(!lab) return []; let r=lab.parentElement; for(let i=0;r&&i<4;i++){ const ins=[...r.querySelectorAll("input")].filter(x=>x.type!=="checkbox"&&x.type!=="number"); if(ins.length>=2) return ins; r=r.parentElement; } return []; };
+  document.addEventListener("change",e=>{ const s=e.target; if(!s||!isMap(s)) return; const o=s.selectedOptions&&s.selectedOptions[0]; if(!o||!o.dataset.wmSize) return;
+    const row=s.closest("tr")||s.parentElement; const v=vals(row); let root=s.parentElement; while(root&&!sizeInputs(root).length) root=root.parentElement; const ins=root?sizeInputs(root):[];
+    v.forEach((x,i)=>{ const f=ins[i]; if(!f) return; f.value=x; f.dispatchEvent(new Event("input",{bubbles:true})); f.dispatchEvent(new Event("change",{bubbles:true})); }); },true);
+  const scan=()=>document.querySelectorAll("select").forEach(s=>{ if(isMap(s)) addOpt(s); });
+  new MutationObserver(()=>{ clearTimeout(scan.t); scan.t=setTimeout(scan,60); }).observe(document.body,{childList:true,subtree:true}); scan(); })();
+/* Übergroße Knöpfe (z. B. Räder/Teile verwalten: „+ Größe hinzufügen“, „Modell entfernen“, „Speichern“) auf die normale Knopfgröße bringen (Stil: .wmBtnStd in wimove-design.css) */
+(()=>{ const run=()=>{ document.querySelectorAll("aside button").forEach(b=>{ if(b.classList.contains("wmBtnStd")||b.closest(".tabs,.selpop,summary,.vTools")||b.matches(".tab,.infoBtn,.chip")) return;
+    const r=b.getBoundingClientRect(); if(!r.height) return; if(r.height>40&&(b.textContent||"").trim().length>2) b.classList.add("wmBtnStd"); }); };
+  setInterval(run,1500); document.addEventListener("click",()=>setTimeout(run,120),true); setTimeout(run,800); })();
 /* Report-Tab: Karte „Bericht: Logo und Kontaktdaten“ direkt nach „Inhalte auswählen“ */
 (()=>{ const mv=()=>{ const p=document.getElementById("tab-pdf"); if(!p) return; const cards=[...p.querySelectorAll("details")];
     const sum=d=>((d.querySelector(":scope>summary")||{}).textContent||"").trim();
@@ -3824,7 +3933,7 @@ function gripUI(){
   const a=S.bar==="aero", h=document.getElementById("gripHT"), ib=document.getElementById("gripInfo"); if(!h) return;
   if(!ib.dataset.tip0) ib.dataset.tip0=ib.dataset.tip;
   if(h.dataset.m&&h.dataset.m!==String(a)){ const n=document.getElementById("gripNote"); if(n) n.hidden=true; } h.dataset.m=String(a);   /* Hinweis gehört zur anderen Lenkerart */
-  h.textContent=a?"Armpad-Position":"Griffposition"; const t=a?GRIP_TIP_AERO:ib.dataset.tip0; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t);
+  h.textContent=a?"Armpad-Position":"Griffposition"; const t=a?GRIP_TIP_AERO:ib.dataset.tip0; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); }
   for(const [k,l0,l1] of [["gripX","Griff X (vor Tretlager)","Armpad X (vor Tretlager)"],["gripY","Griff Y (über Tretlager)","Armpad Y (über Tretlager)"]]){
     const lb=document.querySelector(`label[for="grn_${k}"]`); if(!lb||!lb.firstChild) continue; const l=fldLabel("c",k,a?l1:l0);
     if(lb.firstChild.nodeType===3) lb.firstChild.textContent=l+" "; const n=document.getElementById("grn_"+k), r=document.getElementById("grr_"+k);
@@ -3864,7 +3973,7 @@ function fldDecorate(box,ns,list){ if(!box||!ns) return; let anyOrd=false;
     row.classList.toggle("fldHide",fldHid(o)); row.dataset.fk=p.key;
     const lb=row.querySelector("label.lbl"); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3){ if(lb.dataset.l0===undefined) lb.dataset.l0=lb.firstChild.textContent; if(!(p.key==="gripX"||p.key==="gripY")||(o&&o.l)) lb.firstChild.textContent=o&&o.l?o.l+" ":lb.dataset.l0; }
     let dd=lb&&lb.querySelector(".fldD"); const dt=o&&typeof o.d==="string"?o.d:"", ib=lb&&lb.querySelector(".infoBtn");
-    if(ib){ if(ib.dataset.tip0===undefined) ib.dataset.tip0=ib.dataset.tip||""; const t=dt||ib.dataset.tip0; ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); if(dd) dd.remove(); }   /* Beschreibung ersetzt den i-Text, wo es einen gibt */
+    if(ib){ if(ib.dataset.tip0===undefined) ib.dataset.tip0=ib.dataset.tip||""; const t=dt||ib.dataset.tip0; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } if(dd) dd.remove(); }   /* Beschreibung ersetzt den i-Text, wo es einen gibt */
     else if(dt){ if(!dd){ dd=document.createElement("small"); dd.className="fldD"; lb.appendChild(dd); } dd.textContent=dt; } else if(dd) dd.remove();
     if(fldNum(o,"ord")!==undefined) anyOrd=true; }
   if(!anyOrd&&!box.dataset.fldOrd) return; box.dataset.fldOrd=anyOrd?"1":"";
@@ -4109,12 +4218,11 @@ function loadComps(which){
     document.getElementById("compNote").textContent+=` Rad: ${hit.b} ${hit.m} ${hit.s}.`;
     selectMain(hit.b,hit.m,hit.s);
   }
-  /* Bauteile genau wie im Bike Set Up; ist dort auch die Griffposition X/Y gemessen, steht der Griff genau dort (Messkorrektur) */
+  /* Bauteile genau wie im Bike Set Up; eine dort gemessene Griffposition X/Y bleibt als Messwert stehen, gezeichnet wird nach den Bauteilen (Unterschied nur als Hinweis) */
   S.comp.gripDX=0; S.comp.gripDY=0;
   { const p=U&&U.pos&&(U.pos[which]&&isFinite(U.pos[which].gx)&&U.pos[which].gx?U.pos[which]:null), ok=v=>typeof v==="number"&&isFinite(v)&&v!==0;
     if(p&&ok(p.gx)&&ok(p.gy)&&vals&&vals.stack){ const g0=compute(vals,S.comp).grip, dx=p.gx-g0.x, dy=p.gy-g0.y, d=Math.hypot(dx,dy), f1=v=>(Math.round(v*10)/10).toLocaleString("de-DE");
-      if(d<=80){ S.comp.gripDX=Math.round(dx*10)/10; S.comp.gripDY=Math.round(dy*10)/10; if(d>=0.5) document.getElementById("compNote").textContent+=` Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)} aus dem Set-up übernommen (Bauteile ergäben rechnerisch X ${f1(g0.x)} / Y ${f1(g0.y)}).`; }
-      else document.getElementById("compNote").textContent+=` Achtung: Die gemessene Griffposition (X ${f1(p.gx)} / Y ${f1(p.gy)}) weicht ${Math.round(d)} mm von den Bauteilen ab. Bitte Vorbau, Spacer und Lenker im Set-up prüfen. Es gelten die Bauteile.`; } }
+      if(d>=0.5) document.getElementById("compNote").textContent+=` Gemessene Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)}; die eingetragenen Bauteile ergeben X ${f1(g0.x)} / Y ${f1(g0.y)} (${f1(d)} mm Unterschied). Gezeichnet wird nach den Bauteilen, die Messwerte bleiben unverändert.`; } }   /* Bike Set Up = gemessen und verbaut: nichts wird verschoben oder umgerechnet */
   if(S.compBase){ S.compBase.gripDX=S.comp.gripDX; S.compBase.gripDY=S.comp.gripDY; }
   syncComp(); render(); save();
   return hit;
@@ -4249,15 +4357,22 @@ function admCopyAll(){ const bt=admBt(), others=Object.keys(BTYPES).filter(b=>b!
     for(const o of others){ let O2; if(o==="road") O2=S.styleOv=S.styleOv||{}; else { S.styleOvT=S.styleOvT||{}; O2=S.styleOvT[o]=S.styleOvT[o]||{}; } (O2[st]=O2[st]||{})[k]=v; } }
   for(const sx of ["","~w"]){ const G=(S.segOvT||{})[bt+sx]||{}; for(const [k,v] of Object.entries(G)){ n++; for(const o of others) (S.segOvT[o+sx]=S.segOvT[o+sx]||{})[k]=v; if(S.person.ov) delete S.person.ov[k]; } }
   try{ n+=fldCopyAcute(bt); }catch(e){}   /* auch geänderte Einstellungen aus „Felder je Tab“ */
+  let cfgN=0; { const C=JSON.parse(JSON.stringify(cfgOf()||{})), T=((C.byT||{})[bt])||{};   /* auch geänderte Grundeinstellungen dieser Radart (Nullpunkt Bremsgriffwinkel nur für Rennrad und Gravel) */
+    for(const [k,v] of Object.entries(T)){ if(!CFG_BT.includes(k)) continue; let hit=false;
+      for(const o of others){ if(k==="hood0"&&o!=="road"&&o!=="gravel") continue; C.byT=C.byT||{}; (C.byT[o]=C.byT[o]||{})[k]=v; hit=true; } if(hit){ n++; cfgN++; } }
+    if(cfgN){ S.modelStd=S.modelStd||{}; S.modelStd.cfg=C; S.modelStdAt=Date.now(); applyCfg(); try{ renderCfg(); }catch(e){} factorySave(); } }
   applyFitModel(); applyStyleStd(); fitModelChanged(); renderStyleStd(); renderSegStd(); syncPerson(); render(); save();
   $("admCopyNote").textContent=n?`${n} geänderte Werte von „${BTYPES[bt]}“ auf alle Radarten übertragen. Mit „Modellwerte als Standard speichern“ (unten) dauerhaft sichern.`:`Auf der Seite „${BTYPES[bt]}“ gibt es keine geänderten Werte (markiert mit „geändert“) zum Übertragen.`; }
 function renderAdmBt(){ const g=$("admBt"); if(!g) return; const b=admBt();
   g.style.display="block";   /* oben eigener Reiter „Allgemein“ bzw. „Radarten“, darunter die Radauswahl */
-  g.innerHTML=`<div role="group" aria-label="Admin-Bereich" style="display:flex;gap:8px;margin:4px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--rule)"><button type="button" data-adm="_all" aria-pressed="${ADM_ALL}" style="flex:1 1 0;font-weight:700" title="Einstellungen, die für alle Radarten gelten, und Benutzerverwaltung">Allgemein</button><button type="button" data-adm="_bt" aria-pressed="${!ADM_ALL}" style="flex:1 1 0;font-weight:700">Radarten</button></div>`
-    +(ADM_ALL?"":`<div class="btGroup" role="group" aria-label="Radart" style="display:flex">${Object.entries(BTYPES).map(([k,l])=>`<button type="button" data-adm="${k}" aria-pressed="${k===b}" style="flex:1 1 auto"${k===btype()?' title="Radart des aktuellen Fittings"':""}>${l}${k===btype()?" •":""}</button>`).join("")}</div>`);
+  const sig=JSON.stringify([BTYPES,btype()]);   /* „Allgemein“/„Radarten“ wechseln baut nichts neu auf: die Radzeile wird nur ein-/ausgeblendet */   /* gleiche Knöpfe: nur die Markierung umsetzen, nicht neu aufbauen (sonst flackern die Knöpfe kurz eckig und die Zeile springt) */
+  if(g.dataset.sig===sig&&g.querySelector("[data-adm]")) g.querySelectorAll("[data-adm]").forEach(x=>{ const k=x.dataset.adm, v=String(k==="_all"?ADM_ALL:k==="_bt"?!ADM_ALL:k===b); if(x.getAttribute("aria-pressed")!==v) x.setAttribute("aria-pressed",v); });
+  else { g.dataset.sig=sig; g.innerHTML=`<div role="group" aria-label="Admin-Bereich" style="display:flex;gap:8px;margin:4px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--rule)"><button type="button" class="wmBtnStd" data-adm="_all" aria-pressed="${ADM_ALL}" style="flex:1 1 0;min-width:0;justify-content:center;text-align:center;font-weight:700" title="Einstellungen, die für alle Radarten gelten, und Benutzerverwaltung">Allgemein</button><button type="button" class="wmBtnStd" data-adm="_bt" aria-pressed="${!ADM_ALL}" style="flex:1 1 0;min-width:0;justify-content:center;text-align:center;font-weight:700">Radarten</button></div>`
+    +(`<div class="btGroup" role="group" aria-label="Radart" style="display:flex">${Object.entries(BTYPES).map(([k,l])=>`<button type="button" class="wmBtnStd" data-adm="${k}" aria-pressed="${k===b}" style="flex:1 1 0;min-width:0;justify-content:center;text-align:center"${k===btype()?' title="Radart des aktuellen Fittings"':""}>${l}${k===btype()?" •":""}</button>`).join("")}</div>`); }
+  { const bg=g.querySelector(".btGroup"), d=ADM_ALL?"none":"flex"; if(bg&&bg.style.display!==d) bg.style.display=d; }
   /* jede Radart = eigene Seite; „Allgemein“ = gemeinsame Einstellungen */
   const pane=$("tab-admin"); if(pane) pane.querySelectorAll("[data-admpg]").forEach(el=>{ el.hidden=(el.dataset.admpg==="all")!==ADM_ALL; });
-  { const h=$("admPageH"); if(h){ h.textContent=ADM_ALL?"":"Seite: "+BTYPES[b]; h.hidden=ADM_ALL; }   /* bei „Allgemein“ keine eigene Überschriftszeile */ const cs=$("admCfgSum"); if(cs){ const nt=ADM_ALL?"Grundeinstellungen für alle Radarten":"Grundeinstellungen – "+BTYPES[b]; if(tipLab(cs).trim()!==nt){ cs.textContent=nt; try{ tipsApply(); }catch(e){} } } }
+  { const cs=$("admCfgSum"); if(cs){ const nt=ADM_ALL?"Grundeinstellungen für alle Radarten":"Grundeinstellungen – "+BTYPES[b]; if(tipLab(cs).trim()!==nt){ cs.textContent=nt; try{ tipsApply(); }catch(e){} } } }
   g.querySelectorAll("[data-adm]").forEach(x=>x.onclick=()=>{ if(x.dataset.adm==="_all") ADM_ALL=true; else if(x.dataset.adm==="_bt") ADM_ALL=false; else { ADM_ALL=false; ADM_BT=x.dataset.adm; } try{ if($("admFld")&&$("admFld").open) renderAdmFld(); }catch(e){} try{ renderStyleStd(); }catch(e){} try{ renderFitModel(); }catch(e){} try{ renderSegStd(); }catch(e){} try{ if($("admCfg").open) renderCfg(); }catch(e){} $("admCopyNote").textContent=""; renderAdmBt(); });
   const cb=$("admCopy"); if(cb){ cb.textContent=`Änderungen von „${BTYPES[b]}“ für alle Radarten übernehmen`; cb.onclick=admCopyAll; } try{ renderSegStd(); }catch(e){} }
 const STEM_T={}, SPACER_T={}, kpT=bt=>bt==="road"?"":bt+"_";   // Schlüssel: stem_comfort (Rennrad), tri_stem_comfort, mtb_stem_comfort …
@@ -4485,7 +4600,7 @@ function useData(geoRows,fitObj,fileName,source,keep){
   document.getElementById("srcLine").textContent=`${ok} Größen aus ${Object.values(DB.models).flat().length} Modellen von ${DB.brands.length} Marken `;
   { const n=document.getElementById("loadNoteT"); if(n) n.textContent=""; }
   document.getElementById("loadNote").textContent="";
-  { const t=document.getElementById("srcLine").textContent.trim()+"."+(DB.empty?` ${DB.empty} Einträge ohne Geometriedaten sind ausgegraut.`:""), b=document.getElementById("bikeInfo"); if(b){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
+  { const t=document.getElementById("srcLine").textContent.trim()+"."+(DB.empty?` ${DB.empty} Einträge ohne Geometriedaten sind ausgegraut.`:""), b=document.getElementById("bikeInfo"); if(b&&b.dataset.tip!==t){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
   const P=FIT.person;
   document.getElementById("personSrc").textContent="Messwerte direkt hier eintragen. Grün/gelb/rot zeigt, wie stark ein Wert von der Norm für Körpergröße und Geschlecht abweicht.";
   if(!keep||!S.person) S.person=personFrom();
@@ -4552,7 +4667,9 @@ function findSheet(wb,test){ return wb.SheetNames.find(n=>test(norm(n))); }
 /* ================= Speichern ================= */
 let saveT;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ if(window.WF_IMPORTING) return; try{ libSync(); localStorage.setItem("bike-geo-v3",JSON.stringify(S)); }catch(e){ const n=document.getElementById("loadNoteT"); if(n) n.innerHTML='<span style="color:#c0392b">Speichern im Browser fehlgeschlagen, der Speicher ist voll. Bitte Bilder unter „PDF“ entfernen oder Daten sichern.</span>'; } },300); }
-function restore(){ try{ const o=JSON.parse(localStorage.getItem("bike-geo-v3")||"null"); if(o&&o.sel&&o.comp&&o.person){ Object.assign(S,o); return true; } }catch(e){} return false; }
+function restore(){ try{ const o=JSON.parse(localStorage.getItem("bike-geo-v3")||"null"); if(o&&o.sel&&o.comp&&o.person){ if(o.laAbs){ const O=o.setupOv||{}, w=o.compBaseName==="Optimiert"?"co":"ci", ent=[O[w]&&O[w].leverAngle,w==="co"&&O.ci&&O.ci.leverAngle].find(v=>v!==""&&v!=null&&isFinite(+v));   /* kurzzeitige Vorschau-Fassung (Winkel absolut) zurücknehmen */
+      for(const c of [o.comp,o.compBase]) if(c) c.leverAngle=ent!==undefined?+ent:0; delete o.laAbs; }
+    Object.assign(S,o); return true; } }catch(e){} return false; }
 
 /* ================= Animation ================= */
 let playing=false, last=0;
@@ -4710,7 +4827,7 @@ $("saveStd").onclick=()=>{
   const leaves=o=>!o||typeof o!=="object"?0:Object.values(o).reduce((a,v)=>a+(v&&typeof v==="object"?leaves(v):1),0);
   const cnt=()=>{ let n=0; try{ n+=CFG_ACUTE.size+FLD_ACUTE.size+FLD_XF_ACUTE.size; }catch(e){} return n+leaves(S.segOvT)+leaves(S.styleOv)+leaves(S.styleOvT)+leaves(S.fitOv); };
   const upd=()=>{ const n=cnt(); if(b.dataset.n!==String(n)){ b.dataset.n=String(n); b.innerHTML=`<span>Admin-Änderungen speichern</span>${n?` <span class="admCnt">(${n})</span>`:""}`; }   /* nur bei geänderter Anzahl neu schreiben: eigene Beschriftung bleibt, kein Flackern */ b.classList.toggle("ghost",!n);
-    b.title=n?`${n} Änderung${n>1?"en":""} gelten bisher nur in diesem Browser. Speichern, damit sie überall gelten`:"Keine ungespeicherten Admin-Änderungen";
+    { const tt=n?`${n} Änderung${n>1?"en":""} gelten bisher nur in diesem Browser. Speichern, damit sie überall gelten`:"Keine ungespeicherten Admin-Änderungen"; if(b.title!==tt) b.title=tt; }
     document.querySelectorAll("#tab-admin .note").forEach(p=>{ if(p.innerHTML.includes("Modellwerte als Standard speichern")) p.innerHTML=p.innerHTML.replace(/„Modellwerte als Standard speichern“ \(unten\)/g,"„Admin-Änderungen speichern“ (oben)").replace(/„Modellwerte als Standard speichern“/g,"„Admin-Änderungen speichern“"); }); };
   upd(); setInterval(upd,1000); })();
 $("resetStd").onclick=()=>{
@@ -4822,6 +4939,7 @@ function renderNext(){
     if(pv){ const b=document.createElement("button"); b.className="btn ghost small"; b.textContent="← Zurück zu "+pv.textContent; b.onclick=()=>go(pv); d.appendChild(b); }
     if(nx){ const b=document.createElement("button"); b.className="btn small"; b.textContent=nxTxt(nx)+" →"; b.onclick=()=>go(nx); d.appendChild(b); }
     if(t.dataset.tab==="person"){ const fit=tabs.find(x=>x.dataset.tab==="fit"); if(fit&&fit!==nx){ const b=document.createElement("button"); b.className="btn small"; b.textContent="Direkt zur Sitzposition →"; b.onclick=()=>go(fit); d.appendChild(b); } }   // Abkürzung ohne Rad/Bauteile
+    if(t.dataset.tab==="fit"){ const rp=tabs.find(x=>x.dataset.tab==="pdf"); if(rp&&rp!==nx){ const b=document.createElement("button"); b.className="btn small"; b.textContent="Direkt zum Report →"; b.onclick=()=>go(rp); d.appendChild(b); } }   // Sitzposition: Abkürzung zum Report
     pan.appendChild(d); });
 }
 function applyBasic(){ try{ placeGeo(); }catch(e){}
@@ -5843,7 +5961,9 @@ function savePart(){
 /* ================= Beschwerdebild: gängige Beschwerden beim Radfahren mit Schmerzqualität ================= */
 const PAIN_CAT={
   fuss:["Taubheit / Kribbeln Vorfuß (Hot Foot)","Schmerz Fußballen","Schmerz Fußgewölbe","Schmerz Fußaußenkante","Achillessehnenschmerz","Krämpfe Fuß / Zehen","Druckstellen im Schuh"],
+  unterschenkel:["Wadenkrämpfe","Verhärtung / Verspannung Wade","Schmerz Schienbein vorn (Shin Splints)","Schmerz Schienbein Innenkante","Schmerz Außenseite Unterschenkel (Peroneus)","Taubheit / Kribbeln Unterschenkel","Schwellung Unterschenkel","Schweregefühl / frühe Ermüdung"],
   knie:["Schmerz vorn / Kniescheibe","Schmerz unterhalb der Kniescheibe (Patellasehne)","Schmerz Innenseite","Schmerz Außenseite (Tractus)","Schmerz Kniekehle","Schwellung","Instabilitätsgefühl"],
+  oberschenkel:["Schmerz Oberschenkel vorn (Quadrizeps)","Krämpfe Oberschenkel vorn","Schmerz Oberschenkel hinten (Hamstrings)","Krämpfe Oberschenkel hinten","Schmerz Oberschenkel außen (Tractus iliotibialis)","Schmerz Oberschenkel innen (Adduktoren)","Taubheit / Brennen Oberschenkel außen","Scheuerstellen Oberschenkel innen","Schweregefühl / frühe Ermüdung"],
   huefte:["Leistenschmerz / Hüftbeuger","Schmerz seitlich Hüfte","Gesäßschmerz","Druck Sitzbeinhöcker","Taubheit Damm / Genitalbereich","Scheuerstellen / Sitzprobleme","Ausstrahlung ins Bein"],
   ruecken:["Schmerz unterer Rücken (LWS)","Schmerz Brustwirbelsäule","Verspannung Rückenstrecker","Ausstrahlung in Gesäß / Bein","Ermüdung bei langen Fahrten"],
   nacken:["Nackenschmerz","Verspannung Nacken","Kopfschmerz nach der Fahrt","Eingeschränkte Kopfdrehung"],
@@ -6012,7 +6132,9 @@ function applySetupOv(){
 function suCalc(w){
   const U=ensureSetup(), p=U.pos[w], bk=w==="ist"||!(U.bikeOpt&&U.bikeOpt.b)?U.bike:U.bikeOpt, hit=bk&&bk.b?matchSel(bk):null;
   const v=hit?valuesFor(hit,false).v:null, ok=validPos(p);
-  return {sh:ok?Math.hypot(p.sx,p.sy):NaN, drop:ok?p.sy-p.gy:NaN, dist:ok?Math.hypot(p.sy-p.gy,p.sx+p.gx):NaN, reach:v?v.reach:NaN, stack:v?v.stack:NaN};
+  /* Griffposition, die sich aus Rad + eingetragenen Bauteilen dieser Spalte ergibt (zum Vergleich mit der gemessenen) */
+  let cg=null; if(v&&v.stack) try{ const c={...compsFrom(w).c,gripDX:0,gripDY:0}, g=compute(v,c).grip; if(g&&isFinite(g.x)&&isFinite(g.y)) cg=g; }catch(e){}
+  return {sh:ok?Math.hypot(p.sx,p.sy):NaN, drop:ok?p.sy-p.gy:NaN, dist:ok?Math.hypot(p.sy-p.gy,p.sx+p.gx):NaN, reach:v?v.reach:NaN, stack:v?v.stack:NaN, cgx:cg?cg.x:NaN, cgy:cg?cg.y:NaN, mgx:p&&isFinite(p.gx)&&p.gx?p.gx:NaN, mgy:p&&isFinite(p.gy)&&p.gy?p.gy:NaN};
 }
 /* eigene Werte unabhängig von den Excel-Vorlagen: Eingabefeld statt Liste */
 const suCustom={};
@@ -6049,6 +6171,10 @@ function renderSetup(){
     if(r[0]==="h"){ h+=`<div class="suh">${r[1]}</div>`; continue; }
     if(r[0]==="calc"){
       const a=suCalc("ist"), o=suCalc("opt"), f=x=>isFinite(x)?Math.round(x*10)/10+" mm":"–";
+      /* Griffposition aus Rad + Bauteilen neben der gemessenen; Abweichung klein dahinter */
+      const gw=S.bar==="aero"?"Armpad":"Griff", fd=(x,m)=>{ if(!isFinite(x)) return "–"; const d=isFinite(m)?Math.round((x-m)*10)/10:NaN; return isFinite(d)&&Math.abs(d)>=0.5?`<span style="white-space:nowrap"><small style="display:inline;color:var(--dim);font-size:12px;margin:0 6px 0 0">${d>0?"+":""}${d} mm zur Eingabe</small>${f(x)}</span>`:f(x); };
+      for(const [lab,k,m] of [[gw+" X aus Komponenten","cgx","mgx"],[gw+" Y aus Komponenten","cgy","mgy"]])
+        h+=`<span title="Ergibt sich aus Rad und eingetragenen Bauteilen. In Klammern: Abweichung zur eingetragenen ${gw}position.">${lab}</span><span class="suv">${fd(a[k],a[m])}</span><span class="suv">${fd(o[k],o[m])}</span>`;
       for(const [lab,k] of [["Sattelhöhe","sh"],["Sattelüberhöhung","drop"],[S.bar==="aero"?"Abstand Sattel – Armpad":"Abstand Sattel – Griff","dist"]])
         h+=`<span>${lab}</span><span class="suv">${f(a[k])}</span><span class="suv">${f(o[k])}</span>`;
       continue;
@@ -6164,6 +6290,7 @@ function renderSetup(){
             if(isFinite(need.spacer)&&Math.abs(need.spacer-keep.spacer)>=1) dif.push(`Spacer ${f1(need.spacer)} mm (ausgewählt ${f1(keep.spacer)} mm)`);
             if(dif.length) gripHint=` Hinweis: Für Griffposition X ${f1(p.gx)} / Y ${f1(p.gy)} wären ${dif.join(" und ")} nötig. Die Auswahl im Set-up weicht davon ab und bleibt unverändert.`;
           } else { setGripFn(p.gx,p.gy);
+            S.comp.gripDX=0; S.comp.gripDY=0; if(S.compBase){ S.compBase.gripDX=0; S.compBase.gripDY=0; }
             if(S.compBase){ S.compBase.stemLen=S.comp.stemLen; S.compBase.spacer=S.comp.spacer; S.compBase.padReach=S.comp.padReach; S.compBase.padStack=S.comp.padStack; }
             if(S.bar!=="aero"){ for(const k of ["stemLen","spacer"]) if(!suLinked(w,k)&&isFinite(S.comp[k])) suSet(["c",w,k],S.comp[k]); }
             syncComp(); render(); save(); setTimeout(renderSetup,0); } } }
@@ -6176,7 +6303,7 @@ const matchModel=(b,m)=>m&&DB.all.models[b]?DB.all.models[b].find(x=>norm(x)===n
 
 /* ================= Befund ================= */
 /* Beschwerden je Körperbereich; paarige Bereiche getrennt nach links/rechts */
-const BF_PAIN=[["fuss","Fuß / Sprunggelenk",true],["knie","Knie",true],["huefte","Hüfte / Gesäß",true],["ruecken","Rücken",false],["nacken","Nacken",false],["schulter","Schulter",true],["haende","Hände / Arme",true]];
+const BF_PAIN=[["fuss","Fuß / Sprunggelenk",true],["unterschenkel","Unterschenkel / Wade",true],["knie","Knie",true],["oberschenkel","Oberschenkel",true],["huefte","Hüfte / Gesäß",true],["ruecken","Rücken",false],["nacken","Nacken",false],["schulter","Schulter",true],["haende","Hände / Arme",true]];
 function migratePain(){ // frühere Einträge ohne Seite übernehmen
   const B=bf(); if(B.painLR) return;
   for(const [k,,lr] of BF_PAIN){ const old=B["p_"+k]; if(!lr||!old) continue;
@@ -6672,12 +6799,28 @@ async function cpImport(file){
 function renderCP(){
   const box=$("cpList"); if(!box) return;
   $("cpClear").hidden=!(CP&&CP.pages.length); $("cpClear").onclick=()=>{ CP=null; saveCP(); renderCP(); $("cpNote").textContent=""; };
-  if(!CP||!CP.pages.length){ box.innerHTML=""; return; }
-  box.innerHTML=`<p class="src-line">${esc(CP.name)}</p>`+CP.pages.map((p,i)=>`<div class="cprow"><div class="cpimgs"><img src="${p.a}" alt="Vergleichsbild ${i+1} vorher"><img src="${p.b}" alt="Vergleichsbild ${i+1} nachher"></div>
-    <input class="bfi" data-cpcap="${i}" value="${esc(p.cap||"")}" placeholder="Beschriftung, z. B. Knie gestreckt (6 Uhr)"><button type="button" class="suback" data-cpdel="${i}" title="Bild entfernen" aria-label="Vergleichsbild ${i+1} entfernen">✕</button></div>`).join("");
-  box.querySelectorAll("[data-cpcap]").forEach(el=>el.oninput=()=>{ CP.pages[+el.dataset.cpcap].cap=el.value; saveCP(); });
-  box.querySelectorAll("[data-cpdel]").forEach(b=>b.onclick=()=>{ CP.pages.splice(+b.dataset.cpdel,1); if(!CP.pages.length) CP=null; saveCP(); renderCP(); });
+  if(!CP||!CP.pages.length){ box.innerHTML=""; renderVFrames(); return; }
+  box.innerHTML=`<p class="src-line">${esc(CP.name)}</p>`+CP.pages.map((p,i)=>cpRow(p,i)).join("");
+  cpWire(box);
 }
+/* eine Bildzeile (Vergleichsbild a/b oder Einzelbild img) mit Haken „im Report“, Beschriftung und Löschen – im Tab „PDF“ und unter „Video“ */
+function cpRow(p,i){ const on=p.on!==false, one=!!p.img, lab=one?"Einzelbild":"Vergleichsbild";
+  return `<div class="cprow${on?"":" off"}"><label class="toggle cpon"><input type="checkbox" data-cpon="${i}"${on?" checked":""}> im Report</label><div class="cpimgs${one?" one":""}">${one?`<img src="${p.img}" alt="${lab} ${i+1}">`:`<img src="${p.a}" alt="${lab} ${i+1} vorher"><img src="${p.b}" alt="${lab} ${i+1} nachher">`}</div>
+    <input class="bfi" data-cpcap="${i}" value="${esc(p.cap||"")}" placeholder="Beschriftung, z. B. Knie gestreckt (6 Uhr)" aria-label="Beschriftung ${lab} ${i+1}"><button type="button" class="suback" data-cpdel="${i}" title="Bild löschen" aria-label="${lab} ${i+1} löschen">✕</button></div>`; }
+function cpWire(box){
+  box.querySelectorAll("[data-cpcap]").forEach(el=>el.oninput=()=>{ CP.pages[+el.dataset.cpcap].cap=el.value; saveCP(); document.querySelectorAll(`[data-cpcap="${el.dataset.cpcap}"]`).forEach(x=>{ if(x!==el) x.value=el.value; }); });
+  box.querySelectorAll("[data-cpon]").forEach(el=>el.onchange=()=>{ CP.pages[+el.dataset.cpon].on=el.checked; saveCP(); renderCP(); });
+  box.querySelectorAll("[data-cpdel]").forEach(b=>b.onclick=()=>{ CP.pages.splice(+b.dataset.cpdel,1); if(!CP.pages.length) CP=null; saveCP(); renderCP(); });
+  if(box.id==="cpList") renderVFrames();
+}
+/* unter „Video“: „Messen“ zeigt die Einzelbilder, „Vergleich & Report“ alle Bilder – gleiche Haken wie im Tab „Report“ */
+function renderVFrames(){ const A=CP&&CP.pages?CP.pages.map((p,i)=>[p,i]):[];
+  const fill=(box,L,empty)=>{ if(!box) return; if(!L.length){ if(box.innerHTML!==(empty||"")) box.innerHTML=empty||""; return; } box.innerHTML=L.map(([p,i])=>cpRow(p,i)).join("");
+    box.querySelectorAll("[data-cpcap]").forEach(el=>el.oninput=()=>{ CP.pages[+el.dataset.cpcap].cap=el.value; saveCP(); document.querySelectorAll(`[data-cpcap="${el.dataset.cpcap}"]`).forEach(x=>{ if(x!==el) x.value=el.value; }); });
+    box.querySelectorAll("[data-cpon]").forEach(el=>el.onchange=()=>{ CP.pages[+el.dataset.cpon].on=el.checked; saveCP(); renderCP(); });
+    box.querySelectorAll("[data-cpdel]").forEach(b=>b.onclick=()=>{ CP.pages.splice(+b.dataset.cpdel,1); if(!CP.pages.length) CP=null; saveCP(); renderCP(); }); };
+  fill($("vFrameList"),A.filter(([p])=>p.img));
+  fill($("vRepList"),A,`<p class="note" style="margin-top:0">Noch keine Bilder. Unter „Messen“ mit „Bild speichern“ oder im Vergleich mit „Vergleichsbild speichern“ anlegen.</p>`); }
 
 /* ================= Everve-Satteldruckmessung: nur die Druckbilder aus dem PDF ================= */
 let EV=null;
@@ -7527,10 +7670,17 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   }catch(e){}
   };
   UN.video=async()=>{
-  if(pdfOn("video")&&CP&&CP.pages.length){ lastSec="video";
+  const VP=CP&&CP.pages?CP.pages.filter(p=>p.on!==false):[];   // nur Bilder mit Haken „im Report“
+  if(pdfOn("video")&&VP.length){ lastSec="video";
     doc.addPage(); y=M; H1("Videoanalyse");
     const gap=4, w=(PW-gap)/2;
-    for(const p of CP.pages){
+    /* Einzelbilder: je zwei nebeneinander, sehr hohe (Hochformat) schmaler */
+    let buf=[]; const flush=()=>{ while(buf.length){ const row=buf.splice(0,2), hs=row.map(p=>{ const ip=doc.getImageProperties(p.img); return Math.min(w*ip.height/ip.width,120); }), ws=row.map((p,k)=>{ const ip=doc.getImageProperties(p.img); return hs[k]*ip.width/ip.height; }), hh=Math.max(...hs);
+        if(y+hh+10>BOT+3){ doc.addPage(); y=M; }
+        doc.setFont("helvetica","bold"); doc.setFontSize(10); row.forEach((p,k)=>{ const t=doc.splitTextToSize(pdfTxt(p.cap||"Videoanalyse"),w); doc.text(t[0],M+k*(w+gap),y); }); y+=3;
+        row.forEach((p,k)=>doc.addImage(p.img,"JPEG",M+k*(w+gap),y,ws[k],hs[k])); y+=hh+8; } };
+    for(const p of VP){
+      if(p.img){ buf.push(p); continue; } flush();
       const ia=doc.getImageProperties(p.a), ib=doc.getImageProperties(p.b);
       const ha=w*ia.height/ia.width, hb=w*ib.height/ib.width, hh=Math.max(ha,hb);
       if(y+hh+12>BOT+3){ doc.addPage(); y=M; }
@@ -7538,6 +7688,7 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
       doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(110); doc.text("vorher",M,y+3); doc.text("nachher",M+w+gap,y+3); doc.setTextColor(0); y+=5;
       doc.addImage(p.a,"JPEG",M,y,w,ha); doc.addImage(p.b,"JPEG",M+w+gap,y,w,hb); y+=hh+8;
     }
+    flush();
   }
   };
   UN.ev=async()=>{
@@ -7646,11 +7797,11 @@ function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd
   const skip=new Set(); byH.forEach((ks,h)=>{ if(ks.length<2) return; let cur=""; try{ cur=tipLab(h).trim(); }catch(e){} const lab=k=>k.slice(k.indexOf("|")+1).trim();
     const win=ks.find(k=>lab(k)===cur)||ks.find(k=>k===h.dataset.tipk)||ks[0]; ks.forEach(k=>{ if(k!==win){ skip.add(k); h.querySelectorAll(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`).forEach(b=>b.remove()); } }); });
   for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h||skip.has(k)) continue; const t=off.includes(k)?"":String(o[k]||"").trim()||TIPS0[k]||"";
-    if(h.classList.contains("infoBtn")){ h.hidden=!t; if(t){ h.dataset.tip=t; h.setAttribute("aria-label","Info: "+t); } continue; }   /* i-Knopf neben einem Knopf: aus- bzw. einblenden */
+    if(h.classList.contains("infoBtn")){ if(h.hidden!==!t) h.hidden=!t; if(t&&h.dataset.tip!==t){ h.dataset.tip=t; h.setAttribute("aria-label","Info: "+t); } continue; }   /* i-Knopf neben einem Knopf: aus- bzw. einblenden */
     let b=h.querySelector(`:scope>.infoBtn[data-tipk="${CSS.escape(k)}"]`);
     if(!t){ if(b) b.remove(); continue; }   /* neuer i-Knopf nur, solange ein Text da ist */
     if(!b){ b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tipk=k; h.appendChild(b); }
-    b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } }
+    if(b.dataset.tip!==t){ b.dataset.tip=t; b.setAttribute("aria-label","Info: "+t); } } }   /* nur bei Änderung schreiben: sonst ständige Neuberechnung, in Safari flackert die Darstellung */
 function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; try{ tipsAllBt(); }catch(e){} const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd&&S.modelStd.tipsOff)||[], K=Object.keys(TIPS0), G={};
   /* Gruppen in der Reihenfolge der Reiter */
   const TO=[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i), ti=k=>{ const i=TO.indexOf(TIPS_LOC[k][2]); return i<0?999:i; };
@@ -7724,7 +7875,7 @@ function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; LBL_MAN=null
   const sq=k=>(LBL_SEEN[k]||[])[3]||1e9; K.sort((a,b)=>ti(a)-ti(b)||sq(a)-sq(b)); K.forEach(k=>{ const g=(LBL_SEEN[k]||["Sonstige"])[0]; (G[g]=G[g]||[]).push(k); });
   box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften, Feldnamen und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Zentral gespeichert, gelten für alle. Feld leeren = Standardbezeichnung. Gleiche Beschriftungen im selben Tab werden zusammen geändert, in anderen Tabs nicht. Nicht hier, sondern an ihrer eigenen Stelle: Radarten unter „Radkategorien“, Feldbezeichnungen unter „Felder je Tab“, Werkzeuge, Messungen und Situationen unter „Videoanalyse“.</p>
     <div class="row" style="margin-bottom:8px"><input class="bfi" id="lblQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="lblCh"> nur geänderte</label></div>
-    ${Object.entries(G).map(([g,ks])=>`<details class="acc lblG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary><div class="lblList">${ks.map(k=>`<div class="lblR" data-k="${esc(k)}"><span class="lblO">${esc(txt(k))}</span><input class="bfi" data-lk="${esc(k)}" data-tx="${esc(txt(k))}" value="${esc(o[k]||"")}" placeholder="Standard"></div>`).join("")}</div></details>`).join("")}
+    ${Object.entries(G).map(([g,ks])=>`<details class="acc lblG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary><div class="lblList">${ks.map(k=>`<div class="lblR" data-k="${esc(k)}"><span class="lblO">${esc(txt(k))}</span><input class="bfi" data-lk="${esc(k)}" data-tx="${esc((window.wmKompTxt||(x=>x))(txt(k)))}" value="${esc(o[k]||"")}" placeholder="Standard"></div>`).join("")}</div></details>`).join("")}
     <p class="note" id="lblNote"></p>`;
   const store=()=>{ const v={}; box.querySelectorAll("[data-lk]").forEach(t=>{ const x=t.value.replace(/\s+/g," ").trim(); if(x&&x!==t.dataset.tx) v[t.dataset.lk]=x.slice(0,120); });
     for(const [k,x] of Object.entries(o)) if(!box.querySelector(`[data-lk="${CSS.escape(k)}"]`)) v[k]=x;
@@ -8127,8 +8278,9 @@ function libSaveNote(){
   document.querySelectorAll(".savebar[data-save]").forEach(b=>{
     const n=b.querySelector(".note");
     b.classList.toggle("dirty",dirty||!FACT_DB||DB_STATE==="ro"||!!libErr);
-    n.textContent=DB_STATE==="wait"?"Zentraler Speicher wird verbunden …":!FACT_DB?"✗ Nur in diesem Browser, zentraler Speicher ist in dieser Ansicht nicht verfügbar":DB_STATE==="ro"?"✗ Nur Lesezugriff, nicht zentral speicherbar"
+    const nt=DB_STATE==="wait"?"Zentraler Speicher wird verbunden …":!FACT_DB?"✗ Nur in diesem Browser, zentraler Speicher ist in dieser Ansicht nicht verfügbar":DB_STATE==="ro"?"✗ Nur Lesezugriff, nicht zentral speicherbar"
       :libMsg?libMsg:dirty&&libErr?"✗ Nicht zentral gespeichert: "+libErr:dirty?"Ungespeicherte Änderungen":isFinite(S.libAt)?`Zentraler Stand ${fmt(S.libAt)}`:"Alles gespeichert";
+    if(n.textContent!==nt) n.textContent=nt;   /* nur bei Änderung: sonst baut jede Prüfung die Seite neu auf (Flackern) */
   });
 }
 /* Feldwerte direkt in die Daten übernehmen – unabhängig davon, ob der Browser ein „change“ gemeldet hat */
@@ -8279,7 +8431,7 @@ const VID=(()=>{
   const JOINTS=[["Kniewinkel (gestreckt, 6 Uhr)","angle"],["Kniewinkel (gebeugt, 12 Uhr)","angle"],["Kniewinkel 3 Uhr","angle"],["Hüftwinkel (offen)","angle"],["Hüftwinkel (geschlossen)","angle"],["Oberkörperwinkel (Rücken zur Waagerechten)","hor"],["Schulterwinkel","angle"],["Ellbogenwinkel","angle"],["Sprunggelenkwinkel","angle"],["Fußwinkel (zur Waagerechten)","hor"],["Oberarm zur Senkrechten","ver"],["Unterarm zur Waagerechten","hor"],["Beckenkippung (Rückenansicht)","hor"],["Schulterachse (Rückenansicht)","hor"],["Knie-Spur (Rückenansicht)","ver"],["Sonstiges","angle"]];
   /* Symbole */
   const SV=(d,c)=>`<svg class="vi${c?" "+c:""}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const IC={rec:SV('<circle cx="12" cy="12" r="7"/>',"recI"),stop:SV('<rect x="6" y="6" width="12" height="12" rx="2"/>',"stopI"),cam:SV('<path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/>'),
+  const IC={gear:SV('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),rec:SV('<circle cx="12" cy="12" r="7"/>',"recI"),stop:SV('<rect x="6" y="6" width="12" height="12" rx="2"/>',"stopI"),cam:SV('<path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/>'),
     upload:SV('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),dl:SV('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),search:SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
     photo:SV('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),trash:SV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
     cmp:SV('<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/>'),target:SV('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),
@@ -8384,19 +8536,21 @@ const VID=(()=>{
     if(!P.L.take&&T.length) P.L.take=T.length>1?T[T.length-2].name:T[0].name; if(!P.R.take&&T.length) P.R.take=T[T.length-1].name;
     for(const k of PANES){ const t=takeOf(P[k].take); if(t&&!t[P[k].persp]) P[k].persp=t.side?"side":"back"; await show(k); } }
   async function setMode(m,opt={}){ if(V.mode==="rec"&&m!=="rec"&&V.review) V.review=null;
-    V.mode=m; if(opt.vt) V.vt=opt.vt; else if(m==="cmp"||(m==="rec"&&opt.review)) V.vt="ana"; else if(m==="rec"&&!opt.review&&V.vt==="ana") V.vt="rec"; vtApply();
+    V.mode=m; if(opt.vt) V.vt=opt.vt; else if(m==="cmp") V.vt="cmp"; else if(m==="rec"&&opt.review) V.vt="ana"; else if(m==="rec"&&!opt.review&&V.vt==="ana") V.vt="rec";
+    if(m==="list"&&!["rec","cmp","ana"].includes(V.vt)) V.vt="rec"; if(m==="rec"&&V.vt==="cmp") V.vt=opt.review?"ana":"rec"; if(m==="cmp"&&(V.vt==="rec"||V.vt==="ana")) V.vt="cmp"; vtApply();
     $("vList").hidden=m!=="list"; $("vGrid").hidden=m==="list";
     if(m!=="list") PANES.forEach(k=>{ P[k].pts=[]; });
     if(m==="list"){ PANES.forEach(k=>{ try{ el(k).vid.pause(); }catch(e){} }); }
     else if(m==="rec"){ V.review=opt.review&&takeOf(opt.review)?opt.review:null; P.L.persp="side"; P.R.persp="back";
-      if(V.review){ const t=takeOf(V.review); P.L.take=P.R.take=V.review; for(const k of PANES){ const c=t[P[k].persp]; await setSrc(k,c?c.id:""); } V.act=t.side?"L":"R"; }
+      if(V.review){ const t=takeOf(V.review); P.L.take=P.R.take=V.review; V.lastTake=V.review; for(const k of PANES){ const c=t[P[k].persp]; await setSrc(k,c?c.id:""); } V.act=t.side?"L":"R"; }
       else{ await setSrc("L","live"); await setSrc("R","live"); } }
     else{ if(opt.sel){ P.L.take=opt.sel[0]; P.R.take=opt.sel[1]; P.L.persp=P.R.persp=persp0(); } await cmpDefaults(); }
     $("vBar").hidden=m==="list"||(m==="rec"&&!V.review);
     $("vLiveView").hidden=!(m==="rec"&&V.review);
-    $("vModeNote").textContent=m==="list"?"":m==="rec"?(V.review?`„${V.review}“: abspielen, Situationen markieren, Winkel und Knielot einzeichnen. Für eine neue Aufnahme „Zurück zum Live-Bild“.`:"Links die Seitenkamera, rechts die Rückenkamera, beide live. Beide werden gemeinsam als eine Aufnahme gespeichert."):"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
-    renderHeads(); renderList(); ui(); setTimeout(drawAll,60); }
-  function renderHeads(){ PANES.forEach(k=>{ const e=el(k), p=P[k], t=takeOf(p.take), cmp=V.mode==="cmp";
+    $("vModeNote").textContent=m==="list"?"":m==="rec"?(V.review?"":"Links die Seitenkamera, rechts die Rückenkamera, beide live. Beide werden gemeinsam als eine Aufnahme gespeichert."):"Links und rechts je eine der ausgewählten Aufnahmen. Über jedem Video zwischen Seite und Rücken umschalten, dann messen.";
+    { const a=$("vAnaTake"); if(a&&V.review&&a.value!==V.review) a.value=V.review; } vtApply();
+    renderHeads(); renderList(); renderCmpT(); ui(); setTimeout(drawAll,60); }
+  function renderHeads(){ setTimeout(renderCmpT,0); PANES.forEach(k=>{ const e=el(k), p=P[k], t=takeOf(p.take), cmp=V.mode==="cmp";
       e.lab.textContent=cmp?(k==="L"?"Links":"Rechts"):PN[p.persp]+(V.review?" · "+V.review:" · live");
       const rl=$("vRowL_"+k); if(rl) rl.textContent=cmp?`${k==="L"?"Links":"Rechts"}${t?" · "+t.name:""} · ${PN[p.persp]}`:PN[p.persp]+(V.review?" · "+V.review:""); e.take.hidden=!cmp; e.per.hidden=!cmp;
       const opts=cmpTakes(); e.take.innerHTML=`<option value="">– Aufnahme wählen –</option>${(t&&!opts.some(o=>o.name===t.name)?[...opts,t]:opts).map(x=>`<option value="${esc(x.name)}" title="${tm(x.created)}">${esc(x.name)}</option>`).join("")}`; e.take.value=t?t.name:"";
@@ -8412,10 +8566,10 @@ const VID=(()=>{
     PS.forEach(p=>{ const cam=CAM[p], live=!!cam.stream, st=cam.set, lb=$("vLive_"+p); if(lb){ setB(lb,live?"stop":"cam",live?"Live beenden":"Live starten"); lb.classList.toggle("ghost",live); }
       const sn=$("vStat_"+p); if(sn) sn.textContent=live&&st?`${st.width} × ${st.height} · ${Math.round(st.frameRate||0)} fps${cam.mfps?` · ${cam.mfps} fps gemessen`:""}${st.frameRate&&cam.want&&st.frameRate<cam.want*.9?` · ⚠ Kamera liefert in diesem Format nur ${Math.round(st.frameRate)} statt ${cam.want} fps. Anderes Format wählen`:cam.mfps&&st.frameRate&&cam.mfps<st.frameRate*.8?` · ⚠ weniger Bilder als eingestellt, meist zu wenig Licht (Belichtungszeit zu lang) oder kein USB-3-Anschluss`:""}`:""; });
     const rec=!!V.rec; setB($("vRecBtn"),rec?"stop":"rec",rec?"Aufnahme stoppen":"Aufnahme starten"); $("vRecBtn").disabled=!rec&&!PS.some(p=>CAM[p].stream);
-    dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); rc.innerHTML=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:`Noch keine Kamera live. Im Reiter <a href="#" data-gocam>Kamera</a> starten.`; const a=rc.querySelector("[data-gocam]"); if(a) a.onclick=e=>{ e.preventDefault(); V.vt="cam"; vtApply(); }; } }
+    dlUi(); lensUi(); { const rc=$("vRecCam"); if(rc){ const on=PS.filter(p=>CAM[p].stream); const tx=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}`:"Noch keine Kamera live."; if(rc.textContent!==tx) rc.textContent=tx; } }
     const c=clip(V.act); $("vFps").placeholder=c&&c.fps?String(c.fps):"30"; if(c&&c.fps) $("vFps").value=c.fps;
     const any=PANES.some(hasMedia); ["vPlay","vPrev","vNext","vStart","vB10","vF10"].forEach(id=>$(id).disabled=!any); PANES.forEach(k=>{ const m=hasMedia(k); $("vSeek_"+k).disabled=!m; document.querySelectorAll(`.vTl [data-k="${k}"]`).forEach(b=>b.disabled=!m); });
-    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); renderSel();
+    renderMarks(); $("vLotClr").disabled=!lotOf(V.act); $("vShot").disabled=V.mode!=="cmp"||!PANES.every(hasMedia); { const d=!PANES.some(hasMedia); if($("vFrame").disabled!==d) $("vFrame").disabled=d; if($("vFrame2").disabled!==d) $("vFrame2").disabled=d; } renderSel();
     tick(); upd(); }
   /* Zeitleiste je Video */
   const durOf=k=>{ const d=el(k).vid.duration; return hasMedia(k)&&isFinite(d)&&d>0?d:0; };
@@ -8560,6 +8714,7 @@ const VID=(()=>{
   function renderClips(){ const T=takes(); V.sel=V.sel.filter(n=>takeOf(n));
     $("vClipNote").textContent=T.some(t=>(t.side&&t.side.mem)||(t.back&&t.back.mem))?"⚠ Einige Aufnahmen sind nur für diese Sitzung gespeichert (Browser-Speicher nicht verfügbar).":"";
     const lt=$("vLoadTake"), keep=lt.value; lt.innerHTML=`<option value="">Neue Aufnahme</option>${T.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("")}`; lt.value=T.some(t=>t.name===keep)?keep:"";
+    { const a=$("vAnaTake"); if(a){ const h=T.slice().reverse().map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join(""); if(a.dataset.h!==h){ a.innerHTML=h; a.dataset.h=h; } if(V.review) a.value=V.review; } }
     renderList(); renderHeads(); renderSel(); }
   function renderList(){ const box=$("vList"); if(!box||V.mode!=="list") return; const T=takes().slice().reverse();
     box.innerHTML=T.map(t=>{ const ids=[t.side,t.back].filter(Boolean).map(c=>c.id), nm=meas().filter(m=>ids.includes(m.cid)).length, nk=new Set([t.side,t.back].filter(Boolean).flatMap(c=>(c.marks||[]).map(m=>m.n))).size, on=V.sel.indexOf(t.name);
@@ -8567,15 +8722,20 @@ const VID=(()=>{
       return `<div class="vCard${on>=0?" sel":""}" data-t="${esc(t.name)}"><button type="button" class="vPick" data-pick aria-pressed="${on>=0}" title="Für den Vergleich auswählen">${on>=0?on+1:""}</button>
         <div class="vThumbs" data-pick title="Antippen: für den Vergleich auswählen. Doppelklick: bearbeiten">${th("side")}${th("back")}</div>
         <div class="vCardB"><input class="bfi vClipN" value="${esc(t.name)}" aria-label="Name der Aufnahme" title="z. B. vorher / nachher"><small class="vClipD">${tm(t.created)}${nk?` · ${nk} Marke${nk>1?"n":""}`:""}${nm?` · ${nm} Messung${nm>1?"en":""}`:""}</small>
-        <div class="vCardA"><button class="btn ghost small" type="button" data-mark title="Abspielen, Situationen markieren, Winkel und Knielot einzeichnen (oder Doppelklick auf die Aufnahme)">Bearbeiten</button><button class="btn ghost small" type="button" data-dl aria-label="Herunterladen" title="Herunterladen">⬇</button><button class="btn ghost small" type="button" data-tdel aria-label="Aufnahme löschen" title="Löschen">✕</button></div></div></div>`; }).join(""); }
+        <div class="vCardA"><button class="btn ghost small" type="button" data-mark title="Öffnen: abspielen, Situationen markieren, Winkel und Knielot einzeichnen (oder Doppelklick auf die Aufnahme)">Messen</button><span class="vMoreW"><button class="btn ghost small" type="button" data-more aria-haspopup="true" aria-expanded="false" aria-label="Weitere Aktionen" title="Weitere Aktionen">⋯</button><span class="vMore" hidden><button class="btn ghost small" type="button" data-dl>Herunterladen</button><button class="btn ghost small" type="button" data-tdel>Löschen</button></span></span></div></div></div>`; }).join(""); }
   function renderSel(){ const n=V.sel.length, b=$("vCmpGo"); if(!b) return; b.disabled=n<2; setB(b,"cmp",n>=2?`${n} Aufnahmen vergleichen`:"Zum Vergleich");
     $("vSelClr").hidden=!n; $("vSelNote").textContent=!takes().length?"Noch keine Aufnahmen.":n?`${n} ausgewählt${n<2?". Mindestens zwei auswählen.":n>2?". Im Vergleich links und rechts zwischen ihnen wählen.":"."}`:"Zwei oder mehr Aufnahmen in der Übersicht antippen."; }
 
   /* Wiedergabe – gekoppelt bleiben die Videos gegeneinander verschoben, so wie sie ausgerichtet wurden */
-  async function play(){ const ts=targets(); if(!ts.length) return; const run=ts.some(k=>!el(k).vid.paused);
+  async function play(){ V.seeking=false; const ts=targets(); if(!ts.length) return; const run=ts.some(k=>!el(k).vid.paused);
     if(run){ ts.forEach(k=>el(k).vid.pause()); }
     else{ for(const k of ts){ const v=el(k).vid; v.playbackRate=V.rate; try{ await v.play(); }catch(e){} } if(!raf) raf=requestAnimationFrame(loop); }
     tick(); }
+  /* Endlosschleife: sobald ein Video am Ende ist, alle gemeinsam zurück – der Versatz zwischen ihnen bleibt */
+  let loopBusy=false;
+  function loopRestart(){ if(!V.loop||loopBusy||V.exp) return; const ts=targets(); if(!ts.length) return; loopBusy=true;
+    const d=Math.min(...ts.map(k=>el(k).vid.currentTime)); ts.forEach(k=>{ const v=el(k).vid; v.pause(); v.currentTime=Math.max(0,v.currentTime-d); });
+    setTimeout(async()=>{ for(const k of ts){ const v=el(k).vid; v.playbackRate=V.rate; try{ await v.play(); }catch(e){} } if(!raf) raf=requestAnimationFrame(loop); loopBusy=false; },80); }
   function step(dir,only){ const ts=only?[only].filter(hasMedia):targets(); ts.forEach(k=>{ const v=el(k).vid; v.pause(); const dt=1/fpsOf(k); v.currentTime=Math.max(0,Math.min((v.duration||0)-dt/2,v.currentTime+dir*dt+dt*0.01)); }); setTimeout(()=>{ tick(); drawAll(); },60); }
   function seek(k,p){ if(!hasMedia(k)) return; const v=el(k).vid; if(!isFinite(v.duration)) return; v.pause(); v.currentTime=v.duration*p; setTimeout(()=>{ tick(); draw(k); },60); }   // nur dieses Video – zum Ausrichten
 
@@ -8589,7 +8749,15 @@ const VID=(()=>{
     const vals=names.map(n=>{ const a=ML.find(m=>m.j===n), b=MR.find(m=>m.j===n); return `${n} ${a?fmt(a.val)+"°":"–"} → ${b?fmt(b.val)+"°":"–"}`; });
     const lot=PANES.some(k=>lotOf(k))?"Knielot":"", cap=`${PN[P.L.persp]}${P.R.persp!==P.L.persp?" / "+PN[P.R.persp]:""} · ${[...vals,lot].filter(Boolean).join(" · ")||"Vergleich"} (${cl("L").name} / ${cl("R").name})`;
     try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({a,b,cap,src:"video"}); saveCP(); renderCP(); }catch(e){ $("vShotNote").textContent="Übernehmen nicht möglich: "+(e.message||e); return; }
-    $("vShotNote").textContent=`Vergleichsbild ${CP.pages.length} übernommen, im Tab „PDF“ unter „Videoanalyse“ (Beschriftung dort änderbar).`; }
+    $("vShotNote").textContent=`Vergleichsbild gespeichert. Es steht unten in der Liste und im Report unter „Videoanalyse“; Beschriftung und Haken „im Report“ dort änderbar.`; }
+
+  /* Einzelbild (Bild + Messlinien) des aktiven Videos → Report */
+  function frameShot(){ const k=hasMedia(V.act)?V.act:PANES.find(hasMedia); if(!k){ $("vFrameNote").textContent="Erst eine Aufnahme öffnen und die Stelle einstellen."; return; }
+    const img=grab(k); if(!img){ $("vFrameNote").textContent="Bild konnte nicht erstellt werden."; return; }
+    const M=visMeas(k).map(o=>o.m), c=clip(k), t=el(k).vid.currentTime;
+    const cap=`${PN[P[k].persp]} · ${[...M.map(m=>`${m.j} ${fmt(m.val)}°`),lotOf(k)?"Knielot":""].filter(Boolean).join(" · ")||(c?c.name:"Videoanalyse")}${M.length&&c?` (${c.name})`:""}`;
+    try{ if(!CP) CP={name:"Videoanalyse",pages:[]}; CP.pages.push({img,cap,src:"frame",on:true,t}); saveCP(); renderCP(); }catch(e){ $("vFrameNote").textContent="Speichern nicht möglich: "+(e.message||e); return; }
+    { const tx=`Bild gespeichert (${fmt(t,2)} s). Es erscheint im Report unter „Videoanalyse“; Haken „im Report“ blendet es ein oder aus.`; $("vFrameNote").textContent=tx; $("vShotNote").textContent=tx; } }
 
   /* Markierungen (je Video gespeichert) – in der Zeitleiste anklickbar; gekoppelt springt das andere Video zur gleichnamigen Marke */
   function addMark(k,n){ const ks=($("vCouple").checked?PANES.filter(hasMedia):[k]).filter(x=>clip(x)&&hasMedia(x)); if(!ks.length){ $("vMarkNote").textContent="Erst eine Aufnahme machen (oder in der Übersicht bei einer Aufnahme „Marken“ wählen) und die Stelle einstellen."; return; }
@@ -8607,8 +8775,8 @@ const VID=(()=>{
   function renderMeas(){ const M=meas(), LT=[...CL.filter(c=>c.lot).map(c=>({id:c.id,n:c.name,v:c.persp})),...PANES.filter(k=>P[k].lot).map(k=>({id:"live:"+k,n:"live",v:P[k].persp}))];
     const lotRows=LT.map(l=>`<tr data-lot="${esc(l.id)}"><td>Knielot</td><td>${esc(l.n)}</td><td>${esc(PN[l.v]||l.v)}</td><td>–</td><td class="n">–</td><td><button class="btn ghost small" data-ldel="${esc(l.id)}" aria-label="Knielot löschen" type="button">✕</button></td></tr>`).join("");
     if(!M.length&&LT.length){ $("vMeas").innerHTML=`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${lotRows}</tbody>`; $("vMeasNote").textContent="✕ löscht das Knielot."; return; }
-    $("vMeas").innerHTML=M.length?`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><td>${esc(m.j)}</td><td>${esc(m.cn||"–")}</td><td>${esc(PN[m.v]||m.v)}</td><td>${fmt(m.t,2)} s</td><td class="n">${fmt(m.val)}°</td><td><button class="btn ghost small" data-del="${i}" aria-label="Messung löschen" type="button">✕</button></td></tr>`).join("")}${lotRows}</tbody>`:"";
-    $("vMeasNote").textContent=M.length?"Zeile antippen: springt zur Stelle im Video. ✕ löscht die Messung.":"Noch keine Messungen. Im Video Punkte setzen, fertige Messungen erscheinen hier."; }
+    $("vMeas").innerHTML=M.length?`<thead><tr><th>Messung</th><th>Aufnahme</th><th>Ansicht</th><th>Zeit</th><th style="text-align:right">Wert</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><td>${esc(m.j)}</td><td>${esc(m.cn||"–")}</td><td>${esc(PN[m.v]||m.v)}</td><td>${fmt(m.t,2)} s</td><td class="n">${vCell(m.j,m.val)}</td><td><button class="btn ghost small" data-del="${i}" aria-label="Messung löschen" type="button">✕</button></td></tr>`).join("")}${lotRows}</tbody>`:"";
+    $("vMeasNote").textContent=M.length?"Zeile antippen: springt zur Stelle im Video. ✕ löscht die Messung. Grün: im Zielbereich des Fahrstils, Rot: außerhalb.":"Noch keine Messungen. Im Video Punkte setzen, fertige Messungen erscheinen hier."; renderCmpT(); }
   /* fertige Messung automatisch speichern – sie bleibt im Bild und erscheint in der Liste */
   function commit(k){ const p=P[k], val=value(p.pts,p.ptool); if(!isFinite(val)) return; const v=el(k).vid, c=clip(k);
     meas().push({j:$("vJoint").value,v:p.persp,cid:c?c.id:"",cn:c?c.name:(p.src==="live"?"live":""),t:hasMedia(k)?Math.round(v.currentTime*1000)/1000:0,val:Math.round(val*10)/10,tool:p.ptool,pts:p.pts.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10})),at:new Date().toISOString()});
@@ -8670,7 +8838,7 @@ const VID=(()=>{
     try{ if(S.modelStd&&S.modelStd.video&&S.modelStd.video.cams){ const c={...S.modelStd.video.cams}; delete c[name]; S.modelStd.video={...S.modelStd.video,cams:c}; S.modelStdAt=Date.now(); save(); if(typeof factorySave==="function") factorySave(); } }catch(e){} camList(); PANES.forEach(lensRefresh); lensUi(); }
   const camLens=p=>{ const d=camDevs()[camName(p)]; return {...LENS0,...(d&&d.lens?d.lens:(camLensAll()[p]||{}))}; };
   function camList(){ const box=$("vCamSaved"); if(!box) return; const D=camDevs(), N=Object.keys(D).sort();
-    box.innerHTML=N.length?N.map(n=>{ const d=D[n], L=d.lens||{}, f=FMTS.find(x=>x[0]===d.fmt); return `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:4px;padding:5px 8px;border:1px solid var(--rule);border-radius:7px;background:var(--field)"><span style="min-width:0"><b style="font-size:13px">${esc(n)}</b><small class="vClipD">${f?esc(f[1]):"Format –"} · Korrektur ${Math.round(-(L.k1||0)*100)}${(L.z||1)>1.001?` · Zoom ${fmt(L.z,2)}×`:""}</small></span><button class="btn ghost small" type="button" data-camdel="${esc(n)}" aria-label="Gespeicherte Kamera ${esc(n)} löschen">✕</button></div>`; }).join(""):`<p class="note" style="margin:4px 0 0">Noch keine. Sie wird beim Live-Starten und Kalibrieren automatisch angelegt.</p>`;
+    box.innerHTML=N.length?N.map(n=>{ const d=D[n], L=d.lens||{}, f=FMTS.find(x=>x[0]===d.fmt); return `<div class="row vCamSv"><span style="min-width:0"><b style="font-size:13px">${esc(n)}</b><small class="vClipD">${f?esc(f[1]):"Format –"} · Korrektur ${Math.round(-(L.k1||0)*100)}${(L.z||1)>1.001?` · Zoom ${fmt(L.z,2)}×`:""}</small></span><button class="btn ghost small" type="button" data-camdel="${esc(n)}" aria-label="Gespeicherte Kamera ${esc(n)} löschen">✕</button></div>`; }).join(""):`<p class="note" style="margin:4px 0 0">Noch keine. Sie wird beim Live-Starten und Kalibrieren automatisch angelegt.</p>`;
     box.querySelectorAll("[data-camdel]").forEach(b=>b.onclick=()=>{ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Löschen?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="✕"; } },3000); return; } camForget(b.dataset.camdel); }); }
   /* Kamera gewählt: gespeichertes Format übernehmen */
   function camPick(p){ const d=camDevs()[camName(p)]; if(d&&d.fmt&&FMTS.some(f=>f[0]===d.fmt)) $("vFmt_"+p).value=d.fmt; const n=camName(p); $("vStat_"+p).textContent=n&&d?"Gespeicherte Einstellungen übernommen.":""; }
@@ -8732,14 +8900,45 @@ const VID=(()=>{
   function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
   /* Unterreiter im Tab Video: Videoaufnahme · Analyse · Kamera · Download – zeigen die passenden Abschnitte der aktuellen Ansicht */
   const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
+  /* Schritte oben: Aufnahmen → Messen → Vergleich & Report */
+  let camDlgOpen=()=>{};
+  async function goStep(t){ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; }
+    if(t==="rec"){ if(V.mode==="rec"&&!V.review){ V.vt="rec"; vtApply(); ui(); return; } await setMode("list",{vt:"rec"}); return; }
+    if(t==="ana"){ if(V.mode==="rec"&&V.review){ V.vt="ana"; vtApply(); ui(); drawAll(); return; }
+      const T=takes(), c=V.mode==="cmp"?P[V.act].take:(V.lastTake&&takeOf(V.lastTake)?V.lastTake:(V.sel[0]||(T.length?T[T.length-1].name:"")));
+      if(c&&takeOf(c)){ await setMode("rec",{review:c,vt:"ana"}); return; } await setMode("list",{vt:"ana"}); return; }
+    if(V.mode==="cmp"){ V.vt="cmp"; vtApply(); ui(); drawAll(); return; }
+    if(V.sel.length<2&&V.lastTake&&takeOf(V.lastTake)&&!V.sel.includes(V.lastTake)) V.sel.unshift(V.lastTake);
+    await setMode("list",{vt:"cmp"}); renderSel(); }
+  function moreClose(){ document.querySelectorAll("#vList .vMore").forEach(m=>{ if(!m.hidden){ m.hidden=true; const b=m.previousElementSibling; if(b) b.setAttribute("aria-expanded","false"); } }); }
+  /* Zielbereich je Messung aus dem Fahrstil (gleiche Bereiche wie Sitzposition/Gelenkwinkel) */
+  function jRange(j){ const n=String(j).toLowerCase(); try{
+      if(/knie/.test(n)&&/gestreckt|6 uhr/.test(n)) return RANGES.kneeMax;
+      if(/hüft/.test(n)&&/geschlossen/.test(n)) return RANGES.hipMin;
+      if(/oberkörper|rücken zur waag/.test(n)) return STYLE_BACK[S.person.style];
+      if(/^schulterwinkel/.test(n)) return shoulderRange();
+      if(/ellbogen/.test(n)) return RANGES.elbow;
+    }catch(e){} return null; }
+  function vCell(j,v){ if(!isFinite(v)) return "–"; const r=jRange(j); if(!r) return fmt(v)+"°"; const ok=v>=r[0]-0.5&&v<=r[1]+0.5;
+    return `<span class="${ok?"good":"bad"}" title="Zielbereich ${r[1]>=999?"ab "+r[0]+"°":r[0]+"–"+r[1]+"°"} (${esc(S.person.style||"")})">${fmt(v)}°</span>`; }
+  /* Vergleich: je Messung der letzte Wert links und rechts, Unterschied rechts minus links */
+  function renderCmpT(){ const box=$("vCmpT"); if(!box||V.mode!=="cmp") return;
+    const ids=k=>{ const t=takeOf(P[k].take); return t?[t.side,t.back].filter(Boolean).map(c=>c.id):[]; }, last=k=>{ const I=ids(k), o={}; meas().forEach(m=>{ if(I.includes(m.cid)) o[m.j]=m.val; }); return o; };
+    const A=last("L"), B=last("R"), ord=joints().map(x=>x[0]), J=[...new Set([...Object.keys(A),...Object.keys(B)])].sort((x,y)=>(ord.indexOf(x)+1||99)-(ord.indexOf(y)+1||99));
+    const nL=esc(P.L.take||"links"), nR=esc(P.R.take||"rechts");
+    const h=!J.length?`<p class="note" style="margin-top:0">Noch keine Messungen in „${nL}“ oder „${nR}“. Links und rechts messen, dann steht hier der Unterschied.</p>`:
+      `<table class="vMeasT"><thead><tr><th>Messung</th><th style="text-align:right">${nL}</th><th style="text-align:right">${nR}</th><th style="text-align:right">Δ</th></tr></thead><tbody>${J.map(j=>{ const a=A[j], b=B[j], d=Math.round((b-a)*10)/10; return `<tr><td>${esc(j)}</td><td class="n">${vCell(j,a)}</td><td class="n">${vCell(j,b)}</td><td class="n">${isFinite(d)?(d>0?"+":d<0?"−":"±")+fmt(Math.abs(d))+"°":"–"}</td></tr>`; }).join("")}</tbody></table><p class="note">Δ = rechts minus links. Grün: im Zielbereich des Fahrstils, Rot: außerhalb.</p>`;
+    if(box.innerHTML!==h) box.innerHTML=h; }
   function vtApply(){ const m=V.mode, t=V.vt||"rec"; let any=false;
     document.querySelectorAll("#tab-video [data-vm]").forEach(x=>{ const okM=x.dataset.vm.split(" ").includes(m), okT=!x.dataset.vt||x.dataset.vt.split(" ").includes(t); x.hidden=!(okM&&okT); if(!x.hidden&&x.tagName==="SECTION") any=true; });
-    document.querySelectorAll("#vSub [data-vt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.vt===t));
+    document.querySelectorAll("#tab-video [data-vm2]").forEach(x=>{ const h=!x.dataset.vm2.split(" ").includes(m)||(x.id==="vAnaTakeRow"&&!V.review); if(x.hidden!==h) x.hidden=h; });
+    const st=t==="cam"?(m==="rec"&&!V.review?"rec":m==="cmp"?"cmp":"ana"):t==="dl"?(m==="cmp"?"cmp":"ana"):t;
+    document.querySelectorAll("#vSub [data-vt]").forEach(b=>{ const v=String(b.dataset.vt===st); if(b.getAttribute("aria-selected")!==v) b.setAttribute("aria-selected",v); });
     const H=$("vVtHint"), T=$("vVtHintT"), B=$("vVtHintB"); H.hidden=any; if(any) return; B.innerHTML="";
     const btn=(txt,fn,ghost)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(ghost?" ghost":""); b.textContent=txt; b.onclick=fn; B.appendChild(b); };
-    if(t==="cam"){ T.textContent="Kameras auswählen, starten und kalibrieren. Dafür das Live-Bild öffnen. Ausschnitt und Linse einer vorhandenen Aufnahme: in der Übersicht doppelklicken, dann hier."; btn("Live-Bild öffnen",()=>setMode("rec",{vt:"cam"})); }
-    else if(t==="dl"){ T.textContent="Aufnahme zum Herunterladen in der Übersicht doppelklicken (oder zwei vergleichen), dann hier den Bereich wählen. Ganze Aufnahmen: ⬇ auf der Karte."; }
-    else if(t==="ana"){ T.textContent="Analyse im Live-Bild: Messen geht auch hier, Aufnahmen analysiert man aber in der Übersicht (doppelklicken oder vergleichen)."; btn("Zur Übersicht",()=>setMode("list",{vt:"ana"}),true); }
+    if(t==="cam"){ T.textContent="Kameras auswählen, starten und kalibrieren. Dafür das Live-Bild öffnen. Hier stellst du auch Ausschnitt, Drehung und Linse ein."; btn("Live-Bild öffnen",()=>setMode("rec",{vt:"cam"})); }
+    else if(t==="dl"){ T.textContent="Zum Herunterladen eine Aufnahme unter „Messen“ öffnen, dann den Bereich wählen. Ganze Aufnahmen: ⋯ auf der Karte → Herunterladen."; }
+    else if(t==="ana"){ T.textContent="Noch keine Aufnahme zum Messen. Unter „Aufnahmen“ live aufnehmen oder ein Video laden."; btn("Zu den Aufnahmen",()=>goStep("rec")); }
     else { T.textContent=""; btn("Neue Aufnahme",()=>setMode("rec",{vt:"rec"})); } }
   /* angeklickten Punkt löschen (Entf/Rücktaste): angefangener Punkt → nur dieser Punkt; Punkt einer Messung → ganze Messung; Knielot → Lot */
   function delSel(){ const s=V.selPt; V.selPt=null; if(!s) return; const k=s.k;
@@ -8748,7 +8947,7 @@ const VID=(()=>{
     else if(s.type==="meas"){ const M=meas(), m=M[s.mi]; if(m){ M.splice(s.mi,1); save(); renderMeas(); $("vMeasNote").textContent=`„${m.j}“ gelöscht.`; } }
     ui(); drawAll(); upd(); }
   function lensInit(){
-    document.querySelectorAll("#vSub [data-vt]").forEach(b=>b.onclick=()=>{ V.vt=b.dataset.vt; vtApply(); ui(); drawAll(); });
+    document.querySelectorAll("#vSub [data-vt]").forEach(b=>b.onclick=()=>goStep(b.dataset.vt));
     const upd=(key,div)=>ev=>{ const k=V.act, L=lensOf(k); if(!L) return; lensSet(k,{...L,[key]:+ev.target.value/div}); };
     $("vLensK").oninput=upd("k1",-100); $("vLensZ").oninput=upd("z",100); $("vLensX").oninput=upd("cx",100); $("vLensR").oninput=upd("rot",10);
     $("vRotL").onclick=()=>{ const L=lensOf(V.act); if(L) lensSet(V.act,{...L,qt:(L.qt||0)+3}); drawAll(); };
@@ -8786,15 +8985,36 @@ const VID=(()=>{
     PS.forEach(p=>{ $("vFmt_"+p).innerHTML=FMTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); const sv=S.vid&&S.vid.fmt&&S.vid.fmt[p]; if(sv&&FMTS.some(f=>f[0]===sv)) $("vFmt_"+p).value=sv;
       $("vDev_"+p).innerHTML=`<option value="">– erst „Kameras suchen“ –</option>`; $("vDev_"+p).addEventListener("change",()=>camPick(p));
       $("vLive_"+p).onclick=()=>{ if(!hasCam){ find(); return; } if(CAM[p].stream){ stopLive(p); ui(); } else startLive(p); };
-      $("vLoad_"+p).onclick=()=>{ $("vFile").dataset.p=p; $("vFile").value=""; $("vFile").click(); }; });
+    });
+    { const dlg=$("vLoadDlg");   /* bleibt im Panel, damit die App-Stile greifen; position:fixed legt ihn über alles */
+      const close=()=>{ dlg.hidden=true; try{ $("vLoadOpen").focus(); }catch(e){} };
+      $("vLoadOpen").onclick=()=>{ if(V.rec) return; const pre=V.mode==="rec"&&V.review?V.review:V.mode==="cmp"?P[V.act].take:""; $("vLoadTake").value=takeOf(pre)?pre:""; dlg.hidden=false; setTimeout(()=>$("vLoadGo").focus(),30); };
+      $("vLoadCancel").onclick=close; dlg.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }); dlg.addEventListener("pointerdown",e=>{ if(e.target===dlg) close(); });
+      $("vLoadP").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; $("vLoadP").querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); };
+      $("vLoadGo").onclick=()=>{ const b=$("vLoadP").querySelector('[aria-pressed="true"]'); $("vFile").dataset.p=b?b.dataset.p:"side"; $("vFile").value=""; dlg.hidden=true; $("vFile").click(); }; }
+    $("vCamGo").onclick=()=>setMode("rec",{vt:"cam"});
+    /* Kamera-Dialog: der Abschnitt „Kameras“ wird für die Dauer in den Dialog gehängt und danach zurück */
+    const camDlgStat=()=>{ const on=PS.filter(p=>CAM[p].stream); $("vCamDlgStat").textContent=on.length?`Live: ${on.map(p=>PN[p]).join(" + ")}. Mit „Fertig“ zur Aufnahme.`:"Noch keine Kamera live."; };
+    camDlgOpen=()=>{ const d=$("vCamDlg"), a=$("vCamAcc"); $("vCamDlgBody").appendChild(a); a.open=true; camDlgStat(); d.hidden=false; setTimeout(()=>$("vFind").focus(),30); };
+    const camDlgClose=()=>{ const d=$("vCamDlg"); if(d.hidden) return; d.hidden=true; $("vCamSec").appendChild($("vCamAcc")); $("vCamAcc").open=!PS.some(p=>CAM[p].stream); ui(); try{ $("vNew").offsetParent?$("vNew").focus():$("vRecBtn").focus(); }catch(e){} };
+    $("vCamAcc").addEventListener("toggle",()=>{ if(!$("vCamDlg").hidden){ if(!$("vCamAcc").open) $("vCamAcc").open=true; camDlgStat(); } });
+    PS.forEach(p=>$("vLive_"+p).addEventListener("click",()=>setTimeout(camDlgStat,1500)));
+    $("vRecCamBtn").onclick=()=>camDlgOpen();
+    $("vCamDlgOk").onclick=camDlgClose; $("vCamDlgLater").onclick=camDlgClose;
+    $("vCamDlg").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); camDlgClose(); } });
+    $("vCamDlg").addEventListener("pointerdown",e=>{ if(e.target===$("vCamDlg")) camDlgClose(); });
+    $("vAnaTake").onchange=e=>{ if(takeOf(e.target.value)) setMode("rec",{review:e.target.value,vt:"ana"}); };
+    $("vGoDl").onclick=()=>{ V.vt="dl"; vtApply(); ui(); drawAll(); };
+    $("vSubBack").onclick=()=>{ V.vt=V.mode==="cmp"?"cmp":V.mode==="rec"&&V.review?"ana":"rec"; vtApply(); ui(); drawAll(); };
+    $("vFrame2").onclick=()=>frameShot();
     $("vBack").onclick=()=>{ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; } setMode("list"); };
-    $("vNew").onclick=()=>setMode("rec"); $("vLiveView").onclick=()=>setMode("rec");
+    $("vNew").onclick=async()=>{ await setMode("rec",{vt:"rec"}); if(!PS.some(p=>CAM[p].stream)) camDlgOpen(); }; $("vLiveView").onclick=()=>setMode("rec",{vt:"rec"});
     $("vCmpGo").onclick=()=>{ if(V.sel.length>=2) setMode("cmp",{sel:V.sel.slice(0,2)}); };
     $("vSelClr").onclick=()=>{ V.sel=[]; renderList(); renderSel(); };
     PANES.forEach(k=>{ const e=el(k);
       e.take.onchange=()=>{ V.act=k; const t=takeOf(e.take.value); if(t&&!t[P[k].persp]) P[k].persp=t.side?"side":"back"; show(k,e.take.value).then(renderHeads); };
       e.per.querySelectorAll("button").forEach(b=>b.onclick=()=>{ V.act=k; show(k,undefined,b.dataset.p).then(renderHeads); });
-      e.vid.addEventListener("seeked",()=>{ tick(); draw(k); }); e.vid.addEventListener("pause",()=>{ tick(); draw(k); }); e.vid.addEventListener("ended",tick);
+      e.vid.addEventListener("seeked",()=>{ tick(); draw(k); }); e.vid.addEventListener("pause",()=>{ tick(); draw(k); }); e.vid.addEventListener("ended",()=>{ tick(); if(V.loop&&targets().includes(k)) loopRestart(); });
       e.can.addEventListener("pointerdown",ev=>{ if(V.act!==k){ V.act=k; ui(); } const R=fit(k); if(!R) return; const r=e.can.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s}, near=(p,d)=>Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)<d, inside=q.x>=0&&q.y>=0&&q.x<=R.vw&&q.y<=R.vh;
         const L=lotOf(k); let d=null, hit=null; V.selPt=null;
         for(const o of visMeas(k)){ const i=o.m.pts.findIndex(p=>near(p,14)); if(i>=0){ hit={mi:o.i,pi:i,p:o.m.pts[i]}; break; } }
@@ -8818,6 +9038,8 @@ const VID=(()=>{
         if(d.add) V.selPt=null; if(P[d.k].pts.length>=need(P[d.k].ptool)){ commit(d.k); V.selPt=null; } draw(d.k); upd(); };
       e.can.addEventListener("pointerup",end); e.can.addEventListener("pointercancel",end);
       $("vSeek_"+k).oninput=ev=>{ V.seeking=k; V.act=k; seek(k,ev.target.value/1000); }; $("vSeek_"+k).onchange=()=>{ V.seeking=false; ui(); };
+      /* „ziehen“ endet sicher – sonst bleibt die Zeitleiste dieses Videos stehen, wenn kein change-Ereignis kommt (Klick ohne Bewegung, Loslassen außerhalb) */
+      ["pointerup","pointercancel","lostpointercapture","blur","keyup"].forEach(t=>$("vSeek_"+k).addEventListener(t,()=>{ if(V.seeking===k){ V.seeking=false; tick(); } }));
       new ResizeObserver(()=>draw(k)).observe(e.can); });
     document.querySelectorAll(".vTl [data-pstep]").forEach(b=>b.onclick=()=>{ V.act=b.dataset.k; step(+b.dataset.pstep,b.dataset.k); ui(); });
     $("vFile").onchange=async e=>{ const f=e.target.files&&e.target.files[0], p=e.target.dataset.p||"side"; if(!f) return;
@@ -8828,7 +9050,7 @@ const VID=(()=>{
     if(!hasCam){ $("vCamNote").textContent="Kameras gehen nur in der Web-App (Chrome, Edge oder Safari). Hier: Video laden, vergleichen und messen."; $("vFind").disabled=true; }
     $("vRecBtn").onclick=()=>V.rec?recStop():recStart(); dlInit();
     if(!window.MediaRecorder) $("vRecBtn").title="Aufnahme wird von diesem Browser nicht unterstützt";
-    $("vPlay").onclick=play; $("vPrev").onclick=()=>step(-1); $("vNext").onclick=()=>step(1); $("vB10").onclick=()=>step(-10); $("vF10").onclick=()=>step(10);
+    $("vPlay").onclick=play; $("vLoop").onchange=e=>{ V.loop=e.target.checked; }; $("vPrev").onclick=()=>step(-1); $("vNext").onclick=()=>step(1); $("vB10").onclick=()=>step(-10); $("vF10").onclick=()=>step(10);
     $("vStart").onclick=()=>{ targets().forEach(k=>{ const v=el(k).vid; v.pause(); v.currentTime=0; }); setTimeout(()=>{ tick(); drawAll(); },60); };
     document.querySelectorAll("#vBar .vRow[data-k]").forEach(r=>r.addEventListener("pointerdown",()=>{ if(V.act!==r.dataset.k){ V.act=r.dataset.k; ui(); } }));
     document.querySelectorAll("#vRate button").forEach(b=>b.onclick=()=>{ V.rate=+b.dataset.r; V.rateSet=true; document.querySelectorAll("#vRate button").forEach(x=>x.setAttribute("aria-pressed",x===b)); PANES.forEach(k=>el(k).vid.playbackRate=V.rate); $("vRateT").textContent=b.title; });
@@ -8840,21 +9062,24 @@ const VID=(()=>{
     PANES.forEach(k=>$("vMk_"+k).onclick=ev=>{ const b=ev.target.closest("[data-mk]"); if(b){ V.act=k; goMark(k,b.dataset.mk); } });
     $("vFps").onchange=e=>{ const f=+String(e.target.value).replace(",","."), c=clip(V.act); if(c){ c.fps=isFinite(f)&&f>0?f:0; dbPut(c); } tick(); };
     document.querySelectorAll("#vTool button").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
-    $("vShot").onclick=shot; $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
+    $("vShot").onclick=shot; $("vFrame").onclick=frameShot; renderVFrames(); $("vClr").onclick=()=>{ P[V.act].pts=[]; draw(V.act); upd(); };
     $("vLotClr").onclick=()=>{ setLot(V.act,null,true); renderMeas(); ui(); draw(V.act); };
     $("vList").addEventListener("change",ev=>{ const i=ev.target.closest(".vClipN"); if(!i) return; const old=i.closest("[data-t]").dataset.t, nw=i.value.trim(); if(!nw||nw===old){ i.value=old; return; }
       if(takeOf(nw)){ i.value=old; $("vClipNote").textContent=`„${nw}“ gibt es schon. Bitte anderen Namen wählen.`; return; }
       CL.forEach(c=>{ if(c.name===old){ c.name=nw; dbPut(c); } }); PANES.forEach(k=>{ if(P[k].take===old) P[k].take=nw; }); V.sel=V.sel.map(n=>n===old?nw:n); meas().forEach(m=>{ if(m.cn===old) m.cn=nw; }); save(); renderClips(); renderMeas(); });
     /* Doppelklick auf eine Aufnahme: zum Bearbeiten öffnen (abspielen, Marken, Winkel, Knielot) – die zwei Einzelklicks heben sich bei der Auswahl auf */
-    $("vList").addEventListener("dblclick",ev=>{ if(ev.target.closest("input,button:not(.vPick)")) return; const card=ev.target.closest("[data-t]"); if(card&&takeOf(card.dataset.t)) setMode("rec",{review:card.dataset.t}); });
+    $("vList").addEventListener("dblclick",ev=>{ if(ev.target.closest("input,button:not(.vPick),.vMore")) return; const card=ev.target.closest("[data-t]"); if(card&&takeOf(card.dataset.t)) setMode("rec",{review:card.dataset.t,vt:"ana"}); });
+    document.addEventListener("pointerdown",ev=>{ if(!ev.target.closest(".vMoreW")) moreClose(); });
+    document.addEventListener("pointerup",()=>{ if(V.seeking) setTimeout(()=>{ V.seeking=false; tick(); },0); },true);
     $("vList").addEventListener("click",async ev=>{ const card=ev.target.closest("[data-t]"); if(!card) return; const t=takeOf(card.dataset.t); if(!t) return;
       if(ev.target.closest("[data-pick]")){ const i=V.sel.indexOf(t.name); if(i>=0) V.sel.splice(i,1); else V.sel.push(t.name);
         $("vList").querySelectorAll(".vCard[data-t]").forEach(c=>{ const n=V.sel.indexOf(c.dataset.t), b=c.querySelector(".vPick"); c.classList.toggle("sel",n>=0); b.textContent=n>=0?n+1:""; b.setAttribute("aria-pressed",n>=0); });   // nicht neu zeichnen – sonst kommt der Doppelklick nicht an
         renderSel(); return; }
       const b=ev.target.closest("button"); if(!b) return;
-      if(b.hasAttribute("data-mark")){ await setMode("rec",{review:t.name}); return; }
-      if(b.hasAttribute("data-dl")){ [t.side,t.back].filter(Boolean).forEach(dl); return; }
-      if(b.hasAttribute("data-tdel")){ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Löschen?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="✕"; } },3000); return; }
+      if(b.hasAttribute("data-more")){ const m=b.nextElementSibling, o=m.hidden; moreClose(); m.hidden=!o; b.setAttribute("aria-expanded",String(o)); return; }
+      if(b.hasAttribute("data-mark")){ await setMode("rec",{review:t.name,vt:"ana"}); return; }
+      if(b.hasAttribute("data-dl")){ moreClose(); [t.side,t.back].filter(Boolean).forEach(dl); return; }
+      if(b.hasAttribute("data-tdel")){ if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="Löschen"; } },3000); return; }
         for(const c of CL.filter(x=>x.name===t.name)){ URL.revokeObjectURL(c.url); await dbDel(c.id); } CL=CL.filter(x=>x.name!==t.name);
         for(const k of PANES) if(P[k].take===t.name){ P[k].take=""; await setSrc(k,""); } renderClips(); ui(); } });
     $("vMeas").addEventListener("click",ev=>{ const b=ev.target.closest("[data-ldel]"), r=ev.target.closest("tr[data-lot]"); if(!b&&!r) return; ev.stopImmediatePropagation();
@@ -8875,8 +9100,8 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoad_side","upload"],["vLoad_back","upload"],["vFind","search"],["vShot","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
-    setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vNew","cam"],["vCamGo","gear"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   return {init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec) setMode("list"); else ui(); setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
 })();
@@ -8946,9 +9171,13 @@ factoryLoad(); brandLoad(); pdfPrefsLoad(); renderBefund(); renderOwnBikes(); ap
 svg.ioI{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .geoDrop svg.ioI{width:28px;height:28px;stroke-width:1.8;color:var(--frame)}
 
-/* Admin „Allgemein“: ohne Überschriftszeile keine Leerfläche */
+/* Admin oben: einheitlich 18 px zwischen „Änderungen speichern“, Allgemein/Radarten, Radart-Knöpfen, „Änderungen … übernehmen“ und der Trennlinie */
 #admCopyNote:empty{display:none}
-#tab-admin>section:first-child:has(#admPageH[hidden]){padding-bottom:6px;margin-bottom:0;border-bottom:0}
+html body#body #tab-admin #admStdBox{margin:0!important} html body#body #tab-admin #stdBox{padding-bottom:0!important}
+html body#body #tab-admin #admBt{margin:18px 0 0!important}
+html body#body #tab-admin #admBt>div[aria-label="Admin-Bereich"]{margin:0 0 18px!important}
+html body#body #tab-admin #admBt>div:last-child{margin-bottom:0!important}
+html body#body #tab-admin .row[data-admpg="bt"]:has(#admCopy){margin-top:18px!important}
 
 /* Admin → Beschriftungen */
 .lblList{display:grid;gap:6px;margin:6px 0 10px}
@@ -9031,7 +9260,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 <script>
 /* Download-/Upload-Symbole: an Knöpfen, die Dateien speichern oder einlesen */
 (function(){
-  const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn","vLoad_side","vLoad_back"];
+  const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn"];
   const svg=up=>'<svg class="ioI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'+(up?'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>':'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>')+'</svg>';
   const put=(el,up)=>{ if(!el||el.querySelector(":scope>svg")) return;   /* hat schon ein Symbol (z. B. Video) */ el.classList.add("ioB"); el.insertAdjacentHTML("afterbegin",svg(up)); };
   const run=()=>{ DL.forEach(id=>put(document.getElementById(id),false)); UL.forEach(id=>put(document.getElementById(id),true)); document.querySelectorAll(".geoDrop").forEach(l=>put(l,true)); };

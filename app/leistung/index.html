@@ -128,7 +128,6 @@ button{cursor:pointer}
 #dg .res .aes strong{color:#5b9b1f}
 #dg .res .ans strong{color:var(--warn)}
 #dg .res span{font-size:13px;color:var(--mute)}
-#dg #laErr{color:var(--warn);font-size:14px;margin:8px 0}
 #dg .chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px}
 #dg .chk input{width:20px;min-height:20px;accent-color:var(--brand)}
 @media(max-width:900px){#dg .la{grid-template-columns:minmax(0,1fr)}}
@@ -375,7 +374,7 @@ main{padding:18px;overflow:hidden}
 .toast.show{opacity:1}
 </style>
 <section id="empty">
-  <div class="drop hero" id="drop">
+  <div class="drop hero wmGlassAcc" data-wm-gl="1" id="drop">
     <h2>Rohdaten rein, Report raus.</h2>
     <p>Lade eine oder mehrere SpiroFit-Exportdateien (.xlsx mit den Blättern „Atem“ und „Herzfrequenz“). Die Daten werden nur hier im Browser verarbeitet.</p>
     <label class="big">Excel-Dateien auswählen<input id="fin2" type="file" accept=".xlsx,.xls,.csv" multiple></label>
@@ -650,7 +649,6 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
  <table><thead><tr><th>Stufe</th><th id="laPH">Leistung<br>(Watt)</th><th>Laktat<br>(mmol/L)</th><th>HF<br>(S/min)</th><th>Borg</th></tr></thead><tbody id="laRows"></tbody></table>
 </div><div>
  <canvas id="laChart" role="img" aria-label="Laktat- und Herzfrequenzkurve mit Schwellen"></canvas>
- <p id="laErr" hidden></p>
  <div class="res" id="laRes"></div>
  <label class="chk"><input type="checkbox" data-k="la_upload"> Im Report stattdessen die hochgeladene Laktat-Grafik verwenden</label>
 </div></div></section>
@@ -2343,7 +2341,7 @@ const STATIK=[
 const MOB=[['slr','Straight Leg Raise (SLR)','Kniebeuger'],['thomas','Thomas-Handgriff','Hüftbeuger / Kniestrecker'],['hflex','Hüftflexion passiv','Hüftbeugefähigkeit'],['hgrot','Hüftrotation in 90° Flexion','Innen- und Außenrotatoren der Hüfte'],['hext','Hüftextension','Hüftbeuger'],['pkb','Prone Knee Bend (PKB)','Kniestrecker'],['ober','Ober-Test','Tractus iliotibialis / Hüftabduktoren'],['ktw','Knie-zur-Wand-Test','Sprunggelenk (Dorsalextension)'],['bws','BWS-Rotation / -Extension','Brustwirbelsäule'],['hws','HWS-Extension / -Rotation','Halswirbelsäule']];
 const KRAFT=[['squat','Einbeinige Kniebeuge','Kniestrecker','lr'],['bridge','Einbeiniges Bridging','Kniebeuger','lr'],['abd','Seitliches Beinheben','Hüftabduktoren','lr'],['trend','Trendelenburg-Test','Mittlerer Gesäßmuskel','lr'],['clam','Clamshell','Hüft-Außenrotatoren','lr'],['hflexs','Hüftbeuger gegen Widerstand','Hüftbeuger','lr'],['calf','Einbeiniges Wadenheben','Wadenmuskulatur','lr'],['plank','Unterarmstütz','Vordere Rumpfmuskulatur','one','s'],['side','Seitstütz','Seitliche Rumpfmuskulatur','lr','s'],['sor','Biering-Sørensen','Rückenstrecker','one','s']];
 const MOB_OPTS=['freies BAM','leicht eingeschränkt','deutlich eingeschränkt'],KRAFT_OPTS=['unauffällig','leichtes Defizit','deutliches Defizit'];
-const PAIN=[['fuss','Fuß / Sprunggelenk',1],['knie','Knie',1],['huefte','Hüfte / Gesäß',1],['ruecken','Rücken',0],['nacken','Nacken',0],['schulter','Schulter',1],['haende','Hände / Arme',1]];
+const PAIN=[['fuss','Fuß / Sprunggelenk',1],['unterschenkel','Unterschenkel / Wade',1],['knie','Knie',1],['oberschenkel','Oberschenkel',1],['huefte','Hüfte / Gesäß',1],['ruecken','Rücken',0],['nacken','Nacken',0],['schulter','Schulter',1],['haende','Hände / Arme',1]];
 /* ---------- Admin „Felder verwalten“: Bezeichnung, Beschreibung, Auswahllisten, Sichtbarkeit, Reihenfolge, eigene Felder.
    Zentral gespeichert (Web-App: Supabase über LD_HOST, Artefakt: db settings/ldfelder), hier als Kopie im Browser, damit das Formular sofort richtig aufgebaut wird. ---------- */
 const LDF_LS='srs_ldfelder';
@@ -2415,7 +2413,9 @@ $('#gesund').innerHTML=GES[1].map(field).join('');
 /* ---------- Beschwerdebild wie im Bikefitting: Bereich → Seite → Beschwerden, Schmerzqualität, Stärke, Auftreten, Freitext → Liste ---------- */
 const PAIN_CAT={
  fuss:["Taubheit / Kribbeln Vorfuß (Hot Foot)","Schmerz Fußballen","Schmerz Fußgewölbe","Schmerz Fußaußenkante","Achillessehnenschmerz","Krämpfe Fuß / Zehen","Druckstellen im Schuh"],
+ unterschenkel:["Wadenkrämpfe","Verhärtung / Verspannung Wade","Schmerz Schienbein vorn (Shin Splints)","Schmerz Schienbein Innenkante","Schmerz Außenseite Unterschenkel (Peroneus)","Taubheit / Kribbeln Unterschenkel","Schwellung Unterschenkel","Schweregefühl / frühe Ermüdung"],
  knie:["Schmerz vorn / Kniescheibe","Schmerz unterhalb der Kniescheibe (Patellasehne)","Schmerz Innenseite","Schmerz Außenseite (Tractus)","Schmerz Kniekehle","Schwellung","Instabilitätsgefühl"],
+ oberschenkel:["Schmerz Oberschenkel vorn (Quadrizeps)","Krämpfe Oberschenkel vorn","Schmerz Oberschenkel hinten (Hamstrings)","Krämpfe Oberschenkel hinten","Schmerz Oberschenkel außen (Tractus iliotibialis)","Schmerz Oberschenkel innen (Adduktoren)","Taubheit / Brennen Oberschenkel außen","Scheuerstellen Oberschenkel innen","Schweregefühl / frühe Ermüdung"],
  huefte:["Leistenschmerz / Hüftbeuger","Schmerz seitlich Hüfte","Gesäßschmerz","Druck Sitzbeinhöcker","Taubheit Damm / Genitalbereich","Scheuerstellen / Sitzprobleme","Ausstrahlung ins Bein"],
  ruecken:["Schmerz unterer Rücken (LWS)","Schmerz Brustwirbelsäule","Verspannung Rückenstrecker","Ausstrahlung in Gesäß / Bein","Ermüdung bei langen Belastungen"],
  nacken:["Nackenschmerz","Verspannung Nacken","Kopfschmerz nach der Belastung","Eingeschränkte Kopfdrehung"],
@@ -2505,9 +2505,10 @@ function dmax(d){const r=[];for(let i=1;i<=(window.LDA_N||12);i++){const P=num(d
  return{r,f,aes:pt(aW),ans:pt(bW),i2:ip(2),i4:ip(4),auto,Pmax,last,kg}}
 const laUpload=d=>!!d.la_upload||!!dmax(d).err;
 function drawLa(cv,R,W,H){const x=cv.getContext('2d'),k=W/900;cv.width=W;cv.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);
- const F=(s,b)=>`${b?'600 ':''}${Math.round(s*k)}px Inter, Helvetica, Arial, sans-serif`;x.textBaseline='middle';
+ const FF=(()=>{try{return getComputedStyle(document.body).fontFamily}catch(e){return ''}})()||'Barlow, Helvetica, Arial, sans-serif',F=(s,b)=>`${b?'600 ':''}${Math.round(s*k)}px ${FF}`;   /* gleiche Schrift wie die App */x.textBaseline='middle';
  if(!R||!R.f){x.fillStyle='#8a9aa3';x.font=F(18);x.textAlign='center';x.fillText('Kurve erscheint ab 4 Messwerten',W/2,H/2);return}
- const r=R.r,Ps=r.map(p=>p.P),pmin=Math.min(...Ps),span=R.Pmax-pmin,UU=U(),gr=UU.run?1:10,X0=Math.floor((pmin-span*.12)/gr)*gr,X1=Math.ceil((R.Pmax+span*.12)/gr)*gr;
+ const r=R.r,Ps=r.map(p=>p.P),pmin=Math.min(...Ps);if(!(R.Pmax>0)){R={...R,Pmax:Math.max(...Ps),last:r.reduce((a,b)=>b.P>=a.P?b:a)}}   /* auch ohne erkennbare Schwelle die Kurve zeigen */
+ const span=R.Pmax-pmin,UU=U(),gr=UU.run?1:10,X0=Math.floor((pmin-span*.12)/gr)*gr,X1=Math.ceil((R.Pmax+span*.12)/gr)*gr;
  const Ls=r.map(p=>p.L),Lmax=Math.ceil(Math.max(...Ls)+1),Hs=r.map(p=>p.H).filter(v=>v!=null),hasH=Hs.length>1;
  const H0=hasH?Math.floor((Math.min(...Hs)-15)/10)*10:0,H1=hasH?Math.ceil((Math.max(...Hs)+10)/10)*10:1;
  const ml=64*k,mr=64*k,mt=56*k,mb=56*k,pw=W-ml-mr,ph=H-mt-mb;
@@ -2530,6 +2531,7 @@ function drawLa(cv,R,W,H){const x=cv.getContext('2d'),k=W/900;cv.width=W;cv.heig
  r.forEach(p=>{x.fillStyle='#fff';x.strokeStyle='#03a2d9';x.lineWidth=2.2*k;x.beginPath();x.arc(sx(p.P),sl(p.L),4.6*k,0,7);x.fill();x.stroke()});
  if(R.aes){[[R.aes,'#6aa323'],[R.ans,'#10232d']].forEach(([p,c])=>{x.fillStyle=c;x.beginPath();x.arc(sx(p.W),sl(p.L),6*k,0,7);x.fill()})}
  x.restore();
+ if(R.err){x.font=F(13);x.fillStyle='#8a9aa3';x.textAlign='center';x.fillText(R.err,ml+pw/2,mt+18*k)}   /* Hinweis klein in der Grafik statt roter Meldung darunter */
  const lg=[['HF (S/min)','#e0115f',hasH],['Laktat (mmol/L)','#03a2d9',1],[R.aes?`Aerobe Schwelle ${de(R.aes.W,UU.dg)} ${UU.u}`:'','#6aa323',R.aes],[R.ans?`Anaerobe Schwelle ${de(R.ans.W,UU.dg)} ${UU.u}`:'','#10232d',R.ans]].filter(l=>l[2]);
  x.font=F(13,1);let lx=ml;lg.forEach(([t,c])=>{x.fillStyle=c;x.fillRect(lx,mt-30*k,18*k,4*k);x.fillStyle='#10232d';x.textAlign='left';x.fillText(t,lx+24*k,mt-28*k);lx+=x.measureText(t).width+50*k})}
 function laTables(R){const g=U().dg,rel=p=>U().run?pace(p.W):R.kg?de(p.rel,1):'–';
@@ -2537,14 +2539,14 @@ function laTables(R){const g=U().dg,rel=p=>U().run?pace(p.W):R.kg?de(p.rel,1):'�
   ip:[['2 mmol/l',R.i2],['4 mmol/l',R.i4]].map(([l,p])=>[l,'',p?de(p.W,g):'–',p?rel(p):'–',p?de(p.H):'–'])}}
 let laT=0;
 function laUpdate(){const d=get(),R=dmax(d),cv=$('#laChart');
- const w=Math.max(320,Math.round(cv.clientWidth*(devicePixelRatio||1)));drawLa(cv,R,w,Math.round(w*9/16));
- $('#laErr').hidden=!R.err;$('#laErr').textContent=R.err||'';
+ const dpr=devicePixelRatio||1,w=Math.max(320,Math.round(cv.clientWidth*dpr)),h=cv.clientHeight?Math.max(180,Math.round(cv.clientHeight*dpr)):Math.round(w*9/16);drawLa(cv,R,w,h);   /* tatsächliche Höhe: sonst wird die Grafik (und ihre Schrift) gestaucht */
  if(R.err){$('#laRes').innerHTML='';return}
  const u=U(),rt=p=>{const t=relT(p,R.kg);return t?' · '+t:''};$('#laRes').innerHTML=[['aes','Aerobe Schwelle',R.aes,R.auto?'automatisch':'manuell'],['ans','Anaerobe Schwelle (Dmax)',R.ans,'']].map(([c,l,p,n])=>`<div class="${c}"><b>${l}</b><strong>${de(p.W,u.dg)} ${u.u}</strong><span>${de(p.L,1)} mmol/L · ${de(p.H)} S/min${rt(p)}${n?` · ${n}`:''}</span></div>`).join('')
   +[['2 mmol/L',R.i2],['4 mmol/L',R.i4]].map(([l,p])=>`<div><b>${l}</b><strong>${p?de(p.W,u.dg)+' '+u.u:'–'}</strong><span>${p?`${de(p.H)} S/min${rt(p)}`:'außerhalb der Kurve'}</span></div>`).join('')}
 new ResizeObserver(()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)}).observe($('#laChart'));
-$('#s-laktat').addEventListener('input',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});
-$('.dgh').addEventListener('input',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});
+$('#s-laktat').addEventListener('change',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});   /* Kurve erst beim Verlassen eines Feldes (bzw. Enter) neu zeichnen, nicht bei jedem Tastendruck */
+$('#s-laktat').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('input'))e.target.dispatchEvent(new Event('change',{bubbles:true}))});
+$('.dgh').addEventListener('change',()=>{cancelAnimationFrame(laT);laT=requestAnimationFrame(laUpdate)});
 $('#nav').innerHTML=SECS.map(([id,l])=>`<a href="#${id}" data-s="${id}">${l}<span></span></a>`).join('');
 
 /* ---------- Zustand ---------- */
@@ -3176,8 +3178,8 @@ body.ldShellOn{overflow:hidden}
 body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn #viewD,body.ldShellOn #nav{display:none!important}
 #ldShell{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 8px var(--ldPW,560px);background:var(--bg);z-index:1}
 #ldStage{position:relative;overflow:auto;min-width:0;padding:20px 24px;isolation:isolate}
-#ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(36vw,560px);aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
-#ldShell:not([data-k=befund]):not([data-k=optionen]) #ldStage::before{display:none}
+#ldStage::before{content:"";position:fixed;left:calc((100vw - var(--ldPW,560px) - 8px)/2);top:50%;width:min(560px,calc((100vw - var(--ldPW,560px) - 8px)*.6));max-height:60vh;aspect-ratio:900/510;transform:translate(-50%,-50%);background:#03A3DA;opacity:.10;pointer-events:none;z-index:-1;-webkit-mask:url(../brand/logo_stack.png) center/contain no-repeat;mask:url(../brand/logo_stack.png) center/contain no-repeat}
+#ldShell:not([data-k=befund]):not([data-k=optionen]):not([data-k=daten]) #ldStage::before{display:none}
 #ldStage>.ldS{display:none;min-height:100%}
 #ldShell[data-k=laktat] #ldS_la,#ldShell[data-k=A] #ldS_A,#ldShell[data-k=R] #ldS_R,#ldShell[data-k=grafik] #ldS_R{display:block}
 #ldS_la{display:flex!important;flex-direction:column;gap:12px}#ldShell:not([data-k=laktat]) #ldS_la{display:none!important}
@@ -3212,6 +3214,7 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldShell[data-v=R] #ldS_R .pvWrap{display:none}
 #ldS_R .pvpg{display:block;width:100%;max-width:900px;margin:0 auto 18px;box-shadow:0 4px 20px rgba(0,30,50,.15);background:#fff}
 #ldS_A #empty .drop{margin:10px auto}
+#ldS_A #empty .drop.hero{display:block!important;max-width:none;width:auto;margin:10px;box-sizing:border-box}   /* Startfläche „Rohdaten rein …“ füllt die Vorschaufläche und passt sich beim Ziehen der Trennlinie an */
 #ldPanel{position:static!important;top:auto!important;height:auto!important;padding:0!important;overflow:hidden!important}
 #ldPanel .ldTabsRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 12px 0}
 #ldPanel .ldTabsRow .tabs{flex-wrap:nowrap}
@@ -3220,7 +3223,7 @@ body.ldShellOn .top,body.ldShellOn>.app,body.ldShellOn #sideSplit,body.ldShellOn
 #ldStageBar .menuB{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;padding:0;margin:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);box-shadow:0 2px 8px rgba(0,30,50,.08)}
 #ldStageBar .menuB svg{width:24px;height:24px}
 body.ldShellOn #wmMenu{top:72px;left:24px}
-#ldShell:is([data-k=laktat],[data-k=A],[data-k=R]) #ldStage>.ldS{padding-top:56px}
+#ldShell:is([data-k=laktat],[data-k=A],[data-k=R],[data-k=grafik]) #ldStage>.ldS{padding-top:56px}   /* Grafiken wie Report */
 #ldPanel .menuB{width:40px;height:40px;min-height:40px;flex:0 0 40px;padding:0;margin:0 6px 6px 0;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink)}
 #ldPanel .menuB svg{width:22px;height:22px}
 #ldPanel .bar .in{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -3233,7 +3236,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldS_la .res strong{font-size:24px;line-height:1.15;display:block}
 #ldS_la .res .aes strong{color:#5b9b1f}#ldS_la .res .ans strong{color:var(--warn,#E2323C)}
 #ldS_la .res span{font-size:13px;color:var(--mute,var(--mut))}
-#ldS_la #laErr{color:var(--warn,#E2323C);margin:0}
 #ldScroll #dg main>section{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 2px;margin:0;box-shadow:none}
 #ldScroll #dg main>section>h2{font-size:22px;margin:0 0 4px}
 #ldScroll #dg main>section.ldAcc>h2{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;user-select:none}
@@ -3349,14 +3351,16 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const LS='wm-ldPW',sp=$('ldSplit');const lim=w=>Math.round(Math.max(380,Math.min(w,innerWidth-420)));
  const setW=(w,keep)=>{if(w){sh.style.setProperty('--ldPW',lim(w)+'px');document.documentElement.style.setProperty('--ldPW',lim(w)+'px')}else{sh.style.removeProperty('--ldPW');document.documentElement.style.removeProperty('--ldPW')}if(keep!==false)try{w?localStorage.setItem(LS,lim(w)):localStorage.removeItem(LS)}catch(e){}window.dispatchEvent(new Event('resize'))};
  try{const w=+localStorage.getItem(LS);if(w)setW(w,false)}catch(e){}
- sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const mv=ev=>setW(innerWidth-ev.clientX,false),up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);setW(innerWidth-ev.clientX)};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
- sp.addEventListener('dblclick',()=>setW(0));
+ sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const x0=e.clientX,w0=$('ldPanel').getBoundingClientRect().width;let moved=false;   /* relativ ziehen: ein bloßer Klick (z. B. beim Doppelklick) verschiebt nichts */
+  const mv=ev=>{if(!moved&&Math.abs(ev.clientX-x0)<3)return;moved=true;setW(w0+(x0-ev.clientX),false)},up=ev=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);if(moved)setW(w0+(x0-ev.clientX))};sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
  /* Eingabebereich je Tab (Admin „Felder je Tab“ → Tabs → Eingabebereich %), wie im Bikefitting; ohne Eintrag gilt die selbst gezogene Breite */
  {/* Wert: zuerst das Feld in der Admin-Tabelle (wirkt sofort, auch vor „Speichern“), sonst die gespeicherte Einstellung */
   const tw=k=>{const i=k&&document.querySelector(`#ldfTw input[data-tw="${CSS.escape(k)}"]`);let v=i&&String(i.value).trim()!==''?+String(i.value).replace(',','.'):+(((window.LDF_GET&&LDF_GET())||{}).tw||{})[k];return v>=20&&v<=80?v:0};
-  const key=()=>document.documentElement.classList.contains('wmLdDataOn')?'daten':cur();let lastK='';
-  const apply=k=>{k=k||key();lastK=k;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
+  const key=()=>document.documentElement.classList.contains('wmLdDataOn')?'daten':cur();let lastK='',man=false;   /* man: selbst gezogene Breite gilt bis zum nächsten Tabwechsel */
+  sp.addEventListener('pointerdown',()=>{man=true});sp.addEventListener('keydown',()=>{man=true});
+  const apply=k=>{k=k||key();lastK=k;man=false;const p=tw(k);if(p){setW(innerWidth*p/100,false);return}let w=0;try{w=+localStorage.getItem(LS)}catch(e){}setW(w||0,false)};
   window.LD_TW_APPLY=apply;
+  sp.addEventListener('dblclick',()=>{try{localStorage.removeItem(LS)}catch(e){}apply(key())});   /* Doppelklick auf die Trennlinie: zurück zur Standardbreite des Tabs (wie im Bikefitting) */
   /* jeder Tabwechsel zählt – Tableiste, „Weiter zu …“-Knöpfe, Reiter „Daten“ */
   const chk=()=>{const k=key();if(k!==lastK)apply(k)};
   new MutationObserver(chk).observe(document.getElementById('ldPanel')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
@@ -3364,7 +3368,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   document.addEventListener('click',()=>setTimeout(chk,0),true);
   /* erst anwenden, wenn die Zahl fertig ist: beim Verlassen des Feldes oder mit Enter (wie im Artefakt vorgeschlagen) */
   document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#ldfTw input[data-tw]')&&e.target.dataset.tw===lastK)setTimeout(()=>apply(lastK),350)},true);   /* kurz verzögert: sonst verschiebt sich der Knopf, auf den gerade geklickt wird (z. B. „Admin-Änderungen speichern“) */
-  let rt=0;addEventListener('resize',()=>{if(sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
+  let rt=0;addEventListener('resize',()=>{if(man||sp.classList.contains('drag')||!tw(lastK))return;clearTimeout(rt);rt=setTimeout(()=>{const p=tw(lastK),want=lim(innerWidth*p/100);if(Math.abs(parseFloat(sh.style.getPropertyValue('--ldPW'))-want)>2)setW(innerWidth*p/100,false)},150)});
   setTimeout(()=>apply(),0)}
  sp.addEventListener('keydown',e=>{const w=$('ldPanel').getBoundingClientRect().width;if(e.key==='ArrowLeft'){setW(w+20);e.preventDefault()}if(e.key==='ArrowRight'){setW(w-20);e.preventDefault()}});
  /* Startseite nie verschoben anzeigen (Fokus auf einen Knopf darf sie nicht scrollen) */
@@ -3477,7 +3481,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap .res .aes strong{color:#5b9b1f}
 #ldPkWrap .res .ans strong{color:var(--warn)}
 #ldPkWrap .res span{font-size:13px;color:var(--mute)}
-#ldPkWrap #laErr{color:var(--warn);font-size:14px;margin:8px 0}
 #ldPkWrap .chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px}
 #ldPkWrap .chk input{width:20px;min-height:20px;accent-color:var(--brand)}
 #ldPkWrap .drop{border:2px dashed var(--line);border-radius:12px;min-height:260px;display:grid;place-items:center;text-align:center;padding:16px;position:relative;background:var(--bg)}
@@ -3767,7 +3770,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const svg='<svg class="ldIco" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';b.classList.add('ldIcoB');
   if(k==='next')b.insertAdjacentHTML('beforeend',svg);else b.insertAdjacentHTML('afterbegin',svg)};
  const SEL='#ldPanel button,#ldPanel label.fileb,#ldStage button,#ldStage label.fileb,#ldStage .drop';
- const run=()=>document.querySelectorAll(SEL).forEach(b=>{if(b.closest('.ldTabsRow,#wmMenu,.ldfMv')||b.classList.contains('ldInfo')||b.classList.contains('ldaX'))return;put(b)});
+ const run=()=>document.querySelectorAll(SEL).forEach(b=>{if(b.closest('.ldTabsRow,#wmMenu,.ldfMv')||b.classList.contains('ldInfo')||b.classList.contains('ldaX')||b.classList.contains('hero'))return;put(b)});
  let t=0;const go=()=>{run();new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true,characterData:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);
 })();
@@ -3902,7 +3905,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  const n=((document.getElementById('kunde')||{}).value||'').trim(),d=(document.getElementById('datum')||{}).value||'';
  const t=`${n||'Kein Name eingetragen (Tab „Befund“)'} · ${d?new Date(d+'T12:00').toLocaleDateString('de-DE'):''}`;if(p.textContent!==t)p.textContent=t};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.ntab'))setTimeout(upd,60)},true);document.addEventListener('input',e=>{if(e.target&&(e.target.id==='kunde'||e.target.id==='datum'))upd()},true);document.addEventListener('change',e=>{if(e.target&&(e.target.id==='kunde'||e.target.id==='datum'))upd()},true);
- setTimeout(upd,900);setInterval(upd,2000);})();
+ setTimeout(upd,900);setInterval(upd,2000);const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */__tabMO(upd);})();
 </script>
 <script id="ldDataTab">
 /* Reiter „Daten“ wie im Bikefitting: Datensicherung (Kundendaten sichern / laden / Neu, aus der unteren Leiste hierher verschoben) und Konto (An- und Abmelden, nur in der Web-App) */
@@ -4059,9 +4062,9 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
       else if(B>180&&R<120&&G>120&&G<200) e.classList.add("wmGlassAcc");
       else if(bw>=1&&R>200&&G>200&&B>200) e.classList.add("wmGlassSoft"); }); };
   setTimeout(()=>{ try{ mkGlass(); }catch(e){} },1200); setInterval(()=>{ try{ mkGlass(); }catch(e){} },2000);
-  /* Report-Tab: Lupe zum Vergrößern/Verkleinern der Seitenvorschau links (50–200 %) */
+  /* Report- und Grafiken-Tab: Lupe zum Vergrößern/Verkleinern der Vorschau links (50–200 %) */
   (()=>{ let z=1; const LV=[.5,.67,.8,.9,1,1.1,1.25,1.5,1.75,2];
-    const isRep=()=>{ const t=[...document.querySelectorAll(".ldTabsRow .ntab")].find(x=>x.getAttribute("aria-selected")==="true"||x.classList.contains("on")||x.classList.contains("active")); return !!t&&t.dataset.nt==="R"; };
+    const isRep=()=>{ const t=[...document.querySelectorAll(".ldTabsRow .ntab")].find(x=>x.getAttribute("aria-selected")==="true"||x.classList.contains("on")||x.classList.contains("active")); return !!t&&(t.dataset.nt==="R"||t.dataset.nt==="grafik"); };   /* Lupe im Report und in den Grafiken */
     const target=()=>{ const st=document.getElementById("ldStage"); if(!st) return null; return [...st.children].filter(c=>c.id!=="wmZoom"&&c.getClientRects().length).sort((a,b)=>b.scrollHeight*b.scrollWidth-a.scrollHeight*a.scrollWidth)[0]||null; };
     const ico=s=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M7.5 10.5h6"/>${s?'<path d="M10.5 7.5v6"/>':""}</svg>`;
     const set=v=>{ z=v; const t=target(); if(t){ document.querySelectorAll("#ldStage>.wmZoomT").forEach(e=>{ if(e!==t){ e.style.zoom=""; e.classList.remove("wmZoomT"); } }); t.classList.add("wmZoomT"); t.style.zoom=String(z); }
@@ -4073,7 +4076,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
         st.insertBefore(c,st.firstChild); }
       const on=isRep(); c.hidden=!on; const t=target(); if(t) t.style.zoom=on?String(z):""; };
     document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(mk,80); },true);
-    setTimeout(mk,900); setInterval(mk,2000); })();
+    setTimeout(mk,900); setInterval(mk,2000); { const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */ __tabMO(mk); } })();
   /* Jeder Tab: Kopfzeile wie im Bikefitting – Tab-Name als Überschrift, rechts „… leeren“ (Befund, Laktattest) */
   const CLR={befund:"Befund leeren",laktat:"Laktattest leeren"};
   const mkHead=()=>{ const sc=document.getElementById("ldScroll"); if(!sc) return; let hd=document.getElementById("wmLdHead");
@@ -4096,6 +4099,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     if(tn) document.querySelectorAll("#ldPanel :is(section.ldAcc>:is(h2,h3,header,button):first-child, details>summary)").forEach(s=>{ if(!s.getClientRects().length) return; const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(norm(n.nodeValue)===tn){ n.nodeValue=n.nodeValue.replace(/\S.*\S|\S/,m=>m+"-Einstellungen"); break; } } }); };
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(()=>{ try{ mkHead(); }catch(err){} },40); },true);
   setTimeout(()=>{ try{ mkHead(); }catch(e){} },700); setInterval(()=>{ try{ mkHead(); }catch(e){} },2500);
+  { const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */ __tabMO(mkHead); }
   /* Tab-Überschrift „Daten“ ganz oben, im Stil der Bereichsüberschriften (z. B. „Personendaten“) */
   const mkH=()=>{ const box=document.getElementById("wmLdData"); if(!box) return false; if(document.getElementById("wmLdDataH")) return true;
     const ref=document.querySelector("#dg section:not(.ldAcc)>h2, #dg h2"); const h=document.createElement("h2"); h.id="wmLdDataH"; if(ref) h.className=ref.className; h.textContent="Daten"; box.insertBefore(h,box.firstChild); return true; };
