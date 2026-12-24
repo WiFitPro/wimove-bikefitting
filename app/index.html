@@ -141,6 +141,8 @@ html body .vDlg .vSeg button[aria-pressed="true"]{background:linear-gradient(180
 #vCamDlg #vCamAcc>summary{display:none}
 #vCamDlg #vCamAcc{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
 
+.avHowL{display:block;font-weight:600;margin:12px 0 4px}
+.avHow{width:100%;max-width:520px;min-height:64px;resize:vertical}
 .vMoreW{position:relative;margin-left:auto}
 .vMore{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--panel,#fff);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);min-width:150px}
 .vMore[hidden]{display:none}
@@ -8457,6 +8459,11 @@ const VID=(()=>{
   /* Admin-Einstellungen (zentral in settings/factory → modelStd.video) */
   const TOOLS={angle:"Winkel",hor:"Waagerechte",ver:"Senkrechte",lot:"Knielot"}, TOOLT={angle:"Winkel aus 3 Punkten (z. B. Hüfte, Knie, Knöchel)",hor:"Linie zur Waagerechten (2 Punkte)",ver:"Linie zur Senkrechten (2 Punkte)",lot:"Knielot vom Kniedrehpunkt nach unten"}, RATES=[["0.1","0,1×"],["0.25","¼×"],["0.5","½×"],["1","1×"]];
   const VC=()=>{ try{ return (S.modelStd&&S.modelStd.video)||{}; }catch(e){ return {}; } };
+  /* Beschreibung unter den Messwerkzeugen (im Admin → Videoanalyse änderbar) */
+  const HOW={angle:"Im Video drei Punkte setzen, z. B. Hüfte, Knie, Knöchel. Der Winkel wird am mittleren Punkt gemessen und mit dem gewählten Namen gespeichert. Punkte lassen sich verschieben.",
+    hor:"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).",
+    ver:"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).",
+    lot:"Den Drehpunkt des Knies antippen. Von dort geht das Lot senkrecht nach unten (z. B. Kurbel auf 3 Uhr: Lage zur Pedalachse). Verschieben: den roten Punkt ziehen. Das Lot bleibt beim jeweiligen Video gespeichert."};
   const joints=()=>{ const j=VC().joints; return Array.isArray(j)&&j.length?j.filter(x=>x&&x[0]):JOINTS; };
   const marksDef=()=>{ const m=VC().marks; return Array.isArray(m)&&m.length?m:MARKS; };
   const persp0=()=>VC().persp==="back"?"back":"side";
@@ -8787,10 +8794,11 @@ const VID=(()=>{
     meas().push({j:$("vJoint").value,v:p.persp,cid:c?c.id:"",cn:c?c.name:(p.src==="live"?"live":""),t:hasMedia(k)?Math.round(v.currentTime*1000)/1000:0,val:Math.round(val*10)/10,tool:p.ptool,pts:p.pts.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10})),at:new Date().toISOString()});
     p.pts=[]; save(); renderMeas(); $("vMeasNote").textContent=`${$("vJoint").value} ${fmt(val)}° gespeichert.`; }
   function setTool(t){ V.tool=t; document.querySelectorAll("#vTool button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t)); if(t!=="lot") PANES.forEach(k=>{ if(P[k].ptool!==t){ P[k].pts=[]; P[k].ptool=t; } });
-    $("vHow").textContent=t==="angle"?"Im Video drei Punkte setzen, z. B. Hüfte, Knie, Knöchel. Der Winkel wird am mittleren Punkt gemessen und mit dem gewählten Namen gespeichert. Punkte lassen sich verschieben.":t==="hor"?"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).":t==="ver"?"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).":"Den Drehpunkt des Knies antippen. Von dort geht das Lot senkrecht nach unten (z. B. Kurbel auf 3 Uhr: Lage zur Pedalachse). Verschieben: den roten Punkt ziehen. Das Lot bleibt beim jeweiligen Video gespeichert.";
+    { const H=VC().how||{}, tx=String(H[t]||"").trim()||HOW[t]||""; if($("vHow").textContent!==tx) $("vHow").textContent=tx; }
     ui(); drawAll(); }
 
   function applyVC(){ const c=VC(), T=c.tools||{};
+    { const h=$("vHow"), tx=String((c.how||{})[V.tool]||"").trim()||HOW[V.tool]||""; if(h&&h.textContent!==tx) h.textContent=tx; }
     document.querySelectorAll("#vTool button").forEach(b=>{ const t=b.dataset.t; setB(b,t,(T[t]||"").trim()||TOOLS[t]); b.title=TOOLT[t]; });
     const sel=$("vJoint"), keep=sel.value; sel.innerHTML=joints().map(([n])=>`<option>${esc(n)}</option>`).join(""); if(joints().some(j=>j[0]===keep)) sel.value=keep;
     $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small vMarkB" data-mark="${esc(n)}" title="${esc(n)}">${crankIc(n,"crI")}<span>${esc(String(n).replace("Kurbel ",""))}</span></button>`).join("")+`<button type="button" class="btn ghost small vMarkB" data-mark="">${IC.plus}<span>Eigene …</span></button>`;
@@ -8807,6 +8815,9 @@ const VID=(()=>{
         <div class="suh">Beschriftung der Messwerkzeuge</div>
         ${Object.keys(TOOLS).map(k=>`<label for="avT_${k}">${esc(TOOLS[k])}</label><div class="fitmIn"><input class="bfi" id="avT_${k}" data-avt="${k}" value="${esc(T[k]||"")}" placeholder="${esc(TOOLS[k])}" style="max-width:220px"></div>`).join("")}
       </div>
+      <h3>Beschreibung der Messwerkzeuge</h3>
+      <p class="note" style="margin-top:0">Der Hinweistext unter den Werkzeugen im Tab „Video“ → „Messen“. Feld leeren = Standardtext.</p>
+      ${Object.keys(TOOLS).map(k=>`<label class="avHowL" for="avH_${k}">${esc((T[k]||TOOLS[k]))}</label><textarea class="bfi avHow" id="avH_${k}" data-avh="${k}" rows="3" placeholder="${esc(HOW[k])}">${esc((c.how&&c.how[k])||"")}</textarea>`).join("")}
       <h3>Messungen (Namen zur Auswahl)</h3>
       <div id="avJ">${J.map(([n,t],i)=>`<div class="row avJr" style="margin-top:6px;flex-wrap:nowrap"><input class="bfi" data-avjn value="${esc(n)}" style="flex:1;min-width:0"><select class="bfi" data-avjt style="width:auto">${opt([["angle","Winkel"],["hor","zur Waagerechten"],["ver","zur Senkrechten"]],t)}</select><button class="btn ghost small" type="button" data-avjdel="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
       <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="avJadd">+ Messung</button><button class="btn ghost small" type="button" id="avJreset">Standardliste</button></div>
@@ -8816,8 +8827,10 @@ const VID=(()=>{
       <p class="note" id="avNote"></p>`;
     const store=()=>{ const v={}, r=$("avRate").value, pe=$("avPersp").value, du=$("avDur").value; if(r!=="0.25") v.rate=+r; if(pe!=="side") v.persp=pe; if(du!=="10") v.dur=+du;
       const t={}; box.querySelectorAll("[data-avt]").forEach(i=>{ const x=i.value.trim(); if(x&&x!==TOOLS[i.dataset.avt]) t[i.dataset.avt]=x.slice(0,40); }); if(Object.keys(t).length) v.tools=t;
-      const j=[...box.querySelectorAll(".avJr")].map(r=>[r.querySelector("[data-avjn]").value.trim().slice(0,40),r.querySelector("[data-avjt]").value]).filter(x=>x[0]); if(j.length&&JSON.stringify(j)!==JSON.stringify(JOINTS)) v.joints=j;
+      const j=[...box.querySelectorAll(".avJr")].map(r=>[r.querySelector("[data-avjn]").value.trim().slice(0,80),r.querySelector("[data-avjt]").value]).filter(x=>x[0]); if(j.length&&JSON.stringify(j)!==JSON.stringify(JOINTS)) v.joints=j;
       const m=$("avMarks").value.split("\n").map(x=>x.trim().slice(0,40)).filter(Boolean); if(m.length&&JSON.stringify(m)!==JSON.stringify(MARKS)) v.marks=m;
+      const h={}; box.querySelectorAll("[data-avh]").forEach(i=>{ const x=i.value.trim(); if(x&&x!==HOW[i.dataset.avh]) h[i.dataset.avh]=x.slice(0,600); }); if(Object.keys(h).length) v.how=h;
+      { const c0=VC(); if(c0.cams) v.cams=c0.cams; }   /* gespeicherte Kameras nicht verlieren */
       S.modelStd=S.modelStd||{}; if(Object.keys(v).length) S.modelStd.video=v; else delete S.modelStd.video; S.modelStdAt=Date.now(); save(); V.rateSet=false; applyVC(); $("avNote").textContent="Speichere …";
       Promise.resolve(typeof factorySave==="function"?factorySave():false).then(ok=>{ const n=$("avNote"); if(n) n.textContent=ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich. Bitte angemeldet in der App ändern."; }); };
     box.querySelectorAll("select,input,textarea").forEach(i=>i.onchange=store);
