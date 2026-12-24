@@ -488,7 +488,6 @@ html body .vCardB .vClipD{font-size:12px;margin-top:0}
 html body .vCardA{margin-top:8px;align-items:center}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vCard{background:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 12px 34px rgba(0,0,0,.35)!important} :root:not([data-theme="light"]) .vCard.sel{box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 12px 34px rgba(0,0,0,.35)!important}}
 :root[data-theme="dark"] .vCard{background:rgba(28,40,50,.55)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 12px 34px rgba(0,0,0,.35)!important} :root[data-theme="dark"] .vCard.sel{box-shadow:0 0 0 2px rgb(var(--lgTint,3,163,218)),0 12px 34px rgba(0,0,0,.35)!important}
-.vBackBtn{margin-bottom:8px}
 #vModeNote:empty{display:none}
 #tab-video>section:first-child{border-bottom:0;padding-bottom:4px;margin-bottom:12px}#vSub{margin-bottom:0}
 /* Bedienfeld wie Contemplas: Zeitleisten links (je Video eine Zeile, gemeinsame Zeitachse), Steuerung rechts */
@@ -970,7 +969,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 
     <div class="panel" id="tab-video" hidden>
       <section>
-        <button class="btn ghost small vBackBtn" type="button" id="vBack" data-vm="rec cmp">‹ Aufnahmen</button>
         <h2>Videoanalyse<button type="button" class="infoBtn" data-tip="Drei Schritte. Aufnahmen: live mit Seiten- und Rückenkamera aufnehmen oder ein Video laden; alle Aufnahmen dieser Sitzung als Karten. Messen: eine Aufnahme öffnen, Situationen wie Kurbel 6 Uhr markieren, Winkel und Knielot einzeichnen, Bilder für den Report speichern. Vergleich &amp; Report: zwei Aufnahmen nebeneinander (vorher/nachher), Messwerte mit Unterschied, Vergleichsbilder und alle Bilder für den Report. Aufnahmen bleiben in diesem Browser gespeichert.">i</button></h2>
         <div class="subtabs" id="vSub" role="tablist" aria-label="Video"><button class="subtab" type="button" role="tab" data-vt="cam" aria-selected="false">Kamera</button><button class="subtab" type="button" role="tab" data-vt="rec" aria-selected="true">Aufnahmen</button><button class="subtab" type="button" role="tab" data-vt="ana" aria-selected="false">Messen</button><button class="subtab" type="button" role="tab" data-vt="cmp" aria-selected="false">Vergleich &amp; Report</button></div>
         <p class="note" id="vModeNote"></p>
@@ -9067,7 +9065,7 @@ const VID=(()=>{
     $("vGoDl").onclick=()=>{ V.vt="dl"; vtApply(); ui(); drawAll(); };
     $("vSubBack").onclick=()=>{ V.vt=V.mode==="cmp"?"cmp":V.mode==="rec"&&V.review?"ana":"rec"; vtApply(); ui(); drawAll(); };
     $("vFrame2").onclick=()=>frameShot();
-    $("vBack").onclick=()=>{ if(V.rec){ $("vRecStat").textContent="Bitte erst die Aufnahme stoppen."; return; } setMode("list"); };
+
     $("vNew").onclick=async()=>{ await setMode("rec",{vt:"rec"}); if(!PS.some(p=>CAM[p].stream)) camDlgOpen(); }; $("vLiveView").onclick=()=>setMode("rec",{vt:"rec"});
     $("vCmpGo").onclick=()=>{ if(V.sel.length>=2) setMode("cmp",{sel:V.sel.slice(0,2)}); };
     $("vSelClr").onclick=()=>{ V.sel=[]; renderList(); renderSel(); };
