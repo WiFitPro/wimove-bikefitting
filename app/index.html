@@ -3687,7 +3687,7 @@ function riderFront(R,B,g){
     NECKL=`<mask id="${cid}s" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mA"/></g></mask><path d="M${P(add(Q(1,NC.o0),mul(sub(Q(1,NC.o0),Jw),0.35)))} L${P(Q(1,NC.o0))} L${P(Jw)} L${P(Ex2)}" stroke="#24160F" stroke-width="${r1(0.0015*B.height)}" fill="none" stroke-linecap="round" stroke-linejoin="round" mask="url(#${cid}s)"/>`;
     /* flacher Rücken (Triathlon/Aero): Kehle als Bogen vom Kiefer nach unten hinter die Schulter statt waagerechter Schnittkante; Hautfläche ergänzt die Kopfvorlage */
     const flat=HEADMAP?Math.max(0,Math.min(1,(38-degs(Math.atan2(u.y,Math.abs(u.x))))/10)):0;
-    if(flat>0&&HEADMAP){ /* Punkte in der Kopfvorlage: Kieferwinkel am Riemen → Zungenbein (Knick) → Kehlkopf → Halsgrube unter dem Kragen; sitzt damit immer passend am Kopf */
+    riderFront.flat=flat>0; if(HEADMAP){ /* Punkte in der Kopfvorlage: Kieferwinkel am Riemen → Zungenbein (Knick) → Kehlkopf → Halsgrube unter dem Kragen; sitzt damit immer passend am Kopf */
       const N=NKT[isFem()?"w":"m"], p=N.map(([x,y])=>HEADMAP(x,y)); thr.push(p[0]);
       for(let i=1;i<p.length-1;i++){ const a=i===1?p[0]:mul(add(p[i-1],p[i]),.5), b=i===p.length-2?p[p.length-1]:mul(add(p[i],p[i+1]),.5); for(let k=1;k<=6;k++){ const t=k/6, q=1-t; thr.push(add(add(mul(a,q*q),mul(p[i],2*q*t)),mul(b,t*t))); } }
       pts=[Q(-3,1.5),Q(4,1.5),Q(4,-1.5),HEADMAP(N[0][0],N[0][1]+3000),...thr,Q(-3,-0.12)];
@@ -3728,7 +3728,7 @@ function riderFront(R,B,g){
         const W=colW, T=COLLAR.tilt;
         const edge=e=>`M${P(W(e+T*0.07,0.07))} Q${P(W(e-COLLAR.sag,0))} ${P(W(e-T*0.07,-0.07))}`, back=e=>`L${P(W(e-T*0.07,-0.07))} Q${P(W(e-COLLAR.sag,0))} ${P(W(e+T*0.07,0.07))} Z`, bd=edge(0)+" "+back(-COLLAR.w), fd=`M${P(W(0,isFem()?0.03:0.045))} L${P(W(-COLLAR.sag/2,0))} L${P(W(0,-0.07))} L${P(W(-0.05,-0.07))} L${P(W(-0.05,isFem()?0.03:0.045))} Z`;
         const hs=`<g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><use href="#hv-${HEADK}-mS"/>${NAPEFIX[HEADK]?NAPEFIX[HEADK](1).replace(/fill="var\(--skin\)"/g,'fill="#fff"').replace(/stroke="#24160F"/g,'stroke="none"'):""}${HEADK==="m"?`<path d="${NECKTIP}" fill="#fff"/>`:""}</g>${riderFront.nk?`<path d="${riderFront.nk}" fill="#fff"/>`:""}</g>`;
-        const [fd0,fu0]=riderFront.nk?gLin(W(-0.005,-0.026),W(-0.005,-0.052),[[0,"#fff"],[1,"#000"]]):["",""], fadeO=riderFront.nk?fd0+M("F",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="${fu0}"/>`)+`<g mask="url(#${id}F)">`:"", fadeC=fadeO?"</g>":"";
+        const [fd0,fu0]=riderFront.flat?gLin(W(-0.005,-0.026),W(-0.005,-0.052),[[0,"#fff"],[1,"#000"]]):["",""], fadeO=riderFront.flat?fd0+M("F",`<rect x="-5000" y="-5000" width="10000" height="10000" fill="${fu0}"/>`)+`<g mask="url(#${id}F)">`:"", fadeC=fadeO?"</g>":"";
         const ln=(e,c,w,op)=>`<path d="${edge(e)}" stroke="${c}" stroke-width="${r1(w*h)}" fill="none" opacity="${op}"/>`;
         if(HEADK==="m") kb+=`<g mask="url(#${id}X)"><g clip-path="url(#nkc${riderFront.n})"><g transform="${HEADTR}"><path d="${NECKTIP}" fill="var(--skin)"/></g></g></g>`;   // Hals bis unter den tieferen Kragen verlängert, sonst Lücke
         kb+=`<clipPath id="${id}o"><path d="M${P(W(0.05,0.07))} L${P(W(0.05,colF))} L${P(W(-0.05,colF))} L${P(W(-0.05,0.07))} Z"/></clipPath>`+M("K",hs+`<g clip-path="url(#${id}o)">${sh(near,"#fff")}</g>`)+M("L",hs+sh(near,"#000"))+softIn(edge(0.03)+" "+back(0),ln(0.0005,VOL_SKIN,0.0065,.5),0.0022*h).replace('<g clip-path',`<g mask="url(#${id}L)"><g clip-path`)+`</g>`
@@ -9854,7 +9854,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=166">
-<script src="wimove-ui.js?v=166"></script>
+<link rel="stylesheet" href="wimove-design.css?v=167">
+<script src="wimove-ui.js?v=167"></script>
 </body>
 </html>
