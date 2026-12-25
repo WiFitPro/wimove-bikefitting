@@ -1069,3 +1069,9 @@ html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo{display:flex!important;f
 html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo #rPdf{margin:0!important}
 html:root body #ldShell#ldShell#ldShell:not([data-v=R]) #ldPanel#ldPanel #rPdf#rPdf{display:none!important}
 html:root body #ldPanel#ldPanel#ldPanel .rbar #rInfo{margin-bottom:14px!important}
+/* „Erklärungen und Hinweise“ im Fitting: Pfeil rechts wie bei den übrigen Dropdowns statt Browser-Dreieck */
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary{display:flex!important;align-items:center!important;list-style:none!important;cursor:pointer}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::-webkit-details-marker{display:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::before{content:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::after{content:""!important;flex:none!important;width:9px;height:9px;box-sizing:border-box;margin:0 4px 0 auto!important;border:0!important;border-right:2px solid var(--wmMute)!important;border-bottom:2px solid var(--wmMute)!important;transform:rotate(45deg);transition:transform .15s}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG[open]>summary::after{transform:rotate(-135deg)}
