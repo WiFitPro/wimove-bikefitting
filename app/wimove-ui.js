@@ -11,7 +11,10 @@
 /* Einblenden erst, wenn Design, Schriften und die ersten Anpassungen (Tab-Köpfe, Karten, Symbole) stehen */
 (()=>{ const de=document.documentElement; if(de.classList.contains("wmReady")) return;
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), fonts=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,wait(1200)]):Promise.resolve();
-  Promise.all([fonts,wait(950)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.add("wmReady")))); })();
+  /* Startbilder (Logo, Foto) abwarten, höchstens 4 s: sonst erscheint die Startseite erst leer und füllt sich ruckweise */
+  const img=s=>s?new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=s;if(i.complete)r()}):0, st=document.querySelector('#startScr:not([hidden]),#start:not([hidden])'), lo=st&&st.querySelector('img');
+  const pics=st?Promise.race([Promise.all([img(lo&&lo.src),img(document.getElementById('startScr')?'brand/start_bg.jpg':'assets/start-bg.jpg')]),wait(4000)]):0;
+  Promise.all([fonts,pics,wait(950)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.add("wmReady")))); })();
 /* Logo und Schriftzug wie die Glas-Knöpfe: Schatten darunter, milchige Glasfüllung, helle Lichtkante entlang der Form */
 (function(){
  const sel='#startLogo,#authScr .authLogo,#start>img';
@@ -68,7 +71,7 @@
   new ResizeObserver(q).observe(bar.parentElement||bar);addEventListener('resize',q);new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});q();setTimeout(q,800)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 /* Leistungsdiagnostik: Reiter-Leiste genauso – bei Platzmangel Symbole statt Beschriftungen (Reiter entstehen erst beim Aufbau, daher warten) */
-(function(){const ICO={"befund":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"17\" rx=\"2\"/><path d=\"M9 4.5V3.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z\"/><path stroke=\"var(--icon-accent, #1673d1)\" d=\"M7.5 13.5h2.5l1.5-3 2 5.5 1.5-2.5h1.5\"/></svg>","laktat":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2c-.4 2.8-7 7.9-7 13.3a7 7 0 0 0 14 0C19 9.9 12.4 4.8 12 2z\"/><g transform=\"translate(12 15.4) scale(.76) translate(-12 -15.4)\"><path stroke-width=\"1.58\" d=\"M8 15.4 16.8 12.8\"/><path stroke=\"var(--icon-accent, #1673d1)\" stroke-width=\"1.97\" d=\"M8 18.2h3.2c2.3 0 3.6-1 4.3-3.2l.7-4\"/></g></svg>","A":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.6 9.3V7.4c0-.9-.5-1.4-1.3-1.2C5.2 7 2.5 11.6 2.5 16.8c0 2.1.6 3.5 1.7 3.5.5 0 .9-.3 1.4-.8 1.2-1.1 2.6-1.9 4.1-2.6 1.1-.5 1.6-1.3 1.4-2.4l-.4-2.1\"/><path d=\"M14.4 9.3V7.4c0-.9.5-1.4 1.3-1.2 3.1.8 5.8 5.4 5.8 10.6 0 2.1-.6 3.5-1.7 3.5-.5 0-.9-.3-1.4-.8-1.2-1.1-2.6-1.9-4.1-2.6-1.1-.5-1.6-1.3-1.4-2.4l.4-2.1\"/><path stroke=\"var(--icon-accent, #1673d1)\" stroke-width=\"1.1\" d=\"M9.3 13.3 6.5 12.4M9.3 13.3 8.7 15.8M10.2 12.4 9.1 11.1M14.7 13.3l2.8-.9M14.7 13.3l.6 2.5M13.8 12.4l1.1-1.3\"/><path stroke-width=\"2.2\" d=\"M12 2.3v8.4M12 10.7 9.4 13.2M12 10.7l2.6 2.5\"/></svg>","grafik":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 3.5v17h17\"/><path stroke=\"var(--icon-accent, #1673d1)\" d=\"M7 15.5l3.5-4.5 3 2.5 5.5-7\"/><g fill=\"var(--icon-accent, #1673d1)\" stroke=\"none\"><circle cx=\"7\" cy=\"15.5\" r=\"1.3\"/><circle cx=\"10.5\" cy=\"11\" r=\"1.3\"/><circle cx=\"13.5\" cy=\"13.5\" r=\"1.3\"/><circle cx=\"19\" cy=\"6.5\" r=\"1.3\"/></g></svg>","R":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z\"/><path d=\"M14 2.5v5h5\"/><g fill=\"var(--icon-accent, #1673d1)\" stroke=\"none\"><rect x=\"8\" y=\"14\" width=\"2\" height=\"4\" rx=\".4\"/><rect x=\"11\" y=\"11\" width=\"2\" height=\"7\" rx=\".4\"/><rect x=\"14\" y=\"13\" width=\"2\" height=\"5\" rx=\".4\"/></g></svg>","optionen":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2.5 4.5 5.5v6c0 4.6 3.2 8.3 7.5 10 4.3-1.7 7.5-5.4 7.5-10v-6z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/><path d=\"M8.3 16.2c.7-1.6 2.1-2.5 3.7-2.5s3 .9 3.7 2.5\"/></svg>"};
+(function(){const ICO={"befund":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"17\" rx=\"2\"/><path d=\"M9 4.5V3.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z\"/><path stroke=\"var(--icon-accent, #1673d1)\" d=\"M7.5 13.5h2.5l1.5-3 2 5.5 1.5-2.5h1.5\"/></svg>","laktat":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"371 52 210 251\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M476 76C470 108 406 156 406 209A70 70 0 0 0 546 209C546 156 482 108 476 76Z\"/><path stroke-width=\"11\" opacity=\".5\" d=\"M458 144Q444 158 436 180\"/><path stroke-width=\"11\" d=\"M444 222L510 196\"/><path stroke=\"var(--icon-accent, #1673d1)\" stroke-width=\"13\" d=\"M444 237L480 231Q500 214 508 180\"/><g fill=\"var(--icon-accent, #1673d1)\" stroke=\"none\"><circle cx=\"444\" cy=\"237\" r=\"11.5\"/><circle cx=\"480\" cy=\"231\" r=\"11.5\"/><circle cx=\"508\" cy=\"180\" r=\"11.5\"/></g></svg>","A":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"66 66 220 212\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path stroke=\"var(--icon-accent, #1673d1)\" stroke-width=\"10\" d=\"M143 184L125 171L120 159M125 171L114 176M140 196L125 208L110 209M125 208L126 220M141 200L140 222\"/><path d=\"M150 158V130Q150 119 139 119.5C107 122 80 172 80 232C80 249 86 259 97 259C109 259 108 246 150 228Q167 220 165 203L160 184\"/><path d=\"M176 160L141 192\"/><g transform=\"matrix(-1 0 0 1 352 0)\"><path stroke=\"var(--icon-accent, #1673d1)\" stroke-width=\"10\" d=\"M143 184L125 171L120 159M125 171L114 176M140 196L125 208L110 209M141 200L140 222\"/><path d=\"M150 158V130Q150 119 139 119.5C107 122 80 172 80 232C80 249 86 259 97 259C109 259 108 246 150 228Q167 220 165 203L160 184\"/><path d=\"M176 160L141 192\"/></g><path fill=\"currentColor\" stroke=\"none\" d=\"M164 96V88a12 12 0 0 1 24 0V96zM164 103h24v9h-24zM164 120h24v9h-24zM164 137h24v28h-24z\"/></svg>","grafik":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 3.5v17h17\"/><path stroke=\"var(--icon-accent, #1673d1)\" d=\"M7 15.5l3.5-4.5 3 2.5 5.5-7\"/><g fill=\"var(--icon-accent, #1673d1)\" stroke=\"none\"><circle cx=\"7\" cy=\"15.5\" r=\"1.3\"/><circle cx=\"10.5\" cy=\"11\" r=\"1.3\"/><circle cx=\"13.5\" cy=\"13.5\" r=\"1.3\"/><circle cx=\"19\" cy=\"6.5\" r=\"1.3\"/></g></svg>","R":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z\"/><path d=\"M14 2.5v5h5\"/><g fill=\"var(--icon-accent, #1673d1)\" stroke=\"none\"><rect x=\"8\" y=\"14\" width=\"2\" height=\"4\" rx=\".4\"/><rect x=\"11\" y=\"11\" width=\"2\" height=\"7\" rx=\".4\"/><rect x=\"14\" y=\"13\" width=\"2\" height=\"5\" rx=\".4\"/></g></svg>","optionen":"<svg class=\"wmTabIco\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2.5 4.5 5.5v6c0 4.6 3.2 8.3 7.5 10 4.3-1.7 7.5-5.4 7.5-10v-6z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/><path d=\"M8.3 16.2c.7-1.6 2.1-2.5 3.7-2.5s3 .9 3.7 2.5\"/></svg>"};
  const go=()=>{const f=document.querySelector('#ldPanel .ntab[data-nt]');if(!f)return setTimeout(go,500);const bar=f.parentElement;bar.classList.add('wmLdTabs');
   const put=()=>bar.querySelectorAll('.ntab[data-nt]').forEach(b=>{if(b.querySelector('.wmTabIco'))return;const s=ICO[b.dataset.nt];if(!s)return;const lab=document.createElement('span');lab.className='wmTabLab';[...b.childNodes].forEach(n=>lab.appendChild(n));b.insertAdjacentHTML('afterbegin',s);b.appendChild(lab);const t=lab.textContent.trim();if(!b.title)b.title=t;if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',t)});
   const wraps=()=>{const c=bar.cloneNode(true);c.classList.remove('wmIcoTabs');c.removeAttribute('role');c.style.cssText='position:absolute;visibility:hidden;pointer-events:none;left:-99999px;top:0;width:'+bar.getBoundingClientRect().width+'px';c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));bar.parentElement.appendChild(c);
@@ -77,37 +80,54 @@
   new ResizeObserver(q).observe(bar.parentElement||bar);addEventListener('resize',q);q();setTimeout(q,800)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);})();
 /* Admin-Einstellungen übertragen
-   WM_LDX: alle Admin-Daten der Leistungsdiagnostik sammeln/zurückschreiben (Admin, Felder verwalten, Pakete, Spiro-/Report-Standard) – zentral (db) und im Browser.
-   Im Bikefitting-Admin zusätzlich „Fitting und Diagnostik exportieren/importieren“ in einer gemeinsamen Datei. */
+   WM_LDX: alle Admin-Daten der Leistungsdiagnostik sammeln/zurückschreiben (Admin, Felder je Tab; Pakete und Standardwerte gehören jedem Konto selbst) – zentral (db) und im Browser.
+   WM_FITX: dasselbe für das Bikefitting, wenn dessen Seite nicht offen ist (aus der Leistungsdiagnostik heraus).
+   In beiden Admin-Bereichen: „Fitting und Diagnostik exportieren/importieren“ in einer gemeinsamen Datei. */
 (function(){
- const LSK=k=>/^(wm-ldadmin|srs_std)$/.test(k)||/(paket|pkg|pk_|ldfeld|ldf_|felder)/i.test(k);
+ /* Datei speichern: im Artefakt über die Download-Funktion von Claude, sonst als normaler Download */
+ window.WM_SAVE=async(name,text)=>{const b=new Blob([text],{type:'application/json'});let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+  if(dl){await dl.save({filename:name,data:b});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
+ const saveErr=e=>e&&e.code==='declined'?'Export abgebrochen.':'Nicht exportiert ('+((e&&(e.message||e.code))||e)+').';window.WM_SAVE.err=saveErr;
+ const LSK=k=>k==='wm-ldadmin'||/(ldfeld|ldf_|felder)/i.test(k);
  const dbP=()=>window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
  window.WM_LDX={
   collect:async()=>{const ls={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(LSK(k))ls[k]=localStorage.getItem(k)}}catch(e){}
-   const docs={},db=await dbP();if(db){for(const p of ['settings/ldadmin','settings/ldfelder']){try{const s=await db.doc(p).get();if(s&&s.exists)docs[p]=s.data()}catch(e){}}
-    try{await new Promise(res=>{let un=null;const t=setTimeout(res,4000);un=db.collection('pakete').onSnapshot(q=>{(q.docs||[]).forEach(d=>{docs['pakete/'+d.id]=d.data()});clearTimeout(t);try{typeof un==='function'&&un()}catch(e){}res()},()=>{clearTimeout(t);res()})})}catch(e){}}
+   const docs={},db=await dbP();if(db){for(const p of ['settings/ldadmin','settings/ldfelder']){try{const s=await db.doc(p).get();if(s&&s.exists)docs[p]=s.data()}catch(e){}}}
    return{app:'wimove-ld-all',v:1,at:Date.now(),ls,docs}},
-  apply:async x=>{Object.entries((x&&x.ls)||{}).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});const db=await dbP();let ok=0,bad=0;
-   if(db)for(const[p,v]of Object.entries((x&&x.docs)||{})){try{await db.doc(p).set(v);ok++}catch(e){bad++}}return{ok,bad,central:!!db}}};
- /* Bikefitting-Admin: gemeinsamer Export/Import */
- const go=()=>{const box=document.getElementById('admXfer'),row=box&&box.querySelector('.row'),exp=document.getElementById('admExp');if(!box||!row||!exp||document.getElementById('wmAllExp'))return;
-  const note=t=>{const n=document.getElementById('admXferNote');if(n)n.textContent=t};
-  const w=document.createElement('div');w.className='row';w.style.marginTop='8px';w.innerHTML='<button class="btn ghost small" type="button" id="wmAllExp">Fitting und Diagnostik exportieren</button><button class="btn ghost small" type="button" id="wmAllImpB">Fitting und Diagnostik importieren</button><input type="file" id="wmAllImpF" accept=".json,application/json" hidden>';row.after(w);
-  const ask=document.createElement('div');ask.className='row';ask.hidden=true;ask.style.marginTop='8px';ask.innerHTML='<span id="wmAllTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="wmAllOk">Ja, beides ersetzen</button><button class="btn ghost small" type="button" id="wmAllNo">Abbrechen</button>';w.after(ask);
-  const oc=HTMLAnchorElement.prototype.click;
-  const dl=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);oc.call(a);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
-  const capFit=()=>new Promise((res,rej)=>{let done=false;const restore=()=>{HTMLAnchorElement.prototype.click=oc};
-   HTMLAnchorElement.prototype.click=function(){if(!done&&this.download&&/^(blob|data):/.test(this.href)){done=true;restore();fetch(this.href).then(r=>r.text()).then(t=>res({name:this.download,text:t}),rej);return}return oc.apply(this,arguments)};
-   try{exp.click()}catch(e){restore();return rej(e)}setTimeout(()=>{if(!done){restore();rej(new Error('Fitting-Export nicht erhalten'))}},6000)});
-  document.getElementById('wmAllExp').onclick=async()=>{note('Exportiere …');try{const f=await capFit(),d=await WM_LDX.collect();const t=new Date(),p=n=>String(n).padStart(2,'0'),name=`wimove-admin-fitting-diagnostik-${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}.json`;
-   dl(name,JSON.stringify({app:'wimove-admin-all',v:1,at:Date.now(),fitting:f,diagnostik:d},null,1));note('Exportiert: '+name)}catch(e){note('Nicht exportiert ('+(e.message||e)+').')}};
-  let pend=null;const fi=document.getElementById('wmAllImpF');document.getElementById('wmAllImpB').onclick=()=>{fi.value='';fi.click()};
-  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(!j||j.app!=='wimove-admin-all'||!j.fitting)throw new Error('keine gemeinsame Datei von Fitting und Diagnostik');pend=j;
-   document.getElementById('wmAllTxt').textContent=`„${f.name}“ importieren? Die Admin-Einstellungen von Fitting und Diagnostik werden ersetzt.`;ask.hidden=false}).catch(e=>note('Import nicht möglich ('+(e.message||e)+').'))};
-  document.getElementById('wmAllNo').onclick=()=>{pend=null;ask.hidden=true};
-  document.getElementById('wmAllOk').onclick=async()=>{if(!pend)return;const j=pend;pend=null;ask.hidden=true;note('Importiere …');
-   try{const r=j.diagnostik?await WM_LDX.apply(j.diagnostik):null;const inp=document.getElementById('admImpFile');const dt=new DataTransfer();dt.items.add(new File([j.fitting.text],j.fitting.name||'fitting-admin.json',{type:'application/json'}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
-    setTimeout(()=>{const ok=document.getElementById('admImpOk');if(ok&&!ok.closest('[hidden]'))ok.click();setTimeout(()=>note('Fitting und Diagnostik importiert'+(r&&!r.central?' (Diagnostik nur in diesem Browser)':'')+'. Die Diagnostik übernimmt die Einstellungen beim nächsten Öffnen.'),400)},400)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}}};
+  apply:async x=>{Object.entries((x&&x.ls)||{}).forEach(([k,v])=>{if(LSK(k))try{localStorage.setItem(k,v)}catch(e){}});const db=await dbP();let ok=0,bad=0;
+   if(db)for(const[p,v]of Object.entries((x&&x.docs)||{}).filter(([p])=>p.startsWith('settings/'))){try{await db.doc(p).set(v);ok++}catch(e){bad++}}return{ok,bad,central:!!db}}};
+ const LIB=['customParts','partFix','partDel','partRename','partBrands','customBikes','bikeFix','bikeDel','bikeRename','bikeType'],BF='bike-geo-v3';
+ const local=()=>{try{return JSON.parse(localStorage.getItem(BF)||'null')}catch(e){return null}};
+ window.WM_FITX={
+  /* gleicher Aufbau wie „Admin-Einstellungen exportieren“ im Bikefitting; es zählt der neuere Stand (zentral oder in diesem Browser) */
+  collect:async()=>{const st=local()||{},db=await dbP();let f=null,l=null;if(db){const g=async p=>{const x=await db.doc(p).get();return x&&x.exists?x.data():null};f=await g('settings/factory');l=await g('settings/library')}
+   const fl=st.modelStd&&(!f||!f.vals||st.modelStdAt>=f.at),ll=!l||!l.data||st.libAt>l.at,src=ll?st:l.data;
+   if(!db&&!st.modelStd)throw new Error('Einstellungen vom Fitting nicht erreichbar');
+   return JSON.parse(JSON.stringify({kind:'wifitpro-admin',v:1,at:Date.now(),factory:{vals:(fl?st.modelStd:f&&f.vals)||{},at:(fl?st.modelStdAt:f&&f.at)||null},library:{data:Object.fromEntries(LIB.map(k=>[k,src[k]||null]))}}))},
+  apply:async o=>{const now=Date.now(),vals=o.factory.vals,L=(o.library&&o.library.data)||{},data=Object.fromEntries(LIB.map(k=>[k,L[k]||null])),db=await dbP();let central=!!db;
+   if(db)try{await db.doc('settings/factory').set({vals,at:now});await db.doc('settings/library').set({at:now,data})}catch(e){central=false}
+   if(!central){const st=local();if(!st)throw new Error('Fitting konnte nicht gespeichert werden');Object.assign(st,{modelStd:vals,modelStdAt:now,libAt:now},Object.fromEntries(LIB.map(k=>[k,L[k]||(/^(partDel|bikeDel|customBikes)$/.test(k)?[]:{})])));localStorage.setItem(BF,JSON.stringify(st))}
+   return{central}}};
+ const okFit=o=>!!(o&&o.kind==='wifitpro-admin'&&o.factory&&o.factory.vals&&typeof o.factory.vals==='object');
+ /* Knöpfe unter die vorhandene Export-Zeile setzen; bc = Knopfklassen, F/D = Zugriff auf Fitting und Diagnostik */
+ const build=(row,bc,go1,note,F,D,after)=>{const w=document.createElement('div');w.className='row wmAllRow';w.innerHTML=`<button class="${bc}" type="button" id="wmAllExp">Fitting und Diagnostik exportieren</button><button class="${bc}" type="button" id="wmAllImpB">Fitting und Diagnostik importieren</button><input type="file" id="wmAllImpF" accept=".json,application/json" hidden>`;row.after(w);
+  const ask=document.createElement('div');ask.className='row wmAllRow';ask.hidden=true;ask.innerHTML=`<span id="wmAllTxt" style="flex:1 1 100%"></span><button class="${go1}" type="button" id="wmAllOk">Ja, beides ersetzen</button><button class="${bc}" type="button" id="wmAllNo">Abbrechen</button>`;w.after(ask);
+  const $=id=>document.getElementById(id),bad=e=>note('Import nicht möglich ('+(e.message||e)+').');
+  $('wmAllExp').onclick=async()=>{note('Exportiere …');try{const f=await F.collect(),d=await D.collect(),t=new Date(),p=n=>String(n).padStart(2,'0'),day=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`,name=`wimove-admin-fitting-diagnostik-${day}.json`;
+   await WM_SAVE(name,JSON.stringify({app:'wimove-admin-all',v:1,at:Date.now(),fitting:{name:`WiFitPro_Admin_${day}.json`,text:JSON.stringify(f)},diagnostik:d},null,1));note('Exportiert: '+name)}catch(e){note(saveErr(e))}};
+  let pend=null;const fi=$('wmAllImpF');$('wmAllImpB').onclick=()=>{fi.value='';fi.click()};
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{let j=null,o=null;try{j=JSON.parse(t);o=j&&j.app==='wimove-admin-all'&&j.fitting?JSON.parse(j.fitting.text):null}catch(e){}if(!okFit(o))throw new Error('keine gemeinsame Datei von Fitting und Diagnostik');pend={o,d:j.diagnostik};
+   $('wmAllTxt').textContent=`„${f.name}“ importieren? Die Admin-Einstellungen von Fitting und Diagnostik werden ersetzt.`;ask.hidden=false;note('')}).catch(e=>{pend=null;ask.hidden=true;bad(e)})};
+  $('wmAllNo').onclick=()=>{pend=null;ask.hidden=true};
+  $('wmAllOk').onclick=async()=>{if(!pend)return;const{o,d}=pend;pend=null;ask.hidden=true;note('Importiere …');try{const a=await F.apply(o),b=d?await D.apply(d):null;after(a,b)}catch(e){bad(e)}}};
+ const go=()=>{if(document.getElementById('wmAllExp'))return;
+  const exp=document.getElementById('admExp');   /* Bikefitting */
+  if(exp&&window.WM_FIT){const note=t=>{const n=document.getElementById('admXferNote');if(n)n.textContent=t};
+   return build(exp.closest('.row'),'btn ghost small','btn small',note,WM_FIT,WM_LDX,(a,b)=>note('Fitting und Diagnostik importiert'+((b&&(!b.central||b.bad))||!a.central?', aber nicht alles zentral gespeichert (gilt nur in diesem Browser)':'')+'. Die Diagnostik übernimmt die Einstellungen beim nächsten Öffnen.'))}
+  const le=document.getElementById('ldaExp');   /* Leistungsdiagnostik: Admin-Bereich entsteht erst beim Aufbau */
+  if(le&&window.LD_ADMX)return build(le.parentElement,'ghost','go',LD_ADMX.note,WM_FITX,LD_ADMX,a=>LD_ADMX.done(a.central?'':'Fitting nur in diesem Browser gespeichert. '));
+  if(++n<60)setTimeout(go,500)};let n=0;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,600));else setTimeout(go,600);
 })();
 /* Sicherung: je Überschrift höchstens ein i-Knopf (der zum aktuellen Text passende) */
@@ -142,7 +162,7 @@
     if(below>=Math.min(260,up)){ pop.style.top=(r.bottom+2)+"px"; pop.style.bottom=""; } else { pop.style.top=""; pop.style.bottom=(vh-r.top+2)+"px"; } }
   function filter(){
     const words=norm2(q.value).split(/\s+/).filter(Boolean), qq=norm2(q.value).trim();
-    const all=[...cur.options].filter(o=>!o.hidden&&!o.disabled), isAdd=o=>/^\s*\+/.test(o.text), adds=all.filter(isAdd), opts=all.filter(o=>!isAdd(o));   /* „+ … hinzufügen/anlegen“ immer ganz unten und auch ohne Suchtreffer sichtbar */
+    const all=[...cur.options].filter(o=>!o.hidden&&!o.disabled), isAdd=o=>/^\s*(\+|Eigene Eingabe|Eigener Wert)/.test(o.text), adds=all.filter(isAdd), opts=all.filter(o=>!isAdd(o));   /* „Eigene Eingabe…“ und „+ … hinzufügen/anlegen“ immer ganz unten und auch ohne Suchtreffer sichtbar */
     items=words.length?opts.filter(o=>{ const t=norm2(o.text); return words.every(w=>t.includes(w)); }):opts;
     /* alphabetisch (Zahlen der Größe nach), bei längeren Listen; Platzhalter wie „–“, „Standard“, „Kein …“ bleiben oben. Kurze Listen mit fester Reihenfolge (z. B. XS–XL, Fahrstil) bleiben unverändert */
     const sizeList=opts.every(o=>/^\s*([–\-]|\d*X{0,3}[SML]|X{1,3}L)\s*$/i.test(o.text));
@@ -158,7 +178,7 @@
   function setAct(i){ if(!items.length) return; act=(i+items.length)%items.length; list.querySelectorAll(".selit").forEach((d,k)=>d.classList.toggle("act",k===act)); scrollAct(); }
   function open(el,text=""){ if(cur) close(false); cur=el; pop.hidden=false; q.value=text; place(); filter(); q.focus(); if(text) q.setSelectionRange(text.length,text.length); }
   function close(apply,noFocus){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
-    const key=el.id, su=el.dataset.su;
+    const key=el.id, su=el.dataset.su; if(o&&o.value==="__eig") el._eigQ=q.value.trim();   /* getippten Suchtext in die eigene Eingabe übernehmen */
     if(apply&&o&&o.index!==el.selectedIndex){ el.selectedIndex=o.index;   /* nach Position wählen: auch Optionen mit gleichem Wert (z. B. „Größe“ neben „nicht verwenden“) */ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
     const findEl=()=>(key&&document.getElementById(key))||(su&&document.querySelector(`select[data-su="${su}"]`))||el;
     const back=findEl(), ae=document.activeElement; if(!noFocus&&back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
@@ -250,3 +270,46 @@ try{ localStorage.removeItem("wm-design-tokens"); }catch(e){}
       const dup=!!t&&own(h)===t; if(h.classList.contains("wmDupH")!==dup) h.classList.toggle("wmDupH",dup); }); };
   let q=0; const go=()=>{ const p=document.getElementById("ldPanel"); if(!p) return; run(); new MutationObserver(()=>{ clearTimeout(q); q=setTimeout(run,60); }).observe(p,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]}); };   /* auch wenn jemand die Klasse wieder entfernt */
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
+
+/* Schieberegler im Glas-Stil: Klasse .wmRng und Füllstand --wmP (die Schiene links vom Knopf ist blau).
+   Auch wenn der Wert im Code gesetzt wird, folgt der Füllstand. Die Zeitleisten der Videoanalyse (.vTrk) behalten ihr eigenes Aussehen. */
+(()=>{
+  const P=HTMLInputElement.prototype, D=Object.getOwnPropertyDescriptor(P,"value"); if(!D||!D.set) return;
+  const upd=r=>{ const a=+r.min||0, b=r.max===""?100:+r.max, v=+D.get.call(r), t=b>a?Math.max(0,Math.min(1,(v-a)/(b-a))):0, w=r.offsetWidth||0;   // Knopfmitte läuft nicht bis ganz an den Rand
+    const p=w>30?((15+t*(w-30))/w*100).toFixed(2)+"%":(t*100).toFixed(2)+"%"; if(r.style.getPropertyValue("--wmP")!==p) r.style.setProperty("--wmP",p); };
+  const ok=r=>r.type==="range"&&!r.closest(".vTrk")&&r.closest("aside,#ldPanel,#ldStage");
+  const scan=n=>{ if(n.nodeType!==1) return; const L=n.matches("input[type=range]")?[n]:n.querySelectorAll("input[type=range]"); for(const r of L) if(ok(r)){ r.classList.add("wmRng"); upd(r); if(RO&&!r._wmRO){ r._wmRO=1; RO.observe(r); } } };
+  const RO=window.ResizeObserver?new ResizeObserver(E=>{ for(const e of E) upd(e.target); }):null;
+  Object.defineProperty(P,"value",{configurable:true,enumerable:D.enumerable,get(){ return D.get.call(this); },set(v){ D.set.call(this,v); if(this.type==="range"&&this.classList.contains("wmRng")) upd(this); }});
+  document.addEventListener("input",e=>{ const r=e.target; if(r&&r.type==="range"&&r.classList.contains("wmRng")) upd(r); },true);
+  const go=()=>{ const els=document.querySelectorAll("aside,#ldPanel,#ldStage"); els.forEach(el=>{ scan(el); new MutationObserver(M=>{ for(const m of M){ if(m.type==="attributes"){ if(m.target.type==="range"&&m.target.classList.contains("wmRng")) upd(m.target); } else m.addedNodes.forEach(scan); } }).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["min","max","value"]}); }); };
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();
+})();
+/* Reportvorschau ohne Flackern (beide Apps): neue Seiten erst fertig laden, dann über die alten legen und die alten danach entfernen.
+   Unveränderte Seiten bleiben stehen, die Scrollposition bleibt erhalten. */
+window.WMPV={
+ load:(urls,mk)=>Promise.all(urls.map(u=>{const im=mk(u);if(im.src!==u)im.src=u;im.style.aspectRatio='210/297';return(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>im)})),
+ put(box,olds,ims,ref){if(box._pvFin)box._pvFin();if(getComputedStyle(box).position==='static')box.style.position='relative';
+  const old=olds(),P=[];ims.forEach((im,i)=>{const o=old[i];if(!o){box.insertBefore(im,ref||null);return}if(o.src===im.src)return;
+   const st={position:'absolute',left:o.offsetLeft+'px',top:o.offsetTop+'px',margin:'0'};for(const k in st)im.style.setProperty(k,st[k],'important');o.after(im);P.push([o,im])});
+  old.slice(ims.length).forEach(o=>o.remove());
+  if(!P.length)return;let t=0;const fin=()=>{clearTimeout(t);box._pvFin=null;P.forEach(([o,im])=>{o.remove();['position','left','top','margin'].forEach(k=>im.style.removeProperty(k))})};box._pvFin=fin;t=setTimeout(fin,160)}};
+/* „Eigene Eingabe…“ in Auswahllisten (select[data-eig], beide Apps): der letzte Eintrag öffnet an derselben Stelle ein Textfeld.
+   Enter oder Verlassen übernimmt den Text als gewählten Eintrag, Esc bricht ab. Gespeichert wird der Text wie jeder andere Wert. */
+(function(){
+ const V='__eig',isE=e=>e&&e.tagName==='SELECT'&&e.hasAttribute('data-eig');
+ const ensure=(s,v)=>{if(v===''||v==null||[...s.options].some(o=>o.value===v))return;s.querySelectorAll('option[data-eigv]').forEach(o=>o.remove());
+  const o=document.createElement('option');o.value=v;o.textContent=v;o.dataset.eigv='1';const l=[...s.options].find(x=>x.value===V);s.insertBefore(o,l||null)};
+ const fire=s=>{s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+ const keep=e=>{if(isE(e.target)&&e.target.value!==V)e.target._eig=e.target.value};['pointerdown','focusin','keydown'].forEach(t=>document.addEventListener(t,keep,true));
+ function open(s,txt){const pv=s._eig!==undefined&&[...s.options].some(o=>o.value===s._eig)?s._eig:((s.options[0]||{}).value||'');s.value=pv;const c=s.selectedOptions[0],eg=c&&c.dataset.eigv?c.value:'';
+  const i=document.createElement('input');i.type='text';i.maxLength=120;i.className=(s.className+' bfi eigIn').trim();i.style.cssText=s.style.cssText;i.placeholder='Eigene Eingabe';i.setAttribute('aria-label',(s.getAttribute('aria-label')||'')+' eigene Eingabe');i.value=txt||eg;
+  s.style.setProperty('display','none','important');s.after(i);i.focus();i.select();let done=0;
+  const end=ok=>{if(done)return;done=1;const v=i.value.replace(/\s+/g,' ').trim(),had=document.activeElement===i;i.remove();s.style.removeProperty('display');let ch=false;
+   if(ok&&v&&v!==pv){ensure(s,v);s.value=v;ch=true}else if(ok&&!v&&eg){s.querySelectorAll('option[data-eigv]').forEach(o=>o.remove());s.selectedIndex=0;ch=true}
+   s._eig=s.value;if(had&&s.isConnected)s.focus({preventScroll:true});if(ch)fire(s)};
+  ['input','change'].forEach(t=>i.addEventListener(t,e=>e.stopPropagation()));
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();end(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}});i.addEventListener('blur',()=>end(true))}
+ ['input','change'].forEach(t=>document.addEventListener(t,e=>{const s=e.target;if(!isE(s)||s.value!==V)return;e.stopImmediatePropagation();if(t==='change'){const x=s._eigQ||'';s._eigQ='';open(s,x)}},true));
+ window.WM_EIG={ensure,opt:'<option value="'+V+'">+ Eigene Eingabe…</option>'};
+})();

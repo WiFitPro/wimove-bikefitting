@@ -788,19 +788,16 @@ html:root body #startScr .startIn .startBtns{margin-top:.6cqi!important}
 html:root body #start#start>div.sb>.sk:first-of-type,html:root body #start#start>div.sb>.sk{margin-top:.6cqi!important}
 html:root body #start#start>div.sb>.sk button{width:100%!important;box-sizing:border-box!important;min-height:0!important}
 html:root body #start#start>div.sb>.sk button{font-size:5.1cqi!important}
+/* Alle Startseiten-Knöpfe (Fitting und Diagnostik, jede Stufe) einheitlich wie „Anmelden“ auf der Anmeldeseite */
+html:root body #startScr .startIn .startBtns,html:root body #start#start>div.sb>.sk{width:min(100%,52cqi)!important;gap:1.7cqi!important}
+html:root body #startScr .startIn .startBtns .startBtn,html:root body #startScr .startIn .startBtns.dom .startBtn,html:root body #startScr .startIn .startBtns.types .startBtn,html:root body #start#start>div.sb>.sk button,html:root body #start#start>div.sb>.sk .sm{font-size:3.9cqi!important;padding:2.1cqi 3cqi!important;border-radius:1.8cqi!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;line-height:1!important}
+html:root body #start#start>div.sb>.sk+.sk{margin-top:1.7cqi!important}
 /* Reiter „Daten“ (Fitting und Diagnostik): Karten mit 10 px Abstand wie überall */
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData details{margin-bottom:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:has(>details){margin:0!important;padding:0!important;border:0!important}
 html:root body#body aside #tab-data>section:has(>details.acc:only-child),html:root body#body aside #tab-data>details.acc{margin-top:0!important}
 html:root body#body aside #tab-data details.acc{margin-bottom:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>.next{padding-top:30px!important}
-/* Diagnostik „Eigene Pakete“: Paketauswahl als Glas-Pillen wie die Paket-Chips (gewählt = blau), Knopfreihen mit Abstand auch beim Umbruch */
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pl{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:0 0 16px!important;padding:0!important;border:0!important;background:none!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pl>button{font:500 15px/1.25 var(--wmFont)!important;color:var(--wmInk)!important;background:var(--wmGhostBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;min-height:33px!important;height:auto!important;width:auto!important;text-align:center!important;text-shadow:none!important;outline:0!important;margin:0!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pl>button[aria-current="true"]{color:#fff!important;font-weight:600!important;background:var(--wmPrimBg)!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg .db{display:block!important;border:0!important;overflow:visible!important;min-height:0!important;background:none!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg .pe{padding:0!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pe div:has(>button),html:root body #ldPanel#ldPanel#ldPanel #dlg .pa{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important}
 /* Fitting „Felder je Tab“: Auswahl wie in der Diagnostik – Beschriftung „Auswahl“ über einem Textfeld, eine Möglichkeit pro Zeile */
 html:root body#body aside #tab-admin .fldOptLb{display:block!important;flex:1 1 100%!important;font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important;margin:6px 0 -2px!important}
 html:root body#body aside #tab-admin .fldOptTa{display:block!important;width:100%!important;max-width:none!important;flex:1 1 100%!important;min-height:60px!important;resize:vertical;margin:0!important}
@@ -824,7 +821,7 @@ html:root body #ldPanel#ldPanel#ldPanel .who>label>input,html:root body #ldPanel
   html:root body #ldPanel#ldPanel#ldPanel{padding-top:58px!important}
   /* Startseite: Logo, Bereichsname und Knöpfe wie im Fitting (Name klein direkt unter dem Logo) */
   html body #start#start img.wmLogoW,html body #start#start .lgLogoSh,html body #start#start .lgLogoRim{width:76vw!important;max-width:76vw!important}
-  html body #start#start .stArea{font-size:6.5vw!important;margin:0!important}
+  html body #start#start .stArea{font-size:6.5vw!important;margin:0!important;max-width:none!important;position:absolute!important;left:0!important;right:0!important;top:calc(50% - min(100vh,141.45vw)*.38 + 43.07vw + 16px)!important}   /* fest unter dem Logo (Logo 76vw breit, 900×510), ohne Skript – springt beim Laden nicht */
 }
 
 /* Dunkelmodus: Reiter-Leiste und Lupe mit hellem Symbol auf dunklem Glas */
@@ -860,3 +857,236 @@ html body#body aside details.acc>p.note:empty,html body#body aside details.acc>d
 html body main.stage,html body aside,html body #ldStage,html body #ldPanel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #ldPanel{position:relative}
 html body main.stage::after,html body aside::after,html body #ldStage::after,html body #ldPanel::after{content:"";position:absolute;inset:0;border-radius:inherit;-webkit-backdrop-filter:var(--lgBlur);backdrop-filter:var(--lgBlur);z-index:-2;pointer-events:none}
+
+/* Diagnostik auf Handy und schmalem Tablet: Menü und Reiter immer oben, dann die Eingaben, darunter die Vorschau (vorher lag die ganze Vorschau über den Reitern) */
+@media (max-width:900px){
+  html:root body.ldShellOn #ldShell{position:relative!important}
+  html:root body #ldShell>#ldPanel#ldPanel#ldPanel{order:1!important;flex:0 0 auto!important;padding-top:66px!important}
+  html:root body #ldShell>#ldStage{order:2!important;position:static!important;flex:1 0 auto}
+  html:root body #ldShell #ldStageBar{position:static!important;height:0!important}
+  html:root body #ldShell>#ldStage#ldStage::before,html:root body #ldShell>#ldStage#ldStage::after{display:none!important;content:none!important}   /* Unschärfe-Ebene gehört nur zur zweispaltigen Ansicht */
+  html:root body #ldShell #ldStageBar .menuB{position:absolute!important;top:14px!important;left:14px!important;z-index:8!important}
+  html:root body #ldShell:is([data-k=befund],[data-k=daten],[data-k=admin])>#ldStage{padding:0!important;flex:0 0 0!important}
+  html:root body #ldShell:is([data-k=befund],[data-k=daten],[data-k=admin])>#ldPanel#ldPanel#ldPanel{flex:1 1 auto!important}
+}
+/* Fitting auf dem Handy: Tab-Überschrift bricht vor dem „… leeren“-Knopf um statt darunter zu verschwinden */
+@media (max-width:760px){
+  html body#body aside :is(#tab-bike,#tab-comp) .wmTabHead{padding-right:178px!important}
+  html body#body aside #tab-bike .wmTabHead{padding-right:0!important}
+  html body#body aside #tab-bike .wmTabHead>label.toggle{flex:0 0 100%!important;margin:4px 0 0!important}
+}
+/* Sehr schmale Handys: Gelenkwinkel-Tabelle passt in die Breite */
+@media (max-width:389px){html body#body aside table.t{font-size:12px!important;width:100%!important}html body#body aside table.t :is(th,td),html body#body aside table.t :is(th,td) *{font-size:12px!important}html body#body aside table.t :is(th,td){padding-left:3px!important;padding-right:3px!important}html body#body aside table.t :is(th,td):last-child{white-space:normal!important}}
+/* Admin: Auswahl der Radart und Männer/Frauen als Glas-Leiste mit heller Markierung wie „Allgemein | Radarten“ darüber */
+html:root body#body#body aside #tab-admin#tab-admin .btGroup:is([aria-label="Radart"],[aria-label="Geschlecht"]){background:var(--lgFill2)!important;border:1px solid var(--lgEdge)!important;border-radius:22px!important;padding:4px!important;gap:4px!important;box-shadow:inset 0 1px 3px rgba(0,40,70,.06),var(--lgHi)!important}
+html:root body#body#body aside #tab-admin#tab-admin .btGroup:is([aria-label="Radart"],[aria-label="Geschlecht"])>button{flex:1 1 0!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0 6px!important;border:0!important;border-radius:18px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;font:600 15px/1.2 var(--wmFont)!important;text-shadow:none!important;justify-content:center!important;text-align:center!important}
+html:root body#body#body aside #tab-admin#tab-admin .btGroup:is([aria-label="Radart"],[aria-label="Geschlecht"])>button[aria-pressed="true"]{background:var(--lgFillHi)!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,48,78,.14),inset 0 1px 0 rgba(255,255,255,.95)!important}
+@media (max-width:480px){html:root body#body#body aside #tab-admin#tab-admin .btGroup[aria-label="Radart"]>button{font-size:12.5px!important;padding:0 2px!important}}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]) body#body#body aside #tab-admin#tab-admin .btGroup:is([aria-label="Radart"],[aria-label="Geschlecht"])>button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}}
+html:root[data-theme="dark"] body#body#body aside #tab-admin#tab-admin .btGroup:is([aria-label="Radart"],[aria-label="Geschlecht"])>button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.3)!important}
+@media (max-width:480px){html:root body#body#body aside #tab-admin#tab-admin .btGroup[aria-label="Radart"]>button{flex:1 1 auto!important}html:root body#body#body aside #tab-admin#tab-admin #admCopy{white-space:normal!important;height:auto!important;min-height:34px!important;line-height:1.25!important;padding:7px 16px!important;max-width:100%!important;text-align:center!important}}
+
+/* ==========================================================================
+   LIQUID GLASS 2 – klareres Glas nach Apples Vorbild, Bikefitting und Diagnostik gleich.
+   Grundsatz: Flächen lassen den Hintergrund durch, die Kante fängt feines Licht (links oben hell, rechts unten schwach),
+   Schatten nur weich, Bedienelemente als Kapseln. Eigene Schicht am Ende der Datei: löschen = alter Stil.
+   ========================================================================== */
+:root{
+  --g2Rim:inset .8px .9px .7px rgba(255,255,255,.85),inset -.8px -.8px .7px rgba(255,255,255,.42),inset 0 0 9px rgba(255,255,255,.22);
+  --g2Lift:0 1px 2px rgba(0,45,75,.06),0 6px 18px rgba(0,45,75,.10);
+  --g2LiftHi:0 1px 3px rgba(0,45,75,.07),0 10px 26px rgba(0,45,75,.14);
+  --g2Pane:radial-gradient(90% 60% at 95% 100%,rgba(150,215,248,.30),transparent 70%),radial-gradient(80% 45% at 0% 0%,rgba(170,226,250,.26),transparent 70%),linear-gradient(165deg,rgba(250,254,255,.92),rgba(234,247,254,.90));
+  --g2Stage:linear-gradient(165deg,rgba(255,255,255,.50),rgba(255,255,255,.34));
+  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.74));
+  --g2Track:rgba(20,70,100,.26); --g2Spring:cubic-bezier(.3,1.5,.5,1);
+  --lgR:30px;
+  --lgBlur:blur(30px) saturate(112%) brightness(1.03);
+  --lgFill:rgba(255,255,255,.50); --lgFill2:rgba(255,255,255,.34); --lgFillHi:rgba(255,255,255,.88);
+  --lgShadow:0 1px 2px rgba(0,45,75,.05),0 18px 50px rgba(0,45,75,.13);
+  --lgHi:var(--g2Rim); --lgBtnRim:var(--g2Rim);
+  --wmBtnDepth:var(--g2Rim),var(--g2Lift); --wmBtnDepthHi:var(--g2Rim),var(--g2LiftHi); --wmBtnDepthDown:var(--g2Rim),0 1px 2px rgba(0,45,75,.08);
+  --wmBtnSh:var(--g2Rim),var(--g2Lift); --wmBtnShHover:var(--g2Rim),var(--g2LiftHi); --wmBtnShDown:var(--g2Rim),0 1px 2px rgba(0,45,75,.08);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.40));
+  --wmCardBg:rgba(255,255,255,.40); --wmCardSh:var(--g2Rim),0 1px 2px rgba(0,45,75,.04),0 8px 24px rgba(0,45,75,.08);
+  --wmFieldBg:rgba(255,255,255,.80); --wmFieldEdge:rgba(20,85,125,.15)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --g2Rim:inset .8px .9px .7px rgba(255,255,255,.22),inset -.8px -.8px .7px rgba(255,255,255,.08),inset 0 0 9px rgba(255,255,255,.05);
+  --g2Lift:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.24); --g2LiftHi:0 1px 3px rgba(0,0,0,.28),0 10px 26px rgba(0,0,0,.30);
+  --g2Pane:linear-gradient(165deg,rgba(24,38,48,.91),rgba(15,25,33,.89)); --g2Stage:linear-gradient(165deg,rgba(26,42,54,.42),rgba(16,28,38,.36));
+  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.14)); --g2Track:rgba(255,255,255,.28);
+  --lgBlur:blur(30px) saturate(115%);
+  --lgFill:rgba(255,255,255,.10); --lgFill2:rgba(255,255,255,.07); --lgFillHi:rgba(255,255,255,.20);
+  --lgShadow:0 18px 50px rgba(0,0,0,.38);
+  --lgHi:var(--g2Rim); --lgBtnRim:var(--g2Rim);
+  --wmBtnDepth:var(--g2Rim),var(--g2Lift); --wmBtnSh:var(--g2Rim),var(--g2Lift); --wmBtnShHover:var(--g2Rim),var(--g2LiftHi); --wmBtnShDown:var(--g2Rim);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.09));
+  --wmCardBg:rgba(255,255,255,.07); --wmCardSh:var(--g2Rim),0 8px 24px rgba(0,0,0,.18);
+  --wmFieldBg:rgba(255,255,255,.09); --wmFieldEdge:rgba(255,255,255,.12)}}
+:root[data-theme="dark"]{
+  --g2Rim:inset .8px .9px .7px rgba(255,255,255,.22),inset -.8px -.8px .7px rgba(255,255,255,.08),inset 0 0 9px rgba(255,255,255,.05);
+  --g2Lift:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.24); --g2LiftHi:0 1px 3px rgba(0,0,0,.28),0 10px 26px rgba(0,0,0,.30);
+  --g2Pane:linear-gradient(165deg,rgba(24,38,48,.91),rgba(15,25,33,.89)); --g2Stage:linear-gradient(165deg,rgba(26,42,54,.42),rgba(16,28,38,.36));
+  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.14)); --g2Track:rgba(255,255,255,.28);
+  --lgBlur:blur(30px) saturate(115%);
+  --lgFill:rgba(255,255,255,.10); --lgFill2:rgba(255,255,255,.07); --lgFillHi:rgba(255,255,255,.20);
+  --lgShadow:0 18px 50px rgba(0,0,0,.38);
+  --lgHi:var(--g2Rim); --lgBtnRim:var(--g2Rim);
+  --wmBtnDepth:var(--g2Rim),var(--g2Lift); --wmBtnSh:var(--g2Rim),var(--g2Lift); --wmBtnShHover:var(--g2Rim),var(--g2LiftHi); --wmBtnShDown:var(--g2Rim);
+  --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.09));
+  --wmCardBg:rgba(255,255,255,.07); --wmCardSh:var(--g2Rim),0 8px 24px rgba(0,0,0,.18);
+  --wmFieldBg:rgba(255,255,255,.09); --wmFieldEdge:rgba(255,255,255,.12)}
+
+/* 1) große Flächen: durchscheinendes Glas statt deckender Fläche; das Foto bleibt auf der Eingabeseite dezent sichtbar */
+html:root body#body#body .app>aside,html:root body #ldPanel#ldPanel#ldPanel{background:var(--g2Pane),url(brand/panel_bg.jpg) center/cover no-repeat!important}
+@media (min-width:901px){
+  html:root body#body#body .app>aside,html:root body #ldPanel#ldPanel#ldPanel,html:root body#body#body .app>.stage,html:root body #ldStage#ldStage{box-shadow:var(--g2Rim),var(--lgShadow)!important}
+  html:root body#body#body .app>.stage,html:root body #ldStage#ldStage{background:var(--g2Stage)!important}
+}
+html:root body::before{opacity:.42}
+
+/* 2) Reiter: schwebende Kapsel, aktiver Reiter als Linse in Markenblau */
+html:root body#body#body aside>.tabs,html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow{border-radius:26px!important;background:var(--lgFill2)!important;box-shadow:var(--g2Rim),0 4px 16px rgba(0,45,75,.07)!important}
+html:root body#body#body aside>.tabs>.tab,html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab{border-radius:22px!important;transition:background .25s,box-shadow .25s,color .2s,transform .35s var(--g2Spring)!important}
+html:root body#body#body aside>.tabs>.tab[aria-selected="true"],html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab[aria-selected="true"]{background:var(--g2Lens)!important;color:rgb(var(--lgTint))!important;box-shadow:var(--g2Rim),0 2px 10px rgba(0,45,75,.13)!important}
+html:root body#body#body aside>.tabs>.tab:active,html:root body #ldPanel#ldPanel#ldPanel .ldTabsRow .ntab:active{transform:scale(.94)}
+
+/* 3) Karten */
+html:root body#body#body aside details.acc:not(.lblG):not(.tipG),html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(section.ldAcc,details.admAcc){border-radius:22px!important;transition:background .25s!important}
+html:root body#body#body aside details.acc[open]:not(.lblG):not(.tipG),html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(section.ldAcc:not(.closed),details.admAcc[open]){background:var(--lgFill)!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldScroll #dg main>section.ldAcc{box-shadow:var(--wmCardSh)!important}
+
+/* 4) Knöpfe: ruhiges Glas, federndes Antippen */
+html:root body#body#body :is(.btn,.chip,.crBtn,#viewMenu>summary),html:root body #ldPanel#ldPanel#ldPanel :is(button,label.file),html:root body #ldStageBar .menuB{transition:transform .35s var(--g2Spring),box-shadow .25s,background .2s!important}
+html:root body#body#body aside .btn:active:not(:disabled),html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(button.go,.next>button,button.wmPrim,button.ghost,.wmLdClr,.wmLdBack):active:not(:disabled){transform:scale(.96)!important}
+html:root body#body#body aside .btn:not(.ghost),html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(button.go:not(.ghost),.next>button:not(.ldBack):not(.ghost),button.wmPrim,label.file){text-shadow:none!important}
+
+/* 5) Felder: eingelassenes helles Glas ohne graue Rahmen */
+html:root body#body#body aside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea),
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border-color:var(--wmFieldEdge)!important;background-color:var(--wmFieldBg)!important;border-radius:12px!important;box-shadow:inset 0 1px 3px rgba(0,45,75,.13),0 1px 0 rgba(255,255,255,.35)!important}
+html:root body#body#body aside :is(input,select,textarea):focus,html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(input,select,textarea):focus{border-color:rgba(var(--lgTint),.65)!important}
+
+/* 6) Schieberegler: schmale Schiene, weiße Glaskapsel (--wmP = Füllstand, setzt wimove-ui.js) */
+html:root body :is(aside,#ldPanel,#ldStage#ldStage#ldStage) input[type=range].wmRng{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;padding:0!important;height:24px!important;min-height:24px!important;cursor:pointer;box-shadow:none!important}
+html:root body input[type=range].wmRng::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%));box-shadow:inset 0 .5px 1px rgba(0,45,75,.12)}
+html:root body input[type=range].wmRng::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%))}
+html:root body input[type=range].wmRng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-6px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff,#F4F9FC);box-shadow:0 .5px 1px rgba(0,45,75,.16),0 3px 9px rgba(0,45,75,.22);transition:transform .3s var(--g2Spring)}
+html:root body input[type=range].wmRng::-moz-range-thumb{width:30px;height:20px;border-radius:999px;border:0;background:#fff;box-shadow:0 .5px 1px rgba(0,45,75,.16),0 3px 9px rgba(0,45,75,.22)}
+html:root body input[type=range].wmRng:active::-webkit-slider-thumb{transform:scale(1.14)}
+html:root body input[type=range].wmRng:disabled{opacity:.45}
+
+/* 7) Zeichnung: Menü rund, Kurbel-Bedienung und Radbezeichnung als klares Glas */
+html:root body#body#body #viewMenu>summary,html:root body #ldStageBar#ldStageBar .menuB{border-radius:50%!important;background:var(--wmGhostBg)!important;-webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important}
+html:root body#body#body .toolbar :is(.crBtn,.dial,.bikeTag){background:var(--wmGhostBg)!important;box-shadow:var(--g2Rim),var(--g2Lift)!important}
+html:root body#body#body .toolbar .bikeTag{border-radius:24px!important}
+html:root body#body#body .toolbar .play{background:var(--wmPrimBg)!important;box-shadow:var(--g2Rim),var(--g2Lift)!important}
+
+/* 8) Menüs, Auswahllisten und Fenster: helleres, dichteres Glas für gute Lesbarkeit */
+html:root body :is(.vmPanel,#wmMenu,.selpop){background:rgba(250,253,255,.72)!important;-webkit-backdrop-filter:blur(36px) saturate(130%)!important;backdrop-filter:blur(36px) saturate(130%)!important;border-radius:24px!important;box-shadow:var(--g2Rim),0 2px 6px rgba(0,45,75,.06),0 24px 60px rgba(0,45,75,.20)!important}
+html:root body .selit{border-radius:14px!important}
+html:root body dialog{border-radius:30px!important}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]) body :is(.vmPanel,#wmMenu,.selpop){background:rgba(28,40,50,.74)!important}}
+html:root[data-theme="dark"] body :is(.vmPanel,#wmMenu,.selpop){background:rgba(28,40,50,.74)!important}
+
+/* 9) Startseiten: der weiß-blaue Verlauf bleibt wie gehabt (Regeln weiter oben), neu sind nur Kapselform und federndes Antippen */
+html:root body#body#body #startScr#startScr .startBtns .startBtn,html:root body #start#start#start>div.sb>.sk button{border-radius:999px!important;transition:transform .35s var(--g2Spring),box-shadow .2s,filter .2s!important}
+html:root body#body#body #startScr#startScr .startBtns .startBtn:active,html:root body #start#start#start>div.sb>.sk button:active{transform:scale(.97)!important}
+
+/* 9b) Diagnostik: Spiro-Karten, „Standardwerte“, Lupe, Upload-Felder und Startfläche im selben Glas */
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(#side>details,#ldR>details,#ldR>*>details,#wmLdData details.wmAccLd,#wmLdRepSet>:is(section,details)){border-radius:22px!important;box-shadow:var(--wmCardSh)!important}
+html:root body :is(#ldStage#ldStage,#rptStage#rptStage) #wmZoom{background:var(--wmGhostBg)!important;-webkit-backdrop-filter:var(--lgBlur)!important;backdrop-filter:var(--lgBlur)!important;box-shadow:var(--g2Rim),var(--g2Lift)!important}
+html:root body #ldStage#ldStage#ldStage .wmGlass{border-radius:24px!important;box-shadow:var(--wmCardSh)!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel .drop:not(.hero){border:1.5px dashed rgba(var(--lgTint),.38)!important;border-radius:22px!important;background:var(--lgFill2)!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel .drop:not(.hero):hover{background:var(--lgFill)!important;border-color:rgba(var(--lgTint),.7)!important}
+html:root body #ldStage#ldStage#ldStage .drop.hero{border-radius:28px!important;background:linear-gradient(165deg,rgba(60,186,236,.86),rgba(3,150,208,.84))!important;box-shadow:inset 1px 1.1px 1px rgba(255,255,255,.6),inset -1px -1px 1px rgba(255,255,255,.24),0 14px 40px rgba(0,90,140,.20)!important}
+html:root body #ldStage#ldStage#ldStage .drop.hero h2{font-style:normal!important;letter-spacing:-.01em}
+html:root body #ldStage#ldStage#ldStage .drop.hero .big{border-radius:999px!important;box-shadow:var(--g2Lift)!important}
+html:root body #ldStage#ldStage#ldStage .drop.hero .feat div{border-radius:18px!important}
+
+/* 10) Bedienungshilfen: „Transparenz reduzieren“ und „Bewegung reduzieren“ des Geräts beachten */
+@media (prefers-reduced-transparency:reduce){:root{--g2Pane:linear-gradient(#F4F9FC,#F4F9FC);--g2Stage:#F8FCFE;--wmCardBg:#fff;--lgFill:#fff;--lgFill2:#EAF3F8;--wmGhostBg:#fff;--wmFieldBg:#fff;--wmFieldEdge:#C5D6E0}
+  html:root body :is(.vmPanel,#wmMenu,.selpop){background:#fff!important}}
+@media (prefers-reduced-motion:reduce){html:root body *{transition-duration:.01ms!important}}
+
+/* Eigene Pakete und Voreinstellung: Liste und Editor in Bikefitting (.pentry, .suadd) und Diagnostik (.pkRow, .pkEd) gleich */
+html:root body#body#body#body aside #pkgMgr .plist,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkList{display:grid!important;gap:10px!important;margin:12px 0 0!important}
+html:root body#body#body#body aside #pkgMgr .pentry,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkRow{display:flex!important;flex-wrap:wrap!important;gap:8px 12px!important;justify-content:space-between!important;align-items:flex-start!important;padding:12px 14px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:18px!important;background:var(--lgFill)!important;box-shadow:none!important;font:400 15px/1.4 var(--wmFont)!important}
+html:root body#body#body#body aside #pkgMgr .pentry>div:first-child,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkTx{flex:1 1 230px!important;min-width:0!important}
+html:root body#body#body#body aside #pkgMgr .pentry>.row{flex:0 1 auto!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important}
+html:root body#body#body#body aside #pkgMgr .suadd,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkEd{margin:12px 0 0!important;padding:16px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:18px!important;background:var(--lgFill)!important;box-shadow:none!important}
+html:root body#body#body#body aside #pkgMgr .plist .suadd,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkList .pkEd{margin:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr :is(.pkTx>b,.pkEd>b){display:block!important;font:700 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkNote{display:block;margin:0!important;font:400 14px/1.45 var(--wmFont)!important;color:var(--wmMute)!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkNote:empty{display:none!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkBt{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr :is(.pkEd .pkBt,.pkNewRow){margin-top:10px!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkSaveRow{margin-top:16px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkAll{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;margin:14px 0 6px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkL{display:block!important;font:600 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;margin:14px 0 4px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkC{display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;min-height:32px!important;font:400 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkC input{width:16px!important;height:16px!important;min-height:0!important;flex:none!important;margin:0!important;accent-color:#03A3DA!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr :is(#pkName,textarea){width:100%!important;box-sizing:border-box!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr textarea{margin-top:6px!important;min-height:120px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkRen{display:flex!important;gap:8px!important;align-items:center!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkRen input{flex:1 1 120px!important;min-width:0!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore{margin:14px 0 0!important;padding:0!important;border:1px solid var(--wmFieldEdge)!important;border-radius:18px!important;background:var(--wmCardBg)!important;box-shadow:var(--wmCardSh)!important;overflow:visible!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore>summary{cursor:pointer;font:600 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;padding:12px 14px!important;margin:0!important;border-radius:18px!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore[open]{padding:0 14px 16px!important}html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore[open]>summary{margin:0 -14px!important}html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore[open]>summary+.pkL{margin-top:4px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px 14px!important;margin:16px 0 0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow label{font:600 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;margin:0!important;flex:1 1 200px!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow select{flex:0 1 300px!important;min-width:0!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg>summary{gap:10px!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr :is(input,textarea)::placeholder{color:var(--wmMute)!important;opacity:.85!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkEd .pkSaveRow{margin-top:16px!important}
+
+/* Admin „Erklärungen und Hinweise“ (wimove-texte.js), in beiden Apps gleich */
+html body#body :is(#admTxtBox,#ldaTxtBox) .wmTxF,html body :is(#admTxtBox,#ldaTxtBox) .wmTxF{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxF>input{flex:1 1 200px;max-width:320px}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxF label{display:flex;gap:6px;align-items:center;margin:0;font-size:14px;white-space:nowrap;color:var(--wmInk)}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxF label input{width:18px!important;height:18px!important;min-height:0!important;margin:0!important;flex:none}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxG{display:block;margin:0!important;padding:4px 16px 10px!important;border:0!important;border-bottom:1px solid var(--wmFieldEdge)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG[hidden],html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxG[hidden]{display:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxG>summary{font:600 15px/1.4 var(--wmFont)!important;padding:6px 0!important}
+html body :is(#admTxtBox,#ldaTxtBox) summary small{font-size:12px;font-weight:500;color:var(--wmMute);margin-left:10px}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxR{margin:10px 0 14px}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR[hidden]{display:none}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxR>span{display:block;font:400 14px/1.45 var(--wmFont);color:var(--wmMute);margin:0 0 4px;overflow-wrap:anywhere}
+html:root body#body#body#body#body aside #admTxtBox .wmTxR textarea,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxR textarea{display:block;width:100%!important;max-width:none!important;min-height:36px!important;box-sizing:border-box;resize:vertical;margin:0!important}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxN{font:400 14px/1.45 var(--wmFont);color:var(--wmMute);margin:8px 0 0}
+
+/* Spiro-Analyse links: Eingabe- und Auswahlfelder, Umschalter, Kapseln und Lupen wie in den übrigen Bereichen */
+html:root body #ldStage#ldStage#ldStage :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){height:34px!important;min-height:34px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:12px!important;background-color:var(--wmFieldBg)!important;box-shadow:inset 0 1px 3px rgba(0,45,75,.13),0 1px 0 rgba(255,255,255,.35)!important;color:var(--wmInk)!important;font:400 14px/1.3 var(--wmFont)!important;box-sizing:border-box!important}
+html:root body #ldStage#ldStage#ldStage textarea{height:auto!important;min-height:60px!important;padding:7px 10px!important}
+html:root body #ldStage#ldStage#ldStage .seg{padding:3px!important;border:0!important;border-radius:999px!important;background:var(--wmFieldBg)!important;box-shadow:inset 0 1px 3px rgba(0,45,75,.13),0 0 0 1px var(--wmFieldEdge)!important;overflow:visible!important}
+html:root body #ldStage#ldStage#ldStage .seg button{min-height:30px!important;height:30px!important;border:0!important;border-radius:999px!important;background:none!important;color:var(--wmInk)!important;font:600 14px/1 var(--wmFont)!important;box-shadow:none!important}
+html:root body #ldStage#ldStage#ldStage .seg button:is([aria-pressed=true],[aria-selected=true],.on,.act){background:var(--wmPrimBg)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important;box-shadow:var(--wmBtnSh)!important}
+html:root body #ldStage#ldStage#ldStage .pz .chip{min-height:32px!important;padding:0 6px 0 14px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:999px!important;background:var(--wmFieldBg)!important;color:var(--wmInk)!important;box-shadow:none!important}
+html:root body #ldStage#ldStage#ldStage .zb{border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmInk)!important;box-shadow:var(--wmBtnSh)!important}
+html:root body #ldStage#ldStage#ldStage .pz header{align-items:end!important}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxR>div{display:flex;gap:8px;align-items:flex-start}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR textarea{flex:1 1 auto;min-width:0}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR b{font-weight:600}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR.off>span{opacity:.7}
+html:root body#body#body#body#body aside #admTxtBox .wmTxX,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxX{flex:none!important;width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important;cursor:pointer}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxB{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}html body :is(#admTxtBox,#ldaTxtBox) .wmTxNew{display:grid;gap:10px;margin:12px 0;padding:16px;border:1px solid var(--wmFieldEdge);border-radius:18px;background:var(--lgFill)}html body :is(#admTxtBox,#ldaTxtBox) .wmTxNew label{display:grid;gap:4px;margin:0;font:600 14px/1.4 var(--wmFont);color:var(--wmInk)}html body :is(#admTxtBox,#ldaTxtBox) .wmTxNew :is(select,textarea){width:100%!important;max-width:none!important;box-sizing:border-box}
+html body .wmTxAdd{margin:4px 0 12px!important;font:400 14px/1.5 var(--wmFont,inherit)!important;color:var(--wmMute)!important;text-transform:none!important;letter-spacing:0!important;white-space:pre-line}
+/* Report-Vorschau der Diagnostik: Seiten untereinander, 100 % = A4 mit 794 px wie im Bikefitting */
+html:root body #ldS_R#ldS_R .pvWrap{max-width:none!important}
+html:root body #ldS_R#ldS_R #pvBox{display:block!important;width:max-content!important;min-width:100%!important}
+html:root body #ldS_R#ldS_R #pvBox .pvpg{width:var(--pgW,794px)!important;max-width:none!important;margin:0 auto 18px!important}
+/* Report-Tab der Diagnostik: „Report erstellen“ und „Nur Spiro-Seiten als PDF“ gleich groß nebeneinander unten */
+html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo #rPdf{margin:0!important}
+html:root body #ldShell#ldShell#ldShell:not([data-v=R]) #ldPanel#ldPanel #rPdf#rPdf{display:none!important}
+html:root body #ldPanel#ldPanel#ldPanel .rbar #rInfo{margin-bottom:14px!important}
+/* „Erklärungen und Hinweise“ im Fitting: Pfeil rechts wie bei den übrigen Dropdowns statt Browser-Dreieck */
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary{display:flex!important;align-items:center!important;list-style:none!important;cursor:pointer}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::-webkit-details-marker{display:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::before{content:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::after{content:""!important;flex:none!important;width:9px;height:9px;box-sizing:border-box;margin:0 4px 0 auto!important;border:0!important;border-right:2px solid var(--wmMute)!important;border-bottom:2px solid var(--wmMute)!important;transform:rotate(45deg);transition:transform .15s}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG[open]>summary::after{transform:rotate(-135deg)}
+/* Infotexte der übrigen i-Knöpfe (wimove-texte.js) in der Liste „Infotexte“ */
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI{margin:8px 0 12px}html body :is(#admTipsBox,#ldaTipBox) .wmTxI[hidden]{display:none!important}
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxL{display:block;margin:0 0 4px;font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important}html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxL small{font-weight:400;color:var(--wmMute)}
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI>div{display:flex;gap:6px;align-items:flex-start}html body :is(#admTipsBox,#ldaTipBox) .wmTxI textarea{flex:1 1 auto;min-width:0;width:100%}
+html:root body#body#body#body#body aside #admTipsBox .wmTxI .wmTxX,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTipBox :is(.wmTxI .wmTxX,.ldaTip .ldaX){flex:none!important;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important;cursor:pointer}
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxS{margin-top:6px!important}
+html:root body#body#body#body#body aside #admTipsBox .tipR .suback{border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important}
+
+#wmPkRow .wmPkNo{font-size:14px;color:var(--wmMute)}
+
+/* Infotext „-“ = kein i-Knopf (Fitting und Diagnostik) */
+html body :is(.infoBtn,.ldInfo):is([data-tip="-"],[data-tip="–"],[data-tip="—"]){display:none!important}
+html:root body#body#body#body aside :is(#pp_itemO,#pp_qualO){padding-left:11px!important;min-height:34px!important}
+/* gemeinsamer Export/Import von Fitting und Diagnostik (Admin) */
+.wmAllRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.wmAllRow[hidden]{display:none!important}
