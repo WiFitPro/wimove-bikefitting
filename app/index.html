@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=217"></script>
+<script src="wimove-texte.js?v=218"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -8939,6 +8939,8 @@ const VID=(()=>{
   const TOOLS={angle:"Winkel",hor:"Waagerechte",ver:"Senkrechte",lot:"Knielot"}, TOOLT={angle:"Winkel aus 3 Punkten (z. B. Hüfte, Knie, Knöchel)",hor:"Linie zur Waagerechten (2 Punkte)",ver:"Linie zur Senkrechten (2 Punkte)",lot:"Knielot vom Kniedrehpunkt nach unten"}, RATES=[["0.1","0,1×"],["0.25","¼×"],["0.5","½×"],["1","1×"]];
   const VC=()=>{ try{ return (S.modelStd&&S.modelStd.video)||{}; }catch(e){ return {}; } };
   /* Beschreibung unter den Messwerkzeugen (im Admin → Videoanalyse änderbar) */
+  /* Anleitung zum gewählten Messwerkzeug: eigener Text aus dem Admin, „-“ = kein Text (Zeile entfällt) */
+  const setHow=(H,t)=>{ const h=$("vHow"); if(!h) return; const tx=txOut(String((H||{})[t]||"").trim()||HOW[t]||""); if(h.textContent!==tx) h.textContent=tx; if(h.hidden!==!tx) h.hidden=!tx; };
   const HOW={angle:"Im Video drei Punkte setzen, z. B. Hüfte, Knie, Knöchel. Der Winkel wird am mittleren Punkt gemessen und mit dem gewählten Namen gespeichert. Punkte lassen sich verschieben.",
     hor:"Zwei Punkte setzen, z. B. Hüfte und Schulter: Winkel der Linie zur Waagerechten (Rückenwinkel, Becken- oder Schulterschiefstand).",
     ver:"Zwei Punkte setzen, z. B. Knie und Fuß von hinten: Abweichung der Linie von der Senkrechten (Knie-Spur).",
@@ -9273,11 +9275,11 @@ const VID=(()=>{
     meas().push({j:$("vJoint").value,v:p.persp,cid:c?c.id:"",cn:c?c.name:(p.src==="live"?"live":""),t:hasMedia(k)?Math.round(v.currentTime*1000)/1000:0,val:Math.round(val*10)/10,tool:p.ptool,pts:p.pts.map(q=>({x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10})),at:new Date().toISOString()});
     p.pts=[]; save(); renderMeas(); $("vMeasNote").textContent=`${$("vJoint").value} ${fmt(val)}° gespeichert.`; }
   function setTool(t){ V.tool=t; document.querySelectorAll("#vTool button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t)); if(t!=="lot") PANES.forEach(k=>{ if(P[k].ptool!==t){ P[k].pts=[]; P[k].ptool=t; } });
-    { const H=VC().how||{}, tx=String(H[t]||"").trim()||HOW[t]||""; if($("vHow").textContent!==tx) $("vHow").textContent=tx; }
+    setHow(VC().how,t);
     ui(); drawAll(); }
 
   function applyVC(){ const c=VC(), T=c.tools||{};
-    { const h=$("vHow"), tx=String((c.how||{})[V.tool]||"").trim()||HOW[V.tool]||""; if(h&&h.textContent!==tx) h.textContent=tx; }
+    setHow(c.how,V.tool);
     document.querySelectorAll("#vTool button").forEach(b=>{ const t=b.dataset.t; setB(b,t,(T[t]||"").trim()||TOOLS[t]); b.title=TOOLT[t]; });
     const sel=$("vJoint"), keep=sel.value; sel.innerHTML=joints().map(([n])=>`<option>${esc(n)}</option>`).join(""); if(joints().some(j=>j[0]===keep)) sel.value=keep;
     $("vMarkBtns").innerHTML=marksDef().map(n=>`<button type="button" class="btn ghost small vMarkB" data-mark="${esc(n)}" title="${esc(n)}">${crankIc(n,"crI")}<span>${esc(String(n).replace("Kurbel ",""))}</span></button>`).join("")+`<button type="button" class="btn ghost small vMarkB" data-mark="">${IC.plus}<span>Eigene …</span></button>`;
@@ -9943,7 +9945,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=217">
-<script src="wimove-ui.js?v=217"></script>
+<link rel="stylesheet" href="wimove-design.css?v=218">
+<script src="wimove-ui.js?v=218"></script>
 </body>
 </html>
