@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=191">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=192">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=191"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=192"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -3585,7 +3585,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=191"></script>
+<script src="../wimove-texte.js?v=192"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4100,7 +4100,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     const own=h=>{ let t=""; h.childNodes.forEach(n=>{ if(n.nodeType===3) t+=n.nodeValue; else if(n.nodeType===1&&!n.matches(".infoBtn,.ib,.ldInfo,button,svg")) t+=n.textContent; }); return norm(t); };   /* Text ohne i-Knopf, sonst wird die ausgeblendete Überschrift alle 2,5 s wieder sichtbar */
     document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3).wmDupH").forEach(h=>{ if(own(h)!==tn) h.classList.remove("wmDupH"); });
     if(tn) document.querySelectorAll("#dg section:not(.ldAcc)>:is(h2,h3)").forEach(h=>{ if(own(h)===tn) h.classList.add("wmDupH"); });
-    if(tn) document.querySelectorAll("#ldPanel :is(section.ldAcc>:is(h2,h3,header,button):first-child, details>summary)").forEach(s=>{ if(!s.getClientRects().length) return; const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(norm(n.nodeValue)===tn){ n.nodeValue=n.nodeValue.replace(/\S.*\S|\S/,m=>m+"-Einstellungen"); break; } } }); };
+    if(tn) document.querySelectorAll("#ldPanel :is(section.ldAcc>:is(h2,h3,header,button):first-child, details>summary)").forEach(s=>{ if(!s.getClientRects().length||s.closest("#s-optionen")) return; const w=document.createTreeWalker(s,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(norm(n.nodeValue)===tn){ n.nodeValue=n.nodeValue.replace(/\S.*\S|\S/,m=>m+"-Einstellungen"); break; } } }); };
   document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ntab,.next button")) setTimeout(()=>{ try{ mkHead(); }catch(err){} },40); },true);
   setTimeout(()=>{ try{ mkHead(); }catch(e){} },700); setInterval(()=>{ try{ mkHead(); }catch(e){} },2500);
   { const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */ __tabMO(mkHead); }
@@ -4110,7 +4110,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=191">
-<script src="../wimove-ui.js?v=191"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=192">
+<script src="../wimove-ui.js?v=192"></script>
 </body>
 </html>
