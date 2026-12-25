@@ -1331,7 +1331,7 @@ let stdU=null,stdD=null;const stdDoc=()=>stdD.doc('data/users/'+stdU+'/ldstd');
 /* Ansicht je Konto: ausgeblendete Diagramme, „Im Report“, Reihenfolge, eigene Diagramme und Report-Bausteine liegen in data/users/<Konto>/ldansicht.
    Der Browser hält eine Kopie; „dirty“ = Änderung noch nicht im Konto, sie hat beim nächsten Öffnen Vorrang */
 const acctP=(async()=>{try{if(!window.claude||!claude.use)return null;const d=await claude.use('db'),u=window.LD_HOST&&LD_HOST.uidP?await LD_HOST.uidP:await claude.use('user').then(x=>x&&x.id?x.id():null);return d&&u?{u,doc:d.doc('data/users/'+u+'/ldansicht')}:null}catch(e){return null}})();
-document.addEventListener('DOMContentLoaded',async()=>{
+(f=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):setTimeout(f,0))(async()=>{
  const cv=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(cv):Object.fromEntries(Object.keys(x).sort().map(k=>[k,cv(x[k])])):x,now=()=>JSON.stringify(cv({...WM.repGet(),custom:S.custom||[]})),put=v=>{const h=ansHook;ansHook=()=>{};try{S.custom=JSON.parse(JSON.stringify(v.custom||[]));WM.repSet(v);last=now()}finally{ansHook=h}};   /* Schlüssel sortiert: die Datenbank merkt sich deren Reihenfolge nicht */
  const M=()=>store.get('ans',null)||{};let last=now(),ac=null,t=0,run=Promise.resolve(),warned=0;
  const push=()=>{clearTimeout(t);t=0;if(!ac)return;run=run.then(async()=>{const j=now();try{await ac.doc.set({at:Date.now(),v:JSON.parse(j)});if(now()===j)store.set('ans',{uid:ac.u})}
