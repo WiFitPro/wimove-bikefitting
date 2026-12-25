@@ -688,6 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
+<script src="wimove-texte.js?v=187"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -1223,6 +1224,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
       <details class="acc" data-admpg="all" id="admXfer"><summary>Admin-Einstellungen übertragen</summary><p class="note info" style="margin-top:0">Überträgt alle Admin-Einstellungen (Grundeinstellungen, Felder je Tab, Richtwerte, Modelle, Radkategorien, eigene Bauteile und Räder) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Admin-Einstellungen.</p><div class="row"><button class="btn ghost small" type="button" id="admExp">Admin-Einstellungen exportieren</button><button class="btn ghost small" type="button" id="admImpBtn">Admin-Einstellungen importieren</button><input type="file" id="admImpFile" accept=".json,application/json" hidden></div><div class="row" id="admImpAsk" hidden><span id="admImpTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="admImpOk">Ja, ersetzen</button><button class="btn ghost small" type="button" id="admImpNo">Abbrechen</button></div><p class="note" id="admXferNote"></p></details>
       <details class="acc" data-admpg="all" id="admTips" ontoggle="if(this.open)try{renderTipsAdm()}catch(e){}"><summary>Infotexte</summary><div id="admTipsBox"></div></details>
       <details class="acc" data-admpg="all" id="admLbl" ontoggle="if(this.open)try{renderLblAdm()}catch(e){}"><summary>Beschriftungen</summary><div id="admLblBox"></div></details>
+      <details class="acc" data-admpg="all" id="admTxt" ontoggle="if(this.open)try{renderTxtAdm()}catch(e){}"><summary>Erklärungen und Hinweise</summary><p class="note info" style="margin-top:0">Erklärungstexte, Hinweise, Meldungen, Tooltips und Beispieltexte in leeren Feldern. Text ändern: einfach überschreiben, Feld leeren = Standardtext. ✕ = Text löschen (ausblenden). Mit „+ Erklärung hinzufügen“ kommt ein eigener Text unter eine Überschrift. Der gleiche Text an mehreren Stellen wird überall geändert. Texte mit berechneten Werten (z. B. „12 mm vor der Pedalachse“) sind nicht enthalten.</p><div id="admTxtBox"></div></details>
       <details class="acc" data-admpg="all" id="admRpt" ontoggle="if(this.open)try{renderRptAdm()}catch(e){}"><summary>Bericht (PDF)</summary><div id="admRptBox"></div></details>
       <details class="acc" data-admpg="all" id="admVid" ontoggle="if(this.open)try{VID.adm()}catch(e){}"><summary>Videoanalyse</summary><div id="admVidBox"></div></details>
       <details class="acc" data-admpg="all" id="admBtNames" ontoggle="if(this.open)try{renderBtNames()}catch(e){}"><summary>Radkategorien</summary><div id="admBtNamesBox"></div></details>
@@ -1375,7 +1377,7 @@ function applyCfg(){ const D=cfgDefaults(), C=cfgOf(); try{ applyRng(); }catch(e
   try{ fldDefApply(); }catch(e){}
   try{ VID.cfg(); }catch(e){}   /* Videoanalyse: Admin-Einstellungen anwenden */
   try{ tipsApply(); }catch(e){}   /* Infotexte aus dem Admin */
-  try{ if(typeof lblApply==="function"&&document.body) lblApply(); }catch(e){}   /* eigene Beschriftungen */
+  try{ if(typeof lblApply==="function"&&document.body) lblApply(); if(window.WMTX) WMTX.apply(); }catch(e){}   /* eigene Beschriftungen und Erklärungen */
   sugCache.key=""; try{ decorateNorms(); }catch(e){} }
 function renderCfg(){ try{ ADM_RENDER_BT=admBt(); }catch(e){} const box=document.getElementById("admCfgBox"); if(!box) return; const D=cfgDefaults(), C=cfgOf();
   const abt=admBt();
@@ -5135,7 +5137,7 @@ function tick(now){
 /* ================= Ereignisse ================= */
 const $=id=>document.getElementById(id);
 /* Aufteilung Darstellung / Eingabe je Tab (Anteil der Eingabe): Befund, Bike Set Up, Person 30/70 – ab Rad 60/40 – PDF, Daten 40/60 */
-const TAB_SPLIT={befund:0.6,setup:0.6,person:0.6,bike:0.4,comp:0.4,fit:0.4,pdf:0.6,data:0.6,video:0.3,admin:0.6};
+const TAB_SPLIT={befund:0.6,setup:0.6,person:0.6,bike:0.4,comp:0.4,fit:0.4,pdf:0.37,data:0.6,video:0.3,admin:0.6};
 /* Seitenverhältnis je Tab: Admin „Felder je Tab“ → Tabs anzeigen → Eingabebereich % (20–80), sonst Standard */
 const tabSplit=t=>{ let v; try{ v=fldNum(fldOv("tab",t),"split"); }catch(e){} return isFinite(v)&&v>=20&&v<=80?v/100:TAB_SPLIT[t]; };
 let ADM_RENDER_BT=null;
@@ -5350,16 +5352,17 @@ function placeGeo(){   /* „+ Rad anlegen“ samt Formular: in WiFitPro unter �
    sonst wird das Feld unter der Maus ersetzt und die Pfeile reagieren beim nächsten Klick nicht bzw. die Zahl wird markiert */
 function markEdited(el){ const p=el.parentElement; if(!p) return; let t=p.querySelector("small.src"); if(!t){ t=document.createElement("small"); p.appendChild(t); } t.className="src edit"; t.textContent="geändert"; }
 const ib=t=>`<button type="button" class="infoBtn" data-tip="${esc(t)}" aria-label="Info: ${esc(t)}">i</button>`;   // kleiner i-Button mit Beschreibung
-function infoize(root=document){
+function infoize(root=document){ let neu=false;
   root.querySelectorAll("p.note.info:not([data-done])").forEach(p=>{
     const txt=p.textContent.replace(/\s+/g," ").trim(); if(!txt) return; p.dataset.done="1";
     const b=document.createElement("button"); b.type="button"; b.className="infoBtn"; b.textContent="i"; b.dataset.tip=txt; b.setAttribute("aria-label","Info: "+txt);
     let host=p.previousElementSibling; if(host&&!/^(H2|H3|SUMMARY)$/.test(host.tagName)) host=host.querySelector(":scope>h2,:scope>h3")||host;   // Überschrift in einer Zeile mit Buttons
     if(!(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName))){ const h2=tipHead(p); if(h2&&!h2.matches("label.f")) host=h2; }   /* nächste Überschrift darüber */
-    if(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName)){ const ex=[...host.children].find(c=>c.classList&&c.classList.contains("infoBtn")&&!c.id); if(ex){ if(!ex.dataset.tip.split("\n\n").includes(txt)) ex.dataset.tip+="\n\n"+txt; /* beim erneuten Aufbau eines Bereichs nicht doppelt anhängen */ ex.setAttribute("aria-label","Info: "+ex.dataset.tip); p.hidden=true; return; } host.appendChild(b); }
+    if(host&&/^(H2|H3|SUMMARY)$/.test(host.tagName)){ const ex=[...host.children].find(c=>c.classList&&c.classList.contains("infoBtn")&&!c.id); if(ex){ if(!ex.dataset.tip.split("\n\n").includes(txt)) ex.dataset.tip+="\n\n"+txt; /* beim erneuten Aufbau eines Bereichs nicht doppelt anhängen */ ex.setAttribute("aria-label","Info: "+ex.dataset.tip); p.hidden=true; neu=true; return; } host.appendChild(b); }
     else { const d=document.createElement("div"); d.className="infoRow"; d.appendChild(b); p.before(d); }
-    p.hidden=true;
+    p.hidden=true; neu=true;
   });
+  if(neu&&root===document) try{ tipsReg(); tipsApply(); }catch(e){}   /* im Admin entfernte oder geänderte i-Knöpfe sofort anpassen, noch vor dem Zeichnen */
 }
 { const tip=document.createElement("div"); tip.id="infoTip"; tip.hidden=true; tip.setAttribute("role","tooltip"); document.body.appendChild(tip); let cur=null, shownAt=0, touchAt=0; const touchy=()=>Date.now()-touchAt<1000;   // bei Touch nur Antippen (click) auswerten
   document.addEventListener("pointerdown",e=>{ if(e.pointerType&&e.pointerType!=="mouse") touchAt=Date.now(); },true);
@@ -8273,7 +8276,7 @@ var V_TIPALL=false;
 
 /* ================= Beschriftungen: jede feste Beschriftung (Knöpfe, Überschriften, Bezeichnungen, Reiter) im Admin umbenennbar (modelStd.labels: Original → neu) ================= */
 var LBL_SEL="button,summary,h2,h3,h4,label,th,legend,.suh,.vmH,.su>span,.bfg>span,.startArea";
-var LBL_NOT=".chips,.chip,.normtag,#vTool,#vMarkBtns,#vMarkList,#vJoint,#vMeas,#pdfSecs,#admLblBox,#admTipsBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
+var LBL_NOT=".chips,.chip,.normtag,#vTool,#vMarkBtns,#vMarkList,#vJoint,#vMeas,#pdfSecs,#admLblBox,#admTipsBox,#admTxtBox,.infoBtn,#infoTip,.selpop,select,option,textarea,script,style,svg,.pentry,.vCard,.vClipT,.vMeasT,.geoT,.bmtab,.pmtable,#libToast,.wfWho,.src-line";
 var LBL_ORIG=new WeakMap(), LBL_NODES=new Set(), LBL_SEEN={}, LBL_FIRST={}, LBL_SEQ=0;   /* Schlüssel je Tab: "@tab|Text" – gleiche Wörter in verschiedenen Tabs getrennt umbenennbar */
 /* Pfeile ←/→ in Knöpfen werden als Symbol gezeichnet: Schlüssel und Werte ohne diese Zeichen, ältere Einträge mit Pfeil werden zusammengeführt */
 const lblNorm=x=>String(x||"").replace(/^\s*[←⟵]\s*/,"").replace(/\s*[→⟶]\s*$/,"").replace(/\s+/g," ").trim();
@@ -8303,7 +8306,7 @@ function lblNode(t,M,collect){ const own=lblOk(t); if(!own) return; const k=lblK
     const fv=LBL_FLD[k]; if(fv){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0]; const fv2=lead+lblArr(t,fv)+trail; if(t.nodeValue!==fv2) t.nodeValue=fv2; LBL_NODES.add(t); return; }   /* unter „Felder je Tab“ umbenannt: gleiche Beschriftung an anderer Stelle (z. B. Bereichstitel im Tab PDF) folgt */ if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); } return; }
   const g=lblTab(own), ck="@"+g[1]+"|"+k;
   if(collect){ if(!LBL_SEEN[ck]) LBL_SEEN[ck]=[g[0],g[1],k,++LBL_SEQ];   /* Reihenfolge wie in der App */ if(!(k in LBL_FIRST)) LBL_FIRST[k]=g[1]; }
-  const v=M[ck]!==undefined?M[ck]:(M[k]!==undefined&&(LBL_FIRST[k]||g[1])===g[1]?M[k]:undefined);   /* ältere Einträge ohne Tab gelten nur an der ersten Stelle */
+  const v=M[ck]!==undefined?M[ck]:(M[k]!==undefined&&(LBL_FIRST[k]||g[1])===g[1]?M[k]:M["@~any|"+k]);   /* ältere Einträge ohne Tab gelten nur an der ersten Stelle */
   if(v){ if(!LBL_ORIG.has(t)) LBL_ORIG.set(t,t.nodeValue); const lead=t.nodeValue.match(/^\s*/)[0], trail=t.nodeValue.match(/\s*$/)[0], hide=String(v).trim()==="-", nv=hide?"":lead+lblArr(t,v)+trail; if(t.nodeValue!==nv) t.nodeValue=nv; LBL_NODES.add(t);   /* „-“ = keine Beschriftung, nur der Knopf bzw. das Symbol */
     const pe=t.parentElement, bt=pe&&pe.closest("button,.btn,summary,label,a"); if(bt){ if(hide){ if(!bt.hasAttribute("aria-label")){ bt.setAttribute("aria-label",k); bt.dataset.lblAria="1"; } if(!bt.title){ bt.title=k; bt.dataset.lblTitle="1"; } } else { if(bt.dataset.lblAria){ bt.removeAttribute("aria-label"); delete bt.dataset.lblAria; } if(bt.dataset.lblTitle){ bt.removeAttribute("title"); delete bt.dataset.lblTitle; } } } }
   else if(LBL_ORIG.has(t)){ t.nodeValue=LBL_ORIG.get(t); LBL_ORIG.delete(t); LBL_NODES.delete(t); const bt=t.parentElement&&t.parentElement.closest("button,.btn,summary,label,a"); if(bt){ if(bt.dataset.lblAria){ bt.removeAttribute("aria-label"); delete bt.dataset.lblAria; } if(bt.dataset.lblTitle){ bt.removeAttribute("title"); delete bt.dataset.lblTitle; } } } }
@@ -8315,12 +8318,16 @@ function lblInit(){ lblScan(document.body,true);
   let q=new Set(), tm=0; new MutationObserver(rs=>{ for(const r of rs) for(const n of r.addedNodes) q.add(n); if(!tm) tm=setTimeout(()=>{ tm=0; const a=[...q]; q=new Set(); for(const n of a) if(n.isConnected) lblScan(n,true); },30); }).observe(document.body,{childList:true,subtree:true}); }
 function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; LBL_MAN=null; for(const k of Object.keys(LBL_SEEN)) if(lblManaged().has(LBL_SEEN[k][2])) delete LBL_SEEN[k]; lblScan(document.body,true);
   for(const k in LBL_SEEN){ const id=LBL_SEEN[k][1]; if(!id||id[0]==="~") continue; const b=document.querySelector(`[data-tab="${id}"]`), nm=b&&(b.getAttribute("title")||b.getAttribute("aria-label")); if(nm) LBL_SEEN[k][0]=nm; }   /* eine Gruppe je Reiter, mit dem aktuellen Namen (z. B. „Bauteile“ → „Komponenten“) */
+  /* feste Textliste (wimove-texte.js): auch Bereiche, die noch nicht offen waren */
+  if(window.WMTX){ const C=WMTX.labels(), L0=lblMap(), nm=g=>{ if(g==="~start") return "Startseiten"; if(g==="~all") return "Allgemein"; if(g==="~any") return "Seltene Beschriftungen"; const b=document.querySelector(`[data-tab="${g}"]`); return (b&&(b.getAttribute("title")||b.getAttribute("aria-label")))||g; };
+    for(const g in C) for(const k of C[g]){ const ck="@"+g+"|"+k; if(LBL_SEEN[ck]||lblManaged().has(k)) continue; if(g[0]==="~"&&g!=="~start"&&!L0[ck]&&Object.values(LBL_SEEN).some(x=>x[2]===k)) continue; LBL_SEEN[ck]=[nm(g),g,k,1e6+(++LBL_SEQ)]; }
+    for(const ck in LBL_SEEN) if(LBL_SEEN[ck][1]==="~any"&&!L0[ck]&&Object.values(LBL_SEEN).some(x=>x[1]!=="~any"&&x[2]===LBL_SEEN[ck][2])) delete LBL_SEEN[ck]; }
   const txt=k=>(LBL_SEEN[k]||[])[2]||k.slice(k.indexOf("|")+1), o={}, G={};
   for(const [k,x] of Object.entries(lblMap())){ if(k.startsWith("@")){ if(!lblManaged().has(txt(k))) o[k]=x; } else if(!lblManaged().has(k)) o["@"+(LBL_FIRST[k]||"~all")+"|"+k]=x; }
-  const TO=["~start","~all",...[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i)], ti=k=>{ const i=TO.indexOf((LBL_SEEN[k]||["",""])[1]); return i<0?999:i; };
+  const TO=["~start","~all",...[...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab).filter((v,i,a)=>a.indexOf(v)===i),"~any"], ti=k=>{ const i=TO.indexOf((LBL_SEEN[k]||["",""])[1]); return i<0?999:i; };
   const K=[...new Set([...Object.keys(LBL_SEEN),...Object.keys(o)])].sort((a,b)=>ti(a)-ti(b)||a.localeCompare(b,"de"));
   const sq=k=>(LBL_SEEN[k]||[])[3]||1e9; K.sort((a,b)=>ti(a)-ti(b)||sq(a)-sq(b)); K.forEach(k=>{ const g=(LBL_SEEN[k]||["Sonstige"])[0]; (G[g]=G[g]||[]).push(k); });
-  box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften, Feldnamen und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Zentral gespeichert, gelten für alle. Feld leeren = Standardbezeichnung. Gleiche Beschriftungen im selben Tab werden zusammen geändert, in anderen Tabs nicht. Nicht hier, sondern an ihrer eigenen Stelle: Radarten unter „Radkategorien“, Feldbezeichnungen unter „Felder je Tab“, Werkzeuge, Messungen und Situationen unter „Videoanalyse“.</p>
+  box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften, Feldnamen und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Zentral gespeichert, gelten für alle. Feld leeren = Standardbezeichnung. Gleiche Beschriftungen im selben Tab werden zusammen geändert, in anderen Tabs nicht. Nicht hier, sondern an ihrer eigenen Stelle: Radarten unter „Radkategorien“, Feldbezeichnungen unter „Felder je Tab“, Werkzeuge, Messungen und Situationen unter „Videoanalyse“, Erklärungen unter „Erklärungen und Hinweise“.</p>
     <div class="row" style="margin-bottom:8px"><input class="bfi" id="lblQ" placeholder="Suchen …" style="max-width:320px"><label class="toggle"><input type="checkbox" id="lblCh"> nur geänderte</label></div>
     ${Object.entries(G).map(([g,ks])=>`<details class="acc lblG"><summary>${esc(g)} <small class="note" style="margin:0 0 0 6px;font-weight:400">${ks.filter(k=>o[k]).length?ks.filter(k=>o[k]).length+" geändert":""}</small></summary><div class="lblList">${ks.map(k=>`<div class="lblR" data-k="${esc(k)}"><span class="lblO">${esc(txt(k))}</span><input class="bfi" data-lk="${esc(k)}" data-tx="${esc((window.wmKompTxt||(x=>x))(txt(k)))}" value="${esc(o[k]||"")}" placeholder="Standard"></div>`).join("")}</div></details>`).join("")}
     <p class="note" id="lblNote"></p>`;
@@ -8331,6 +8338,13 @@ function renderLblAdm(){ const box=$("admLblBox"); if(!box) return; LBL_MAN=null
   box.querySelectorAll("[data-lk]").forEach(t=>{ t.onchange=store; t.addEventListener("focus",()=>{ if(!t.value.trim()){ t.value=t.dataset.tx; t.select(); } }); t.addEventListener("blur",()=>{ if(t.value.trim()===t.dataset.tx){ t.value=""; } }); });
   const filt=()=>{ const q=$("lblQ").value.trim().toLowerCase(), ch=$("lblCh").checked; box.querySelectorAll(".lblG").forEach(d=>{ let any=false; d.querySelectorAll(".lblR").forEach(r=>{ const k=r.dataset.k, hit=(!ch||o[k])&&(!q||(txt(k)+" "+(o[k]||"")).toLowerCase().includes(q)); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q||ch) d.open=any; }); };
   $("lblQ").oninput=filt; $("lblCh").onchange=filt; filt(); }
+/* Erklärungen und Hinweise (wimove-texte.js), gespeichert in modelStd.texts */
+function renderTxtAdm(){ if(window.WMTX) WMTX.render($("admTxtBox")); }
+function txtInit(){ if(!window.WMTX) return; WMTX.init({ orig:n=>LBL_ORIG.get(n), get:()=>(S.modelStd&&S.modelStd.texts)||{},
+  lab:t=>{ if(!lblOk(t)) return false; const k=lblKey(t); return k.length>=2&&k.length<=90&&!/[·●]|\d{2,}|^[\d−+-]/.test(k); },   /* steht schon unter „Beschriftungen“ */
+  save:async m=>{ S.modelStd=S.modelStd||{}; if(Object.keys(m).length) S.modelStd.texts=m; else delete S.modelStd.texts; S.modelStdAt=Date.now(); save(); const ok=typeof factorySave==="function"&&await factorySave();
+    return ok?"Gespeichert. Gilt für alle, die die App öffnen.":"Nur in diesem Browser gespeichert, zentral war das nicht möglich ("+(window.FACT_ERR||"unbekannt")+")."; } }); }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(txtInit,80)); else setTimeout(txtInit,80);
 setTimeout(()=>{ try{ lblInit(); }catch(e){ console.error(e); } },60);
 setTimeout(tipsInit,0);
 const fmtSu=x=>x===""||x==null||(typeof x==="number"&&!isFinite(x))?"":String(x);
@@ -9860,8 +9874,8 @@ aside .su:has(+details.acc){border-bottom:1px solid var(--rule);padding-bottom:1
 body.rptMode #rptStage{display:block}
 body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #summary,body.rptMode #riderHint,body.rptMode #vidStage{display:none!important}
 #rptInfo{margin:4px 170px 12px 64px;min-height:28px;display:flex;align-items:center;color:var(--muted);font-size:14px}
-#rptBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(200px * var(--rptZ,1)),1fr));gap:calc(14px * var(--rptZ,1))}   /* Lupe: Seiten größer/kleiner */
-#rptBox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,40,70,.16)}
+#rptBox{width:max-content;min-width:100%}
+#rptBox img{width:var(--pgW,794px);max-width:none;height:auto;display:block;margin:0 auto 18px;background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,40,70,.16)}   /* Seiten untereinander wie in der Diagnostik */
 </style>
 <script id="rptPvJs">
 (function(){
@@ -9873,9 +9887,9 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
     let blob=null; try{ blob=await makePdf(true); }catch(e){ blob=null; }
     if(my!==tok) return; if(!blob){ box.innerHTML=""; info.textContent="Keine Inhalte ausgewählt. Wähle rechts ein Paket oder einzelne Inhalte."; return; }
     try{ const L=await pdfjsLoad(), doc=await L.getDocument({data:await blob.arrayBuffer()}).promise; if(my!==tok) return;
-      const W=Math.min(900,Math.max(300,(box.clientWidth||600)/2))*(window.devicePixelRatio>1?1.6:1.2), frag=document.createDocumentFragment();
+      const W=1191, frag=document.createDocumentFragment();
       for(let i=1;i<=doc.numPages;i++){ const pg=await doc.getPage(i); if(my!==tok) return; const v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:W/v0.width}), c=document.createElement("canvas");
-        c.width=Math.round(vp.width); c.height=Math.round(vp.height); await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; frag.appendChild(c); }
+        c.width=Math.round(vp.width); c.height=Math.round(vp.height); const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:x,viewport:vp}).promise; const im=new Image(); im.alt="Reportseite "+i; im.src=c.toDataURL("image/jpeg",.86); frag.appendChild(im); }   /* gleiche Auflösung wie in der Diagnostik */
       if(my!==tok) return; box.replaceChildren(frag); info.textContent="Vorschau: "+doc.numPages+(doc.numPages===1?" Seite":" Seiten");
     }catch(e){ info.textContent="Vorschau nicht möglich ("+(e&&e.message||e)+")."; } }
   const later=(ms)=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(on()) build(); },ms||700); };
@@ -9888,10 +9902,11 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
     const ico=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M7.5 10.5h6"/>${p?'<path d="M10.5 7.5v6"/>':""}</svg>`;
     const c=document.createElement("div"); c.id="wmZoom"; c.setAttribute("role","group"); c.setAttribute("aria-label","Seitenvorschau vergrößern oder verkleinern");
     c.innerHTML=`<button type="button" class="wmZoomB" data-d="-1" title="Verkleinern" aria-label="Verkleinern">${ico(0)}</button><button type="button" class="wmZoomV" title="Auf 100 % zurücksetzen">100 %</button><button type="button" class="wmZoomB" data-d="1" title="Vergrößern" aria-label="Vergrößern">${ico(1)}</button>`;
-    const set=v=>{ z=v; box.style.setProperty("--rptZ",String(z)); c.querySelector(".wmZoomV").textContent=Math.round(z*100)+" %"; };
+    const size=()=>{ const w=st.clientWidth; if(w) box.style.setProperty("--pgW",Math.round(Math.min(794,w-(w<600?16:48))*z)+"px"); }; if(window.ResizeObserver) new ResizeObserver(size).observe(st);   /* 100 % = A4-Seite mit 794 px wie in der Diagnostik */
+    const set=v=>{ z=v; size(); c.querySelector(".wmZoomV").textContent=Math.round(z*100)+" %"; };
     c.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.classList.contains("wmZoomV")){ set(1); return; } let i=LV.findIndex(v=>Math.abs(v-z)<.001); if(i<0) i=4; i=Math.max(0,Math.min(LV.length-1,i+(+b.dataset.d))); set(LV[i]); });
     st.insertBefore(c,st.firstChild);
-    const vis=()=>{ c.hidden=!box.querySelector("canvas"); }; new MutationObserver(vis).observe(box,{childList:true}); vis(); }   /* ohne Seiten (z. B. „Keine Inhalte ausgewählt“) keine Lupe */
+    const vis=()=>{ c.hidden=!box.querySelector("img"); }; new MutationObserver(vis).observe(box,{childList:true}); vis(); }   /* ohne Seiten (z. B. „Keine Inhalte ausgewählt“) keine Lupe */
   sync();
 })();
 </script>
@@ -9902,7 +9917,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=185">
-<script src="wimove-ui.js?v=185"></script>
+<link rel="stylesheet" href="wimove-design.css?v=187">
+<script src="wimove-ui.js?v=187"></script>
 </body>
 </html>

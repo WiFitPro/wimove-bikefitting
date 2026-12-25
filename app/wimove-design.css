@@ -966,7 +966,7 @@ html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(input:not([type=checkbox]):n
 html:root body#body#body aside :is(input,select,textarea):focus,html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(input,select,textarea):focus{border-color:rgba(var(--lgTint),.65)!important}
 
 /* 6) Schieberegler: schmale Schiene, weiße Glaskapsel (--wmP = Füllstand, setzt wimove-ui.js) */
-html:root body :is(aside,#ldPanel) input[type=range].wmRng{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;padding:0!important;height:24px!important;min-height:24px!important;cursor:pointer;box-shadow:none!important}
+html:root body :is(aside,#ldPanel,#ldStage#ldStage#ldStage) input[type=range].wmRng{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;padding:0!important;height:24px!important;min-height:24px!important;cursor:pointer;box-shadow:none!important}
 html:root body input[type=range].wmRng::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%));box-shadow:inset 0 .5px 1px rgba(0,45,75,.12)}
 html:root body input[type=range].wmRng::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%))}
 html:root body input[type=range].wmRng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-6px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff,#F4F9FC);box-shadow:0 .5px 1px rgba(0,45,75,.16),0 3px 9px rgba(0,45,75,.22);transition:transform .3s var(--g2Spring)}
@@ -1032,3 +1032,40 @@ html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow label{font:600 15px/1.4
 html:root body #ldPanel#ldPanel#ldPanel #dlg>summary{gap:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr :is(input,textarea)::placeholder{color:var(--wmMute)!important;opacity:.85!important}
 html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkEd .pkSaveRow{margin-top:16px!important}
+
+/* Admin „Erklärungen und Hinweise“ (wimove-texte.js), in beiden Apps gleich */
+html body#body :is(#admTxtBox,#ldaTxtBox) .wmTxF,html body :is(#admTxtBox,#ldaTxtBox) .wmTxF{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxF>input{flex:1 1 200px;max-width:320px}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxF label{display:flex;gap:6px;align-items:center;margin:0;font-size:14px;white-space:nowrap;color:var(--wmInk)}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxF label input{width:18px!important;height:18px!important;min-height:0!important;margin:0!important;flex:none}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxG{display:block;margin:0!important;padding:4px 16px 10px!important;border:0!important;border-bottom:1px solid var(--wmFieldEdge)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG[hidden],html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxG[hidden]{display:none!important}
+html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxG>summary{font:600 15px/1.4 var(--wmFont)!important;padding:6px 0!important}
+html body :is(#admTxtBox,#ldaTxtBox) summary small{font-size:12px;font-weight:500;color:var(--wmMute);margin-left:10px}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxR{margin:10px 0 14px}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR[hidden]{display:none}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxR>span{display:block;font:400 14px/1.45 var(--wmFont);color:var(--wmMute);margin:0 0 4px;overflow-wrap:anywhere}
+html:root body#body#body#body#body aside #admTxtBox .wmTxR textarea,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxR textarea{display:block;width:100%!important;max-width:none!important;min-height:36px!important;box-sizing:border-box;resize:vertical;margin:0!important}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxN{font:400 14px/1.45 var(--wmFont);color:var(--wmMute);margin:8px 0 0}
+
+/* Spiro-Analyse links: Eingabe- und Auswahlfelder, Umschalter, Kapseln und Lupen wie in den übrigen Bereichen */
+html:root body #ldStage#ldStage#ldStage :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){height:34px!important;min-height:34px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:12px!important;background-color:var(--wmFieldBg)!important;box-shadow:inset 0 1px 3px rgba(0,45,75,.13),0 1px 0 rgba(255,255,255,.35)!important;color:var(--wmInk)!important;font:400 14px/1.3 var(--wmFont)!important;box-sizing:border-box!important}
+html:root body #ldStage#ldStage#ldStage textarea{height:auto!important;min-height:60px!important;padding:7px 10px!important}
+html:root body #ldStage#ldStage#ldStage .seg{padding:3px!important;border:0!important;border-radius:999px!important;background:var(--wmFieldBg)!important;box-shadow:inset 0 1px 3px rgba(0,45,75,.13),0 0 0 1px var(--wmFieldEdge)!important;overflow:visible!important}
+html:root body #ldStage#ldStage#ldStage .seg button{min-height:30px!important;height:30px!important;border:0!important;border-radius:999px!important;background:none!important;color:var(--wmInk)!important;font:600 14px/1 var(--wmFont)!important;box-shadow:none!important}
+html:root body #ldStage#ldStage#ldStage .seg button:is([aria-pressed=true],[aria-selected=true],.on,.act){background:var(--wmPrimBg)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important;box-shadow:var(--wmBtnSh)!important}
+html:root body #ldStage#ldStage#ldStage .pz .chip{min-height:32px!important;padding:0 6px 0 14px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:999px!important;background:var(--wmFieldBg)!important;color:var(--wmInk)!important;box-shadow:none!important}
+html:root body #ldStage#ldStage#ldStage .zb{border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmInk)!important;box-shadow:var(--wmBtnSh)!important}
+html:root body #ldStage#ldStage#ldStage .pz header{align-items:end!important}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxR>div{display:flex;gap:8px;align-items:flex-start}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR textarea{flex:1 1 auto;min-width:0}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR b{font-weight:600}html body :is(#admTxtBox,#ldaTxtBox) .wmTxR.off>span{opacity:.7}
+html:root body#body#body#body#body aside #admTxtBox .wmTxX,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTxtBox .wmTxX{flex:none!important;width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important;cursor:pointer}
+html body :is(#admTxtBox,#ldaTxtBox) .wmTxB{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}html body :is(#admTxtBox,#ldaTxtBox) .wmTxNew{display:grid;gap:10px;margin:12px 0;padding:16px;border:1px solid var(--wmFieldEdge);border-radius:18px;background:var(--lgFill)}html body :is(#admTxtBox,#ldaTxtBox) .wmTxNew label{display:grid;gap:4px;margin:0;font:600 14px/1.4 var(--wmFont);color:var(--wmInk)}html body :is(#admTxtBox,#ldaTxtBox) .wmTxNew :is(select,textarea){width:100%!important;max-width:none!important;box-sizing:border-box}
+html body .wmTxAdd{margin:4px 0 12px!important;font:400 14px/1.5 var(--wmFont,inherit)!important;color:var(--wmMute)!important;text-transform:none!important;letter-spacing:0!important;white-space:pre-line}
+/* Report-Vorschau der Diagnostik: Seiten untereinander, 100 % = A4 mit 794 px wie im Bikefitting */
+html:root body #ldS_R#ldS_R .pvWrap{max-width:none!important}
+html:root body #ldS_R#ldS_R #pvBox{display:block!important;width:max-content!important;min-width:100%!important}
+html:root body #ldS_R#ldS_R #pvBox .pvpg{width:var(--pgW,794px)!important;max-width:none!important;margin:0 auto 18px!important}
+/* Report-Tab der Diagnostik: „Report erstellen“ und „Nur Spiro-Seiten als PDF“ gleich groß nebeneinander unten */
+html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo #rPdf{margin:0!important}
+html:root body #ldShell#ldShell#ldShell:not([data-v=R]) #ldPanel#ldPanel #rPdf#rPdf{display:none!important}
+html:root body #ldPanel#ldPanel#ldPanel .rbar #rInfo{margin-bottom:14px!important}

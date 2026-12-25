@@ -260,11 +260,11 @@ try{ localStorage.removeItem("wm-design-tokens"); }catch(e){}
   const P=HTMLInputElement.prototype, D=Object.getOwnPropertyDescriptor(P,"value"); if(!D||!D.set) return;
   const upd=r=>{ const a=+r.min||0, b=r.max===""?100:+r.max, v=+D.get.call(r), t=b>a?Math.max(0,Math.min(1,(v-a)/(b-a))):0, w=r.offsetWidth||0;   // Knopfmitte läuft nicht bis ganz an den Rand
     const p=w>30?((15+t*(w-30))/w*100).toFixed(2)+"%":(t*100).toFixed(2)+"%"; if(r.style.getPropertyValue("--wmP")!==p) r.style.setProperty("--wmP",p); };
-  const ok=r=>r.type==="range"&&!r.closest(".vTrk")&&r.closest("aside,#ldPanel");
+  const ok=r=>r.type==="range"&&!r.closest(".vTrk")&&r.closest("aside,#ldPanel,#ldStage");
   const scan=n=>{ if(n.nodeType!==1) return; const L=n.matches("input[type=range]")?[n]:n.querySelectorAll("input[type=range]"); for(const r of L) if(ok(r)){ r.classList.add("wmRng"); upd(r); if(RO&&!r._wmRO){ r._wmRO=1; RO.observe(r); } } };
   const RO=window.ResizeObserver?new ResizeObserver(E=>{ for(const e of E) upd(e.target); }):null;
   Object.defineProperty(P,"value",{configurable:true,enumerable:D.enumerable,get(){ return D.get.call(this); },set(v){ D.set.call(this,v); if(this.type==="range"&&this.classList.contains("wmRng")) upd(this); }});
   document.addEventListener("input",e=>{ const r=e.target; if(r&&r.type==="range"&&r.classList.contains("wmRng")) upd(r); },true);
-  const go=()=>{ const els=document.querySelectorAll("aside,#ldPanel"); els.forEach(el=>{ scan(el); new MutationObserver(M=>{ for(const m of M){ if(m.type==="attributes"){ if(m.target.type==="range"&&m.target.classList.contains("wmRng")) upd(m.target); } else m.addedNodes.forEach(scan); } }).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["min","max","value"]}); }); };
+  const go=()=>{ const els=document.querySelectorAll("aside,#ldPanel,#ldStage"); els.forEach(el=>{ scan(el); new MutationObserver(M=>{ for(const m of M){ if(m.type==="attributes"){ if(m.target.type==="range"&&m.target.classList.contains("wmRng")) upd(m.target); } else m.addedNodes.forEach(scan); } }).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["min","max","value"]}); }); };
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();
 })();
