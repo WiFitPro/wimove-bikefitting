@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=204">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=205">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=204"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=205"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -2866,7 +2866,8 @@ async function buildPdf(o={}){
  const FH=PW*A.footer.h/A.footer.w;
  let y=TOP;doc.setTextColor(...INK);
  const font=(st,sz,c=INK)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c)};
- const page=()=>{doc.addPage();doc.addImage(A.footer.u,'JPEG',0,PH-FH,PW,FH,'footer');y=TOP};
+ let fresh=false;   /* true: der nächste Abschnitt steht noch auf dieser Seite (unter Titelkopf bzw. „Person“) */
+ const page=big=>{if(fresh){fresh=false;if(!big||y<140)return}doc.addPage();doc.addImage(A.footer.u,'JPEG',0,PH-FH,PW,FH,'footer');y=TOP};
  const need=h=>{if(y+h>BOT)page()};
  const lines=(t,w)=>doc.splitTextToSize(t,w);
  /* Überschriften wie im Bikefitting-Report: blauer Balken, 15 pt fett, Linie darunter; Zwischenüberschriften 10,5 pt fett in Blau */
@@ -2894,25 +2895,24 @@ async function buildPdf(o={}){
   const sp=san(({rad:'Radfahren',lauf:'Laufen'})[d.ld_sport]||d.ld_sport||'');if(sp){font('normal',7.5,[255,255,255]);doc.text(sp,ML,69)}
   y=BH+34;
   }
- /* Reihenfolge: erst die Einleitung, dann die Personendaten. Mit Anamnese stehen sie auf der nächsten Seite direkt darüber, sonst unter der Einleitung */
+ /* Reihenfolge: erst die Einleitung, dann die Personendaten. Mit Anamnese stehen sie auf der nächsten Seite direkt darüber, sonst unter der Einleitung. */
  const persDraw=()=>{const a=age(d.pd_geb,$('#datum').value),T=[['Körpergröße',d.pd_cm?d.pd_cm+' cm':''],['Gewicht',d.la_kg?d.la_kg+' kg':''],['Alter',a!=null?a+' Jahre':''],['Geschlecht',d.pd_sex||'']].filter(t=>t[1]);if(!T.length)return;
   need(110);h1('Person');const GW=(CW-3*8)/4,TH=38;T.forEach(([l,v],i)=>{const x=ML+i*(GW+8);doc.setFillColor(238,242,245);doc.roundedRect(x,y,GW,TH,4,4,'F');font('normal',6.5,MUTE);doc.text(san(l),x+8,y+12);font('bold',11);doc.text(san(v),x+8,y+28)});y+=TH+22};
- let persNew=false;
  {const umfDraw=()=>{const UG=(cur()?.umf||'').trim()?umfParse(cur().umf).map(([h,it])=>[h,it.map(t=>[t]),1]):umfang(ef);
    for(const[h,items,n]of UG){if(!n)continue;if(h){para(h,9.5,'bold');y+=1}
     for(const[t]of items){if(t===null)continue;doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;para(t,9.5,'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S')}y+=5}};
   const linkLine=(l,x0,yy)=>{const re=/(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|de|eu|at|ch|net|org)(\/\S*)?/gi;let m;while((m=re.exec(l))){const x=x0+doc.getTextWidth(l.slice(0,m.index)),w=doc.getTextWidth(m[0]);doc.setLineWidth(.5);doc.setDrawColor(...INK);doc.line(x,yy+11,x+w,yy+11);doc.link(x,yy,w,12,{url:/^https?:/.test(m[0])?m[0]:'http://'+m[0]})}};
   const ptext=(t,st='normal',x=ML,w=CW)=>{font(st,9.5);lines(san(t),w).forEach(l=>{need(13.3);doc.text(l,x,y+9.5);linkLine(l,x,y);y+=13.3})};
-  const IP=introParse(cur()?.intro),uo=(cur()?.umf||'').trim(),noU=uo?txDash(uo):!umfang(ef).some(g=>g[2]);
+  const IP=selId==='none'||cur()===NOPK?[]:introParse(cur()?.intro),uo=(cur()?.umf||'').trim(),noU=uo?txDash(uo):!umfang(ef).some(g=>g[2]);
   for(const[bi,b]of IP.entries()){if(noU&&(b[0]==='umf'||/^h/.test(b[0])&&IP[bi+1]&&IP[bi+1][0]==='umf'))continue;   /* Umfang „-“ oder leer: weder Liste noch ihre Überschrift */
    if(b[0]==='umf'){umfDraw();continue}
    if(b[0]==='h1'){if(y>140)y+=10;h1(b[1]);continue}
    if(b[0]==='h2'){need(20);ptext(b[1],'bold');y+=1;continue}
    if(b[0]==='li'){doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;ptext(b[1],'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S');continue}
    if(b[0]==='p'){ptext(b[1]);y+=4;continue}}
-  if(IP.length&&ef('anamnese')){page();persNew=true}else if(IP.length)y+=16;persDraw()}
+  if(IP.length&&ef('anamnese')){page();persDraw();fresh=true}else if(IP.length){y+=16;persDraw()}else{persDraw();fresh=true}}   /* ohne Paket bzw. ohne Text keine Einleitungsseite: es geht direkt unter dem Titelkopf weiter */
  // Anamnese
- if(ef('anamnese')){if(!persNew)page();h1('Anamnese');const LW=CW*.52;
+ if(ef('anamnese')){page();h1('Anamnese');const LW=CW*.52;
   for(const[g,fs]of [...ANAM.map(([g,fs0])=>[sL(g,g),fs0.filter(f=>filled(d[f[0]])).map(([k,l])=>[sL(k,l),d[k]])])]){if(!fs.length)continue;need(44);h2(g);doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
    for(const[l,v]of fs){font('normal',9.5);const vl=lines(san(v),CW-LW);font('bold',8);const ll=lines(l,LW-10);const h=Math.max(vl.length*12.5,ll.length*10.5)+3;need(h);
     font('bold',8);ll.forEach((t,i)=>doc.text(t,ML,y+9+i*10.5));font('normal',9.5);vl.forEach((t,i)=>doc.text(t,ML+LW,y+9.5+i*12.5));y+=h}
@@ -2960,7 +2960,7 @@ async function buildPdf(o={}){
  const missing=[];
  const R=dmax(d);
  for(const[k,l,m]of IMGS){if(!on(m))continue;
-  if(m==='laktat'&&!laUpload(d)){page();h1('Laktatauswertung');font('normal',9.5,MUTE);doc.text(U().test+' · modifizierte Dmax-Methode (Polynom 3. Grades)',ML,y+2);y+=14;
+  if(m==='laktat'&&!laUpload(d)){page(1);h1('Laktatauswertung');font('normal',9.5,MUTE);doc.text(U().test+' · modifizierte Dmax-Methode (Polynom 3. Grades)',ML,y+2);y+=14;
    const cv=document.createElement('canvas');drawLa(cv,R,1800,1000);const ch=CW*1000/1800;doc.addImage(cv.toDataURL('image/png'),'PNG',ML,y,CW,ch,undefined,'FAST');y+=ch+18;
    const T=laTables(R),cols=[[ML,'left'],[ML+240,'right'],[ML+320,'right'],[ML+415,'right'],[ML+CW,'right']];
    const tbl=(title,head,rows)=>{h2(title);font('bold',7.5,MUTE);head.forEach((h,i)=>doc.text(h,cols[i][0],y+8,{align:cols[i][1]}));y+=12;
@@ -2971,9 +2971,9 @@ async function buildPdf(o={}){
    font('bold',7.5,MUTE);['Stufe',U().sh,'Laktat (mmol/L)','HF (S/min)','Borg'].forEach((h,i)=>doc.text(h,mc[i][0],y+8,{align:mc[i][1]}));y+=12;doc.line(ML,y,ML+400,y);y+=2;
    font('normal',9);R.r.forEach(p=>{need(13);[String(p.i),de(p.P,U().dg),de(p.L,1),p.H==null?'–':de(p.H),san(p.B||'')].forEach((c,i)=>doc.text(c,mc[i][0],y+9.5,{align:mc[i][1]}));y+=12.5});
    continue}
-  if(m==='vo2'&&wmOn(d)){if(o.preview){o.vo2At=doc.getNumberOfPages();continue}const pgs=await WM.pages(t=>msg(t));for(const u of pgs){doc.addPage();doc.addImage(u,'JPEG',0,0,PW,PH,undefined,'FAST')}continue}
+  if(m==='vo2'&&wmOn(d)){fresh=false;if(o.preview){o.vo2At=doc.getNumberOfPages();continue}const pgs=await WM.pages(t=>msg(t));for(const u of pgs){doc.addPage();doc.addImage(u,'JPEG',0,0,PW,PH,undefined,'FAST')}continue}
   const im=imgs[k];if(!im){missing.push(l.split(',')[0]);continue}
-  page();h1(l);const[w,h]=fit(im,CW,BOT-y-6);doc.addImage(im.src,im.ext==='png'?'PNG':'JPEG',ML+(CW-w)/2,y,w,h,undefined,'FAST')}
+  page(1);h1(l);const[w,h]=fit(im,CW,BOT-y-6);doc.addImage(im.src,im.ext==='png'?'PNG':'JPEG',ML+(CW-w)/2,y,w,h,undefined,'FAST')}
  // Kommentar / Empfehlung als eigener Abschnitt am Ende wie im Bikefitting; mit Spiro-Seiten steht er dort
  {const nt=window.WM&&WM.notes?WM.notes():'';if(nt&&!(on('vo2')&&wmOn(d))){page();h1('Kommentar / Empfehlung');nt.split(/\n{2,}/).forEach(t=>{t.split('\n').forEach(l=>para(l,10));y+=6})}}
  // Rückseite
@@ -3635,7 +3635,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=204"></script>
+<script src="../wimove-texte.js?v=205"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4153,7 +4153,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=204">
-<script src="../wimove-ui.js?v=204"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=205">
+<script src="../wimove-ui.js?v=205"></script>
 </body>
 </html>
