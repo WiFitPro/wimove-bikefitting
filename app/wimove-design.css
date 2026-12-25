@@ -1162,3 +1162,7 @@ html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .tln b{white-space:normal!importa
 html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .tln{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;line-height:1.25!important;align-items:flex-start!important}
 html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .tli{height:auto!important;max-height:none!important}
 /* ===== Ende schmales Eingabefenster ===== */
+/* Aufklappfenster (Auswahllisten, Menüs) ohne Hintergrund-Unschärfe: sonst muss der Browser beim Überfahren der Einträge auch die Umgebung neu zeichnen – am Rand der Zeichnung flackert dann ein Streifen */
+html:root body#body#body :is(.vmPanel,#wmMenu,.selpop),html:root body :is(.vmPanel,#wmMenu,.selpop):is(.selpop,.vmPanel,#wmMenu,#x#x#x){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(170deg,#FCFEFF,#F2F8FC)!important}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]) body :is(.vmPanel,#wmMenu,.selpop):is(.selpop,.vmPanel,#wmMenu,#x#x#x){background:#1F2B35!important}}
+html:root[data-theme="dark"] body :is(.vmPanel,#wmMenu,.selpop):is(.selpop,.vmPanel,#wmMenu,#x#x#x){background:#1F2B35!important}
