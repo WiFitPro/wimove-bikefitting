@@ -80,18 +80,17 @@
   new ResizeObserver(q).observe(bar.parentElement||bar);addEventListener('resize',q);q();setTimeout(q,800)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);})();
 /* Admin-Einstellungen übertragen
-   WM_LDX: alle Admin-Daten der Leistungsdiagnostik sammeln/zurückschreiben (Admin, Felder verwalten, Pakete, Spiro-/Report-Standard) – zentral (db) und im Browser.
+   WM_LDX: alle Admin-Daten der Leistungsdiagnostik sammeln/zurückschreiben (Admin, Felder je Tab; Pakete und Standardwerte gehören jedem Konto selbst) – zentral (db) und im Browser.
    Im Bikefitting-Admin zusätzlich „Fitting und Diagnostik exportieren/importieren“ in einer gemeinsamen Datei. */
 (function(){
- const LSK=k=>/^(wm-ldadmin|srs_std)$/.test(k)||/(paket|pkg|pk_|ldfeld|ldf_|felder)/i.test(k);
+ const LSK=k=>k==='wm-ldadmin'||/(ldfeld|ldf_|felder)/i.test(k);
  const dbP=()=>window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
  window.WM_LDX={
   collect:async()=>{const ls={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(LSK(k))ls[k]=localStorage.getItem(k)}}catch(e){}
-   const docs={},db=await dbP();if(db){for(const p of ['settings/ldadmin','settings/ldfelder']){try{const s=await db.doc(p).get();if(s&&s.exists)docs[p]=s.data()}catch(e){}}
-    try{await new Promise(res=>{let un=null;const t=setTimeout(res,4000);un=db.collection('pakete').onSnapshot(q=>{(q.docs||[]).forEach(d=>{docs['pakete/'+d.id]=d.data()});clearTimeout(t);try{typeof un==='function'&&un()}catch(e){}res()},()=>{clearTimeout(t);res()})})}catch(e){}}
+   const docs={},db=await dbP();if(db){for(const p of ['settings/ldadmin','settings/ldfelder']){try{const s=await db.doc(p).get();if(s&&s.exists)docs[p]=s.data()}catch(e){}}}
    return{app:'wimove-ld-all',v:1,at:Date.now(),ls,docs}},
-  apply:async x=>{Object.entries((x&&x.ls)||{}).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});const db=await dbP();let ok=0,bad=0;
-   if(db)for(const[p,v]of Object.entries((x&&x.docs)||{})){try{await db.doc(p).set(v);ok++}catch(e){bad++}}return{ok,bad,central:!!db}}};
+  apply:async x=>{Object.entries((x&&x.ls)||{}).forEach(([k,v])=>{if(LSK(k))try{localStorage.setItem(k,v)}catch(e){}});const db=await dbP();let ok=0,bad=0;
+   if(db)for(const[p,v]of Object.entries((x&&x.docs)||{}).filter(([p])=>p.startsWith('settings/'))){try{await db.doc(p).set(v);ok++}catch(e){bad++}}return{ok,bad,central:!!db}}};
  /* Bikefitting-Admin: gemeinsamer Export/Import */
  const go=()=>{const box=document.getElementById('admXfer'),row=box&&box.querySelector('.row'),exp=document.getElementById('admExp');if(!box||!row||!exp||document.getElementById('wmAllExp'))return;
   const note=t=>{const n=document.getElementById('admXferNote');if(n)n.textContent=t};

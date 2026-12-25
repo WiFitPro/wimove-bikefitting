@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=195">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=196">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=195"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=196"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -1315,9 +1315,18 @@ rIn.forEach(([s,k])=>{$(s).value=S.rep[k];$(s).addEventListener('change',e=>{S.r
 /* ---------- Standardwerte ---------- */
 const STDX=['fieldInit','restInit','perMig'];
 function stdSnap(){const o=JSON.parse(JSON.stringify(S));STDX.forEach(k=>delete o[k]);if(o.rep){delete o.rep.title;delete o.rep.notes}return o}
-function stdInfo(){const d=store.get('std',null);$('#stdInfo').textContent=d?`Eigener Standard gespeichert am ${new Date(d.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}.`:'Noch kein eigener Standard gespeichert – es gelten die Werkseinstellungen.';$('#stdLoad').disabled=!d}
+function stdInfo(){const d=store.get('std',null);$('#stdInfo').textContent=d?`Eigener Standard${d.uid?' für dein Konto':''} gespeichert am ${new Date(d.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}.`:'Noch kein eigener Standard gespeichert – es gelten die Werkseinstellungen.';$('#stdLoad').disabled=!d}
 function syncCtl(){$('#sSm').value=S.sm;$('#sMx').value=S.mx;$('#sLd').value=S.ldm||'interp';rIn.forEach(([q,k])=>{$(q).value=S.rep[k]});fillBlocks()}
-$('#stdSave').addEventListener('click',()=>{store.set('std',{at:Date.now(),S:stdSnap()});stdInfo();toast('Aktuelle Einstellungen als Standard gespeichert')});
+/* Standard je Konto: data/users/<Konto>/ldstd; der Browser hält nur eine Kopie. Ohne Konto gilt er in diesem Browser */
+let stdU=null,stdD=null;const stdDoc=()=>stdD.doc('data/users/'+stdU+'/ldstd');
+(async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use('db'),u=window.LD_HOST&&LD_HOST.uidP?await LD_HOST.uidP:await claude.use('user').then(x=>x&&x.id?x.id():null);if(!d||!u)return;
+ const o=await d.doc('data/users/'+u+'/ldstd').get(),l=store.get('std',null);stdU=u;stdD=d;const v=o&&o.exists&&o.data();
+ if(v&&v.S)store.set('std',{at:v.at,S:v.S,uid:u});
+ else if(l&&l.uid&&l.uid!==u)store.set('std',null);   /* gehört einem anderen Konto an diesem Gerät */
+ else if(l&&l.S){await stdDoc().set({at:l.at,S:l.S});store.set('std',{...l,uid:u})}
+ stdInfo()}catch(e){console.warn('Standardwerte',e)}})();
+$('#stdSave').addEventListener('click',async()=>{const v={at:Date.now(),S:stdSnap()};store.set('std',stdU?{...v,uid:stdU}:v);stdInfo();
+ if(stdU)try{await stdDoc().set(v)}catch(e){return toast('Nur in diesem Browser gespeichert ('+(e.code||e.message)+')')}toast('Aktuelle Einstellungen als Standard gespeichert')});
 $('#stdLoad').addEventListener('click',()=>{const d=store.get('std',null);if(!d)return;const keep={title:S.rep.title,notes:S.rep.notes},v=JSON.parse(JSON.stringify(d.S));
  Object.keys(v).forEach(k=>{if(k!=='rep')S[k]=v[k]});S.rep=Object.assign({},DEF.rep,v.rep||{},keep);S.rep.blocks=Object.assign({},DEF.rep.blocks,(v.rep||{}).blocks);S.rep.rblocks=Object.assign({},DEF.rep.rblocks,(v.rep||{}).rblocks);S.rep.fblocks=Object.assign({},DEF.rep.fblocks,(v.rep||{}).fblocks);
  save();syncCtl();tests.forEach(x=>{if(x.A)compute(x)});recompute();toast('Standardwerte wiederhergestellt')});
@@ -2364,6 +2373,7 @@ const IMGS=[['img_VO2max','VO2max, ventilatorische Schwellen, Stoffwechselanalys
 const MODS=[['anamnese','Anamnese'],['beschwerden','Beschwerden'],['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Muskelfunktion (Kraft)'],['vo2','VO2max / Spiroergometrie'],['laktat','Laktatauswertung']];
 const ABN=(v,O)=>O.indexOf(v)>=1;
 const ALL=Object.fromEntries(MODS.map(([k])=>[k,true])),pick=(...k)=>Object.fromEntries(MODS.map(([m])=>[m,k.includes(m)]));
+/* nur für Admins, die noch nie eigene oder gemeinsame Pakete gespeichert haben */
 const DEFAULT_PKGS=[
  {id:'plus',name:'Plus',order:1,mods:pick('anamnese','vo2')},
  {id:'advanced',name:'Advanced',order:2,mods:pick('anamnese','beschwerden','statik','mobil','vo2')},
@@ -2536,9 +2546,9 @@ $('#nav').innerHTML=SECS.map(([id,l])=>`<a href="#${id}" data-s="${id}">${l}<spa
 
 /* ---------- Zustand ---------- */
 const imgs={};
-let pkgs=DEFAULT_PKGS.map(p=>structuredClone(p)),pkgsStored=false,pkgsReady=false,selId='professional';
+let pkgs=[],pkgsReady=false,selId='none';   /* neue Benutzer starten ohne Pakete */
 const NOPK={id:'none',name:'',order:0,mods:{...ALL},umf:'',rep:'',intro:''};   /* kein Paket gewählt: alle ausgefüllten Inhalte */
-const cur=()=>selId==='none'?NOPK:pkgs.find(p=>p.id===selId)||pkgs.find(p=>p.id==='professional')||pkgs[0];
+const cur=()=>selId==='none'?NOPK:pkgs.find(p=>p.id===selId)||NOPK;
 const on=m=>!!cur()?.mods?.[m];
 const get=()=>{const d={};$$(':is(input,select,textarea)[data-k]').forEach(e=>{const k=e.dataset.k;if(e.type==='checkbox')d[k]=e.checked;else if(e.value==='__own')d[k]=$('#'+k+'_own').value.trim();else d[k]=e.value.trim()});return d};
 function set(d){$$(':is(input,select,textarea)[data-k]').forEach(e=>{const k=e.dataset.k,v=d[k];if(k==='ld_sport'&&!v)return;if(e.type==='checkbox'){e.checked=!!v;return}
@@ -2585,25 +2595,30 @@ function usePkgRep(p=cur()){if(p&&p.rep&&window.WM&&WM.repSet)try{WM.repSet(JSON
 const repInfo=r=>{try{const c=JSON.parse(r);const n=Object.values(c.blocks||{}).filter(Boolean).length;return `gespeichert: Spiro-Analyse ${(c.hidA||[]).length} Diagramme ausgeblendet${c.xpOpen?', Experten-Diagramme offen':''} · Spiro-Report ${n} Bausteine, ${(c.sel||[]).length} Grafiken${Object.keys(c.hide||{}).length?`, ${Object.keys(c.hide).length} ausgeblendete Zeilen`:''}`}catch(e){return ''}};
 function fromDocs(docs){return docs.map(s=>({id:s.id,...clean(s.data())})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name))}
 const dbP=window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
-function localLoad(){try{const s=JSON.parse(localStorage.getItem(LSP)||'null');if(Array.isArray(s)&&s.length){pkgs=s.map(p=>({id:p.id,...clean(p)}));pkgsStored=true}}catch(e){}pkgsReady=true;renderPkgs();applyDef();if($('#dlg').open)renderEd()}
-/* Pakete je Benutzer: eigene Liste in data/users/<Konto>/pakete; ohne eigene Liste stehen die Startpakete zur Auswahl. Gespeichert wird immer nur für das eigene Konto */
+function localLoad(){let s=null;try{s=JSON.parse(localStorage.getItem(LSP)||'null')}catch(e){}pkLoaded(Array.isArray(s)?s.map(p=>({id:p.id,...clean(p)})):[])}
+function pkLoaded(L){pkgs=L.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));pkgsReady=true;renderPkgs();applyDef();if($('#dlg').open&&!pkE&&!$('#pkMgr input[data-ren]'))renderEd()}
+/* Pakete je Benutzer: eigene Liste in data/users/<Konto>/pakete; ohne eigene Liste ist noch kein Paket angelegt. Gespeichert wird immer nur für das eigene Konto */
 const uidP=(window.LD_HOST&&LD_HOST.uidP)?LD_HOST.uidP:(window.claude&&claude.use?claude.use('user').then(u=>u&&u.id?u.id():null).catch(()=>null):Promise.resolve(null));
 /* Voreinstellung beim Öffnen: '' = zuletzt verwendetes Paket, sonst Paket-ID. Ein laufender Entwurf (Name eingetragen) oder eine eigene Wahl hat Vorrang */
 const LSD='ld-report-paket-start';let pkDef='',pkPicked=false;try{pkDef=localStorage.getItem(LSD)||''}catch(e){}
 function applyDef(){if(pkPicked||!pkDef||pkDef!=='none'&&!pkgs.some(p=>p.id===pkDef)||$('#kunde').value.trim())return;pkPicked=true;if(selId!==pkDef){selId=pkDef;applyPkg();persist()}usePkgRep()}
 let pkUid=null;const pkDoc=()=>'data/users/'+pkUid+'/pakete';
 const saveOwn=async()=>{await db.doc(pkDoc()).set({at:Date.now(),def:pkDef,list:pkgs.map(q=>({id:q.id,...clean(q)}))})};
+let pkErr='';
+const pkAdm=()=>window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:claude.use('user').then(u=>!!(u&&u.canEdit&&u.canEdit()));
+const pkOld=()=>new Promise((ok,no)=>{let un=null;const t=setTimeout(()=>no(new Error('Zeitüberschreitung')),10000);un=db.collection('pakete').onSnapshot(q=>{if(q.metadata.fromCache&&q.empty)return;clearTimeout(t);ok(fromDocs(q.docs));setTimeout(()=>{try{un&&un()}catch(e){}},0)},e=>{clearTimeout(t);no(e)})});
 dbP.then(async d=>{if(!d)return localLoad();db=d;
- try{pkUid=await uidP;if(pkUid){const o=await db.doc(pkDoc()).get();const v=o&&o.exists&&o.data();if(v&&Array.isArray(v.list)&&v.list.length){pkgs=v.list.map(p=>({id:p.id,...clean(p)})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));if(typeof v.def==='string')pkDef=v.def;pkgsStored=true;pkgsReady=true;renderPkgs();applyDef();if($('#dlg').open)renderEd();window.LD_PKG_OWN=true;return}}else if(localStorage.getItem(LSP))return localLoad()}catch(e){}
- const t=setTimeout(()=>{if(!pkgsReady){pkSay('Gespeicherte Pakete noch nicht erreichbar – Vorschläge werden angezeigt.')}},10000);
- db.collection('pakete').onSnapshot(snap=>{if(snap.metadata.fromCache&&snap.empty)return;clearTimeout(t);
-  if(!snap.empty){pkgs=fromDocs(snap.docs);pkgsStored=true}else if(!snap.metadata.fromCache){pkgsStored=false}
-  pkgsReady=!snap.metadata.fromCache||pkgsReady;renderPkgs();applyDef();if($('#dlg').open&&!pkE&&!$('#pkMgr input[data-ren]'))renderEd()},
-  e=>{clearTimeout(t);db=null;localLoad()})});
+ try{pkUid=await uidP}catch(e){}if(!pkUid)return localLoad();
+ try{const o=await db.doc(pkDoc()).get(),v=o&&o.exists&&o.data();
+  if(v&&Array.isArray(v.list)){if(typeof v.def==='string')pkDef=v.def;return pkLoaded(v.list.map(p=>({id:p.id,...clean(p)})))}
+  if(!await pkAdm())return pkLoaded([]);
+  /* Admin ohne eigene Liste: die bisher gemeinsamen Pakete einmalig in das eigene Konto übernehmen */
+  const L=await pkOld();pkLoaded(L.length?L:DEFAULT_PKGS.map(p=>({id:p.id,...clean(p)})));savePkgs()}
+ catch(e){pkErr=(e&&(e.code||e.message))||'unbekannt';pkgsReady=true;renderPkgs();if($('#dlg').open)renderEd()}});
 let saving=Promise.resolve();
-async function savePkgs(){pkgsStored=true;let w='';try{localStorage.setItem(LSD,pkDef)}catch(e){}
+async function savePkgs(){let w='';if(!pkgsReady)return 'nicht gespeichert, deine Pakete werden noch geladen';if(pkErr)return 'nicht gespeichert, weil deine Pakete nicht geladen werden konnten. Bitte die Seite neu laden';try{localStorage.setItem(LSD,pkDef)}catch(e){}
  saving=saving.then(async()=>{try{
-  if(db&&pkUid){await saveOwn();window.LD_PKG_OWN=true;w='gespeichert für dein Konto'}
+  if(db&&pkUid){await saveOwn();w='gespeichert für dein Konto'}
   else{localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))));w='gespeichert in diesem Browser'}}
  catch(e){w='nicht gespeichert ('+(e.code||e.message)+')'}});await saving;return w}
 
@@ -2630,6 +2645,7 @@ function pkEditor(){const E=pkE,n=MODS.filter(([m])=>E.mods[m]).length,all=n===M
  <div class="pkBt pkSaveRow"><button type="button" class="wmPrim" data-pk="save">Speichern</button><button type="button" class="ghost" data-pk="cancel">Abbrechen</button></div><p class="pkNote" id="pkMsgE" role="alert"></p></div>`}
 function renderEd(note=''){const E=pkE,d=$('#pkMgr');if(!d)return;
  d.innerHTML=`<p class="pkNote">${pkUid?'Eigene Pakete gelten nur für dein Konto.':''}</p>
+ ${pkErr?`<p class="pkNote" role="alert">Deine Pakete konnten nicht geladen werden (${esc(pkErr)}). Bitte die Seite neu laden.</p>`:!pkgsReady?'<p class="pkNote">Pakete werden geladen …</p>':pkgs.length?'':'<p class="pkNote">Noch keine Pakete angelegt.</p>'}
  <div class="pkList">${pkgs.map(p=>`<div class="pkRow" data-id="${esc(p.id)}"><div class="pkTx"><b>${esc(p.name)}</b><span class="pkNote">${esc(modNames(p)||'–')}</span></div>
   <div class="pkBt"><button type="button" class="ghost" data-pk="ren">Umbenennen</button><button type="button" class="ghost" data-pk="upd" title="Inhalte des Pakets ändern">Aktualisieren</button><button type="button" class="ghost" data-pk="del">Löschen</button></div></div>${E&&E.id===p.id?pkEditor():''}`).join('')}</div>
  ${E&&E.id===null?pkEditor():'<div class="pkBt pkNewRow"><button type="button" class="wmPrim" data-pk="new">+ Neues Paket anlegen</button></div>'}
@@ -2653,8 +2669,8 @@ $('#dlg').addEventListener('click',e=>{const t=e.target.closest('[data-pk]');if(
  if(a==='new')return pkOpen({id:null,name:'',mods:pick(),intro:'',umf:'',rep:'',more:false});
  if(a==='upd'&&p)return pkOpen({id:p.id,name:p.name,mods:{...p.mods},intro:p.intro||'',umf:p.umf||'',rep:p.rep||'',more:false});
  if(a==='ren'&&p)return pkRename(row,p);if(a==='renOk'&&p)return pkRenOk(row,p);if(a==='cancelRen')return renderEd();
- if(a==='del'&&p){if(pkgs.length<2)return pkSay('Mindestens ein Paket muss bleiben.');if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Wirklich löschen?';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent='Löschen'}},3500);return}   /* zweiter Klick löscht */
-  pkgs=pkgs.filter(q=>q!==p);if(pkDef===p.id)pkDef='';if(selId===p.id){selId=pkgs[0].id;persist()}if(pkE&&pkE.id===p.id)pkE=null;return pkDone(`Paket „${p.name}“ gelöscht`,null,p)}
+ if(a==='del'&&p){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Wirklich löschen?';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent='Löschen'}},3500);return}   /* zweiter Klick löscht */
+  pkgs=pkgs.filter(q=>q!==p);if(pkDef===p.id)pkDef='';if(selId===p.id){selId='none';applyPkg();persist()}if(pkE&&pkE.id===p.id)pkE=null;return pkDone(`Paket „${p.name}“ gelöscht`,null,p)}
  if(!E)return;
  if(a==='cancel'){pkE=null;return renderEd()}if(a==='save')return pkSaveEd();
  if(a==='all'){const all=MODS.every(([m])=>E.mods[m]);E.mods=all?pick():{...ALL}}
@@ -3060,7 +3076,7 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 {const st=document.getElementById('start'),K=document.getElementById('startK');
  const fill=()=>{if(!window.DG)return;const L=DG.pkgList();if(DG.cur()==='none')L.unshift({id:'none',name:'–'});K.innerHTML=L.map(p=>`<button data-p="${p.id.replace(/"/g,'&quot;')}"></button>`).join('');[...K.children].forEach((b,i)=>b.textContent=L[i].name)};
  const go=()=>{st.hidden=true};
- K.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;WM.setMode('ld');DG.setPkg(b.dataset.p);go();WM.go('D');window.WMMENU&&WMMENU.upd()});
+ K.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;WM.setMode('ld');if(DG.cur()!==b.dataset.p)DG.setPkg(b.dataset.p);go();WM.go('D');window.WMMENU&&WMMENU.upd()});
  document.getElementById('startA').addEventListener('click',()=>{WM.setMode('raw');go();WM.go('A')});
  let stN=1;const stage=n=>{stN=n;document.getElementById('st1').hidden=n!==1;document.getElementById('stS').hidden=n!==2;K.hidden=n!==3;document.getElementById('stBack').hidden=false;document.getElementById('stBack').textContent=n===1?'‹ zurück':'‹ zurück';/* WiFitPro: auf der ersten Stufe zurück zur Auswahl Bikefitting / Leistungsdiagnostik */
   document.getElementById('stT').textContent=n===1?'Diagnostik':n===2?'Leistungsdiagnostik':(DG.sport()==='lauf'?'Laufen':'Radfahren');document.getElementById('stQ').textContent=n===1?'Was möchtest du machen?':n===2?'Welche Sportart?':'Welches Paket möchtest du erstellen?'};
@@ -3583,7 +3599,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=195"></script>
+<script src="../wimove-texte.js?v=196"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3599,7 +3615,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 .ldaG>summary{font-size:15px!important;font-weight:600!important;padding:6px 0!important}
 </style>
 <script>
-/* ===== Admin der Leistungsdiagnostik: Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte (zentral gespeichert) ===== */
+/* ===== Admin der Leistungsdiagnostik: Laktattest, Beschriftungen, Infotexte (zentral gespeichert) ===== */
 (function(){
  const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const LS='wm-ldadmin', PATH='settings/ldadmin';
@@ -3639,10 +3655,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  {const dl=$('dlg'),r=$('ldR');if(dl&&r){dl.querySelector('summary').textContent='Eigene Pakete und Voreinstellung';const w=document.createElement('div');w.id='ldPkWrap';w.appendChild(dl);r.insertBefore(w,r.querySelector('details'))}}   /* Pakete: jeder Benutzer im Reiter „Report“ */
  const dLa=mk('ldaLa','Laktattest',`<div class="ldaRow"><span>Anzahl Stufen in der Tabelle</span><input id="ldaN" type="number" min="4" max="20" step="1" value="${window.LDA_N||12}"></div><p class="ldaNote">Gilt nach dem nächsten Neuladen der Seite.</p>`);
  $('ldaN').onchange=e=>{const v=Math.max(4,Math.min(20,Math.round(+e.target.value)||12));e.target.value=v;A.laN=v;saveC()};
- const dStd=mk('ldaStd','Spiro-Analyse und Report: Standard',`<p class="ldaNote" style="margin-top:0">Glättung, Maximalwerte, Leistung an Schwellen, Akzentfarbe, Diagramme je Zeile, Bausteine und ausgewählte Diagramme: im Reiter „Spiro-Analyse“ bzw. „Report“ einstellen und hier als Standard für alle speichern.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaStdSave">Aktuelle Einstellungen als Standard für alle speichern</button><button type="button" class="ghost" id="ldaStdLoad">Standard laden</button></div>`);
- const lsGet=k=>{try{return JSON.parse(localStorage.getItem('srs_'+k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('srs_'+k,JSON.stringify(v))}catch(e){}};
- $('ldaStdSave').onclick=()=>{const b=$('stdSave');if(b)b.click();const v=lsGet('std');if(v){A.std=v;saveC()}else note('Kein Standard vorhanden.')};
- $('ldaStdLoad').onclick=()=>{if(A.std)lsSet('std',A.std);const b=$('stdLoad');if(b)b.click()};
  const dLbl=mk('ldaLbl','Beschriftungen',`<p class="ldaNote" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Feld leeren = Standard. Feldnamen, Auswahllisten und Tests stellst du unter „Felder je Tab“ ein, Erklärungen unter „Erklärungen und Hinweise“.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaQ" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaOnlyCh" style="width:18px;min-height:18px;margin:0"> nur geänderte</label></div><div id="ldaLblBox"></div>`);
  const dTip=mk('ldaTip','Infotexte',`<p class="ldaNote" style="margin-top:0">Texte der i-Knöpfe an den Abschnitten. Text eintragen = i-Knopf hinzufügen, ✕ = i-Knopf entfernen. Feld leeren = Standardtext.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaTq" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaAllT" style="width:18px;min-height:18px;margin:0"> alle Beschreibungen anzeigen</label></div><div id="ldaTipBox"></div>`);
  const dTxt=mk('ldaTxt','Erklärungen und Hinweise',`<p class="ldaNote" style="margin-top:0">Erklärungstexte, Hinweise, Meldungen, Tooltips und Beispieltexte in leeren Feldern. Text ändern: einfach überschreiben, Feld leeren = Standardtext. ✕ = Text löschen (ausblenden). Mit „+ Erklärung hinzufügen“ kommt ein eigener Text unter eine Überschrift. Der gleiche Text an mehreren Stellen wird überall geändert. Texte mit berechneten Werten (z. B. „12 mm vor der Pedalachse“) sind nicht enthalten.</p><div id="ldaTxtBox"></div>`);
@@ -3655,15 +3667,15 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   /* speichert alles wie im Bikefitting: übrige Admin-Bereiche und – falls geändert – „Felder je Tab“ (lädt danach neu) */
   sb.querySelector('#ldaSaveAll').onclick=async()=>{await saveC();try{if(window.LD_LDF_DIRTY&&LD_LDF_DIRTY())LD_LDF_SAVE()}catch(e){}};}
  /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
- {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder je Tab und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
+ {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Beschriftungen, Infotexte, Erklärungen und Felder je Tab) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
   const sbB=$('ldaSaveBar');if(sbB&&dX.previousElementSibling!==sbB){}   /* Reihenfolge: Bereich steht mit den übrigen Admin-Bereichen */
   $('ldaExp').onclick=()=>{try{const d=new Date(),p=n=>String(n).padStart(2,'0'),f=`wimove-diagnostik-admin-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;note('Exportiere …');Promise.resolve(window.WM_LDX?WM_LDX.collect():{app:'wimove-ld-all',v:1,ls:{},docs:{}}).then(x=>{x.admin=A;const b=new Blob([JSON.stringify(x,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);note('Exportiert: '+f)}).catch(e=>note('Nicht exportiert ('+(e.message||e)+').'))}catch(e){note('Nicht exportiert ('+(e.message||e)+').')}};
   let pend=null;const ask=$('ldaImpAsk'),fi=$('ldaImpF');$('ldaImpB').onclick=()=>{fi.value='';fi.click()};
   fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=j&&j.app==='wimove-admin-all'?j.diagnostik:j&&j.app==='wimove-ld-admin'?{admin:j.data}:j&&j.app==='wimove-ld-all'?j:null;if(!d||typeof d!=='object')throw new Error('keine Admin-Einstellungen der Leistungsdiagnostik');pend=d;$('ldaImpTxt').textContent=`„${f.name}“ importieren? Die vorhandenen Admin-Einstellungen der Leistungsdiagnostik werden ersetzt.`;ask.hidden=false;ask.style.display='flex'}).catch(e=>note('Import nicht möglich ('+(e.message||e)+').'))};
   $('ldaImpNo').onclick=()=>{pend=null;ask.hidden=true;ask.style.display='none'};
   $('ldaImpOk').onclick=async()=>{if(!pend)return;const x=pend;pend=null;ask.hidden=true;ask.style.display='none';note('Importiere …');
-   try{if(window.WM_LDX&&(x.ls||x.docs))await WM_LDX.apply(x);const ad=x.admin||(x.docs&&x.docs['settings/ldadmin']);if(ad&&typeof ad==='object'){A={...ad};window.LDA=A;keep();if(A.std)lsSet('std',A.std);applyAll();await saveC()}
-    note('Importiert. Die Seite lädt neu, damit Felder und Pakete gelten …');setTimeout(()=>LD_RELOAD(),1200)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
+   try{if(window.WM_LDX&&(x.ls||x.docs))await WM_LDX.apply(x);const ad=x.admin||(x.docs&&x.docs['settings/ldadmin']);if(ad&&typeof ad==='object'){A={...ad};window.LDA=A;delete A.std;keep();applyAll();await saveC()}
+    note('Importiert. Die Seite lädt neu, damit alles gilt …');setTimeout(()=>LD_RELOAD(),1200)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
   ask.style.display='none';}
  const seed=()=>{const C=window.WMTX?WMTX.labels():{},nm=g=>g==='~start'?'Startseite':g==='~menu'?'Menü':g==='~all'?'Allgemein':g==='~any'?'Seltene Beschriftungen':(b=>b&&(((b.querySelector('.wmTabLab')||b).textContent||'').trim()||b.title))(document.querySelector(`#ldPanel .ntab[data-nt="${g}"]`))||g,has=new Set(Object.values(SEEN).map(x=>x[2]));   /* feste Textliste: auch Bereiche, die noch nicht offen waren */
    for(const g in C)for(const k of C[g]){const ck='@'+g+'|'+k;if(SEEN[ck])continue;if(g[0]==='~'&&g!=='~start'&&has.has(k)&&!(A.labels||{})[ck])continue;SEEN[ck]=[nm(g),g,k,1e6+(++SEQ)]}
@@ -3695,7 +3707,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  dTxt.addEventListener('toggle',()=>{if(dTxt.open&&window.WMTX)WMTX.render($('ldaTxtBox'))});
  const applyAll=()=>{lblApply();tipsApply();if(window.WMTX)WMTX.apply()};
  setTimeout(()=>{scan(document.body,true);applyAll()},300);
- db().then(async d=>{if(!d)return;try{const s=await d.doc(PATH).get();if(!s||!s.exists)return;const r=s.data()||{};if((r.at||0)<=(A.at||0))return;const nChanged=(r.laN||12)!==(A.laN||12);A=r;window.LDA=A;keep();if(A.std&&!lsGet('std'))lsSet('std',A.std);applyAll();if(nChanged&&$('start')&&!$('start').hidden)LD_RELOAD()}catch(e){}});
+ db().then(async d=>{if(!d)return;try{const s=await d.doc(PATH).get();if(!s||!s.exists)return;const r=s.data()||{};if((r.at||0)<=(A.at||0))return;const nChanged=(r.laN||12)!==(A.laN||12);A=r;delete A.std;window.LDA=A;keep();applyAll();if(nChanged&&$('start')&&!$('start').hidden)LD_RELOAD()}catch(e){}});
 })();
 </script>
 
@@ -3754,8 +3766,8 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',save:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
  const ID={saveJ:'dl',ldfExp:'dl',goP:'dl',rPdf:'dl',rGes:'dl',neu:'plus',pkNew:'plus',ldfAddB:'plus',pkDel:'del',rmLogo:'del',pkDup:'copy',
-  ldfReset:'reset',stdLoad:'reset',ldaStdLoad:'reset',pkIntroClr:'reset',pkUmfClr:'reset',rstTh:'reset',
-  ldfSave:'save',stdSave:'save',ldaStdSave:'save',pkUse:'save',pkRepTake:'save',pkIntroDef:'doc',pkUmfAuto:'doc'};
+  ldfReset:'reset',stdLoad:'reset',pkIntroClr:'reset',pkUmfClr:'reset',rstTh:'reset',
+  ldfSave:'save',stdSave:'save',pkUse:'save',pkRepTake:'save',pkIntroDef:'doc',pkUmfAuto:'doc'};
  const kind=b=>{if(ID[b.id])return ID[b.id];if(b.classList.contains('ldBack'))return 'back';if(b.closest('.next'))return 'next';const t=(b.textContent||'').trim();
   if(b.matches('label.fileb')||/hochladen|importieren|Rohdaten laden|Datei wählen|Kundendaten laden/i.test(t))return 'ul';
   if(/PDF|exportieren|herunterladen|sichern$/i.test(t))return 'dl';if(/^\+\s|hinzufügen|^Neu/i.test(t))return 'plus';if(/löschen|entfernen/i.test(t))return 'del';return ''};
@@ -3801,9 +3813,9 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  {const k=$('startK');if(k){new MutationObserver(skip).observe(k,{attributes:true,attributeFilter:['hidden'],childList:true});skip()}}
  /* Reiter Report: Paket-Knöpfe */
  const build=()=>{const g=$('ldGoEnd');if(!g)return false;let w=$('wmPkRow');if(!w){w=document.createElement('div');w.id='wmPkRow';w.innerHTML='<span class="wmPkLab">Paket</span><div class="wmPkChips" role="group" aria-label="Paket"></div>';g.insertBefore(w,g.firstChild)}
-  const box=w.querySelector('.wmPkChips'),src=pkBtns(),sig=src.map(b=>b.textContent.trim()+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|');if(box.dataset.sig===sig)return true;box.dataset.sig=sig;box.innerHTML='';
+  const box=w.querySelector('.wmPkChips'),src=pkBtns(),sig=src.length+':'+src.map(b=>b.textContent.trim()+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|');if(box.dataset.sig===sig)return true;box.dataset.sig=sig;box.innerHTML='';
   src.forEach((b,i)=>{const x=document.createElement('button');x.type='button';x.className='ghost';x.textContent=b.textContent.trim();x.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'true':'false');x.onclick=()=>{const s=pkBtns()[i];if(s)s.click();setTimeout(build,50)};box.appendChild(x)});
-  w.hidden=!src.length;return true};
+  if(!src.length)box.innerHTML='<span class="wmPkNo">Noch keine Pakete. Unter „Eigene Pakete und Voreinstellung“ anlegen.</span>';return true};
  const go=()=>{if(!build())return setTimeout(go,400);new MutationObserver(()=>build()).observe(document.querySelector('#dg')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed'],childList:true});document.addEventListener('ld-pkg',()=>setTimeout(build,50))};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,400));else setTimeout(go,400);
 })();
@@ -3820,7 +3832,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  const go=()=>{ const sec=$('s-optionen'); if(!sec||!$('ldaXfer')) return setTimeout(go,400);
    const f=$('ldfDlg'); if(f){ const sm=f.querySelector(':scope>summary'); const tn=sm&&[...sm.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim()); if(tn&&/Felder verwalten/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace('Felder verwalten','Felder je Tab'); }
    /* Reihenfolge wie im Bikefitting: Felder je Tab, Admin-Einstellungen übertragen, Infotexte, Beschriftungen – danach die Bereiche, die es nur in der Diagnostik gibt */
-   const order=['ldfDlg','ldaXfer','ldaTip','ldaTxt','ldaLbl','ldaLa','ldaStd'].map($).filter(Boolean), note=$('ldaNote');
+   const order=['ldfDlg','ldaXfer','ldaTip','ldaTxt','ldaLbl','ldaLa'].map($).filter(Boolean), note=$('ldaNote');
    order.forEach(d=>note&&note.parentElement===sec?sec.insertBefore(d,note):sec.appendChild(d));
    /* Erklärtext (erster Hinweis in der Karte) in den i-Knopf an der Überschrift, wie im Bikefitting */
    sec.querySelectorAll(':scope>details').forEach(d=>{ const sm=d.querySelector(':scope>summary'), p=sm&&sm.nextElementSibling; if(p&&p.matches('p.ldaNote')&&p.textContent.trim()&&!p.id){ tipBtn(sm,p.textContent.trim()); p.hidden=true; } });
@@ -4104,7 +4116,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=195">
-<script src="../wimove-ui.js?v=195"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=196">
+<script src="../wimove-ui.js?v=196"></script>
 </body>
 </html>
