@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=209">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=210">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=209"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=210"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -516,7 +516,7 @@ main{padding:18px;overflow:hidden}
   .ivn{display:inline-flex;width:22px;height:22px;border-radius:6px;background:rgba(226,50,60,.16);color:#b3262e;font-weight:800;align-items:center;justify-content:center}
   </style>
   <section class="ivs" id="ivs" hidden></section>
-  <div class="sec secr"><span>Diagramme – Häkchen setzen, um sie in den Report zu übernehmen · Reihenfolge per Ziehen (⠿) oder ← →</span><span id="hidA"></span><button class="btn sm" id="ordRst">Reihenfolge zurücksetzen</button></div>
+  <div class="sec secr"><span>Diagramme – Häkchen setzen, um sie in den Report zu übernehmen · Reihenfolge per Ziehen (⠿) oder ← →</span><span id="hidA"><button class="btn sm" id="hidB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hidP">Diagramme ein-/ausblenden</button><span id="hidN"></span></span><button class="btn sm" id="ordRst">Reihenfolge zurücksetzen</button></div>
   <div class="gal" id="gal"></div>
   <details class="xpd" id="xpD"><summary><b>Expertendiagramme</b><span id="xpN"></span><span class="xph">Atemmuster, Tidalvolumen, Peak Flow, Rohgaswerte, OUES, V'E/V'CO₂-Slope, Sauerstoffkosten, Erholung …</span></summary><div class="gal" id="galX"></div></details>
   <div class="builder">
@@ -789,7 +789,11 @@ body::before{content:"";position:fixed;inset:60px 0 0 0;background:url(assets/wi
 .top .mark{cursor:pointer}
 #start{position:fixed;inset:0;z-index:200;background:#0ba2d6 url(assets/start-bg.jpg) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;align-items:center}
 #start[hidden]{display:none}
-#hidA select{min-height:30px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:500 13px Barlow,sans-serif;padding:0 8px;margin-right:8px}
+#hidA{display:inline-flex;align-items:center;gap:10px;margin-right:8px}#hidN{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;text-transform:none;letter-spacing:0}
+#hidP{width:320px;max-width:calc(100vw - 16px);box-sizing:border-box}#hidP .hl{overflow-y:auto;overscroll-behavior:contain}
+#hidP label{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:12px;cursor:pointer;font:500 15px Barlow,sans-serif;color:var(--ink)}
+#hidP label:hover{background:rgba(255,255,255,.6)}#hidP input{flex:none;accent-color:#03a2d9;width:18px;height:18px;margin:0}#hidP .hh{padding:10px 10px 4px;font:600 13px Barlow,sans-serif;color:var(--mute)}
+#hidP .hf{display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px 2px}
 #pvBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:8px}#pvBox .pvpg{width:100%;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,30,50,.08);background:#fff}
 #start .sk[hidden]{display:none}
 #start .stBack{margin-top:22px;background:none;border:0;color:#fff;font:500 16px Barlow,sans-serif;cursor:pointer;opacity:.9}
@@ -2086,15 +2090,32 @@ function renderA(){const T=tests[cur];if(!T)return;const A=T.A,I=T.info;
 
   <label class="ck"><input type="checkbox" data-sel ${S.sel.includes(d.k)?'checked':''}>Im Report</label><button class="btn sm" data-hidea title="In der Spiro-Analyse ausblenden">Ausblenden</button><button class="btn sm" data-png>PNG</button><span class="mv"><button class="btn sm" data-mv="-1" title="Nach vorne" aria-label="Nach vorne">←</button><button class="btn sm" data-mv="1" title="Nach hinten" aria-label="Nach hinten">→</button></span>${d.custom?'<button class="btn sm" data-del>Löschen</button>':''}</header>
   ${d.opt==='cmp'?cmpControls(T):''}<div class="cv"><canvas></canvas></div>${d.opt==='cmp'?`<div class="cmpt">${cmpTable(T,1)}</div>`:`<p class="desc">${esc(dDesc(d,T))}</p>`}</article>`;
- $('#gal').innerHTML=defs.map(card).join('');{const hb=$('#hidA');if(hb)hb.innerHTML=hidL.length?`<select aria-label="Ausgeblendete Diagramme einblenden"><option value="">${hidL.length} ausgeblendet – einblenden …</option>${hidL.map(d=>`<option value="${esc(d.k)}">${esc(d.t)}</option>`).join('')}<option value="*">Alle einblenden</option></select>`:''}
+ $('#gal').innerHTML=defs.map(card).join('');$('#hidN').textContent=`${all.length-hidL.length} von ${all.length} sichtbar`;
  defs.forEach(d=>{const el=$(`#gal .card[data-k="${CSS.escape(d.k)}"] canvas`);try{charts.set('g:'+d.k,new Chart(el,d.b(T)))}catch(e){console.error(d.k,e)}});
  $('#xpN').textContent=`${xdefs.length} Diagramme${xdefs.filter(d=>S.sel.includes(d.k)).length?' · '+xdefs.filter(d=>S.sel.includes(d.k)).length+' im Report':''}`;$('#xpD').open=!!S.xpOpen;
  $('#galX').innerHTML=S.xpOpen?xdefs.map(card).join(''):'';
  if(S.xpOpen)xdefs.forEach(d=>{const el=$(`#galX .card[data-k="${CSS.escape(d.k)}"] canvas`);try{charts.set('g:'+d.k,new Chart(el,d.b(T)))}catch(e){console.error(d.k,e)}});
 }
 const onGal=(ev,fn)=>{$('#gal').addEventListener(ev,fn);$('#galX').addEventListener(ev,fn)};
-onGal('click',e=>{const b=e.target.closest('[data-hidea]');if(!b)return;const k=b.closest('.card').dataset.k;S.hidA=(S.hidA||[]).filter(x=>x!==k).concat(k);save();renderA();toast('Diagramm ausgeblendet – über „ausgeblendet – einblenden“ wieder anzeigen')});
-$('#hidA').addEventListener('change',e=>{const v=e.target.value;if(!v)return;S.hidA=v==='*'?[]:(S.hidA||[]).filter(x=>x!==v);save();renderA()});
+onGal('click',e=>{const b=e.target.closest('[data-hidea]');if(!b)return;const k=b.closest('.card').dataset.k;S.hidA=(S.hidA||[]).filter(x=>x!==k).concat(k);save();renderA();toast('Diagramm ausgeblendet – über „Diagramme ein-/ausblenden“ wieder anzeigen')});
+/* Diagramme ein-/ausblenden: Fenster bleibt offen, bis man daneben klickt, Esc drückt oder „Fertig“ wählt */
+{const b=$('#hidB'),p=document.createElement('div');p.id='hidP';p.className='selpop';p.hidden=true;p.setAttribute('role','group');p.setAttribute('aria-label','Diagramme ein-/ausblenden');
+ p.innerHTML='<div class="hl"></div><div class="hf"><button type="button" class="btn sm" data-ha="1">Alle einblenden</button><button type="button" class="btn sm" data-ha="0">Alle ausblenden</button><button type="button" class="btn sm" data-ha="x">Fertig</button></div>';document.body.appendChild(p);
+ const L=p.querySelector('.hl'),defs=()=>allDefs(tests[cur]);let t=0;
+ const place=()=>{if(p.hidden)return;const r=b.getBoundingClientRect(),dn=innerHeight-r.bottom-14,up=r.top-14,d=dn>=Math.min(320,up);if(!r.width||r.bottom<0||r.top>innerHeight)return close();
+  L.style.maxHeight=Math.max(120,Math.min(520,d?dn:up)-p.querySelector('.hf').offsetHeight-24)+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=d?r.bottom+6+'px':'';p.style.bottom=d?'':innerHeight-r.top+6+'px'};
+ const sync=()=>{const H=S.hidA||[];L.querySelectorAll('input').forEach(i=>{i.checked=!H.includes(i.value)})};
+ const close=f=>{if(p.hidden)return;p.hidden=true;b.setAttribute('aria-expanded','false');if(f)b.focus({preventScroll:true})};
+ const open=()=>{if(!tests[cur])return;const D=defs(),row=d=>`<label><input type="checkbox" value="${esc(d.k)}"><span>${esc(d.t)}</span></label>`,X=D.filter(d=>d.x);
+  L.innerHTML=D.filter(d=>!d.x).map(row).join('')+(X.length?'<div class="hh">Experten-Diagramme</div>'+X.map(row).join(''):'');sync();p.hidden=false;b.setAttribute('aria-expanded','true');L.scrollTop=0;place()};
+ const upd=(H,k)=>{S.hidA=H;if(k&&defs().some(d=>d.x&&k.includes(d.k)))S.xpOpen=true;   /* eingeblendetes Experten-Diagramm soll man auch sehen */
+  save();sync();$('#hidN').textContent=`${defs().length-defs().filter(d=>H.includes(d.k)).length} von ${defs().length} sichtbar`;clearTimeout(t);t=setTimeout(()=>{renderA();place()},180)};
+ b.addEventListener('click',()=>p.hidden?open():close());
+ L.addEventListener('change',e=>{const k=e.target.value,H=(S.hidA||[]).filter(x=>x!==k);if(e.target.checked)upd(H,[k]);else upd(H.concat(k))});
+ p.addEventListener('click',e=>{const a=e.target.closest('[data-ha]');if(!a)return;if(a.dataset.ha==='x')close(1);else upd(a.dataset.ha==='1'?[]:defs().map(d=>d.k))});
+ document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){e.stopPropagation();close(1)}},true);
+ addEventListener('scroll',e=>{if(!p.contains(e.target))place()},true);addEventListener('resize',place)}
 $('#xpD').addEventListener('toggle',()=>{const o=$('#xpD').open;if(!!S.xpOpen===o)return;S.xpOpen=o;save();renderA()});
 onGal('change',e=>{const card=e.target.closest('.card');if(!card)return;const k=card.dataset.k;
  if(e.target.matches('[data-sel]')){S.sel=S.sel.filter(x=>x!==k);if(e.target.checked)S.sel.push(k);card.classList.toggle('on',e.target.checked);save()}
@@ -3648,7 +3669,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=209"></script>
+<script src="../wimove-texte.js?v=210"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4166,7 +4187,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=209">
-<script src="../wimove-ui.js?v=209"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=210">
+<script src="../wimove-ui.js?v=210"></script>
 </body>
 </html>
