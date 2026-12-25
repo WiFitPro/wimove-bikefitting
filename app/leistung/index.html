@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=203">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=204">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=203"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=204"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -672,7 +672,6 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
  <button class="go" id="goP">Report erstellen</button>
  <button class="ghost" id="saveJ">Daten sichern (.json)</button>
  <label class="ghost fileb">Sicherung laden<input type="file" id="loadJ" accept=".json,application/json"></label>
- <button class="ghost" id="neu">Neu</button>
  <span id="msg" role="status"></span>
 </div></div>
 
@@ -2995,9 +2994,6 @@ $('#saveJ').addEventListener('click',async()=>{await Promise.all(Object.values(i
 $('#loadJ').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const s=JSON.parse(await f.text());if(!s||typeof s!=='object'||!s.f)throw new Error('keine Sicherung');
  const nS=window.WM&&WM.loadTests?WM.loadTests(s.spiro):0;
  $('#kunde').value=s.kunde||'';$('#datum').value=s.datum||'';if(s.pkg==='none'||s.pkg&&pkgs.some(p=>p.id===s.pkg))selId=s.pkg;set(s.f||{});if(window.WM&&WM.setNotes)WM.setNotes(s.notes);IMGS.forEach(([k])=>{delete imgs[k];if(s.imgs&&s.imgs[k])imgs[k]={...s.imgs[k],orig:s.imgs[k].src,boxes:[],nAuto:0,pages:1};showImg(k)});applyPkg();persist();msg('Sicherung geladen: '+f.name+(nS?` (mit ${nS===1?'Spiro-Test':nS+' Spiro-Tests'})`:''))}catch(err){msg('Die Datei ist keine Sicherung der Diagnostik.',1)}});
-const conf=$('#neu');let armed=0;
-conf.addEventListener('click',()=>{if(!armed){armed=1;conf.textContent='Wirklich alles leeren?';setTimeout(()=>{armed=0;conf.textContent='Neu'},3500);return}
- armed=0;conf.textContent='Neu';$('#kunde').value='';$('#datum').value=today();set({});if(window.WM&&WM.setNotes)WM.setNotes('');if(window.WM&&WM.loadTests)WM.loadTests(null);IMGS.forEach(([k])=>{delete imgs[k];showImg(k)});persist();msg('Neuer Report.')});
 
 /* ---------- Verbindung zur Spiro-Auswertung ---------- */
 const isoD2=v=>{v=String(v||'').trim();let m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);if(m)return m[0];m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
@@ -3639,7 +3635,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=203"></script>
+<script src="../wimove-texte.js?v=204"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3805,7 +3801,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',save:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
- const ID={saveJ:'dl',ldfExp:'dl',goP:'dl',rPdf:'dl',rGes:'dl',neu:'plus',pkNew:'plus',ldfAddB:'plus',pkDel:'del',rmLogo:'del',pkDup:'copy',
+ const ID={saveJ:'dl',ldfExp:'dl',goP:'dl',rPdf:'dl',rGes:'dl',pkNew:'plus',ldfAddB:'plus',pkDel:'del',rmLogo:'del',pkDup:'copy',
   ldfReset:'reset',stdLoad:'reset',pkIntroClr:'reset',pkUmfClr:'reset',rstTh:'reset',
   ldfSave:'save',stdSave:'save',pkUse:'save',pkRepTake:'save',pkIntroDef:'doc',pkUmfAuto:'doc'};
  const kind=b=>{if(ID[b.id])return ID[b.id];if(b.classList.contains('ldBack'))return 'back';if(b.closest('.next'))return 'next';const t=(b.textContent||'').trim();
@@ -3953,7 +3949,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  setTimeout(upd,900);setInterval(upd,2000);const __tabMO=fn=>{const r=document.getElementById('ldPanel')||document.body;new MutationObserver(()=>{try{fn()}catch(e){}}).observe(r,{subtree:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(()=>{try{fn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})};   /* sofort beim Tabwechsel (vor dem Zeichnen), nicht erst nach einer Pause */__tabMO(upd);})();
 </script>
 <script id="ldDataTab">
-/* Reiter „Daten“ wie im Bikefitting: Datensicherung (Kundendaten sichern / laden / Neu, aus der unteren Leiste hierher verschoben) und Konto (An- und Abmelden, nur in der Web-App) */
+/* Reiter „Daten“ wie im Bikefitting: Datensicherung (sichern / laden, aus der unteren Leiste hierher verschoben) und Konto (An- und Abmelden, nur in der Web-App) */
 (function(){const $=id=>document.getElementById(id);
  const ICO='<svg class="wmTabIco" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="2.75"/><path d="M4 5v14c0 1.5 3.6 2.75 8 2.75s8-1.25 8-2.75V5"/><path d="M4 9.7c0 1.5 3.6 2.75 8 2.75s8-1.25 8-2.75M4 14.4c0 1.5 3.6 2.75 8 2.75s8-1.25 8-2.75"/></svg>';
  const go=()=>{const f=document.querySelector('#ldPanel .ntab[data-nt]'),sc=$('ldScroll');if(!f||!sc)return setTimeout(go,500);if($('wmLdDataTab'))return;
@@ -3961,7 +3957,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const t=document.createElement('button');t.type='button';t.id='wmLdDataTab';t.className='ntab';t.setAttribute('role','tab');t.dataset.nt='daten';t.setAttribute('aria-selected','false');t.title='Daten';t.setAttribute('aria-label','Daten');t.innerHTML=ICO+'<span class="wmTabLab">Daten</span>';
   const adm=bar.querySelector('.ntab[data-nt="optionen"]');adm?bar.insertBefore(t,adm):bar.appendChild(t);
   const p=document.createElement('div');p.id='wmLdData';p.hidden=true;
-  p.innerHTML='<section class="wmLdSec" id="wmLdKonto"><h2>Konto</h2><p class="wmLdNote" id="wmLdWho"></p><div class="wmLdRow" id="wmLdAuthB"></div></section><section class="wmLdSec"><h2>Datensicherung</h2><p class="wmLdNote">Speichert die ganze Diagnostik als Datei: Befund, Laktat, Grafiken, Kommentar und Spiro-Rohdaten mit allen Anpassungen. Auf einem anderen Gerät „Sicherung laden“ wählen und dort weiterarbeiten. „Neu“ beginnt eine neue Diagnostik.</p><div id="wmLdBarSlot"></div></section>';   /* Konto oben wie im Bikefitting */
+  p.innerHTML='<section class="wmLdSec" id="wmLdKonto"><h2>Konto</h2><p class="wmLdNote" id="wmLdWho"></p><div class="wmLdRow" id="wmLdAuthB"></div></section><section class="wmLdSec"><h2>Datensicherung</h2><p class="wmLdNote">Speichert die ganze Diagnostik als Datei: Befund, Laktat, Grafiken, Kommentar und Spiro-Rohdaten mit allen Anpassungen. Auf einem anderen Gerät „Sicherung laden“ wählen und dort weiterarbeiten. Für eine neue Diagnostik die Seite neu laden.</p><div id="wmLdBarSlot"></div></section>';   /* Konto oben wie im Bikefitting */
   sc.appendChild(p);
   /* Zurück/Weiter wie in den anderen Tabs und im Bikefitting */
   const nx=document.createElement('div');nx.className='next';
@@ -4157,7 +4153,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=203">
-<script src="../wimove-ui.js?v=203"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=204">
+<script src="../wimove-ui.js?v=204"></script>
 </body>
 </html>
