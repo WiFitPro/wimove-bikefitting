@@ -798,13 +798,6 @@ html:root body #ldPanel#ldPanel#ldPanel #wmLdData>section:has(>details){margin:0
 html:root body#body aside #tab-data>section:has(>details.acc:only-child),html:root body#body aside #tab-data>details.acc{margin-top:0!important}
 html:root body#body aside #tab-data details.acc{margin-bottom:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #wmLdData>.next{padding-top:30px!important}
-/* Diagnostik „Eigene Pakete“: Paketauswahl als Glas-Pillen wie die Paket-Chips (gewählt = blau), Knopfreihen mit Abstand auch beim Umbruch */
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pl{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:0 0 16px!important;padding:0!important;border:0!important;background:none!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pl>button{font:500 15px/1.25 var(--wmFont)!important;color:var(--wmInk)!important;background:var(--wmGhostBg)!important;background-color:transparent!important;border:0!important;border-radius:999px!important;box-shadow:var(--wmBtnSh)!important;padding:7px 13px!important;min-height:33px!important;height:auto!important;width:auto!important;text-align:center!important;text-shadow:none!important;outline:0!important;margin:0!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pl>button[aria-current="true"]{color:#fff!important;font-weight:600!important;background:var(--wmPrimBg)!important;text-shadow:0 1px 2px rgba(0,60,90,.25)!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg .db{display:block!important;border:0!important;overflow:visible!important;min-height:0!important;background:none!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg .pe{padding:0!important}
-html:root body #ldPanel#ldPanel#ldPanel #dlg #pe div:has(>button),html:root body #ldPanel#ldPanel#ldPanel #dlg .pa{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important}
 /* Fitting „Felder je Tab“: Auswahl wie in der Diagnostik – Beschriftung „Auswahl“ über einem Textfeld, eine Möglichkeit pro Zeile */
 html:root body#body aside #tab-admin .fldOptLb{display:block!important;flex:1 1 100%!important;font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important;margin:6px 0 -2px!important}
 html:root body#body aside #tab-admin .fldOptTa{display:block!important;width:100%!important;max-width:none!important;flex:1 1 100%!important;min-height:60px!important;resize:vertical;margin:0!important}
@@ -1013,3 +1006,26 @@ html:root body #ldStage#ldStage#ldStage .drop.hero .feat div{border-radius:18px!
 @media (prefers-reduced-transparency:reduce){:root{--g2Pane:linear-gradient(#F4F9FC,#F4F9FC);--g2Stage:#F8FCFE;--wmCardBg:#fff;--lgFill:#fff;--lgFill2:#EAF3F8;--wmGhostBg:#fff;--wmFieldBg:#fff;--wmFieldEdge:#C5D6E0}
   html:root body :is(.vmPanel,#wmMenu,.selpop){background:#fff!important}}
 @media (prefers-reduced-motion:reduce){html:root body *{transition-duration:.01ms!important}}
+
+/* Eigene Pakete und Voreinstellung: Liste und Editor in Bikefitting (.pentry, .suadd) und Diagnostik (.pkRow, .pkEd) gleich */
+html:root body#body#body#body aside #pkgMgr .plist,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkList{display:grid!important;gap:10px!important;margin:12px 0 0!important}
+html:root body#body#body#body aside #pkgMgr .pentry,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkRow{display:flex!important;flex-wrap:wrap!important;gap:8px 12px!important;justify-content:space-between!important;align-items:flex-start!important;padding:12px 14px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:18px!important;background:var(--lgFill)!important;box-shadow:none!important;font:400 15px/1.4 var(--wmFont)!important}
+html:root body#body#body#body aside #pkgMgr .pentry>div:first-child,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkTx{flex:1 1 230px!important;min-width:0!important}
+html:root body#body#body#body aside #pkgMgr .pentry>.row{flex:0 1 auto!important;gap:8px!important;flex-wrap:wrap!important;margin:0!important}
+html:root body#body#body#body aside #pkgMgr .suadd,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkEd{margin:12px 0 0!important;padding:16px!important;border:1px solid var(--wmFieldEdge)!important;border-radius:18px!important;background:var(--lgFill)!important;box-shadow:none!important}
+html:root body#body#body#body aside #pkgMgr .plist .suadd,html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkList .pkEd{margin:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr :is(.pkTx>b,.pkEd>b){display:block!important;font:700 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkNote{display:block;margin:0!important;font:400 14px/1.45 var(--wmFont)!important;color:var(--wmMute)!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkNote:empty{display:none!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkBt{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin:0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr :is(.pkEd .pkBt,.pkNewRow){margin-top:10px!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkSaveRow{margin-top:16px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkAll{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;margin:14px 0 6px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkL{display:block!important;font:600 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;margin:14px 0 4px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkC{display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;min-height:32px!important;font:400 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkC input{width:16px!important;height:16px!important;min-height:0!important;flex:none!important;margin:0!important;accent-color:#03A3DA!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr :is(#pkName,textarea){width:100%!important;box-sizing:border-box!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr textarea{margin-top:6px!important;min-height:120px!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkRen{display:flex!important;gap:8px!important;align-items:center!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkRen input{flex:1 1 120px!important;min-width:0!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore{margin:12px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html:root body #ldPanel#ldPanel#ldPanel#ldPanel #pkMgr .pkMore>summary{cursor:pointer;font:600 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;padding:6px 0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px 14px!important;margin:16px 0 0!important}
+html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow label{font:600 15px/1.4 var(--wmFont)!important;color:var(--wmInk)!important;margin:0!important;flex:1 1 200px!important}html:root body #ldPanel#ldPanel#ldPanel #pkMgr .pkDefRow select{flex:0 1 300px!important;min-width:0!important;width:auto!important}
+html:root body #ldPanel#ldPanel#ldPanel #dlg>summary{gap:10px!important}

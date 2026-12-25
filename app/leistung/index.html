@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=181">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=182">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=181"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=182"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -149,23 +149,13 @@ button{cursor:pointer}
 #dg .opts{display:grid;gap:10px}
 #dg .opts label{display:flex;gap:10px;align-items:center}
 #dg .opts input[type=radio]{width:20px;min-height:20px}
-#dg #tplInfo,#dg #pkInfo{font-size:14px;color:var(--mute)}
+#dg #tplInfo{font-size:14px;color:var(--mute)}
 #dg dialog{border:0;border-radius:16px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
 #dg dialog::backdrop{background:#0a1a2299}
 #dg .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--brand);color:#fff}
 #dg .dh h2{margin:0}
 #dg .dh button{background:#fff;color:#0270a0}
 #dg .db{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:420px}
-#dg .pl{border-right:1px solid var(--line);padding:12px;display:grid;align-content:start;gap:4px;background:var(--bg)}
-#dg .pl button{text-align:left;background:none;color:var(--ink);font-weight:500;min-height:40px}
-#dg .pl button[aria-current=true]{background:var(--brand);color:#fff;font-weight:700}
-#dg .pl .add{border:1px dashed var(--line);margin-top:8px}
-#dg .pe{padding:18px 20px;overflow:auto;max-height:calc(100vh - 120px)}
-#dg .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
-#dg .mods label,#dg .tests label{display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}
-#dg .mods input,#dg .tests input{width:20px;min-height:20px;flex:none;accent-color:var(--brand)}
-#dg .tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 12px;padding:4px 0 8px 12px;border-left:3px solid var(--soft)}
-#dg .pa{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 #dg .danger{color:var(--warn);border-color:var(--warn)}
 #dg #pkSave{font-size:13px;color:var(--mute);align-self:center}
 @media(max-width:640px){#dg .db{grid-template-columns:minmax(0,1fr)}
@@ -661,8 +651,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:11px}
 <section id="s-optionen"><h2>Admin</h2>
  <p class="lead">Leere Felder, leere Testzeilen und Abschnitte ohne Eingaben erscheinen nicht im Report.</p>
  <details class="admAcc" id="dlg"><summary>Pakete bearbeiten</summary>
-  <p id="pkInfo">Pakete werden geladen…</p>
-  <div class="db"><div class="pl" id="pl"></div><div class="pe" id="pe"></div></div>
+  <div id="pkMgr"></div>
  </details>
  <details class="admAcc" id="ldfDlg" hidden><summary>Felder verwalten</summary>
   <p class="lead" style="margin:0 0 12px">Bezeichnungen, Beschreibungen, Auswahllisten, Reihenfolge und eigene Felder für alle Benutzer festlegen.</p>
@@ -785,7 +774,6 @@ aside details[open]>summary::after{transform:rotate(-135deg)}
 #dg .res strong{font:600 28px/1.1 var(--cond)}
 #dg .bar{background:var(--pane)}
 #dg .dh{background:var(--pane);color:var(--ink);border-bottom:1px solid var(--line)}#dg .dh h2{color:var(--ink)}#dg .dh button{background:var(--ac);color:#fff}
-#dg .pl button[aria-current=true]{background:var(--ac)}
 @media(min-width:861px){#dg .wrap{grid-template-columns:minmax(0,1fr) 220px}#dg nav{order:2;border-left:1px solid var(--line);padding-left:10px}#dg nav a{border-left:0;border-right:3px solid transparent}#dg nav a:hover{border-right-color:var(--line)}}
 /* ---- wimove App-Vorlage ---- */
 html{background:var(--bg)}body{background:transparent;position:relative}
@@ -2378,12 +2366,11 @@ const imgSrc=k=>IMGF[k]?`tests/${IMGF[k][0]}.jpg`:'';
 const wmOn=d=>!!(window.WM&&WM.has()&&!(d||{}).vo2_upload);
 const IMGS=[['img_VO2max','VO2max, ventilatorische Schwellen, Stoffwechselanalyse und Trainingszonen','vo2'],['img_Laktat','Laktatauswertung','laktat']];
 const MODS=[['anamnese','Anamnese'],['beschwerden','Beschwerden'],['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Muskelfunktion (Kraft)'],['vo2','VO2max / Spiroergometrie'],['laktat','Laktatauswertung']];
-const TESTS={statik:STATIK.map(r=>[r[0],r[1]]),mobil:MOB.map(r=>[r[0],r[1]]),kraft:KRAFT.map(r=>[r[0],r[1]])};
 const ABN=(v,O)=>O.indexOf(v)>=1;
 const ALL=Object.fromEntries(MODS.map(([k])=>[k,true])),pick=(...k)=>Object.fromEntries(MODS.map(([m])=>[m,k.includes(m)]));
 const DEFAULT_PKGS=[
- {id:'plus',name:'Plus',order:1,mods:pick('anamnese','vo2'),off:[]},
- {id:'advanced',name:'Advanced',order:2,mods:pick('anamnese','beschwerden','statik','mobil','vo2'),off:[]},
+ {id:'plus',name:'Plus',order:1,mods:pick('anamnese','vo2')},
+ {id:'advanced',name:'Advanced',order:2,mods:pick('anamnese','beschwerden','statik','mobil','vo2')},
  {id:'professional',name:'Professional',order:3,mods:{...ALL},off:[]}];
 
 /* ---------- Formular aufbauen ---------- */
@@ -2556,7 +2543,6 @@ const imgs={};
 let pkgs=DEFAULT_PKGS.map(p=>structuredClone(p)),pkgsStored=false,pkgsReady=false,selId='professional';
 const cur=()=>pkgs.find(p=>p.id===selId)||pkgs.find(p=>p.id==='professional')||pkgs[0];
 const on=m=>!!cur()?.mods?.[m];
-const tOn=k=>!(cur()?.off||[]).includes(k);
 const get=()=>{const d={};$$('[data-k]').forEach(e=>{const k=e.dataset.k;if(e.type==='checkbox')d[k]=e.checked;else if(e.value==='__own')d[k]=$('#'+k+'_own').value.trim();else d[k]=e.value.trim()});return d};
 function set(d){$$('[data-k]').forEach(e=>{const k=e.dataset.k,v=d[k];if(k==='ld_sport'&&!v)return;if(e.type==='checkbox'){e.checked=!!v;return}
  if(e.tagName==='SELECT'){const own=$('#'+k+'_own');if(!own){e.value=v||'';return}if(v&&![...e.options].some(o=>o.value===v)){e.value='__own';own.hidden=false;own.value=v}else{e.value=v||'';own.hidden=true;own.value=''}}else e.value=v||''});$$('[data-multi]').forEach(b=>multiSet(b.dataset.multi));count();laUpdate();try{painDraft={region:'',items:[],qual:[],vas:'',when:'–',text:''};painRender()}catch(e){}}
@@ -2575,14 +2561,11 @@ function count(){applySport();bfVis();const d=get();SECS.forEach(([id])=>{const 
 function applyPkg(){setTimeout(()=>document.dispatchEvent(new Event('ld-pkg')),0);const p=cur();
  $$('[data-mod]').forEach(e=>e.hidden=!on(e.dataset.mod));
  $('#s-grafik').hidden=!IMGS.some(([,,m])=>on(m));
- $$('[data-t]').forEach(e=>e.hidden=!tOn(e.dataset.t));
  $('#title').textContent='Leistungsdiagnostik '+(p?p.name:'');
  $$('#pkgs button[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p?.id));
- const mods=MODS.filter(([m])=>on(m)).map(([,l])=>l);
- $('#pkInfo').textContent=(pkgsStored?'':'Vorschlag (noch nicht gespeichert): ')+`Aktiv: ${p?.name} – ${mods.join(', ')||'keine Module'}.`;
  count()}
 function renderPkgs(){const box=$('#pkgs');box.innerHTML='<span>Paket</span>'+pkgs.map(p=>`<button data-p="${esc(p.id)}" aria-pressed="false">${esc(p.name)}</button>`).join('')+'<button class="edit" id="pkEdit">Pakete bearbeiten</button>';applyPkg();window.DG&&DG.onPkgs&&DG.onPkgs()}
-$('#pkgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pkEdit')return openEd();selId=b.dataset.p;applyPkg();persist();usePkgRep()});
+$('#pkgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pkEdit')return openEd();pkPicked=true;selId=b.dataset.p;applyPkg();persist();usePkgRep()});
 
 const LS='ld-report-entwurf',LSP='ld-report-pakete';
 function persist(){try{localStorage.setItem(LS,JSON.stringify({v:2,kunde:$('#kunde').value,datum:$('#datum').value,pkg:selId,f:get()}))}catch(e){}}
@@ -2596,78 +2579,91 @@ const msg=(t,err)=>{const m=$('#msg');m.textContent=t;m.className=err?'err':''};
 
 /* ---------- Pakete speichern (gemeinsam über db, sonst lokal) ---------- */
 let db=null;
-const clean=p=>({name:String(p.name||'Paket').slice(0,60),order:+p.order||0,mods:Object.fromEntries(MODS.map(([m])=>[m,!!(p.mods&&p.mods[m])])),off:Array.isArray(p.off)?p.off.filter(x=>typeof x==='string'):[],umf:typeof p.umf==='string'?p.umf.slice(0,4000):'',rep:typeof p.rep==='string'?p.rep.slice(0,30000):'',intro:typeof p.intro==='string'?p.intro.slice(0,8000):''});
+const clean=p=>({name:String(p.name||'Paket').slice(0,60),order:+p.order||0,mods:Object.fromEntries(MODS.map(([m])=>[m,!!(p.mods&&p.mods[m])])),umf:typeof p.umf==='string'?p.umf.slice(0,4000):'',rep:typeof p.rep==='string'?p.rep.slice(0,30000):'',intro:typeof p.intro==='string'?p.intro.slice(0,8000):''});
 function usePkgRep(p=cur()){if(p&&p.rep&&window.WM&&WM.repSet)try{WM.repSet(JSON.parse(p.rep))}catch(e){}}
 const repInfo=r=>{try{const c=JSON.parse(r);const n=Object.values(c.blocks||{}).filter(Boolean).length;return `gespeichert: Spiro-Analyse ${(c.hidA||[]).length} Diagramme ausgeblendet${c.xpOpen?', Experten-Diagramme offen':''} · Spiro-Report ${n} Bausteine, ${(c.sel||[]).length} Grafiken${Object.keys(c.hide||{}).length?`, ${Object.keys(c.hide).length} ausgeblendete Zeilen`:''}`}catch(e){return ''}};
 function fromDocs(docs){return docs.map(s=>({id:s.id,...clean(s.data())})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name))}
 const dbP=window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
-function localLoad(){try{const s=JSON.parse(localStorage.getItem(LSP)||'null');if(Array.isArray(s)&&s.length){pkgs=s.map(p=>({id:p.id,...clean(p)}));pkgsStored=true}}catch(e){}pkgsReady=true;renderPkgs();if($('#dlg').open)renderEd()}
+function localLoad(){try{const s=JSON.parse(localStorage.getItem(LSP)||'null');if(Array.isArray(s)&&s.length){pkgs=s.map(p=>({id:p.id,...clean(p)}));pkgsStored=true}}catch(e){}pkgsReady=true;renderPkgs();applyDef();if($('#dlg').open)renderEd()}
 /* Pakete je Benutzer: eigene Liste in data/users/<Konto>/pakete; ohne eigene Liste dienen die gemeinsamen Pakete als Vorlage */
 const uidP=(window.LD_HOST&&LD_HOST.uidP)?LD_HOST.uidP:(window.claude&&claude.use?claude.use('user').then(u=>u&&u.id?u.id():null).catch(()=>null):Promise.resolve(null));
+/* Voreinstellung beim Öffnen: '' = zuletzt verwendetes Paket, sonst Paket-ID. Ein laufender Entwurf (Name eingetragen) oder eine eigene Wahl hat Vorrang */
+const LSD='ld-report-paket-start';let pkDef='',pkPicked=false;try{pkDef=localStorage.getItem(LSD)||''}catch(e){}
+function applyDef(){if(pkPicked||!pkDef||!pkgs.some(p=>p.id===pkDef)||$('#kunde').value.trim())return;pkPicked=true;if(selId!==pkDef){selId=pkDef;applyPkg();persist()}usePkgRep()}
 let pkUid=null;const pkDoc=()=>'data/users/'+pkUid+'/pakete';
-const saveOwn=async()=>{await db.doc(pkDoc()).set({at:Date.now(),list:pkgs.map(q=>({id:q.id,...clean(q)}))})};
+const saveOwn=async()=>{await db.doc(pkDoc()).set({at:Date.now(),def:pkDef,list:pkgs.map(q=>({id:q.id,...clean(q)}))})};
 window.LD_PKG_SHARED=async()=>{if(!db)throw new Error('kein zentraler Speicher');for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))};
 dbP.then(async d=>{if(!d)return localLoad();db=d;
- try{pkUid=await uidP;if(pkUid){const o=await db.doc(pkDoc()).get();const v=o&&o.exists&&o.data();if(v&&Array.isArray(v.list)&&v.list.length){pkgs=v.list.map(p=>({id:p.id,...clean(p)})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));pkgsStored=true;pkgsReady=true;renderPkgs();if($('#dlg').open)renderEd();window.LD_PKG_OWN=true;return}}}catch(e){}
- const t=setTimeout(()=>{if(!pkgsReady){$('#pkInfo').textContent='Gespeicherte Pakete noch nicht erreichbar – Vorschläge werden angezeigt.'}},10000);
+ try{pkUid=await uidP;if(pkUid){const o=await db.doc(pkDoc()).get();const v=o&&o.exists&&o.data();if(v&&Array.isArray(v.list)&&v.list.length){pkgs=v.list.map(p=>({id:p.id,...clean(p)})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));if(typeof v.def==='string')pkDef=v.def;pkgsStored=true;pkgsReady=true;renderPkgs();applyDef();if($('#dlg').open)renderEd();window.LD_PKG_OWN=true;return}}}catch(e){}
+ const t=setTimeout(()=>{if(!pkgsReady){pkSay('Gespeicherte Pakete noch nicht erreichbar – Vorschläge werden angezeigt.')}},10000);
  db.collection('pakete').onSnapshot(snap=>{if(snap.metadata.fromCache&&snap.empty)return;clearTimeout(t);
   if(!snap.empty){pkgs=fromDocs(snap.docs);pkgsStored=true}else if(!snap.metadata.fromCache){pkgsStored=false}
-  pkgsReady=!snap.metadata.fromCache||pkgsReady;renderPkgs();if($('#dlg').open&&!(document.activeElement&&$('#dlg').contains(document.activeElement)&&document.activeElement.matches('input[type=text],input:not([type]),textarea')))renderEd()},
+  pkgsReady=!snap.metadata.fromCache||pkgsReady;renderPkgs();applyDef();if($('#dlg').open&&!pkE&&!$('#pkMgr input[data-ren]'))renderEd()},
   e=>{clearTimeout(t);db=null;localLoad()})});
 let saving=Promise.resolve();
-async function savePkg(p){$('#pkSave')&&($('#pkSave').textContent='Speichert…');
- const all=!pkgsStored;pkgsStored=true;
+async function savePkgs(p,gone){const all=!pkgsStored;pkgsStored=true;let w='';try{localStorage.setItem(LSD,pkDef)}catch(e){}
  saving=saving.then(async()=>{try{
-  if(db&&pkUid){await saveOwn();window.LD_PKG_OWN=true}
-  else if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else await db.doc('pakete/'+p.id).set(clean(p))}
-  else localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))));
-  $('#pkSave')&&($('#pkSave').textContent=db&&pkUid?'Gespeichert – deine eigenen Pakete':db?'Gespeichert – für alle Nutzer dieser Seite':'Gespeichert in diesem Browser')}
- catch(e){$('#pkSave')&&($('#pkSave').textContent='Speichern fehlgeschlagen ('+(e.code||e.message)+')')}});applyPkg()}
-async function delPkg(p){pkgs=pkgs.filter(q=>q!==p);const all=!pkgsStored;pkgsStored=true;
- saving=saving.then(async()=>{try{if(db&&pkUid){await saveOwn()}else if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else await db.doc('pakete/'+p.id).delete()}else localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))))}catch(e){msg('Löschen fehlgeschlagen.',1)}});
- if(selId===p.id)selId=pkgs[0]?.id;edId=pkgs[0]?.id;renderPkgs();renderEd()}
+  if(db&&pkUid){await saveOwn();window.LD_PKG_OWN=true;w='gespeichert für dein Konto'}
+  else if(db){if(all){for(const q of pkgs)await db.doc('pakete/'+q.id).set(clean(q))}else if(p)await db.doc('pakete/'+p.id).set(clean(p));if(gone&&!all)await db.doc('pakete/'+gone.id).delete();w='gespeichert für alle Nutzer dieser Seite'}
+  else{localStorage.setItem(LSP,JSON.stringify(pkgs.map(q=>({id:q.id,...clean(q)}))));w='gespeichert in diesem Browser'}}
+ catch(e){w='nicht gespeichert ('+(e.code||e.message)+')'}});await saving;return w}
 
-/* ---------- Paket-Editor ---------- */
-let edId=null,tmr=null,armedDel=0;
-function openEd(){edId=cur()?.id;const d=$('#dlg');if(d.open)renderEd();else d.open=true;document.querySelector('[data-nt=R]')?.click();setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),60)}
-$('#dlg').addEventListener('toggle',()=>{if($('#dlg').open){if(!edId||!pkgs.some(q=>q.id===edId))edId=cur()?.id;renderEd()}});
-function renderEd(){const p=pkgs.find(q=>q.id===edId)||pkgs[0];edId=p?.id;
- $('#pl').innerHTML=pkgs.map(q=>`<button data-e="${esc(q.id)}" aria-current="${q.id===edId}">${esc(q.name)}</button>`).join('')+'<button class="add" id="pkNew">+ Neues Paket</button>';
- if(!p){$('#pe').innerHTML='<p>Noch kein Paket. Lege eins an.</p>';return}
- $('#pe').innerHTML=`<div class="f"><label for="pkName">Name (erscheint im Titel des Reports)</label><input id="pkName" value="${esc(p.name)}"></div>
- <h3>Module</h3><div class="mods">${MODS.map(([m,l])=>`<label><input type="checkbox" data-m="${m}" ${p.mods[m]?'checked':''}>${l}</label>`).join('')}</div>
- ${['statik','mobil','kraft'].filter(m=>p.mods[m]).map(m=>`<h3>Tests: ${MODS.find(x=>x[0]===m)[1]}</h3><div class="tests">${TESTS[m].map(([k,l])=>`<label><input type="checkbox" data-tt="${k}" ${p.off.includes(k)?'':'checked'}>${l}</label>`).join('')}</div>`).join('')}
- <h3>Text der Einleitungsseite</h3><p class="lead" style="font-size:14px">Der ganze Text der ersten Seite nach dem Deckblatt. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt, {UMFANG} = Liste „Umfang der Diagnostik“ (darunter einstellbar). Webadressen werden automatisch verlinkt. Leer lassen = Standardtext.</p>
- <textarea id="pkIntro" rows="12" placeholder="${esc(INTRO_DEF)}">${esc(p.intro||'')}</textarea>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" id="pkIntroDef">Standardtext zum Bearbeiten einsetzen</button><button class="ghost" id="pkIntroClr">Wieder Standardtext</button></div>
- <h3>Umfang der Diagnostik (Platzhalter {UMFANG})</h3><p class="lead" style="font-size:14px">Zeilen ohne Zeichen sind Überschriften, Zeilen mit „- “ am Anfang werden Aufzählungspunkte. Leer lassen = automatisch aus den Modulen und den ausgefüllten Abschnitten.</p>
- <textarea id="pkUmf" rows="14" placeholder="${esc(umfText(m=>p.mods[m]))}">${esc(p.umf||'')}</textarea>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" id="pkUmfAuto">Automatischen Text als Vorlage einsetzen</button><button class="ghost" id="pkUmfClr">Wieder automatisch</button></div>
- ${p.mods.vo2?`<h3>Spiro-Analyse und Spiro-Report</h3><p class="lead" style="font-size:14px">Stelle in der Spiro-Analyse ein, welche Diagramme zu sehen sind (Ausblenden, Experten-Diagramme, Reihenfolge, Häkchen „Im Report“), und im Reiter „Report“ die Bausteine und ausgeblendeten Zeilen. Übernimm die Auswahl dann hier für dieses Paket – beim Wählen des Pakets wird sie automatisch eingestellt.</p>
- <p style="font-size:14px;margin:4px 0 8px"><b>Vorauswahl:</b> ${p.rep?esc(repInfo(p.rep)):'keine – der Spiro-Report behält die zuletzt verwendete Auswahl'}</p>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="pkRepTake">Aktuelle Auswahl aus Spiro-Analyse und Report übernehmen</button>${p.rep?'<button class="ghost" id="pkRepApply">Jetzt anwenden</button><button class="ghost" id="pkRepClr">Vorauswahl entfernen</button>':''}</div>`:''}
- <div class="pa"><button class="ghost" id="pkDup">Duplizieren</button><button class="ghost danger" id="pkDel">Paket löschen</button><button class="ghost" id="pkUse">Für diesen Report verwenden</button><span id="pkSave">${pkgsStored?'':'Vorschläge – werden bei der ersten Änderung gespeichert'}</span></div>`}
+/* ---------- Eigene Pakete und Voreinstellung (Aufbau wie im Bikefitting: Liste, Umbenennen / Aktualisieren / Löschen, Editor mit Speichern) ---------- */
+let pkE=null;   /* offener Editor: {id: Paket oder null für neu, name, mods, intro, umf, rep, more} */
+const modNames=p=>MODS.filter(([m])=>p.mods[m]).map(([,l])=>l).join(', ');
 const newId=n=>(n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'paket')+'-'+Math.random().toString(36).slice(2,6);
-$('#dlg').addEventListener('click',e=>{const t=e.target;
- if(t.dataset.e){edId=t.dataset.e;armedDel=0;renderEd();return}
- const p=pkgs.find(q=>q.id===edId);
- if(t.id==='pkNew'||t.id==='pkDup'){const base=t.id==='pkDup'&&p?p:{name:'Neues Paket',mods:pick('anamnese','vo2'),off:[]};
-  const n={...structuredClone(clean(base)),name:t.id==='pkDup'?base.name+' (Kopie)':base.name,order:Math.max(0,...pkgs.map(q=>q.order))+1};n.id=newId(n.name);pkgs.push(n);edId=n.id;renderEd();renderPkgs();savePkg(n);$('#pkName').select();return}
- if(t.id==='pkDel'&&p){if(pkgs.length<2){$('#pkSave').textContent='Mindestens ein Paket muss bleiben.';return}
-  if(!armedDel){armedDel=1;t.textContent='Wirklich löschen?';setTimeout(()=>{armedDel=0;t.isConnected&&(t.textContent='Paket löschen')},3500);return}armedDel=0;delPkg(p);return}
- if(t.id==='pkUse'&&p){selId=p.id;applyPkg();persist();usePkgRep(p);$('#dlg').open=false}
- if(t.id==='pkRepTake'&&p){if(!(window.WM&&WM.repGet))return;p.rep=JSON.stringify(WM.repGet());renderEd();savePkg(p)}
- if(t.id==='pkRepApply'&&p){usePkgRep(p);$('#pkSave').textContent='Vorauswahl auf den Spiro-Report angewendet'}
- if(t.id==='pkRepClr'&&p){p.rep='';renderEd();savePkg(p)}
- if(t.id==='pkUmfAuto'&&p){p.umf=umfText(m=>p.mods[m]);renderEd();savePkg(p)}
- if(t.id==='pkUmfClr'&&p){p.umf='';renderEd();savePkg(p)}
- if(t.id==='pkIntroDef'&&p){p.intro=INTRO_DEF;renderEd();savePkg(p)}
- if(t.id==='pkIntroClr'&&p){p.intro='';renderEd();savePkg(p)}});
-$('#dlg').addEventListener('change',e=>{const t=e.target,p=pkgs.find(q=>q.id===edId);if(!p)return;
- if(t.dataset.m){p.mods[t.dataset.m]=t.checked;renderEd();savePkg(p)}
- if(t.dataset.tt){const k=t.dataset.tt;p.off=t.checked?p.off.filter(x=>x!==k):[...p.off,k];savePkg(p)}});
-let umT=0;$('#dlg').addEventListener('input',e=>{if(e.target.id==='pkIntro'){const p=pkgs.find(q=>q.id===edId);if(!p)return;p.intro=e.target.value;clearTimeout(umT);umT=setTimeout(()=>savePkg(p),800);return}if(e.target.id==='pkUmf'){const p=pkgs.find(q=>q.id===edId);if(!p)return;p.umf=e.target.value;clearTimeout(umT);umT=setTimeout(()=>savePkg(p),800);return}if(e.target.id!=='pkName')return;const p=pkgs.find(q=>q.id===edId);p.name=e.target.value.trim()||'Paket';
- const b=$(`#pl [data-e="${CSS.escape(p.id)}"]`);b&&(b.textContent=p.name);clearTimeout(tmr);tmr=setTimeout(()=>{renderPkgs();savePkg(p)},700)});
+function openEd(){const d=$('#dlg');if(d.open)renderEd();else d.open=true;document.querySelector('[data-nt=R]')?.click();setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),60)}
+$('#dlg').addEventListener('toggle',()=>{if($('#dlg').open)renderEd()});
+function pkEditor(){const E=pkE,n=MODS.filter(([m])=>E.mods[m]).length,all=n===MODS.length;
+ return `<div class="pkEd" id="pkEditor"><b>${E.id===null?'Neues Paket anlegen':`Paket „${esc(pkgs.find(q=>q.id===E.id)?.name||'')}“ aktualisieren`}</b>
+ <label class="pkL" for="pkName">Name des Pakets</label><input id="pkName" maxlength="60" placeholder="z. B. Professional" value="${esc(E.name)}">
+ <div class="pkAll"><span class="pkNote">Inhalte (${n} von ${MODS.length})</span><button type="button" class="ghost" data-pk="all">${all?'Alle abwählen':'Alle auswählen'}</button></div>
+ ${MODS.map(([m,l])=>`<label class="pkC"><input type="checkbox" data-m="${m}"${E.mods[m]?' checked':''}> ${l}</label>`).join('')}
+ <details class="pkMore"${E.more?' open':''}><summary>Texte und Spiro-Vorauswahl</summary>
+ <label class="pkL" for="pkIntro">Text der Einleitungsseite</label><p class="pkNote">Leer lassen = Standardtext. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt, {UMFANG} = Liste „Umfang der Diagnostik“.</p>
+ <textarea id="pkIntro" rows="8" placeholder="${esc(INTRO_DEF)}">${esc(E.intro)}</textarea>
+ <div class="pkBt"><button type="button" class="ghost" data-pk="introDef">Standardtext bearbeiten</button>${E.intro?'<button type="button" class="ghost" data-pk="introClr">Wieder Standardtext</button>':''}</div>
+ <label class="pkL" for="pkUmf">Umfang der Diagnostik</label><p class="pkNote">Leer lassen = automatisch aus den Inhalten und den ausgefüllten Abschnitten.</p>
+ <textarea id="pkUmf" rows="8" placeholder="${esc(umfText(m=>E.mods[m]))}">${esc(E.umf)}</textarea>
+ <div class="pkBt"><button type="button" class="ghost" data-pk="umfAuto">Automatischen Text bearbeiten</button>${E.umf?'<button type="button" class="ghost" data-pk="umfClr">Wieder automatisch</button>':''}</div>
+ ${E.mods.vo2?`<span class="pkL">Spiro-Vorauswahl</span><p class="pkNote">${E.rep?esc(repInfo(E.rep))+'. Wird beim Wählen des Pakets automatisch eingestellt.':'Keine. Diagramme und Bausteine in „Spiro-Analyse“ und „Report“ einstellen und hier übernehmen.'}</p>
+ <div class="pkBt"><button type="button" class="ghost" data-pk="repTake">Aktuelle Auswahl übernehmen</button>${E.rep?'<button type="button" class="ghost" data-pk="repClr">Vorauswahl entfernen</button>':''}</div>`:''}</details>
+ <div class="pkBt pkSaveRow"><button type="button" class="wmPrim" data-pk="save">Speichern</button><button type="button" class="ghost" data-pk="cancel">Abbrechen</button></div><p class="pkNote" id="pkMsgE" role="alert"></p></div>`}
+function renderEd(note=''){const E=pkE,d=$('#pkMgr');if(!d)return;
+ d.innerHTML=`<p class="pkNote">${pkUid?'Eigene Pakete gelten nur für dein Konto.':''}</p>
+ <div class="pkList">${pkgs.map(p=>`<div class="pkRow" data-id="${esc(p.id)}"><div class="pkTx"><b>${esc(p.name)}</b><span class="pkNote">${esc(modNames(p)||'–')}</span></div>
+  <div class="pkBt"><button type="button" class="ghost" data-pk="ren">Umbenennen</button><button type="button" class="ghost" data-pk="upd" title="Inhalte des Pakets ändern">Aktualisieren</button><button type="button" class="ghost" data-pk="del">Löschen</button></div></div>${E&&E.id===p.id?pkEditor():''}`).join('')}</div>
+ ${E&&E.id===null?pkEditor():'<div class="pkBt pkNewRow"><button type="button" class="wmPrim" data-pk="new">+ Neues Paket anlegen</button></div>'}
+ <div class="pkDefRow"><label for="pkDefS">Voreinstellung beim Öffnen der App</label><select id="pkDefS"><option value="">Zuletzt verwendetes Paket</option>${pkgs.map(p=>`<option value="${esc(p.id)}"${p.id===pkDef?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ <p class="pkNote" id="pkMsg" role="status">${esc(note)}</p>`;
+ const m=d.querySelector('.pkMore');if(m)m.addEventListener('toggle',()=>{if(pkE)pkE.more=m.open})}
+const pkSay=t=>{const n=$('#pkMsgE')||$('#pkMsg');if(n)n.textContent=t};
+const pkDone=async(t,p,gone)=>{renderPkgs();renderEd(t+' …');const w=await savePkgs(p,gone);pkSay(`${t} – ${w}.`)};
+const pkTwice=(n,id)=>pkgs.some(q=>q.id!==id&&q.name.toLowerCase()===n.toLowerCase());
+const pkOpen=v=>{pkE=v;renderEd();const e=$('#pkEditor');if(e)try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}if(v.id===null)$('#pkName').focus({preventScroll:true})};
+function pkRename(row,p){const b=row.querySelector('.pkTx>b');if(!b||b.querySelector('input'))return;
+ b.innerHTML='<span class="pkRen"><input data-ren maxlength="60" aria-label="Name des Pakets"><button type="button" class="wmPrim" data-pk="renOk">OK</button><button type="button" class="ghost" data-pk="cancelRen">Abbrechen</button></span>';
+ const i=b.querySelector('input');i.value=p.name;i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pkRenOk(row,p)}if(e.key==='Escape')renderEd()}}
+function pkRenOk(row,p){const n=row.querySelector('input[data-ren]').value.trim(),old=p.name;if(!n)return pkSay('Bitte einen Namen eingeben.');if(pkTwice(n,p.id))return pkSay('Ein Paket mit diesem Namen gibt es schon.');
+ if(n===old)return renderEd('Name unverändert.');p.name=n;if(pkE&&pkE.id===p.id&&pkE.name===old)pkE.name=n;pkDone(`„${old}“ umbenannt in „${n}“`,p)}
+function pkSaveEd(){const E=pkE,n=E.name.trim();if(!n)return pkSay('Bitte einen Namen eingeben.');if(!MODS.some(([m])=>E.mods[m]))return pkSay('Bitte mindestens einen Inhalt anhaken.');if(pkTwice(n,E.id))return pkSay('Ein Paket mit diesem Namen gibt es schon.');
+ let p=pkgs.find(q=>q.id===E.id);const neu=!p,v={name:n,mods:{...E.mods},intro:E.intro.trim()?E.intro:'',umf:E.umf.trim()?E.umf:'',rep:E.rep};
+ if(p)Object.assign(p,v);else{p={id:newId(n),...clean({...v,order:Math.max(0,...pkgs.map(q=>q.order))+1})};pkgs.push(p)}
+ pkE=null;pkPicked=true;selId=p.id;persist();usePkgRep(p);pkDone(`Paket „${n}“ ${neu?'angelegt':'aktualisiert'}`,p)}   /* gespeichertes Paket gleich auswählen */
+$('#dlg').addEventListener('click',e=>{const t=e.target.closest('[data-pk]');if(!t)return;const a=t.dataset.pk,row=t.closest('.pkRow'),p=row&&pkgs.find(q=>q.id===row.dataset.id),E=pkE;
+ if(a==='new')return pkOpen({id:null,name:'',mods:pick(),intro:'',umf:'',rep:'',more:false});
+ if(a==='upd'&&p)return pkOpen({id:p.id,name:p.name,mods:{...p.mods},intro:p.intro||'',umf:p.umf||'',rep:p.rep||'',more:false});
+ if(a==='ren'&&p)return pkRename(row,p);if(a==='renOk'&&p)return pkRenOk(row,p);if(a==='cancelRen')return renderEd();
+ if(a==='del'&&p){if(pkgs.length<2)return pkSay('Mindestens ein Paket muss bleiben.');if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Wirklich löschen?';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent='Löschen'}},3500);return}   /* zweiter Klick löscht */
+  pkgs=pkgs.filter(q=>q!==p);if(pkDef===p.id)pkDef='';if(selId===p.id){selId=pkgs[0].id;persist()}if(pkE&&pkE.id===p.id)pkE=null;return pkDone(`Paket „${p.name}“ gelöscht`,null,p)}
+ if(!E)return;
+ if(a==='cancel'){pkE=null;return renderEd()}if(a==='save')return pkSaveEd();
+ if(a==='all'){const all=MODS.every(([m])=>E.mods[m]);E.mods=all?pick():{...ALL}}
+ if(a==='introDef')E.intro=E.intro||INTRO_DEF;if(a==='introClr')E.intro='';if(a==='umfAuto')E.umf=E.umf||umfText(m=>E.mods[m]);if(a==='umfClr')E.umf='';
+ if(a==='repTake'){if(!(window.WM&&WM.repGet))return;E.rep=JSON.stringify(WM.repGet())}if(a==='repClr')E.rep='';renderEd()});
+$('#dlg').addEventListener('change',e=>{const t=e.target;if(t.dataset.m&&pkE){pkE.mods[t.dataset.m]=t.checked;renderEd();$(`#pkMgr [data-m="${t.dataset.m}"]`)?.focus({preventScroll:true})}
+ if(t.id==='pkDefS'){pkDef=t.value;pkDone('Voreinstellung geändert',null)}});
+$('#dlg').addEventListener('input',e=>{const k={pkName:'name',pkIntro:'intro',pkUmf:'umf'}[e.target.id];if(k&&pkE)pkE[k]=e.target.value});
 
 /* ---------- Grafiken ---------- */
 let pdfLib=null;
@@ -2776,7 +2772,7 @@ const KOERP=['beschwerden','statik','mobil','kraft'];
 const filled=v=>v!=null&&v!==false&&String(v).trim()!=='';
 const rowFilled=(d,k)=>{const pre=STATIK.some(r=>r[0]===k)?'s_':MOB.some(r=>r[0]===k)?'m_':'k_';return ['','_l','_r'].some(x=>filled(d[pre+k+x]))};
 const ANAMK=ANAM.flatMap(([,fs])=>fs.map(f=>f[0]));
-function effFn(d){const any=L=>L.some(([k])=>tOn(k)&&rowFilled(d,k));
+function effFn(d){const any=L=>L.some(([k])=>rowFilled(d,k));
  const E={anamnese:ANAMK.some(k=>filled(d[k])),beschwerden:PAIN.some(([k])=>['','_l','_r'].some(x=>filled(d['p_'+k+x])))||(()=>{try{return(JSON.parse(d.pp_list||'{}').list||[]).length>0}catch(e){return false}})()||filled(d.tf_Besch_Sonst)||GES[1].some(f=>filled(d[f[0]])),statik:any(STATIK)||filled(d.tf_Sonstige),mobil:any(MOB),kraft:any(KRAFT),vo2:wmOn(d)||!!imgs.img_VO2max,laktat:laUpload(d)?!!imgs.img_Laktat:true};
  return m=>on(m)&&E[m]}
 function umfang(act=on){const parts=[['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Krafttests']].filter(([m])=>act(m)).map(x=>x[1]);
@@ -2890,7 +2886,7 @@ async function buildPdf(o={}){
  const RC=[[46,139,87],[224,138,0],[192,57,43]],rcol=(v,O,st)=>{const i=O.indexOf(v);return i<0?INK:i===0?RC[0]:st||i===1?RC[1]:RC[2]};
  const tImg=(k,top,h)=>{const a=A[k];if(!a)return;const[iw,ih]=fit(a,100,82);doc.addImage(a.u,'JPEG',ML+(100-iw)/2,top+(h-16-ih)/2,iw,ih,a.al)};
  if(ef('statik')){page();h1('Statikbefund');const X2=ML+112,X3=X2+52,hd=()=>tableHead([['Körperabschnitt / Befund',X2]]);hd();
-  for(const[k,l,m,o,mm]of STATIK.filter(([k])=>tOn(k)&&rowFilled(d,k))){const mv=mm&&filled(d[`s_${k}_mm`])?` (${d[`s_${k}_mm`]} mm)`:'';
+  for(const[k,l,m,o,mm]of STATIK.filter(([k])=>rowFilled(d,k))){const mv=mm&&filled(d[`s_${k}_mm`])?` (${d[`s_${k}_mm`]} mm)`:'';
    const L=m==='lr'?[['Links',d[`s_${k}_l`]],['Rechts',d[`s_${k}_r`]]]:[['Befund',d['s_'+k],mv]];
    const ch=14+L.length*13,ih=A['s_'+k]?fit(A['s_'+k],100,82)[1]:0,h=Math.max(ih,ch)+16;
    if(y+h>BOT){page();hd()}const top=y+8;tImg('s_'+k,top,h);
@@ -2906,8 +2902,8 @@ async function buildPdf(o={}){
    if(y+h>BOT){page();hd()}const top=y+8,mid=top+(h-16)/2;tImg(pre+k,top,h);
    let yy=mid-(12+sl.length*10+nl.length*10)/2;font('bold',8.5);doc.text(san(l),X2,yy+8.5);yy+=12;font('normal',8,MUTE);sl.forEach(t=>{doc.text(t,X2,yy+8);yy+=10});nl.forEach(t=>{doc.text(t,X2,yy+8);yy+=10});
    vl.forEach((ls,i)=>{const v=d[`${pre}${k}_${i?'r':'l'}`];font('bold',9,filled(v)?rcol(v,O):MUTE);ls.forEach((t,j)=>doc.text(t,i?XR:XL,mid+3.5-(ls.length-1)*5.5+j*11))});y+=h}};
- if(ef('mobil'))lrTable('Mobilitätstests','Mobilitätstest / Muskelgruppe','m_',MOB.filter(([k])=>tOn(k)&&rowFilled(d,k)),MOB_OPTS);
- if(ef('kraft'))lrTable('Muskelfunktionsuntersuchung','Krafttest / Muskelgruppe','k_',KRAFT.filter(([k])=>tOn(k)&&rowFilled(d,k)),KRAFT_OPTS);
+ if(ef('mobil'))lrTable('Mobilitätstests','Mobilitätstest / Muskelgruppe','m_',MOB.filter(([k])=>rowFilled(d,k)),MOB_OPTS);
+ if(ef('kraft'))lrTable('Muskelfunktionsuntersuchung','Krafttest / Muskelgruppe','k_',KRAFT.filter(([k])=>rowFilled(d,k)),KRAFT_OPTS);
  // Grafikseiten
  const missing=[];
  const R=dmax(d);
@@ -3505,26 +3501,15 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap .opts{display:grid;gap:10px}
 #ldPkWrap .opts label{display:flex;gap:10px;align-items:center}
 #ldPkWrap .opts input[type=radio]{width:20px;min-height:20px}
-#ldPkWrap #tplInfo,#ldPkWrap #pkInfo{font-size:14px;color:var(--mute)}
+#ldPkWrap #tplInfo{font-size:14px;color:var(--mute)}
 #ldPkWrap dialog{border:0;border-radius:16px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
 #ldPkWrap dialog::backdrop{background:#0a1a2299}
 #ldPkWrap .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--brand);color:#fff}
 #ldPkWrap .dh h2{margin:0}
 #ldPkWrap .dh button{background:#fff;color:#0270a0}
 #ldPkWrap .db{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:420px}
-#ldPkWrap .pl{border-right:1px solid var(--line);padding:12px;display:grid;align-content:start;gap:4px;background:var(--bg)}
-#ldPkWrap .pl button{text-align:left;background:none;color:var(--ink);font-weight:500;min-height:40px}
-#ldPkWrap .pl button[aria-current=true]{background:var(--brand);color:#fff;font-weight:700}
-#ldPkWrap .pl .add{border:1px dashed var(--line);margin-top:8px}
-#ldPkWrap .pe{padding:18px 20px;overflow:auto;max-height:calc(100vh - 120px)}
-#ldPkWrap .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
-#ldPkWrap .mods label,#ldPkWrap .tests label{display:flex;gap:9px;align-items:center;min-height:36px;font-size:15px}
-#ldPkWrap .mods input,#ldPkWrap .tests input{width:20px;min-height:20px;flex:none;accent-color:var(--brand)}
-#ldPkWrap .tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 12px;padding:4px 0 8px 12px;border-left:3px solid var(--soft)}
-#ldPkWrap .pa{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 #ldPkWrap .danger{color:var(--warn);border-color:var(--warn)}
 #ldPkWrap #pkSave{font-size:13px;color:var(--mute);align-self:center}
-#ldPkWrap .pl{border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap}
 #ldPkWrap .bar .in{max-width:1240px;margin:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #ldPkWrap .go{background:var(--brand);color:#fff;font-size:16px}
 #ldPkWrap .go:disabled,#ldPkWrap .ghost:disabled{opacity:.5;cursor:wait}
@@ -3586,7 +3571,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap .dh{background:var(--pane);color:var(--ink);border-bottom:1px solid var(--line)}
 #ldPkWrap .dh h2{color:var(--ink)}
 #ldPkWrap .dh button{background:var(--ac);color:#fff}
-#ldPkWrap .pl button[aria-current=true]{background:var(--ac)}
 #ldPkWrap nav{order:2;border-left:1px solid var(--line);padding-left:10px}
 #ldPkWrap nav a{border-left:0;border-right:3px solid transparent}
 #ldPkWrap nav a:hover{border-right-color:var(--line)}
@@ -3597,8 +3581,6 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap .next button:hover{border-color:var(--ac)}
 #ldPkWrap nav a[data-s=s-laktat],#ldPkWrap nav a[data-s=s-grafik],#ldPkWrap nav a[data-s=s-optionen]{display:none}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
-#ldPkWrap .pl{border-right:0!important;border-bottom:1px solid var(--line);display:flex!important;flex-wrap:wrap}
-#ldPkWrap .pl button{min-height:34px!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
 <style id="ldAdmCss">
@@ -3653,8 +3635,8 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const sec=$('s-optionen');if(!sec)return;
  const lead=sec.querySelector('p.lead');if(lead)lead.textContent='Einstellungen für alle, die die Leistungsdiagnostik nutzen. Werden zentral gespeichert.';
  const mk=(id,title,html)=>{const d=document.createElement('details');d.className='admAcc';d.id=id;d.innerHTML=`<summary>${title}</summary>${html}`;sec.appendChild(d);return d};
- {const dl=$('dlg'),r=$('ldR');if(dl&&r){dl.querySelector('summary').textContent='Eigene Pakete';const w=document.createElement('div');w.id='ldPkWrap';w.appendChild(dl);r.insertBefore(w,r.querySelector('details'))}}   /* Pakete: jeder Benutzer im Reiter „Report“ */
- mk('ldaPk','Pakete: Standard für neue Benutzer',`<p class="ldaNote" style="margin-top:0">Jeder Benutzer legt seine Pakete im Reiter „Report“ unter „Eigene Pakete“ selbst an. Wer noch keine eigenen hat, startet mit den Standardpaketen. Speichere hier deine eigenen Pakete als Standard für alle.</p><button type="button" class="ghost" id="ldaPkStd" style="margin-top:8px">Meine Pakete als Standard für alle speichern</button>`);
+ {const dl=$('dlg'),r=$('ldR');if(dl&&r){dl.querySelector('summary').textContent='Eigene Pakete und Voreinstellung';const w=document.createElement('div');w.id='ldPkWrap';w.appendChild(dl);r.insertBefore(w,r.querySelector('details'))}}   /* Pakete: jeder Benutzer im Reiter „Report“ */
+ mk('ldaPk','Pakete: Standard für neue Benutzer',`<p class="ldaNote" style="margin-top:0">Jeder Benutzer legt seine Pakete im Reiter „Report“ unter „Eigene Pakete und Voreinstellung“ selbst an. Wer noch keine eigenen hat, startet mit den Standardpaketen. Speichere hier deine eigenen Pakete als Standard für alle.</p><button type="button" class="ghost" id="ldaPkStd" style="margin-top:8px">Meine Pakete als Standard für alle speichern</button>`);
  $('ldaPkStd').onclick=async()=>{note('Speichere …');try{await window.LD_PKG_SHARED();note('Standardpakete gespeichert.')}catch(e){note('Nicht gespeichert ('+((e&&(e.code||e.message))||'unbekannt')+').')}};
  const dLa=mk('ldaLa','Laktattest',`<div class="ldaRow"><span>Anzahl Stufen in der Tabelle</span><input id="ldaN" type="number" min="4" max="20" step="1" value="${window.LDA_N||12}"></div><p class="ldaNote">Gilt nach dem nächsten Neuladen der Seite.</p>`);
  $('ldaN').onchange=e=>{const v=Math.max(4,Math.min(20,Math.round(+e.target.value)||12));e.target.value=v;A.laN=v;saveC()};
@@ -3808,7 +3790,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
  const pkBtns=()=>[...document.querySelectorAll('#dg .pk button')].filter(b=>!b.classList.contains('edit'));
  const cur=()=>pkBtns().find(b=>b.getAttribute('aria-pressed')==='true');
  /* Startseite: Paket-Schritt automatisch überspringen */
- const skip=()=>{const k=$('startK');if(!k||k.hidden)return;const bs=[...k.querySelectorAll('button')];if(!bs.length)return;const c=cur(),t=c&&c.textContent.trim();
+ const skip=()=>{const k=$('startK'),s0=$('start');if(!k||k.hidden||s0&&s0.hidden)return;const bs=[...k.querySelectorAll('button')];if(!bs.length)return;const c=cur(),t=c&&c.textContent.trim();
   const b=(t&&bs.find(x=>x.textContent.trim()===t))||bs[0];setTimeout(()=>b.click(),0)};
  {const k=$('startK');if(k){new MutationObserver(skip).observe(k,{attributes:true,attributeFilter:['hidden'],childList:true});skip()}}
  /* Reiter Report: Paket-Knöpfe */
@@ -4112,7 +4094,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=181">
-<script src="../wimove-ui.js?v=181"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=182">
+<script src="../wimove-ui.js?v=182"></script>
 </body>
 </html>
