@@ -1087,3 +1087,4 @@ html:root body#body#body#body#body aside #admTipsBox .tipR .suback{border:0!impo
 
 /* Infotext „-“ = kein i-Knopf (Fitting und Diagnostik) */
 html body :is(.infoBtn,.ldInfo):is([data-tip="-"],[data-tip="–"],[data-tip="—"]){display:none!important}
+html:root body#body#body#body aside :is(#pp_itemO,#pp_qualO){padding-left:11px!important;min-height:34px!important}

@@ -144,7 +144,7 @@
     if(below>=Math.min(260,up)){ pop.style.top=(r.bottom+2)+"px"; pop.style.bottom=""; } else { pop.style.top=""; pop.style.bottom=(vh-r.top+2)+"px"; } }
   function filter(){
     const words=norm2(q.value).split(/\s+/).filter(Boolean), qq=norm2(q.value).trim();
-    const all=[...cur.options].filter(o=>!o.hidden&&!o.disabled), isAdd=o=>/^\s*\+/.test(o.text), adds=all.filter(isAdd), opts=all.filter(o=>!isAdd(o));   /* „+ … hinzufügen/anlegen“ immer ganz unten und auch ohne Suchtreffer sichtbar */
+    const all=[...cur.options].filter(o=>!o.hidden&&!o.disabled), isAdd=o=>/^\s*(\+|Eigene Eingabe|Eigener Wert)/.test(o.text), adds=all.filter(isAdd), opts=all.filter(o=>!isAdd(o));   /* „Eigene Eingabe…“ und „+ … hinzufügen/anlegen“ immer ganz unten und auch ohne Suchtreffer sichtbar */
     items=words.length?opts.filter(o=>{ const t=norm2(o.text); return words.every(w=>t.includes(w)); }):opts;
     /* alphabetisch (Zahlen der Größe nach), bei längeren Listen; Platzhalter wie „–“, „Standard“, „Kein …“ bleiben oben. Kurze Listen mit fester Reihenfolge (z. B. XS–XL, Fahrstil) bleiben unverändert */
     const sizeList=opts.every(o=>/^\s*([–\-]|\d*X{0,3}[SML]|X{1,3}L)\s*$/i.test(o.text));
@@ -160,7 +160,7 @@
   function setAct(i){ if(!items.length) return; act=(i+items.length)%items.length; list.querySelectorAll(".selit").forEach((d,k)=>d.classList.toggle("act",k===act)); scrollAct(); }
   function open(el,text=""){ if(cur) close(false); cur=el; pop.hidden=false; q.value=text; place(); filter(); q.focus(); if(text) q.setSelectionRange(text.length,text.length); }
   function close(apply,noFocus){ if(!cur) return; const el=cur, o=items[act]; cur=null; pop.hidden=true;
-    const key=el.id, su=el.dataset.su;
+    const key=el.id, su=el.dataset.su; if(o&&o.value==="__eig") el._eigQ=q.value.trim();   /* getippten Suchtext in die eigene Eingabe übernehmen */
     if(apply&&o&&o.index!==el.selectedIndex){ el.selectedIndex=o.index;   /* nach Position wählen: auch Optionen mit gleichem Wert (z. B. „Größe“ neben „nicht verwenden“) */ el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
     const findEl=()=>(key&&document.getElementById(key))||(su&&document.querySelector(`select[data-su="${su}"]`))||el;
     const back=findEl(), ae=document.activeElement; if(!noFocus&&back&&back.isConnected&&(!ae||ae===document.body||ae===q)) back.focus({preventScroll:true});
@@ -276,3 +276,22 @@ window.WMPV={
    const st={position:'absolute',left:o.offsetLeft+'px',top:o.offsetTop+'px',margin:'0'};for(const k in st)im.style.setProperty(k,st[k],'important');o.after(im);P.push([o,im])});
   old.slice(ims.length).forEach(o=>o.remove());
   if(!P.length)return;let t=0;const fin=()=>{clearTimeout(t);box._pvFin=null;P.forEach(([o,im])=>{o.remove();['position','left','top','margin'].forEach(k=>im.style.removeProperty(k))})};box._pvFin=fin;t=setTimeout(fin,160)}};
+/* „Eigene Eingabe…“ in Auswahllisten (select[data-eig], beide Apps): der letzte Eintrag öffnet an derselben Stelle ein Textfeld.
+   Enter oder Verlassen übernimmt den Text als gewählten Eintrag, Esc bricht ab. Gespeichert wird der Text wie jeder andere Wert. */
+(function(){
+ const V='__eig',isE=e=>e&&e.tagName==='SELECT'&&e.hasAttribute('data-eig');
+ const ensure=(s,v)=>{if(v===''||v==null||[...s.options].some(o=>o.value===v))return;s.querySelectorAll('option[data-eigv]').forEach(o=>o.remove());
+  const o=document.createElement('option');o.value=v;o.textContent=v;o.dataset.eigv='1';const l=[...s.options].find(x=>x.value===V);s.insertBefore(o,l||null)};
+ const fire=s=>{s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+ const keep=e=>{if(isE(e.target)&&e.target.value!==V)e.target._eig=e.target.value};['pointerdown','focusin','keydown'].forEach(t=>document.addEventListener(t,keep,true));
+ function open(s,txt){const pv=s._eig!==undefined&&[...s.options].some(o=>o.value===s._eig)?s._eig:((s.options[0]||{}).value||'');s.value=pv;const c=s.selectedOptions[0],eg=c&&c.dataset.eigv?c.value:'';
+  const i=document.createElement('input');i.type='text';i.maxLength=120;i.className=(s.className+' bfi eigIn').trim();i.style.cssText=s.style.cssText;i.placeholder='Eigene Eingabe';i.setAttribute('aria-label',(s.getAttribute('aria-label')||'')+' eigene Eingabe');i.value=txt||eg;
+  s.style.setProperty('display','none','important');s.after(i);i.focus();i.select();let done=0;
+  const end=ok=>{if(done)return;done=1;const v=i.value.replace(/\s+/g,' ').trim(),had=document.activeElement===i;i.remove();s.style.removeProperty('display');let ch=false;
+   if(ok&&v&&v!==pv){ensure(s,v);s.value=v;ch=true}else if(ok&&!v&&eg){s.querySelectorAll('option[data-eigv]').forEach(o=>o.remove());s.selectedIndex=0;ch=true}
+   s._eig=s.value;if(had&&s.isConnected)s.focus({preventScroll:true});if(ch)fire(s)};
+  ['input','change'].forEach(t=>i.addEventListener(t,e=>e.stopPropagation()));
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();end(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}});i.addEventListener('blur',()=>end(true))}
+ ['input','change'].forEach(t=>document.addEventListener(t,e=>{const s=e.target;if(!isE(s)||s.value!==V)return;e.stopImmediatePropagation();if(t==='change'){const x=s._eigQ||'';s._eigQ='';open(s,x)}},true));
+ window.WM_EIG={ensure,opt:'<option value="'+V+'">Eigene Eingabe…</option>'};
+})();

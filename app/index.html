@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=206"></script>
+<script src="wimove-texte.js?v=207"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -1949,7 +1949,7 @@ function placeXF(){ const want=new Set();
     if(row&&row.dataset.sig===sig&&row.parentNode===tg.par){ const el=row.querySelector("[data-xf]"); if(el&&document.activeElement!==el&&el.value!==xfVal(d)) el.value=xfVal(d); continue; }
     if(row) row.remove(); row=document.createElement("div"); row.className="param xfRow"; row.dataset.xfrow=d.id; row.dataset.sig=sig;
     const v=xfVal(d), full=d.t==="text"||d.t==="area"?' style="grid-column:1/-1"':"";
-    row.innerHTML=`<label class="lbl" for="xfi_${d.id}"${full}>${esc(d.l)}${xfUnit(d)}${xfDesc(d)}</label>`+(xfIsSel(d)?`<select class="bfi" id="xfi_${d.id}" data-xf="${d.id}"><option value="">–</option>${xfOpts(d).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`
+    row.innerHTML=`<label class="lbl" for="xfi_${d.id}"${full}>${esc(d.l)}${xfUnit(d)}${xfDesc(d)}</label>`+(xfIsSel(d)?`<select class="bfi" id="xfi_${d.id}" data-xf="${d.id}" data-eig><option value="">–</option>${xfOptH(d,v)}</select>`
       :d.t==="area"?`<textarea class="bfi" rows="3" id="xfi_${d.id}" data-xf="${d.id}"${full}>${esc(v)}</textarea>`:d.t==="num"?`<input type="number" id="xfi_${d.id}" data-xf="${d.id}" value="${esc(v)}">`:`<input class="bfi" id="xfi_${d.id}" data-xf="${d.id}" value="${esc(v)}"${full}>`);
     tg.par.insertBefore(row,tg.before);
     row.querySelector("[data-xf]").oninput=row.querySelector("[data-xf]").onchange=e=>{ S.xf=S.xf||{}; S.xf[d.id]=e.target.value; save(); }; }
@@ -1959,11 +1959,13 @@ const xfTab=tab=>fldRows("xf",xfDefs().filter(d=>d.tab===tab).map(d=>[d.id,d.l,d
 const xfUnit=d=>(d.t==="num"||d.t==="rng")&&d.u?" ("+d.u+")":"";
 /* Auswahlmöglichkeiten: feste Liste oder Bereich von–bis in Schritten */
 const xfOpts=d=>{ if(d.t!=="rng") return d.o||[]; const a=+d.min, b=+d.max, st=+d.st; if(!(isFinite(a)&&isFinite(b)&&st>0)) return []; const dec=Math.max(0,...[a,st].map(x=>(String(x).split(".")[1]||"").length)), out=[]; for(let v=a,i=0;v<=b+st*1e-6&&i<501;v=a+(++i)*st) out.push(v.toFixed(dec).replace(".",",")); return out; };
+/* Einträge samt eigenem Text und „Eigene Eingabe…“ */
+const xfOptH=(d,v)=>{ const L=xfOpts(d); v=String(v??""); return L.map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")+(v&&!L.includes(v)?`<option value="${esc(v)}" data-eigv="1" selected>${esc(v)}</option>`:"")+'<option value="__eig">Eigene Eingabe…</option>'; };
 const xfIsSel=d=>d.t==="sel"||d.t==="rng";
 const xfDesc=d=>{ const t=fldDesc("xf",d.id,d.d||""); if(!t) return ""; return d.di?`<button type="button" class="infoBtn" data-tip="${esc(t)}" aria-label="Info: ${esc(t)}">i</button>`:`<small style="display:block;font-size:11px;font-weight:400;color:var(--muted)">${esc(t)}</small>`; };   // Beschreibung als Unterschrift oder i-Button
 const xfVal=(d)=>{ const v=d.tab==="befund"?bf()["x_"+d.id]:(S.xf||{})[d.id]; return v===undefined||v===null?"":String(v); };
 function xfInput(d,attr,v){ const st=' style="grid-column:2/4"';
-  if(xfIsSel(d)) return `<select class="bfi" ${attr}${st}><option value="">–</option>${xfOpts(d).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
+  if(xfIsSel(d)) return `<select class="bfi" ${attr}${st} data-eig><option value="">–</option>${xfOptH(d,v)}</select>`;
   if(d.t==="area") return `<textarea class="bfi" rows="3" ${attr}${st}>${esc(v)}</textarea>`;
   return `<input class="bfi" ${attr} value="${esc(v)}"${d.t==="num"?' inputmode="decimal"':""}${st}>`; }
 /* Person, Rad, Bauteile, Sitzposition: eigener Kasten „Weitere Angaben“ am Ende des Tabs */
@@ -6424,6 +6426,7 @@ const PAIN_QUAL=["ziehend","stechend","brennend","dumpf","drückend","kribbelnd"
 const PAIN_WHEN=["–","sofort beim Fahren","nach weniger als 1 h","nach mehr als 1 h","nach der Fahrt","dauerhaft"];
 let painDraft={region:"",items:[],qual:[],vas:"",when:"–"};
 const painRegions=()=>BF_PAIN.flatMap(([k,l,lr])=>lr?[[k,l],[k+"_l",l+" links"],[k+"_r",l+" rechts"],[k+"_b",l+" beidseitig"]]:[[k,l]]);
+const regionLab=r=>String(r).startsWith("own:")?r.slice(4):(painRegions().find(x=>x[0]===r)||[r,r])[1];   // eigener Bereich: „own:Text“
 const PAIN_SIDES=[["l","links"],["r","rechts"],["b","beidseitig"]];   // Seite wird nach der Körperregion gewählt
 /* „Keine Beschwerden“ ist vorausgewählt, solange nichts eingetragen und das Häkchen nicht entfernt wurde */
 const noPainOn=()=>{ const B=bf(); return !(B.painList||[]).length&&B.noPain===true; };   // wie in der Diagnostik: anfangs „Bereich wählen …“, „Keine Beschwerden“ nur, wenn ausdrücklich gewählt
@@ -6431,36 +6434,37 @@ function renderPainPicker(){
   const box=$("bfPainPick"); if(!box) return;
   const hasList=(bf().painList||[]).length>0, none=noPainOn();
   /* „Keine Beschwerden“ als erster Eintrag der Bereichsauswahl */
-  const regionSel=`<label class="f" for="pp_region">Bereich</label><select class="bfi ppRegion" id="pp_region">${!none&&!painDraft.region?`<option value="" selected disabled>${hasList?"Weiteren Bereich wählen …":"Bereich wählen …"}</option>`:""}<option value="__none"${none?" selected":""}${hasList?" disabled":""}>Keine Beschwerden${hasList?" (erst Einträge löschen)":""}</option>${BF_PAIN.map(([k,l])=>`<option value="${k}"${!none&&k===painDraft.region.replace(/_[lrb]$/,"")?" selected":""}>${l}</option>`).join("")}</select>`;
-  const onRegion=e=>{ const v=e.target.value; if(v==="__none"){ bf().noPain=true; } else { bf().noPain=false; const lr=(BF_PAIN.find(x=>x[0]===v)||[])[2], side=(painDraft.region.match(/_([lrb])$/)||[])[1]; painDraft.region=lr&&side?v+"_"+side:v; painDraft.items=[]; } save(); renderPainPicker(); };
+  const regionSel=`<label class="f" for="pp_region">Bereich</label><select class="bfi ppRegion" id="pp_region" data-eig>${!none&&!painDraft.region?`<option value="" selected disabled>${hasList?"Weiteren Bereich wählen …":"Bereich wählen …"}</option>`:""}<option value="__none"${none?" selected":""}${hasList?" disabled":""}>Keine Beschwerden${hasList?" (erst Einträge löschen)":""}</option>${BF_PAIN.map(([k,l])=>`<option value="${k}"${!none&&k===painDraft.region.replace(/_[lrb]$/,"")?" selected":""}>${l}</option>`).join("")}${!none&&painDraft.region.startsWith("own:")?`<option value="${esc(painDraft.region.slice(4))}" data-eigv="1" selected>${esc(painDraft.region.slice(4))}</option>`:""}<option value="__eig">Eigene Eingabe…</option></select>`;
+  const onRegion=e=>{ const v=e.target.value; if(v==="__none"){ bf().noPain=true; } else { bf().noPain=false; if(!BF_PAIN.some(x=>x[0]===v)){ painDraft.region="own:"+v; painDraft.items=[]; save(); renderPainPicker(); return; } const lr=(BF_PAIN.find(x=>x[0]===v)||[])[2], side=(painDraft.region.match(/_([lrb])$/)||[])[1]; painDraft.region=lr&&side?v+"_"+side:v; painDraft.items=[]; } save(); renderPainPicker(); };
   const plist=()=>{ const list=bf().painList||[]; return list.length?`<div class="plist">${list.map((e,i)=>`<div class="pentry"><div><b>${esc(e.regionLabel)}</b>: ${esc(e.items.join(", ")||"–")}<br><span class="note">${esc([e.qual.join(", "),e.vas!==""?`Stärke ${e.vas}/10`:"",e.when&&e.when!=="–"?e.when:""].filter(Boolean).join(" · "))}</span>${bf()["p_"+e.region]?`<br><span class="note"><i>${esc(bf()["p_"+e.region])}</i></span>`:""}</div><button type="button" class="suback" data-pdel="${i}" aria-label="Eintrag entfernen" title="Entfernen">✕</button></div>`).join("")}</div>`:""; };
   const bindDel=()=>box.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{ bf().painList.splice(+b.dataset.pdel,1); save(); renderPainPicker(); });
   if(none){ box.innerHTML=regionSel+`<p class="note">Zum Eintragen einen Bereich wählen.</p>`; $("pp_region").onchange=onRegion; return; }
   if(!painDraft.region){ box.innerHTML=regionSel+plist(); $("pp_region").onchange=onRegion; bindDel(); return; }   // nach „Hinzufügen“: zurück zum Ausgangspunkt (nur Bereichsauswahl)
-  const D=painDraft, base=D.region.replace(/_[lrb]$/,""), cat=PAIN_CAT[base]||[], hasSide=!!(BF_PAIN.find(x=>x[0]===base)||[])[2], side=(D.region.match(/_([lrb])$/)||[])[1];
+  const D=painDraft, base=D.region.startsWith("own:")?D.region:D.region.replace(/_[lrb]$/,""), cat=PAIN_CAT[base]||[], hasSide=!!(BF_PAIN.find(x=>x[0]===base)||[])[2], side=(D.region.match(/_([lrb])$/)||[])[1];
   D.items=D.items.filter(x=>cat.includes(x)||!Object.values(PAIN_CAT).flat().includes(x));
   const chips=(arr,sel,attr)=>arr.map(x=>`<button type="button" class="chip pchip" ${attr}="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join("");
   const list=(bf().painList||[]);
   box.innerHTML=regionSel+`
     ${hasSide?`<label class="f">Seite <span class="note">(optional, erneut antippen zum Abwählen)</span></label><div class="chips">${PAIN_SIDES.map(([k,l])=>`<button type="button" class="chip pchip" data-pside="${k}" aria-pressed="${k===side}">${l}</button>`).join("")}</div>`:""}
-    <label class="f">Beschwerden <span class="note">(Mehrfachauswahl)</span></label><div class="chips">${chips(cat,D.items,"data-pitem")}</div>
-    <label class="f">Schmerzqualität <span class="note">(Mehrfachauswahl)</span></label><div class="chips">${chips(PAIN_QUAL,D.qual,"data-pqual")}</div>
+    <label class="f" for="pp_itemO">Beschwerden${cat.length?` <span class="note">(Mehrfachauswahl)</span>`:""}</label>${cat.length?`<div class="chips">${chips(cat,D.items,"data-pitem")}</div>`:`<div class="chips"></div>`}<input class="bfi" id="pp_itemO" value="${esc(D.items.filter(x=>!cat.includes(x)).join(", "))}" placeholder="Eigene Eingabe (optional)" style="width:100%;margin-top:6px">
+    <label class="f">Schmerzqualität <span class="note">(Mehrfachauswahl)</span></label><div class="chips">${chips(PAIN_QUAL,D.qual,"data-pqual")}</div><input class="bfi" id="pp_qualO" aria-label="Schmerzqualität eigene Eingabe" value="${esc(D.qual.filter(x=>!PAIN_QUAL.includes(x)).join(", "))}" placeholder="Eigene Eingabe (optional)" style="width:100%;margin-top:6px">
     <div><div><label class="f" for="pp_vas">Stärke (0–10)</label><select class="bfi" id="pp_vas"><option value="">–</option>${Array.from({length:11},(_,i)=>`<option${String(i)===String(D.vas)?" selected":""}>${i}</option>`).join("")}</select></div>
-      <div><label class="f" for="pp_when">Auftreten</label><select class="bfi" id="pp_when">${PAIN_WHEN.map(x=>`<option${x===D.when?" selected":""}>${x}</option>`).join("")}</select></div></div>
-    <label class="f" for="pp_text">Freitext zu ${esc(painRegions().find(r=>r[0]===D.region)[1])}</label><input class="bfi" id="pp_text" value="${esc(bf()["p_"+D.region]||"")}" placeholder="z. B. seit wann, Auslöser, Besserung">
+      <div><label class="f" for="pp_when">Auftreten</label><select class="bfi" id="pp_when" data-eig>${PAIN_WHEN.map(x=>`<option${x===D.when?" selected":""}>${x}</option>`).join("")}${D.when&&!PAIN_WHEN.includes(D.when)?`<option value="${esc(D.when)}" data-eigv="1" selected>${esc(D.when)}</option>`:""}<option value="__eig">Eigene Eingabe…</option></select></div></div>
+    <label class="f" for="pp_text">Freitext zu ${esc(regionLab(D.region))}</label><input class="bfi" id="pp_text" value="${esc(bf()["p_"+D.region]||"")}" placeholder="z. B. seit wann, Auslöser, Besserung">
     <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="pp_add">Hinzufügen</button></div><p class="note warn" id="pp_err"></p>
     ${plist()}`;
   $("pp_region").onchange=onRegion;
   box.querySelectorAll("[data-pside]").forEach(b=>b.onclick=()=>{ D.region=side===b.dataset.pside?base:base+"_"+b.dataset.pside; renderPainPicker(); });   // erneut antippen = keine Seite
   box.querySelectorAll("[data-pitem]").forEach(b=>b.onclick=()=>{ const x=b.dataset.pitem; D.items=D.items.includes(x)?D.items.filter(y=>y!==x):[...D.items,x]; b.setAttribute("aria-pressed",D.items.includes(x)); });
   box.querySelectorAll("[data-pqual]").forEach(b=>b.onclick=()=>{ const x=b.dataset.pqual; D.qual=D.qual.includes(x)?D.qual.filter(y=>y!==x):[...D.qual,x]; b.setAttribute("aria-pressed",D.qual.includes(x)); });
+  { const spl=t=>t.split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean); $("pp_itemO").oninput=e=>{ D.items=D.items.filter(x=>cat.includes(x)).concat(spl(e.target.value)); }; $("pp_qualO").oninput=e=>{ D.qual=D.qual.filter(x=>PAIN_QUAL.includes(x)).concat(spl(e.target.value)); }; }   /* eigene Texte, mehrere mit Komma */
   $("pp_vas").onchange=e=>{ D.vas=e.target.value; };
   $("pp_text").oninput=e=>{ bf()["p_"+D.region]=e.target.value; save(); };
   $("pp_when").onchange=e=>{ D.when=e.target.value; };
   $("pp_add").onclick=()=>{
     if(!D.items.length&&!D.qual.length){ $("pp_err").textContent="Bitte mindestens eine Beschwerde oder Schmerzqualität auswählen."; return; }
     const B=bf(); B.painList=B.painList||[]; B.noPain=false;
-    B.painList.push({region:D.region,regionLabel:painRegions().find(r=>r[0]===D.region)[1],items:[...D.items],qual:[...D.qual],vas:D.vas,when:D.when});
+    B.painList.push({region:D.region,regionLabel:regionLab(D.region),items:[...D.items],qual:[...D.qual],vas:D.vas,when:D.when});
     painDraft={region:"",items:[],qual:[],vas:"",when:"–"}; save(); renderPainPicker();   // Bereich wieder auf Ausgangspunkt
   };
   bindDel();
@@ -6654,7 +6658,7 @@ function renderSetup(){
         h+=`<select data-su="${pk}" data-t="num"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+unit+")":"–"}</option>${arr.map(x=>`<option value="${x}"${x===cv?" selected":""}>${String(x).replace(".",",")}${unit}</option>`).join("")}<option value="__custom">Eigener Wert …</option></select>`;
         continue;
       }
-      if(typ==="xsel"){ const d=r[4]||{}; h+=`<select data-su="${g}|${w}|${k}" data-t="text"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+")":"–"}</option>${xfOpts(d).map(x=>`<option${String(val??"")===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`; continue; }
+      if(typ==="xsel"){ const d=r[4]||{}; h+=`<select data-su="${g}|${w}|${k}" data-t="text" data-eig><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+")":"–"}</option>${xfOptH(d,val)}</select>`; continue; }
       if(typ==="num"||typ==="text"){
         const dl=SU_COMMON[k]?` list="dl_${k}"`:"";
         h+=`<input type="text" inputmode="decimal"${dl} data-su="${g}|${w}|${k}" data-t="${typ}" value="${esc(fmt(val))}" placeholder="${esc(ph)}">`;
@@ -7146,7 +7150,8 @@ const bf=()=>S.befund=S.befund||{};
 const bfAbn=(key,opts)=>["_l","_r"].some(s=>opts.indexOf(bf()[key+s])>=2);
 function renderBefund(){
   const B=bf(), v=k=>esc(B[k]||"");
-  const sel=(k,opts)=>`<select data-bf="${k}">${opts.map(o=>`<option${(B[k]||opts[0])===o?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  const own=(k,opts)=>B[k]&&!opts.includes(B[k])?`<option value="${esc(B[k])}" data-eigv="1" selected>${esc(B[k])}</option>`:"", EIG='<option value="__eig">Eigene Eingabe…</option>';   /* eigener Text: als gewählter Eintrag vor „Eigene Eingabe…“ */
+  const sel=(k,opts)=>`<select data-bf="${k}" data-eig>${opts.map(o=>`<option${(B[k]||opts[0])===o?" selected":""}>${esc(o)}</option>`).join("")}${own(k,opts)}${EIG}</select>`;
   migratePain(); migrateAnam(); migrateUmfang(); renderPainPicker();
   $("bfPain").innerHTML=`<div class="bfg"><span></span><b>Links</b><b>Rechts</b>`+fldRows("bfp",BF_PAIN,r=>r[0],1).map(([k,l,lr])=>lr
     ? `<span>${l}</span><input class="bfi" data-bf="p_${k}_l" value="${v("p_"+k+"_l")}" placeholder="–" aria-label="${l} links"><input class="bfi" data-bf="p_${k}_r" value="${v("p_"+k+"_r")}" placeholder="–" aria-label="${l} rechts">`
@@ -7155,8 +7160,8 @@ function renderBefund(){
   $("bfText").innerHTML=`<div class="bfg">`+ANAM.map(([grp,rows])=>`<div class="suh">${grp}</div>`+fldRows("bfa",rows,r=>r[0],1).map(([k,l,t,o,ph])=>{
       const id="bf_"+k, lab=`<label for="${id}">${l}</label>`, sp=' style="grid-column:2/4"';
       if(t==="multi"){ const cur=String(B[k]||"").split(/\s*,\s*/).filter(Boolean);   // Mehrfachauswahl, gespeichert als „A, B“
-        return `<span>${l}</span><div class="bfMulti" role="group" aria-label="${esc(l)}"${sp}>${o.map(x=>`<label class="toggle"><input type="checkbox" data-bfm="${k}" value="${esc(x)}"${cur.includes(x)?" checked":""}> ${esc(x)}</label>`).join("")}</div>`; }
-      if(t==="sel") return lab+`<select class="bfi" id="${id}" data-bf="${k}"${sp}>${o.map(x=>`<option${(B[k]||o[0])===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
+        return `<span>${l}</span><div class="bfMulti" role="group" aria-label="${esc(l)}"${sp}>${o.map(x=>`<label class="toggle"><input type="checkbox" data-bfm="${k}" value="${esc(x)}"${cur.includes(x)?" checked":""}> ${esc(x)}</label>`).join("")}<input class="bfi" data-bfmo="${k}" value="${esc(cur.filter(x=>!o.includes(x)).join(", "))}" placeholder="Eigene Eingabe (optional)" aria-label="${esc(l)} eigene Eingabe" style="flex:1 1 100%;margin-top:4px"></div>`; }
+      if(t==="sel") return lab+`<select class="bfi" id="${id}" data-bf="${k}" data-eig${sp}>${o.map(x=>`<option${(B[k]||o[0])===x?" selected":""}>${esc(x)}</option>`).join("")}${own(k,o)}${EIG}</select>`;
       if(t==="numu") return lab+`<input class="bfi" id="${id}" data-bf="${k}" value="${v(k)}" inputmode="decimal"><select class="bfi" data-bf="${k}_u" aria-label="Einheit ${esc(l)}">${o.map(x=>`<option${(B[k+"_u"]||o[0])===x?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
       if(t==="area") return lab+`<textarea class="bfi" rows="3" id="${id}" data-bf="${k}"${sp}${ph?` placeholder="${esc(ph)}"`:""}>${v(k)}</textarea>`;
       return lab+`<input class="bfi" id="${id}" data-bf="${k}" value="${v(k)}"${t==="num"?' inputmode="decimal"':""}${sp}>`;
@@ -7190,8 +7195,8 @@ function renderBefund(){
     g.insertAdjacentHTML("beforeend",(sid==="bfText"?"":`<div class="suh">Weitere Angaben</div>`)+L.map(d=>`<label for="bfx_${d.id}">${esc(d.l)}${xfUnit(d)}${xfDesc(d)}</label>`+xfInput(d,`id="bfx_${d.id}" data-bf="x_${d.id}"`,xfVal(d))).join("")); }   /* eigene Felder (Admin) */
   if(!B.date) B.date=new Date().toISOString().slice(0,10);
   $("bfName").value=B.name||""; $("bfDate").value=B.date; syncPName();
-  document.querySelectorAll("[data-bfm]").forEach(el=>el.onchange=()=>{ const k=el.dataset.bfm, o=((ANAM.flatMap(g=>g[1]).find(r=>r[0]===k))||[])[3]||[];
-    bf()[k]=o.filter(x=>document.querySelector(`[data-bfm="${k}"][value="${CSS.escape(x)}"]`)?.checked).join(", "); save(); });
+  document.querySelectorAll("[data-bfm],[data-bfmo]").forEach(el=>el.onchange=()=>{ const k=el.dataset.bfm||el.dataset.bfmo, o=((ANAM.flatMap(g=>g[1]).find(r=>r[0]===k))||[])[3]||[];
+    bf()[k]=o.filter(x=>document.querySelector(`[data-bfm="${k}"][value="${CSS.escape(x)}"]`)?.checked).concat((document.querySelector(`[data-bfmo="${k}"]`)?.value||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean)).join(", "); save(); });
   document.querySelectorAll("[data-bf]").forEach(el=>{ el.oninput=el.onchange=()=>{ bf()[el.dataset.bf]=el.value; save(); if(el.dataset.bf==="s_beinlaenge"||el.dataset.bf==="s_becken"||/^[mk]_.+_[lr]$/.test(el.dataset.bf)) setTimeout(()=>{ const k=el.dataset.bf; renderBefund();   // Fokus nach dem Neuaufbau zurück aufs Feld, damit Tab zum nächsten Feld springt
       const n=document.querySelector(`[data-bf="${k}"]`); if(n) try{ n.focus({preventScroll:true}); }catch(e){} },0); }; });
 }
@@ -7961,15 +7966,16 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
     const im=ik&&TI[ik], tw=im?Math.min(30,15*im.w/im.h):0, th=im?tw*im.h/im.w:0, tg=im?tw+3:0;
     const single=r===""&&!opts; font(9.5,true); const ll=doc.splitTextToSize(pdfTxt(lab),55);
     const nl=note?(font(8),doc.splitTextToSize(pdfTxt(note),PW-58-tg)):[];
-    need(Math.max(ll.length*4+nl.length*3.4+4,th+4)); const y0=y, w=(PW-58-tg)/2;
+    const w=(PW-58-tg)/2, vl=single?[doc.splitTextToSize(pdfTxt(l),PW-60-tg)]:(font(9),[l,r].map(v=>doc.splitTextToSize(pdfTxt(show(v)?v:"-"),w-12))), vh=Math.max(...vl.map(x=>x.length))*3.9;
+    need(Math.max(ll.length*4+nl.length*3.4+4,vh+nl.length*3.4+4,th+4)); const y0=y;
     if(im){ try{ doc.addImage(im.url,"JPEG",M+PW-tw,y+0.5,tw,th); col(C.line,"Draw"); doc.setLineWidth(0.15); doc.rect(M+PW-tw,y+0.5,tw,th); }catch(e){} }
     font(9.5,true); col(C.ink); doc.text(ll,M,y+3.5);
-    if(single){ font(9); doc.text(doc.splitTextToSize(pdfTxt(l),PW-60-tg)[0],M+58,y+3.5); }
+    if(single){ font(9); doc.text(vl[0],M+58,y+3.5); }
     else [[l,"L"],[r,"R"]].forEach(([v,s],k)=>{ const x=M+58+k*w;
       font(7,true); col(C.mute); doc.text(s,x,y+3.5);
       const c=typeof opts==="function"?opts(s==="L"?"l":"r"):lvl(v,opts); if(c) dot(x+5,y+2.4,c);
-      font(9); col(C.ink); doc.text(doc.splitTextToSize(pdfTxt(show(v)?v:"-"),w-12)[0],x+(c?8:5),y+3.5); });
-    y+=Math.max(5.5,ll.length*4+1.5);
+      font(9); col(C.ink); doc.text(vl[k],x+(c?8:5),y+3.5); });
+    y+=Math.max(5.5,ll.length*4+1.5,vh+1.5);
     if(nl.length){ font(8); col(C.mute); doc.text(nl,M+58,y+1.2); y+=nl.length*3.4; }
     if(im&&y<y0+th+1.5) y=y0+th+1.5;
     col(C.line,"Draw"); doc.setLineWidth(0.2); doc.line(M,y+0.5,M+PW,y+0.5); y+=2.2; col(C.ink);
@@ -9933,7 +9939,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=206">
-<script src="wimove-ui.js?v=206"></script>
+<link rel="stylesheet" href="wimove-design.css?v=207">
+<script src="wimove-ui.js?v=207"></script>
 </body>
 </html>
