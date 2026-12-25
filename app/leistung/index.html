@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=211">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=212">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=211"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=212"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -214,6 +214,7 @@ button{cursor:pointer}
 #dg .dgh .in{max-width:none}
 #dg .vo2src{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-bottom:10px;font-size:14.5px}
 #dg .vo2src b{color:var(--deep)}#dg .vo2src .go{min-height:36px;margin-top:8px;font-size:14px}
+#pages.wait{position:relative}#pages.wait>.page{opacity:0;pointer-events:none}#pages .gwait{position:absolute;top:0;left:0;right:0;margin:0 auto;width:794px;height:1123px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font:500 17px Barlow,sans-serif;color:#5d6b75}
 #pages .gpage{display:block;width:794px;height:1123px;margin:0 auto 18px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);cursor:pointer}#pages .gnote{width:794px;margin:0 auto 12px;padding:10px 14px;border-radius:10px;background:#fff4d6;color:#5b4a12;font-size:13px}
 .app.full{grid-template-columns:minmax(0,1fr)}.app.full>aside{display:none}.app.full>main{overflow:visible}
 #viewR.cap{position:fixed!important;left:-30000px;top:0;width:900px;display:block!important}
@@ -2264,13 +2265,15 @@ function renderRep1(T,P,ti,last){
  chartQ.forEach(d=>{const cv=P.querySelector(`.chb[data-ck="${CSS.escape(d.k)}"] canvas`);try{const cfg=d.b(T);cfg.options.devicePixelRatio=2.5;cfg.options.onClick=undefined;const lg=cfg.options.plugins.legend;if(lg&&lg.labels)lg.labels.font={size:9};charts.set('r:'+ti+':'+d.k,new Chart(cv,cfg))}catch(e){console.error(e)}});
  return defs.length}
 let fpTok=0;
-async function fullPrev(){const P=$('#pages');if(WM.mode==='raw'){P.querySelectorAll('.gpage,.gnote').forEach(x=>x.remove());return}if(!window.DG||S.rep.full===false||view!=='R'||WM.capturing)return;const tok=++fpTok,info=$('#rInfo'),base=info.textContent;if(P._gA){P.append(...P._gA);P._gA=null}info.textContent=P.querySelector('.gpage')&&P.dataset.inf||base+' · Gesamtreport wird aufgebaut …';
- let r;try{r=await DG.previewPages()}catch(e){console.error(e);if(tok!==fpTok)return;P.querySelectorAll('.gpage').forEach(x=>x.remove());info.textContent=base+' · Gesamtreport-Vorschau nicht möglich';return}
+/* Erster Aufbau: Spiro-Seiten erst zeigen, wenn Deckblatt und übrige Seiten des Gesamtreports da sind */
+function pgWait(on){const P=$('#pages');P.classList.toggle('wait',on);const w=P.querySelector('.gwait');if(!on){if(w)w.remove()}else if(!w){const d=document.createElement('div');d.className='gwait';d.setAttribute('role','status');d.textContent='Report wird aufgebaut …';P.appendChild(d)}}
+async function fullPrev(){const P=$('#pages');if(WM.mode==='raw'){pgWait(false);P.querySelectorAll('.gpage,.gnote').forEach(x=>x.remove());return}if(!window.DG||S.rep.full===false||view!=='R'||WM.capturing)return pgWait(false);const tok=++fpTok,info=$('#rInfo'),base=info.textContent;if(P._gA){P.append(...P._gA);P._gA=null}pgWait(!P.querySelector('.gpage'));info.textContent=P.querySelector('.gpage')&&P.dataset.inf||base+' · Gesamtreport wird aufgebaut …';
+ let r;try{r=await DG.previewPages()}catch(e){console.error(e);if(tok!==fpTok)return;pgWait(false);P.querySelectorAll('.gpage').forEach(x=>x.remove());info.textContent=base+' · Gesamtreport-Vorschau nicht möglich';return}
  if(tok!==fpTok||view!=='R')return;const live=[...P.querySelectorAll(':scope>.page')];
  const mk=u=>{const im=new Image();im.src=u;im.className='gpage';im.alt='Seite des Gesamtreports';im.title='Inhalt im Reiter „Diagnostik“ bearbeiten';return im};
  const has=r.at!=null,before=has?r.urls.slice(0,r.at):r.urls.slice(0,-1),after=has?r.urls.slice(r.at):r.urls.slice(-1);
  const mb=await WMPV.load(before,mk),ma=await WMPV.load(after,mk);if(tok!==fpTok||view!=='R')return;ma.forEach(i=>i.dataset.g='a');mb.forEach(i=>i.dataset.g='b');P.querySelectorAll('.gnote').forEach(x=>x.remove());const G=k=>()=>[...P.querySelectorAll(`.gpage[data-g="${k}"]`)];
- WMPV.put(P,G('b'),mb,live[0]);if(P._pvFin){const f1=P._pvFin;P._pvFin=null;WMPV.put(P,G('a'),ma);const f2=P._pvFin;P._pvFin=()=>{f1();f2&&f2();P._pvFin=null}}else WMPV.put(P,G('a'),ma);
+ pgWait(false);WMPV.put(P,G('b'),mb,live[0]);if(P._pvFin){const f1=P._pvFin;P._pvFin=null;WMPV.put(P,G('a'),ma);const f2=P._pvFin;P._pvFin=()=>{f1();f2&&f2();P._pvFin=null}}else WMPV.put(P,G('a'),ma);
  if(!has&&live.length){const n=document.createElement('div');n.className='gnote';n.textContent='Die Spiro-Seiten sind im gewählten Paket nicht Teil des Gesamtreports (Modul VO2max aus oder hochgeladene Grafik).';P.insertBefore(n,live[0])}
  info.textContent=P.dataset.inf=`Gesamtreport: ${r.urls.length+(has?live.length:0)} Seiten, davon ${has?live.length:0} Spiro-Seiten (direkt bearbeitbar) · ${base}`;fitPages();repRestore(0);Promise.all([...P.querySelectorAll('.gpage')].map(i=>i.decode().catch(()=>{}))).then(()=>{fitPages();repRestore(1)})}
 $('#pages').addEventListener('click',e=>{if(e.target.closest('.gpage'))showView('D')});
@@ -2300,7 +2303,7 @@ $('#rMeta').checked=S.rep.meta!==false;$('#rMeta').addEventListener('change',e=>
 function fitPages(){const P=$('#pages');const w=P.parentElement.clientWidth;const z=Math.min(1,w/820);P.style.transform=z<1?`scale(${z})`:'';P.style.height=z<1?P.scrollHeight*z+'px':'';P.style.width=z<1?'820px':''}
 const mkEl=document.querySelector('.top .mark');const mkRo=new ResizeObserver(()=>{const w=Math.min(Math.round(mkEl.parentElement.clientHeight*194/160),innerWidth<600?96:150)+'px';if(mkEl.style.width!==w)mkEl.style.width=w});mkRo.observe(mkEl.parentElement);
 const rz=new ResizeObserver(()=>{if(view==='R')fitPages()});rz.observe(document.querySelector('main'));
-$('#rPdf').addEventListener('click',async e=>{const T=tests[cur];if(!T)return;const b=e.currentTarget;b.disabled=true;const old=b.textContent;
+$('#rPdf').addEventListener('click',async e=>{const T=tests[cur];if(!T)return;pgWait(false);const b=e.currentTarget;b.disabled=true;const old=b.textContent;
  try{const P=$('#pages');const tr=P.style.transform;P.style.transform='';const pages=[...P.querySelectorAll('.page')];const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
   for(let i=0;i<pages.length;i++){b.textContent=`Seite ${i+1}/${pages.length} …`;const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,ignoreElements:el=>el.classList&&el.classList.contains('rx')});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
   const props={title:T.info.title+' – '+T.info.person,creator:'WiMove Leistungsanalyse'};if(S.rep.meta!==false)props.keywords=JSON.stringify(pdfMeta(T));pdf.setProperties(props);
@@ -3661,7 +3664,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=211"></script>
+<script src="../wimove-texte.js?v=212"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4179,7 +4182,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=211">
-<script src="../wimove-ui.js?v=211"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=212">
+<script src="../wimove-ui.js?v=212"></script>
 </body>
 </html>
