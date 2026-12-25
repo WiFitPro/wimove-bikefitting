@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=208">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=209">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=208"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=209"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -1334,8 +1334,9 @@ let stdU=null,stdD=null;const stdDoc=()=>stdD.doc('data/users/'+stdU+'/ldstd');
 /* Ansicht je Konto: ausgeblendete Diagramme, „Im Report“, Reihenfolge, eigene Diagramme und Report-Bausteine liegen in data/users/<Konto>/ldansicht.
    Der Browser hält eine Kopie; „dirty“ = Änderung noch nicht im Konto, sie hat beim nächsten Öffnen Vorrang */
 const acctP=(async()=>{try{if(!window.claude||!claude.use)return null;const d=await claude.use('db'),u=window.LD_HOST&&LD_HOST.uidP?await LD_HOST.uidP:await claude.use('user').then(x=>x&&x.id?x.id():null);return d&&u?{u,doc:d.doc('data/users/'+u+'/ldansicht')}:null}catch(e){return null}})();
-(f=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):setTimeout(f,0))(async()=>{
- const cv=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(cv):Object.fromEntries(Object.keys(x).sort().map(k=>[k,cv(x[k])])):x,now=()=>JSON.stringify(cv({...WM.repGet(),custom:S.custom||[]})),put=v=>{const h=ansHook;ansHook=()=>{};try{S.custom=JSON.parse(JSON.stringify(v.custom||[]));WM.repSet(v);last=now()}finally{ansHook=h}};   /* Schlüssel sortiert: die Datenbank merkt sich deren Reihenfolge nicht */
+let ansOk;window.LD_ANS=new Promise(r=>{ansOk=r});setTimeout(()=>ansOk(),6000);   /* fertig, wenn die Ansicht aus dem Konto geladen ist */
+(f=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):setTimeout(f,0))(async()=>{try{
+ const cv=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(cv):Object.fromEntries(Object.keys(x).sort().map(k=>[k,cv(x[k])])):x,now=()=>JSON.stringify(cv({...WM.repGet(),custom:S.custom||[],pkg:S.ansPkg||''})),put=v=>{const h=ansHook;ansHook=()=>{};try{S.custom=JSON.parse(JSON.stringify(v.custom||[]));S.ansPkg=v.pkg||'';WM.repSet(v);last=now()}finally{ansHook=h}};   /* Schlüssel sortiert: die Datenbank merkt sich deren Reihenfolge nicht */
  const M=()=>store.get('ans',null)||{};let last=now(),ac=null,t=0,run=Promise.resolve(),warned=0;
  const push=()=>{clearTimeout(t);t=0;if(!ac)return;run=run.then(async()=>{const j=now();try{await ac.doc.set({at:Date.now(),v:JSON.parse(j)});if(now()===j)store.set('ans',{uid:ac.u})}
   catch(e){if(!warned){warned=1;toast('Ansicht nur in diesem Browser gespeichert ('+(e.code||e.message)+')')}}})};
@@ -1346,9 +1347,9 @@ const acctP=(async()=>{try{if(!window.claude||!claude.use)return null;const d=aw
   if(own&&m.dirty)return push();
   if(r&&r.v){if(JSON.stringify(cv(r.v))!==now())put(r.v);store.set('ans',{uid:a.u});return}
   if(!own){put({...DEF.rep,sel:['training','rer'],ord:{},hidA:[],xpOpen:false,hide:{}});store.set('ans',{uid:a.u});return}   /* Auswahl eines anderen Kontos an diesem Gerät nicht übernehmen */
-  push()}catch(e){console.warn('Ansicht',e)}});
+  push()}catch(e){console.warn('Ansicht',e)}}finally{ansOk()}});
 $('#stdSave').addEventListener('click',async()=>{const v={at:Date.now(),S:stdSnap()};store.set('std',stdU?{...v,uid:stdU}:v);stdInfo();
- if(stdU)try{await stdDoc().set(v)}catch(e){return toast('Nur in diesem Browser gespeichert ('+(e.code||e.message)+')')}toast('Aktuelle Einstellungen als Standard gespeichert')});
+ if(stdU)try{await stdDoc().set(v)}catch(e){return toast('Nur in diesem Browser gespeichert ('+(e.code||e.message)+')')}const pn=window.LD_PK_VIEW?LD_PK_VIEW():'';toast('Aktuelle Einstellungen als Standard gespeichert'+(pn?` und im Paket „${pn}“ übernommen`:''))});
 $('#stdLoad').addEventListener('click',()=>{const d=store.get('std',null);if(!d)return;const keep={notes:S.rep.notes},v=JSON.parse(JSON.stringify(d.S));
  Object.keys(v).forEach(k=>{if(k!=='rep')S[k]=v[k]});S.rep=Object.assign({},DEF.rep,v.rep||{},keep);S.rep.blocks=Object.assign({},DEF.rep.blocks,(v.rep||{}).blocks);S.rep.rblocks=Object.assign({},DEF.rep.rblocks,(v.rep||{}).rblocks);S.rep.fblocks=Object.assign({},DEF.rep.fblocks,(v.rep||{}).fblocks);
  save();syncCtl();tests.forEach(x=>{if(x.A)compute(x)});recompute();toast('Standardwerte wiederhergestellt')});
@@ -1357,6 +1358,8 @@ const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|svg|webp|gif)$/i.test(f.na
 
 /* ---------- Diagramm-Grundlagen ---------- */
 Chart.defaults.font.family='Barlow, system-ui, sans-serif';Chart.defaults.font.size=11;Chart.defaults.color='#3b444c';Chart.defaults.animation=false;
+/* Legende: überall gleich große, volle Quadrate – ohne Rand, sonst fransen sie bei gestrichelten Linien aus */
+{const L=Chart.defaults.plugins.legend.labels,g=L.generateLabels;L.generateLabels=c=>g(c).map(x=>Object.assign(x,{lineWidth:0,lineDash:[]}))}
 const ZC=['rgba(120,170,230,.22)','rgba(110,190,100,.22)','rgba(245,170,70,.25)','rgba(230,90,90,.22)','rgba(170,110,210,.25)'];
 const ZS=['#5b93d6','#4fa64a','#e59a2f','#d64a4a','#9a5fc6'];
 const C={hr:'#c8314f',vo2:'#2f55b5',pw:'#2e8b3e',rer:'#1f2328',fat:'#1a9bb0',cho:'#e0712c',tot:'#8a8f98',ve:'#6b4fbb',rf:'#d08a00',vt:'#1a9bb0',x:'#555'};
@@ -2317,7 +2320,8 @@ window.WM={has:()=>!!(tests[cur]&&tests[cur].A),
   tests.splice(0,tests.length,...L);cur=L.length?Math.max(0,Math.min(L.length-1,+x.cur||0)):-1;const c=cmpS();c.sel=null;save();kill('r:');$('#pages').innerHTML='';refreshSel();if(cur>=0){ensure();fillInfo()}showView('D');return L.length},
  setMode(m){WM.mode=m;document.body.dataset.mode=m;const rp=document.getElementById('rPdf');if(rp)rp.textContent=m==='raw'?'PDF speichern':'Nur Spiro-Seiten als PDF';if(view==='R'&&tests[cur])renderReport()},
  repGet(){const r=S.rep;return JSON.parse(JSON.stringify({blocks:r.blocks,rblocks:r.rblocks,fblocks:r.fblocks,hide:r.hide||{},per:r.per,sel:S.sel,ord:S.ord,hidA:S.hidA||[],xpOpen:!!S.xpOpen}))},
- repSet(c){if(!c)return;const r=S.rep;for(const k of['blocks','rblocks','fblocks'])if(c[k])r[k]=Object.assign({},DEF.rep[k],c[k]);if(c.hide)r.hide={...c.hide};if(c.per)r.per=+c.per;if(Array.isArray(c.sel))S.sel=c.sel.slice();if(c.ord)S.ord=JSON.parse(JSON.stringify(c.ord));if(Array.isArray(c.hidA))S.hidA=c.hidA.slice();if('xpOpen' in c)S.xpOpen=!!c.xpOpen;save();try{syncCtl()}catch(e){}if(view==='R'&&tests[cur])renderReport();else if(view==='A'&&tests[cur])renderA()},
+ viewPkg(){return S.ansPkg||''},toast(t){toast(t)},
+ repSet(c,pk){if(!c)return;if(pk!==undefined)S.ansPkg=pk;const r=S.rep;for(const k of['blocks','rblocks','fblocks'])if(c[k])r[k]=Object.assign({},DEF.rep[k],c[k]);if(c.hide)r.hide={...c.hide};if(c.per)r.per=+c.per;if(Array.isArray(c.sel))S.sel=c.sel.slice();if(c.ord)S.ord=JSON.parse(JSON.stringify(c.ord));if(Array.isArray(c.hidA))S.hidA=c.hidA.slice();if('xpOpen' in c)S.xpOpen=!!c.xpOpen;save();try{syncCtl()}catch(e){}if(view==='R'&&tests[cur])renderReport();else if(view==='A'&&tests[cur])renderA()},
  async pages(prog){const T=tests[cur];if(!T||!T.A)return[];ensure();WM.capturing=true;const vr=$('#viewR'),P=$('#pages');vr.classList.add('cap');vr.hidden=false;
   try{renderReport();await new Promise(r=>setTimeout(r,300));P.style.transform='';P.style.height='';P.style.width='';const pages=[...P.querySelectorAll('.page')],out=[];
    for(let i=0;i<pages.length;i++){prog&&prog(`Spiro-Seite ${i+1}/${pages.length} wird übernommen …`);const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,ignoreElements:el=>el.classList&&el.classList.contains('rx')});out.push(cv.toDataURL('image/jpeg',.9))}
@@ -2623,7 +2627,11 @@ const msg=(t,err)=>{const m=$('#msg');m.textContent=t;m.className=err?'err':''};
 /* ---------- Pakete speichern (gemeinsam über db, sonst lokal) ---------- */
 let db=null;
 const clean=p=>({name:String(p.name||'Paket').slice(0,60),order:+p.order||0,mods:Object.fromEntries(MODS.map(([m])=>[m,!!(p.mods&&p.mods[m])])),umf:typeof p.umf==='string'?p.umf.slice(0,4000):'',rep:typeof p.rep==='string'?p.rep.slice(0,30000):'',intro:typeof p.intro==='string'?p.intro.slice(0,8000):''});
-function usePkgRep(p=cur()){if(p&&p.rep&&window.WM&&WM.repSet)try{WM.repSet(JSON.parse(p.rep))}catch(e){}}
+/* Spiro-Vorauswahl des Pakets einstellen; ändert sich dadurch die Ansicht, sagt ein kurzer Hinweis, warum */
+const pkView=()=>{const r=WM.repGet();return JSON.stringify([r.hidA,r.sel,r.xpOpen])};
+function usePkgRep(p=cur()){if(p&&p.rep&&window.WM&&WM.repSet)try{const a=pkView();WM.repSet(JSON.parse(p.rep),p.id);if(pkView()!==a)WM.toast(`Spiro-Auswahl des Pakets „${p.name}“ eingestellt`)}catch(e){}}
+/* „Als Standard speichern“: hat das gewählte Paket eine Spiro-Vorauswahl, gilt der neue Stand auch dort (sonst käme beim Wählen des Pakets der alte zurück) */
+window.LD_PK_VIEW=()=>{const p=cur();if(!p||!p.rep||p===NOPK)return'';p.rep=JSON.stringify(WM.repGet());savePkgs();if($('#dlg').open&&!pkE)renderEd();return p.name};
 const repInfo=r=>{try{const c=JSON.parse(r);const n=Object.values(c.blocks||{}).filter(Boolean).length;return `gespeichert: Spiro-Analyse ${(c.hidA||[]).length} Diagramme ausgeblendet${c.xpOpen?', Experten-Diagramme offen':''} · Spiro-Report ${n} Bausteine, ${(c.sel||[]).length} Grafiken${Object.keys(c.hide||{}).length?`, ${Object.keys(c.hide).length} ausgeblendete Zeilen`:''}`}catch(e){return ''}};
 function fromDocs(docs){return docs.map(s=>({id:s.id,...clean(s.data())})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name))}
 const dbP=window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
@@ -2633,7 +2641,9 @@ function pkLoaded(L){pkgs=L.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.
 const uidP=(window.LD_HOST&&LD_HOST.uidP)?LD_HOST.uidP:(window.claude&&claude.use?claude.use('user').then(u=>u&&u.id?u.id():null).catch(()=>null):Promise.resolve(null));
 /* Voreinstellung beim Öffnen: '' = zuletzt verwendetes Paket, sonst Paket-ID. Ein laufender Entwurf (Name eingetragen) oder eine eigene Wahl hat Vorrang */
 const LSD='ld-report-paket-start';let pkDef='',pkPicked=false;try{pkDef=localStorage.getItem(LSD)||''}catch(e){}
-function applyDef(){if(pkPicked||!pkDef||pkDef!=='none'&&!pkgs.some(p=>p.id===pkDef)||$('#kunde').value.trim())return;pkPicked=true;if(selId!==pkDef){selId=pkDef;applyPkg();persist()}usePkgRep()}
+function applyDef(){if(pkPicked||!pkDef||pkDef!=='none'&&!pkgs.some(p=>p.id===pkDef)||$('#kunde').value.trim())return;pkPicked=true;if(selId!==pkDef){selId=pkDef;applyPkg();persist()}
+ /* eigene Änderungen an der Ansicht gehen vor: Vorauswahl nur einstellen, wenn die gespeicherte Ansicht nicht schon von diesem Paket stammt */
+ Promise.resolve(window.LD_ANS).then(()=>{const p=cur();if(selId===pkDef&&p&&window.WM&&WM.viewPkg()!==p.id)usePkgRep(p)})}
 let pkUid=null;const pkDoc=()=>'data/users/'+pkUid+'/pakete';
 const saveOwn=async()=>{await db.doc(pkDoc()).set({at:Date.now(),def:pkDef,list:pkgs.map(q=>({id:q.id,...clean(q)}))})};
 let pkErr='';
@@ -2672,7 +2682,7 @@ function pkEditor(){const E=pkE,n=MODS.filter(([m])=>E.mods[m]).length,all=n===M
  <label class="pkL" for="pkUmf">Umfang der Diagnostik</label><p class="pkNote">Leer lassen = automatisch aus den Inhalten und den ausgefüllten Abschnitten, „-“ = kein Text.</p>
  <textarea id="pkUmf" rows="8" placeholder="${esc(umfText(m=>E.mods[m]))}">${esc(E.umf)}</textarea>
  <div class="pkBt"><button type="button" class="ghost" data-pk="umfAuto">Automatischen Text bearbeiten</button>${E.umf?'<button type="button" class="ghost" data-pk="umfClr">Wieder automatisch</button>':''}</div>
- ${E.mods.vo2?`<span class="pkL">Spiro-Vorauswahl</span><p class="pkNote">${E.rep?esc(repInfo(E.rep))+'. Wird beim Wählen des Pakets automatisch eingestellt.':'Keine. Diagramme und Bausteine in „Spiro-Analyse“ und „Report“ einstellen und hier übernehmen.'}</p>
+ ${E.mods.vo2?`<span class="pkL">Spiro-Vorauswahl</span><p class="pkNote">${E.rep?esc(repInfo(E.rep))+'. Wird beim Wählen des Pakets automatisch eingestellt. Ist das Paket gerade gewählt, übernimmt „Speichern“ die aktuelle Auswahl.':'Keine. Diagramme und Bausteine in „Spiro-Analyse“ und „Report“ einstellen und hier übernehmen.'}</p>
  <div class="pkBt"><button type="button" class="ghost" data-pk="repTake">Aktuelle Auswahl übernehmen</button>${E.rep?'<button type="button" class="ghost" data-pk="repClr">Vorauswahl entfernen</button>':''}</div>`:''}</details>
  <div class="pkBt pkSaveRow"><button type="button" class="wmPrim" data-pk="save">Speichern</button><button type="button" class="ghost" data-pk="cancel">Abbrechen</button></div><p class="pkNote" id="pkMsgE" role="alert"></p></div>`}
 function renderEd(note=''){const E=pkE,d=$('#pkMgr');if(!d)return;
@@ -2694,12 +2704,13 @@ function pkRename(row,p){const b=row.querySelector('.pkTx>b');if(!b||b.querySele
 function pkRenOk(row,p){const n=row.querySelector('input[data-ren]').value.trim(),old=p.name;if(!n)return pkSay('Bitte einen Namen eingeben.');if(pkTwice(n,p.id))return pkSay('Ein Paket mit diesem Namen gibt es schon.');
  if(n===old)return renderEd('Name unverändert.');p.name=n;if(pkE&&pkE.id===p.id&&pkE.name===old)pkE.name=n;pkDone(`„${old}“ umbenannt in „${n}“`,p)}
 function pkSaveEd(){const E=pkE,n=E.name.trim();if(!n)return pkSay('Bitte einen Namen eingeben.');if(!MODS.some(([m])=>E.mods[m]))return pkSay('Bitte mindestens einen Inhalt anhaken.');if(pkTwice(n,E.id))return pkSay('Ein Paket mit diesem Namen gibt es schon.');
- let p=pkgs.find(q=>q.id===E.id);const neu=!p,v={name:n,mods:{...E.mods},intro:E.intro.trim()?E.intro:'',umf:E.umf.trim()?E.umf:'',rep:E.rep};
+ let p=pkgs.find(q=>q.id===E.id);const neu=!p,was=!neu&&selId===p.id;if(was&&E.rep&&E.rep===E.rep0&&window.WM&&WM.repGet)E.rep=JSON.stringify(WM.repGet());   /* gewähltes Paket aktualisieren = aktuelle Spiro-Auswahl mitspeichern */
+ const v={name:n,mods:{...E.mods},intro:E.intro.trim()?E.intro:'',umf:E.umf.trim()?E.umf:'',rep:E.rep};
  if(p)Object.assign(p,v);else{p={id:newId(n),...clean({...v,order:Math.max(0,...pkgs.map(q=>q.order))+1})};pkgs.push(p)}
- pkE=null;pkPicked=true;selId=p.id;persist();usePkgRep(p);pkDone(`Paket „${n}“ ${neu?'angelegt':'aktualisiert'}`,p)}   /* gespeichertes Paket gleich auswählen */
+ pkE=null;pkPicked=true;selId=p.id;persist();if(!was)usePkgRep(p);pkDone(`Paket „${n}“ ${neu?'angelegt':'aktualisiert'}`,p)}   /* gespeichertes Paket gleich auswählen */
 $('#dlg').addEventListener('click',e=>{const t=e.target.closest('[data-pk]');if(!t)return;const a=t.dataset.pk,row=t.closest('.pkRow'),p=row&&pkgs.find(q=>q.id===row.dataset.id),E=pkE;
  if(a==='new')return pkOpen({id:null,name:'',mods:pick(),intro:'',umf:'',rep:'',more:false});
- if(a==='upd'&&p)return pkOpen({id:p.id,name:p.name,mods:{...p.mods},intro:p.intro||'',umf:p.umf||'',rep:p.rep||'',more:false});
+ if(a==='upd'&&p)return pkOpen({id:p.id,name:p.name,mods:{...p.mods},intro:p.intro||'',umf:p.umf||'',rep:p.rep||'',rep0:p.rep||'',more:false});
  if(a==='ren'&&p)return pkRename(row,p);if(a==='renOk'&&p)return pkRenOk(row,p);if(a==='cancelRen')return renderEd();
  if(a==='del'&&p){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Wirklich löschen?';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent='Löschen'}},3500);return}   /* zweiter Klick löscht */
   pkgs=pkgs.filter(q=>q!==p);if(pkDef===p.id)pkDef='';if(selId===p.id){selId='none';applyPkg();persist()}if(pkE&&pkE.id===p.id)pkE=null;return pkDone(`Paket „${p.name}“ gelöscht`,null,p)}
@@ -3637,7 +3648,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=208"></script>
+<script src="../wimove-texte.js?v=209"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4155,7 +4166,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=208">
-<script src="../wimove-ui.js?v=208"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=209">
+<script src="../wimove-ui.js?v=209"></script>
 </body>
 </html>
