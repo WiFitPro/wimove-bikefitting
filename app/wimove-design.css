@@ -1090,3 +1090,75 @@ html body :is(.infoBtn,.ldInfo):is([data-tip="-"],[data-tip="–"],[data-tip="�
 html:root body#body#body#body aside :is(#pp_itemO,#pp_qualO){padding-left:11px!important;min-height:34px!important}
 /* gemeinsamer Export/Import von Fitting und Diagnostik (Admin) */
 .wmAllRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.wmAllRow[hidden]{display:none!important}
+/* ===== Schmales Eingabefenster (unter 460 px, beide Apps): nichts läuft über den Rand, Knopftexte brechen um ===== */
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) :is(.btn,button.ghost,button.go,button.wmBtnStd,button.wmPrim):not(.glX,.infoBtn,.ldInfo,.wmLdClr,.vPick){white-space:normal!important;max-width:100%!important;height:auto!important;min-height:32px!important;line-height:1.2!important;padding-top:6px!important;padding-bottom:6px!important;box-sizing:border-box!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) :is(.btn,button.ghost,button.go):has(>svg:first-child){justify-content:flex-start!important;text-align:left!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .ptools .btn:not(#y):not(#z){white-space:nowrap!important;max-width:none!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) :is(.btn,button.ghost,button.go)>span{white-space:normal!important;min-width:0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) button.wmBtnStd[data-adm]{padding-left:4px!important;padding-right:4px!important;font-size:12px!important;letter-spacing:-.02em!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) textarea{max-width:100%!important;box-sizing:border-box!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vJoint{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .frow:has(>#vJoint){max-width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) label.f:has(+textarea){display:block!important;white-space:normal!important;width:auto!important;max-width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) label.f+textarea{width:100%!important;margin-left:0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .vTools button span{font-size:11.5px!important;letter-spacing:-.01em!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .vTools button{padding-left:2px!important;padding-right:2px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) table.t :is(th,td){white-space:normal!important;padding-left:4px!important;padding-right:4px!important;font-size:12.5px!important;overflow-wrap:break-word!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) table.t{width:100%!important;max-width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .two:has(#calKnee){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #tab-comp .wmTabHead{padding-right:176px!important;font-size:18px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .two:has(#calKnee) :is(label.f,input){display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .two:has(#calKnee)>div{display:block!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #tab-bike .wmTabHead{padding-right:0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #tab-bike .wmTabHead>label.toggle{flex:0 0 100%!important;margin:4px 0 0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .row:has(>#bmRb){flex-wrap:wrap!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .row:has(>#bmRb)>input{flex:1 1 100%!important;width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .avJr{flex-wrap:wrap!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .avJr>input{flex:1 1 100%!important;width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .avJr>select{flex:1 1 auto!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .uitem{grid-template-columns:minmax(0,1fr) auto!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .uitem>:first-child{grid-column:1/-1!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .uitem .uld{white-space:normal!important;grid-column:1/-1!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #admFldBox td.fNm{white-space:normal!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .two:has(>div>.frow){grid-template-columns:minmax(0,1fr)!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .bfg>.bfl{grid-column:1/-1!important;margin-top:6px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .bfg>.bfl+select{grid-column-start:2!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) :is(.su,.bfg)>:is(span,label){overflow-wrap:break-word!important;hyphens:auto!important;-webkit-hyphens:auto!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .row>.frow{flex:1 1 100%!important;min-width:0!important;max-width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .row>.frow>select{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .frow>label.f[for='vFps']{min-width:0!important;flex:1 1 0!important;white-space:normal!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .su:not(#y){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .su>span:not(#y){font-size:13px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .frow>span.row{flex:none!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #calibList .bfg{grid-template-columns:minmax(0,1.6fr) repeat(4,auto) 28px!important;gap:6px 5px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #calibList .bfg>:is(span,b){font-size:11.5px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .fitmGrid{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .fitmGrid>.fitmIn{justify-self:start!important;max-width:100%!important;margin-bottom:8px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .fitmIn>span.note{width:auto!important;margin-right:4px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vDlSec .frow .btn{font-size:13px!important;padding-left:9px!important;padding-right:9px!important;white-space:nowrap!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .stdCard{overflow-x:auto!important;max-width:100%!important}
+/* Messungen: je Messung zwei Zeilen statt sechs Spalten */
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas thead{display:none!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas{display:block!important;width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody{display:block!important;width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody tr{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto auto!important;column-gap:8px!important;align-items:center!important;padding:7px 0!important;border-top:1px solid var(--rule)!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody tr>td{border:0!important;padding:0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody tr>td:nth-child(1){grid-column:1/4!important;grid-row:1!important;font-weight:600!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody tr>td:nth-child(n+2):nth-child(-n+4){grid-row:2!important;font-size:12px!important;color:var(--muted)!important;white-space:nowrap!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody tr>td:nth-child(5){grid-column:4!important;grid-row:1/3!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #vMeas tbody tr>td:nth-child(6){grid-column:5!important;grid-row:1/3!important}
+/* Diagnostik */
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .who>label>:is(input,select){width:56%!important;max-width:56%!important;min-width:0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .who>label>input[inputmode=decimal]{width:40%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .bfg:has(>.bfr){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)!important;gap:6px 8px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .bfr>.bfl{grid-column:1/-1!important;margin-top:6px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .bfr>.bfl+*{grid-column-start:2!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .bfr>:is(select,input){width:100%!important;min-width:0!important;max-width:100%!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #painNew{grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #painNew>*{max-width:100%!important;min-width:0!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #s-anamnese label:not(#y){hyphens:auto!important;-webkit-hyphens:auto!important;overflow-wrap:break-word!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) #s-beschwerden label:not(#y){hyphens:auto!important;-webkit-hyphens:auto!important;overflow-wrap:break-word!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .tln b{white-space:normal!important;display:block!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .tln{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;line-height:1.25!important;align-items:flex-start!important}
+html aside.wmNar:is(.wmNar,#x#x#x#x#x#x#x#x#x) .tli{height:auto!important;max-height:none!important}
+/* ===== Ende schmales Eingabefenster ===== */

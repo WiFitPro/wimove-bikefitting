@@ -313,3 +313,7 @@ window.WMPV={
  ['input','change'].forEach(t=>document.addEventListener(t,e=>{const s=e.target;if(!isE(s)||s.value!==V)return;e.stopImmediatePropagation();if(t==='change'){const x=s._eigQ||'';s._eigQ='';open(s,x)}},true));
  window.WM_EIG={ensure,opt:'<option value="'+V+'">+ Eigene Eingabe…</option>'};
 })();
+/* Schmales Eingabefenster (beide Apps, auch Handy): Klasse .wmNar am Seitenbereich, Stil am Ende von wimove-design.css */
+(()=>{const go=()=>document.querySelectorAll('.app>aside,#ldPanel').forEach(a=>{if(a._wmNar)return;a._wmNar=1;const f=()=>{const n=a.offsetWidth>0&&a.offsetWidth<460;if(a.classList.contains('wmNar')!==n)a.classList.toggle('wmNar',n)};new ResizeObserver(f).observe(a);f()});
+ const start=()=>{go();if(!document.querySelector('.app>aside,#ldPanel'))setTimeout(start,300)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
