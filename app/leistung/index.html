@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=184">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=185">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=184"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=185"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -4032,9 +4032,8 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
     setTimeout(obs,500); setTimeout(obs,2500); addEventListener("resize",()=>setTimeout(restore,50)); })();
   /* Laktattest: Eingabetabelle über die volle Breite des Eingabebereichs (Klasse für wimove-design.css) */
   const mkLak=()=>{ const dg=document.getElementById("dg"); if(!dg) return;
-    /* kleinster Bereich mit den 12 × 4 Eingabefeldern */
-    const cand=[...dg.querySelectorAll("*")].filter(e=>e.querySelectorAll("input").length>=40&&/mmol/.test(e.textContent||"")); if(!cand.length) return;
-    const c=cand.find(e=>![...e.children].some(ch=>ch.querySelectorAll("input").length>=40))||cand[cand.length-1];
+    /* fest die Tabelle im Laktattest – eine Suche nach der Feldzahl traf auch „Beschriftungen“ im Admin */
+    const c=document.querySelector("#s-laktat table"); if(!c) return;
     if(c.classList.contains("wmLakTab")) return; c.classList.add("wmLakTab");
     const d=getComputedStyle(c).display; c.dataset.kind=c.tagName==="TABLE"||/table/.test(d)?"table":/grid/.test(d)?"grid":"rows";
     if(c.dataset.kind==="rows") [...c.children].forEach(r=>{ if(r.querySelectorAll("input").length>=3||/mmol/.test(r.textContent||"")) r.classList.add("wmLakRow"); });
@@ -4094,7 +4093,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=184">
-<script src="../wimove-ui.js?v=184"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=185">
+<script src="../wimove-ui.js?v=185"></script>
 </body>
 </html>
