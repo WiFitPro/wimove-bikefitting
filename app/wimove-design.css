@@ -1067,7 +1067,7 @@ html:root body #ldS_R#ldS_R #pvBox .pvpg{width:var(--pgW,794px)!important;max-wi
 /* Report-Tab der Diagnostik: „Report erstellen“ und „Nur Spiro-Seiten als PDF“ gleich groß nebeneinander unten */
 html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
 html:root body #ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo #rPdf{margin:0!important}
-html:root body #ldShell#ldShell#ldShell:not([data-v=R]) #ldPanel#ldPanel #rPdf#rPdf{opacity:.45!important}   /* ohne Rohdaten: sichtbar, aber blass; Klick erklärt, was fehlt */
+html:root body #ldShell#ldShell#ldShell:not([data-v=R]) #ldPanel#ldPanel #rPdf#rPdf{display:none!important}
 html:root body #ldPanel#ldPanel#ldPanel .rbar #rInfo{margin-bottom:14px!important}
 /* „Erklärungen und Hinweise“ im Fitting: Pfeil rechts wie bei den übrigen Dropdowns statt Browser-Dreieck */
 html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary{display:flex!important;align-items:center!important;list-style:none!important;cursor:pointer}
@@ -1084,6 +1084,3 @@ html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxS{margin-top:6px!important}
 html:root body#body#body#body#body aside #admTipsBox .tipR .suback{border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important}
 
 #wmPkRow .wmPkNo{font-size:14px;color:var(--wmMute)}
-
-/* Report: Paket-Knöpfe und Report-Knöpfe gleich breit (Breite --wmRpW = längste Beschriftung, gemessen in wimove-ui.js) */
-html:root body#body#body aside #pdfTiers>button.chip,html:root body#body#body aside #pdfBtn,html:root body #ldPanel#ldPanel#ldPanel#ldPanel .wmPkChips>button,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldGoEnd .pdfgo>button{width:var(--wmRpW,auto)!important;max-width:100%!important;justify-content:center!important;text-align:center!important}

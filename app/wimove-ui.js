@@ -276,9 +276,3 @@ window.WMPV={
    const st={position:'absolute',left:o.offsetLeft+'px',top:o.offsetTop+'px',margin:'0'};for(const k in st)im.style.setProperty(k,st[k],'important');o.after(im);P.push([o,im])});
   old.slice(ims.length).forEach(o=>o.remove());
   if(!P.length)return;let t=0;const fin=()=>{clearTimeout(t);box._pvFin=null;P.forEach(([o,im])=>{o.remove();['position','left','top','margin'].forEach(k=>im.style.removeProperty(k))})};box._pvFin=fin;t=setTimeout(fin,160)}};
-/* Report-Reiter beider Apps: Paket- und Report-Knöpfe gleich breit wie die längste Beschriftung */
-(function(){const Q='#pdfTiers>button.chip,#pdfBtn,.wmPkChips>button,#ldGoEnd .pdfgo>button',R=document.documentElement;let last='',busy=0;
- const go=()=>{busy=0;const L=[...document.querySelectorAll(Q)].filter(e=>e.getClientRects().length);if(!L.length)return;const sig=L.map(e=>e.textContent.trim()).join('|')+(document.fonts?document.fonts.status:'')+innerWidth;if(sig===last)return;last=sig;
-  R.style.removeProperty('--wmRpW');const w=Math.ceil(Math.max(...L.map(e=>e.getBoundingClientRect().width)));R.style.setProperty('--wmRpW',w+'px')};
- const ask=()=>{if(!busy){busy=1;requestAnimationFrame(go)}};
- new MutationObserver(ask).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-selected','data-v','data-k']});addEventListener('resize',ask);document.fonts&&document.fonts.ready.then(ask);ask()})();
