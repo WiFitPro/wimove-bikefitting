@@ -81,8 +81,14 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);})();
 /* Admin-Einstellungen übertragen
    WM_LDX: alle Admin-Daten der Leistungsdiagnostik sammeln/zurückschreiben (Admin, Felder je Tab; Pakete und Standardwerte gehören jedem Konto selbst) – zentral (db) und im Browser.
-   Im Bikefitting-Admin zusätzlich „Fitting und Diagnostik exportieren/importieren“ in einer gemeinsamen Datei. */
+   WM_FITX: dasselbe für das Bikefitting, wenn dessen Seite nicht offen ist (aus der Leistungsdiagnostik heraus).
+   In beiden Admin-Bereichen: „Fitting und Diagnostik exportieren/importieren“ in einer gemeinsamen Datei. */
 (function(){
+ /* Datei speichern: im Artefakt über die Download-Funktion von Claude, sonst als normaler Download */
+ window.WM_SAVE=async(name,text)=>{const b=new Blob([text],{type:'application/json'});let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+  if(dl){await dl.save({filename:name,data:b});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
+ const saveErr=e=>e&&e.code==='declined'?'Export abgebrochen.':'Nicht exportiert ('+((e&&(e.message||e.code))||e)+').';window.WM_SAVE.err=saveErr;
  const LSK=k=>k==='wm-ldadmin'||/(ldfeld|ldf_|felder)/i.test(k);
  const dbP=()=>window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
  window.WM_LDX={
@@ -91,25 +97,37 @@
    return{app:'wimove-ld-all',v:1,at:Date.now(),ls,docs}},
   apply:async x=>{Object.entries((x&&x.ls)||{}).forEach(([k,v])=>{if(LSK(k))try{localStorage.setItem(k,v)}catch(e){}});const db=await dbP();let ok=0,bad=0;
    if(db)for(const[p,v]of Object.entries((x&&x.docs)||{}).filter(([p])=>p.startsWith('settings/'))){try{await db.doc(p).set(v);ok++}catch(e){bad++}}return{ok,bad,central:!!db}}};
- /* Bikefitting-Admin: gemeinsamer Export/Import */
- const go=()=>{const box=document.getElementById('admXfer'),row=box&&box.querySelector('.row'),exp=document.getElementById('admExp');if(!box||!row||!exp||document.getElementById('wmAllExp'))return;
-  const note=t=>{const n=document.getElementById('admXferNote');if(n)n.textContent=t};
-  const w=document.createElement('div');w.className='row';w.style.marginTop='8px';w.innerHTML='<button class="btn ghost small" type="button" id="wmAllExp">Fitting und Diagnostik exportieren</button><button class="btn ghost small" type="button" id="wmAllImpB">Fitting und Diagnostik importieren</button><input type="file" id="wmAllImpF" accept=".json,application/json" hidden>';row.after(w);
-  const ask=document.createElement('div');ask.className='row';ask.hidden=true;ask.style.marginTop='8px';ask.innerHTML='<span id="wmAllTxt" style="flex:1 1 100%"></span><button class="btn small" type="button" id="wmAllOk">Ja, beides ersetzen</button><button class="btn ghost small" type="button" id="wmAllNo">Abbrechen</button>';w.after(ask);
-  const oc=HTMLAnchorElement.prototype.click;
-  const dl=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);oc.call(a);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
-  const capFit=()=>new Promise((res,rej)=>{let done=false;const restore=()=>{HTMLAnchorElement.prototype.click=oc};
-   HTMLAnchorElement.prototype.click=function(){if(!done&&this.download&&/^(blob|data):/.test(this.href)){done=true;restore();fetch(this.href).then(r=>r.text()).then(t=>res({name:this.download,text:t}),rej);return}return oc.apply(this,arguments)};
-   try{exp.click()}catch(e){restore();return rej(e)}setTimeout(()=>{if(!done){restore();rej(new Error('Fitting-Export nicht erhalten'))}},6000)});
-  document.getElementById('wmAllExp').onclick=async()=>{note('Exportiere …');try{const f=await capFit(),d=await WM_LDX.collect();const t=new Date(),p=n=>String(n).padStart(2,'0'),name=`wimove-admin-fitting-diagnostik-${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}.json`;
-   dl(name,JSON.stringify({app:'wimove-admin-all',v:1,at:Date.now(),fitting:f,diagnostik:d},null,1));note('Exportiert: '+name)}catch(e){note('Nicht exportiert ('+(e.message||e)+').')}};
-  let pend=null;const fi=document.getElementById('wmAllImpF');document.getElementById('wmAllImpB').onclick=()=>{fi.value='';fi.click()};
-  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(!j||j.app!=='wimove-admin-all'||!j.fitting)throw new Error('keine gemeinsame Datei von Fitting und Diagnostik');pend=j;
-   document.getElementById('wmAllTxt').textContent=`„${f.name}“ importieren? Die Admin-Einstellungen von Fitting und Diagnostik werden ersetzt.`;ask.hidden=false}).catch(e=>note('Import nicht möglich ('+(e.message||e)+').'))};
-  document.getElementById('wmAllNo').onclick=()=>{pend=null;ask.hidden=true};
-  document.getElementById('wmAllOk').onclick=async()=>{if(!pend)return;const j=pend;pend=null;ask.hidden=true;note('Importiere …');
-   try{const r=j.diagnostik?await WM_LDX.apply(j.diagnostik):null;const inp=document.getElementById('admImpFile');const dt=new DataTransfer();dt.items.add(new File([j.fitting.text],j.fitting.name||'fitting-admin.json',{type:'application/json'}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
-    setTimeout(()=>{const ok=document.getElementById('admImpOk');if(ok&&!ok.closest('[hidden]'))ok.click();setTimeout(()=>note('Fitting und Diagnostik importiert'+(r&&!r.central?' (Diagnostik nur in diesem Browser)':'')+'. Die Diagnostik übernimmt die Einstellungen beim nächsten Öffnen.'),400)},400)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}}};
+ const LIB=['customParts','partFix','partDel','partRename','partBrands','customBikes','bikeFix','bikeDel','bikeRename','bikeType'],BF='bike-geo-v3';
+ const local=()=>{try{return JSON.parse(localStorage.getItem(BF)||'null')}catch(e){return null}};
+ window.WM_FITX={
+  /* gleicher Aufbau wie „Admin-Einstellungen exportieren“ im Bikefitting; es zählt der neuere Stand (zentral oder in diesem Browser) */
+  collect:async()=>{const st=local()||{},db=await dbP();let f=null,l=null;if(db){const g=async p=>{const x=await db.doc(p).get();return x&&x.exists?x.data():null};f=await g('settings/factory');l=await g('settings/library')}
+   const fl=st.modelStd&&(!f||!f.vals||st.modelStdAt>=f.at),ll=!l||!l.data||st.libAt>l.at,src=ll?st:l.data;
+   if(!db&&!st.modelStd)throw new Error('Einstellungen vom Fitting nicht erreichbar');
+   return JSON.parse(JSON.stringify({kind:'wifitpro-admin',v:1,at:Date.now(),factory:{vals:(fl?st.modelStd:f&&f.vals)||{},at:(fl?st.modelStdAt:f&&f.at)||null},library:{data:Object.fromEntries(LIB.map(k=>[k,src[k]||null]))}}))},
+  apply:async o=>{const now=Date.now(),vals=o.factory.vals,L=(o.library&&o.library.data)||{},data=Object.fromEntries(LIB.map(k=>[k,L[k]||null])),db=await dbP();let central=!!db;
+   if(db)try{await db.doc('settings/factory').set({vals,at:now});await db.doc('settings/library').set({at:now,data})}catch(e){central=false}
+   if(!central){const st=local();if(!st)throw new Error('Fitting konnte nicht gespeichert werden');Object.assign(st,{modelStd:vals,modelStdAt:now,libAt:now},Object.fromEntries(LIB.map(k=>[k,L[k]||(/^(partDel|bikeDel|customBikes)$/.test(k)?[]:{})])));localStorage.setItem(BF,JSON.stringify(st))}
+   return{central}}};
+ const okFit=o=>!!(o&&o.kind==='wifitpro-admin'&&o.factory&&o.factory.vals&&typeof o.factory.vals==='object');
+ /* Knöpfe unter die vorhandene Export-Zeile setzen; bc = Knopfklassen, F/D = Zugriff auf Fitting und Diagnostik */
+ const build=(row,bc,go1,note,F,D,after)=>{const w=document.createElement('div');w.className='row wmAllRow';w.innerHTML=`<button class="${bc}" type="button" id="wmAllExp">Fitting und Diagnostik exportieren</button><button class="${bc}" type="button" id="wmAllImpB">Fitting und Diagnostik importieren</button><input type="file" id="wmAllImpF" accept=".json,application/json" hidden>`;row.after(w);
+  const ask=document.createElement('div');ask.className='row wmAllRow';ask.hidden=true;ask.innerHTML=`<span id="wmAllTxt" style="flex:1 1 100%"></span><button class="${go1}" type="button" id="wmAllOk">Ja, beides ersetzen</button><button class="${bc}" type="button" id="wmAllNo">Abbrechen</button>`;w.after(ask);
+  const $=id=>document.getElementById(id),bad=e=>note('Import nicht möglich ('+(e.message||e)+').');
+  $('wmAllExp').onclick=async()=>{note('Exportiere …');try{const f=await F.collect(),d=await D.collect(),t=new Date(),p=n=>String(n).padStart(2,'0'),day=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`,name=`wimove-admin-fitting-diagnostik-${day}.json`;
+   await WM_SAVE(name,JSON.stringify({app:'wimove-admin-all',v:1,at:Date.now(),fitting:{name:`WiFitPro_Admin_${day}.json`,text:JSON.stringify(f)},diagnostik:d},null,1));note('Exportiert: '+name)}catch(e){note(saveErr(e))}};
+  let pend=null;const fi=$('wmAllImpF');$('wmAllImpB').onclick=()=>{fi.value='';fi.click()};
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{let j=null,o=null;try{j=JSON.parse(t);o=j&&j.app==='wimove-admin-all'&&j.fitting?JSON.parse(j.fitting.text):null}catch(e){}if(!okFit(o))throw new Error('keine gemeinsame Datei von Fitting und Diagnostik');pend={o,d:j.diagnostik};
+   $('wmAllTxt').textContent=`„${f.name}“ importieren? Die Admin-Einstellungen von Fitting und Diagnostik werden ersetzt.`;ask.hidden=false;note('')}).catch(e=>{pend=null;ask.hidden=true;bad(e)})};
+  $('wmAllNo').onclick=()=>{pend=null;ask.hidden=true};
+  $('wmAllOk').onclick=async()=>{if(!pend)return;const{o,d}=pend;pend=null;ask.hidden=true;note('Importiere …');try{const a=await F.apply(o),b=d?await D.apply(d):null;after(a,b)}catch(e){bad(e)}}};
+ const go=()=>{if(document.getElementById('wmAllExp'))return;
+  const exp=document.getElementById('admExp');   /* Bikefitting */
+  if(exp&&window.WM_FIT){const note=t=>{const n=document.getElementById('admXferNote');if(n)n.textContent=t};
+   return build(exp.closest('.row'),'btn ghost small','btn small',note,WM_FIT,WM_LDX,(a,b)=>note('Fitting und Diagnostik importiert'+((b&&(!b.central||b.bad))||!a.central?', aber nicht alles zentral gespeichert (gilt nur in diesem Browser)':'')+'. Die Diagnostik übernimmt die Einstellungen beim nächsten Öffnen.'))}
+  const le=document.getElementById('ldaExp');   /* Leistungsdiagnostik: Admin-Bereich entsteht erst beim Aufbau */
+  if(le&&window.LD_ADMX)return build(le.parentElement,'ghost','go',LD_ADMX.note,WM_FITX,LD_ADMX,a=>LD_ADMX.done(a.central?'':'Fitting nur in diesem Browser gespeichert. '));
+  if(++n<60)setTimeout(go,500)};let n=0;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,600));else setTimeout(go,600);
 })();
 /* Sicherung: je Überschrift höchstens ein i-Knopf (der zum aktuellen Text passende) */

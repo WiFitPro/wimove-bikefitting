@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=216">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=217">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=216"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=217"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -3644,7 +3644,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=216"></script>
+<script src="../wimove-texte.js?v=217"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3714,13 +3714,16 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
  {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Beschriftungen, Infotexte, Erklärungen und Felder je Tab) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
   const sbB=$('ldaSaveBar');if(sbB&&dX.previousElementSibling!==sbB){}   /* Reihenfolge: Bereich steht mit den übrigen Admin-Bereichen */
-  $('ldaExp').onclick=()=>{try{const d=new Date(),p=n=>String(n).padStart(2,'0'),f=`wimove-diagnostik-admin-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;note('Exportiere …');Promise.resolve(window.WM_LDX?WM_LDX.collect():{app:'wimove-ld-all',v:1,ls:{},docs:{}}).then(x=>{x.admin=A;const b=new Blob([JSON.stringify(x,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);note('Exportiert: '+f)}).catch(e=>note('Nicht exportiert ('+(e.message||e)+').'))}catch(e){note('Nicht exportiert ('+(e.message||e)+').')}};
+  const collect=async()=>{const x=await WM_LDX.collect();x.admin=A;return x};
+  const apply=async x=>{let r={central:true,bad:0};if(x.ls||x.docs)r=await WM_LDX.apply(x);const ad=x.admin||(x.docs&&x.docs['settings/ldadmin']);if(ad&&typeof ad==='object'){A={...ad};window.LDA=A;delete A.std;keep();applyAll();await saveC()}return r};
+  const done=t=>{note((t||'')+'Importiert. Die Seite lädt neu, damit alles gilt …');setTimeout(()=>LD_RELOAD(),1200)};
+  window.LD_ADMX={collect,apply,done,note:t=>note(t)};   /* auch für „Fitting und Diagnostik exportieren/importieren“ (wimove-ui.js) */
+  $('ldaExp').onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),f=`wimove-diagnostik-admin-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;note('Exportiere …');try{await WM_SAVE(f,JSON.stringify(await collect(),null,1));note('Exportiert: '+f)}catch(e){note(WM_SAVE.err(e))}};
   let pend=null;const ask=$('ldaImpAsk'),fi=$('ldaImpF');$('ldaImpB').onclick=()=>{fi.value='';fi.click()};
   fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t),d=j&&j.app==='wimove-admin-all'?j.diagnostik:j&&j.app==='wimove-ld-admin'?{admin:j.data}:j&&j.app==='wimove-ld-all'?j:null;if(!d||typeof d!=='object')throw new Error('keine Admin-Einstellungen der Leistungsdiagnostik');pend=d;$('ldaImpTxt').textContent=`„${f.name}“ importieren? Die vorhandenen Admin-Einstellungen der Leistungsdiagnostik werden ersetzt.`;ask.hidden=false;ask.style.display='flex'}).catch(e=>note('Import nicht möglich ('+(e.message||e)+').'))};
   $('ldaImpNo').onclick=()=>{pend=null;ask.hidden=true;ask.style.display='none'};
   $('ldaImpOk').onclick=async()=>{if(!pend)return;const x=pend;pend=null;ask.hidden=true;ask.style.display='none';note('Importiere …');
-   try{if(window.WM_LDX&&(x.ls||x.docs))await WM_LDX.apply(x);const ad=x.admin||(x.docs&&x.docs['settings/ldadmin']);if(ad&&typeof ad==='object'){A={...ad};window.LDA=A;delete A.std;keep();applyAll();await saveC()}
-    note('Importiert. Die Seite lädt neu, damit alles gilt …');setTimeout(()=>LD_RELOAD(),1200)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
+   try{await apply(x);done()}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
   ask.style.display='none';}
  const seed=()=>{const C=window.WMTX?WMTX.labels():{},nm=g=>g==='~start'?'Startseite':g==='~menu'?'Menü':g==='~all'?'Allgemein':g==='~any'?'Seltene Beschriftungen':(b=>b&&(((b.querySelector('.wmTabLab')||b).textContent||'').trim()||b.title))(document.querySelector(`#ldPanel .ntab[data-nt="${g}"]`))||g,has=new Set(Object.values(SEEN).map(x=>x[2]));   /* feste Textliste: auch Bereiche, die noch nicht offen waren */
    for(const g in C)for(const k of C[g]){const ck='@'+g+'|'+k;if(SEEN[ck])continue;if(g[0]==='~'&&g!=='~start'&&has.has(k)&&!(A.labels||{})[ck])continue;SEEN[ck]=[nm(g),g,k,1e6+(++SEQ)]}
@@ -4162,7 +4165,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=216">
-<script src="../wimove-ui.js?v=216"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=217">
+<script src="../wimove-ui.js?v=217"></script>
 </body>
 </html>

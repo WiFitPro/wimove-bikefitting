@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=216"></script>
+<script src="wimove-texte.js?v=217"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -8851,9 +8851,10 @@ async function libLoad(){
   libReady=true; libSync();   // im Browser neuere, noch nicht zentral gespeicherte Änderungen nachholen
 }
 /* Admin-Einstellungen als Datei übertragen (Web-App ↔ Artefakt) */
+const admCollect=()=>({kind:"wifitpro-admin",v:1,at:Date.now(),factory:{vals:JSON.parse(JSON.stringify(S.modelStd||{})),at:S.modelStdAt||null},
+    library:{data:JSON.parse(JSON.stringify(Object.fromEntries(LIB_KEYS.map(k=>[k,S[k]||null]))))}});
 async function admExport(){
-  const o={kind:"wifitpro-admin",v:1,at:Date.now(),factory:{vals:JSON.parse(JSON.stringify(S.modelStd||{})),at:S.modelStdAt||null},
-    library:{data:JSON.parse(JSON.stringify(Object.fromEntries(LIB_KEYS.map(k=>[k,S[k]||null]))))}};
+  const o=admCollect();
   const blob=new Blob([JSON.stringify(o)],{type:"application/json"});
   const name=`WiFitPro_Admin_${new Date().toISOString().slice(0,10)}.json`;
   let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(e){}
@@ -8889,7 +8890,10 @@ async function admImportApply(){
   if(FACT_DB){ ok1=await factorySave(); try{ await libWrite(); ok2=S.libSynced===libJSON(); }catch(e){ ok2=false; } }
   n.textContent=!FACT_DB?"Importiert, nur in diesem Browser gespeichert (zentraler Speicher nicht verbunden)."
     :ok1&&ok2?"✓ Importiert und zentral gespeichert.":"Importiert, aber nicht alles zentral gespeichert. Nur Admins dürfen zentral speichern.";
+  return{central:!!FACT_DB&&ok1&&ok2};
 }
+/* für „Fitting und Diagnostik exportieren/importieren“ (wimove-ui.js) */
+window.WM_FIT={collect:async()=>JSON.parse(JSON.stringify(admCollect())),apply:o=>{ admImpData=o; return admImportApply(); }};
 (()=>{ const b=$("admExp"); if(!b) return; b.onclick=admExport;
   $("admImpBtn").onclick=()=>{ $("admImpFile").value=""; $("admImpFile").click(); };
   $("admImpFile").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) admImportRead(f); };
@@ -9783,7 +9787,7 @@ button.btn.glB{display:inline-flex;align-items:center;gap:8px;justify-content:ce
 <script>
 /* Download-/Upload-Symbole: an Knöpfen, die Dateien speichern oder einlesen */
 (function(){
-  const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn"];
+  const DL=["exportBtn","admExp","guideBtn","guideDocx","vDlGo","pdfBtn","wmAllExp"], UL=["importBtn","admImpBtn","guideUpBtn","brLogoBtn","cpBtn","evBtn","fpBtn","wmAllImpB"];
   const svg=up=>'<svg class="ioI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'+(up?'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/>':'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>')+'</svg>';
   const put=(el,up)=>{ if(!el||el.querySelector(":scope>svg")) return;   /* hat schon ein Symbol (z. B. Video) */ el.classList.add("ioB"); el.insertAdjacentHTML("afterbegin",svg(up)); };
   const run=()=>{ DL.forEach(id=>put(document.getElementById(id),false)); UL.forEach(id=>put(document.getElementById(id),true)); document.querySelectorAll(".geoDrop").forEach(l=>put(l,true)); };
@@ -9939,7 +9943,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=216">
-<script src="wimove-ui.js?v=216"></script>
+<link rel="stylesheet" href="wimove-design.css?v=217">
+<script src="wimove-ui.js?v=217"></script>
 </body>
 </html>
