@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=189">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=190">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=189"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=190"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -2567,7 +2567,13 @@ function persist(){try{localStorage.setItem(LS,JSON.stringify({v:2,kunde:$('#kun
 document.addEventListener('input',e=>{if(!e.target.closest('#dg')||e.target.closest('dialog,.admAcc'))return;if(e.target.tagName==='SELECT'&&e.target.dataset.k){const o=$('#'+e.target.dataset.k+'_own');if(o)o.hidden=e.target.value!=='__own'}count();persist()});
 document.addEventListener('change',e=>{if(!e.target.closest('#dg')||e.target.closest('dialog,.admAcc'))return;count();persist()});
 const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
-try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){$('#kunde').value=s.kunde||'';$('#datum').value=s.datum||today();if(s.pkg)selId=s.pkg;set(s.f||{})}else $('#datum').value=today()}catch(e){$('#datum').value=today()}
+/* wie im Bikefitting: beim Öffnen und Neuladen immer ohne Kundendaten starten (nur das zuletzt gewählte Paket bleibt); lädt die App selbst neu (LD_RELOAD), bleiben die Eingaben erhalten */
+let ldKeep=false;try{ldKeep=sessionStorage.getItem('ld-keep')==='1';sessionStorage.removeItem('ld-keep')}catch(e){}
+window.LD_RELOAD=()=>{try{sessionStorage.setItem('ld-keep','1')}catch(e){}window.WF_SKIP_UNLOAD=true;location.reload()};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');$('#datum').value=today();if(s){if(s.pkg)selId=s.pkg;if(ldKeep){$('#kunde').value=s.kunde||'';$('#datum').value=s.datum||today();set(s.f||{})}else localStorage.removeItem(LS)}if(!ldKeep)persist()}catch(e){$('#datum').value=today()}
+/* Sicherheitsabfrage vor dem Neuladen oder Schließen, solange Kundendaten eingegeben sind (Text kommt vom Browser) */
+window.addEventListener('beforeunload',e=>{if(window.WF_SKIP_UNLOAD)return;let d={};try{d=get()}catch(x){}const has=$('#kunde').value.trim()||Object.keys(imgs).length||(window.WM&&WM.has())||Object.entries(d).some(([k,v])=>k!=='ld_sport'&&k!=='vo2_upload'&&v&&v!=='–'&&v!==LD_LEER[k]);if(!has)return;e.preventDefault();e.returnValue=''});
+const LD_LEER=get();   /* Werte des leeren Formulars */
 renderPkgs();
 
 const msg=(t,err)=>{const m=$('#msg');m.textContent=t;m.className=err?'err':''};
@@ -2969,7 +2975,7 @@ store().then(async s=>{if(!s)return;let r;try{r=await s.get()}catch(e){return}r=
  /* Kopie im Browser ist neuer (zentrales Speichern hatte nicht geklappt): nicht überschreiben, sondern jetzt zentral nachholen */
  if((LDF.at||0)>(r.at||0)){try{await s.set(LDF)}catch(e){msg('Feldeinstellungen nur in diesem Browser gespeichert – zentral speichern nicht möglich ('+((e&&(e.code||e.message))||'Fehler')+').')}return}
  const ok=keepLocal(r),st=document.getElementById('start');
- if(ok&&st&&!st.hidden)location.reload();else msg('Die Feldeinstellungen wurden geändert – bitte die Seite neu laden.')});
+ if(ok&&st&&!st.hidden)LD_RELOAD();else msg('Die Feldeinstellungen wurden geändert – bitte die Seite neu laden.')});
 Promise.resolve(window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:true).then(a=>{$('#ldfDlg').hidden=!a},()=>{});
 const dlg=$('#ldfDlg'),L=$('#ldfL'),E=$('#ldfE'),note=t=>{$('#ldfNote').textContent=t||'';const st=document.getElementById('ldaSaveSt');if(st&&t&&/Speicher|Gespeichert|speichern/.test(t)){st.textContent='Felder je Tab: '+t;st.style.color=/nicht möglich|nur in diesem/i.test(t)?'var(--warn,#c0392b)':''}};   /* Ergebnis auch oben neben „Admin-Änderungen speichern“ */
 let D={},sec=LDF_SECS[0][0];
@@ -3040,7 +3046,7 @@ $('#ldfSave').addEventListener('click',async()=>{const b=$('#ldfSave');b.disable
  let central=false,err='';try{const s=await store();if(s){await s.set(v);central=true}}catch(e){err=e&&(e.code||e.message)||'Fehler'}
  keepLocal(v);LDF=v;b.disabled=false;try{persist()}catch(e){}try{window.LD_TW_APPLY&&LD_TW_APPLY()}catch(e){}
  note((central?'Gespeichert – gilt für alle Benutzer.':err?`Zentral speichern nicht möglich (${err}) – nur in diesem Browser gespeichert.`:'Gespeichert in diesem Browser.')+(onlyTw?'':' Die Seite wird neu geladen …'));
- if(!onlyTw)setTimeout(()=>location.reload(),central?1400:6000)});   /* bei Fehler länger stehen lassen, damit der Hinweis lesbar ist */
+ if(!onlyTw)setTimeout(()=>LD_RELOAD(),central?1400:6000)});   /* bei Fehler länger stehen lassen, damit der Hinweis lesbar ist */
 /* für die Speicherleiste oben im Admin: gibt es ungespeicherte Änderungen in „Felder je Tab“? */
 window.LD_LDF_DIRTY=()=>{try{const c=o=>{const r=clean(o||{});delete r.v;return JSON.stringify(r)};return c(D)!==c(LDF)}catch(e){return false}};window.LD_LDF_SAVE=()=>$('#ldfSave').click();
 let armed=0;$('#ldfReset').addEventListener('click',()=>{const b=$('#ldfReset');if(!armed){armed=1;b.textContent='Wirklich alles auf Standard?';setTimeout(()=>{armed=0;b.textContent='Alles auf Standard'},3500);return}
@@ -3578,7 +3584,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=189"></script>
+<script src="../wimove-texte.js?v=190"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3660,7 +3666,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   $('ldaImpNo').onclick=()=>{pend=null;ask.hidden=true;ask.style.display='none'};
   $('ldaImpOk').onclick=async()=>{if(!pend)return;const x=pend;pend=null;ask.hidden=true;ask.style.display='none';note('Importiere …');
    try{if(window.WM_LDX&&(x.ls||x.docs))await WM_LDX.apply(x);const ad=x.admin||(x.docs&&x.docs['settings/ldadmin']);if(ad&&typeof ad==='object'){A={...ad};window.LDA=A;keep();if(A.std)lsSet('std',A.std);applyAll();await saveC()}
-    note('Importiert. Die Seite lädt neu, damit Felder und Pakete gelten …');setTimeout(()=>location.reload(),1200)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
+    note('Importiert. Die Seite lädt neu, damit Felder und Pakete gelten …');setTimeout(()=>LD_RELOAD(),1200)}catch(e){note('Import nicht möglich ('+(e.message||e)+').')}};
   ask.style.display='none';}
  const seed=()=>{const C=window.WMTX?WMTX.labels():{},nm=g=>g==='~start'?'Startseite':g==='~menu'?'Menü':g==='~all'?'Allgemein':g==='~any'?'Seltene Beschriftungen':(b=>b&&(((b.querySelector('.wmTabLab')||b).textContent||'').trim()||b.title))(document.querySelector(`#ldPanel .ntab[data-nt="${g}"]`))||g,has=new Set(Object.values(SEEN).map(x=>x[2]));   /* feste Textliste: auch Bereiche, die noch nicht offen waren */
    for(const g in C)for(const k of C[g]){const ck='@'+g+'|'+k;if(SEEN[ck])continue;if(g[0]==='~'&&g!=='~start'&&has.has(k)&&!(A.labels||{})[ck])continue;SEEN[ck]=[nm(g),g,k,1e6+(++SEQ)]}
@@ -3684,7 +3690,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
    $('ldaTipBox').querySelectorAll('[data-tstd]').forEach(b=>b.onclick=()=>{const id=b.dataset.tstd,v={...(A.tips||{})};delete v[id];A.tips=v;A.tipsOff=(A.tipsOff||[]).filter(k=>k!==id);tipsApply();saveC();renderTip()});
    const tq=$('ldaTq'),ta=$('ldaAllT');const tf=()=>{const s=tq.value.trim().toLowerCase(),all=ta.checked;$('ldaTipBox').querySelectorAll('.ldaG').forEach(d=>{let any=false;d.querySelectorAll('.ldaTip').forEach(r=>{const h=(!s||r.textContent.toLowerCase().includes(s)||(r.querySelector('textarea').value||'').toLowerCase().includes(s))&&(all||r.dataset.has==='1');r.hidden=!h;if(h)any=true});d.hidden=!any;if(s)d.open=any})};tq.oninput=tf;ta.onchange=tf;tf();
    $('ldaTipBox').querySelectorAll('[data-tid]').forEach(t=>{t.onchange=()=>{const id=t.dataset.tid,x0=t.value.trim(),x=x0===t.dataset.def?'':x0,v={...(A.tips||{})};let off=(A.tipsOff||[]).filter(k=>k!==id);if(x)v[id]=x.slice(0,2000);else delete v[id];A.tips=v;A.tipsOff=off;tipsApply();saveC();renderTip()}});
-   $('ldaTipBox').querySelectorAll('[data-toff]').forEach(b=>b.onclick=()=>{const id=b.dataset.toff,v={...(A.tips||{})};delete v[id];A.tips=v;A.tipsOff=[...new Set([...(A.tipsOff||[]),id])];tipsApply();saveC();renderTip()})};
+   $('ldaTipBox').querySelectorAll('[data-toff]').forEach(b=>b.onclick=()=>{const id=b.dataset.toff,v={...(A.tips||{})};delete v[id];A.tips=v;A.tipsOff=[...new Set([...(A.tipsOff||[]),id])];tipsApply();saveC();renderTip()});if(window.WMTX)WMTX.tips($('ldaTipBox'),{group:'.ldaG',cls:'ldaG',id:(d,g)=>d.dataset.g===g,q:()=>$('ldaTq'),all:()=>$('ldaAllT'),again:renderTip,say:note})};
  dLbl.addEventListener('toggle',()=>{if(dLbl.open)renderLbl()});dTip.addEventListener('toggle',()=>{if(dTip.open)renderTip()});
  /* --- zentrale Fassung laden --- */
  if(window.WMTX){const NL=t=>{const el=t.parentElement,own=el&&el.closest(SEL);if(!own||el.closest(NOT)||(el!==own&&!/^(SPAN|B|STRONG|EM|SMALL)$/.test(el.tagName)))return false;const k=keyOf(t);return k.length>=2&&k.length<=90&&!/[·●]|\d{2,}/.test(k)};   /* diese Texte stehen schon unter „Beschriftungen“ */
@@ -3692,7 +3698,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  dTxt.addEventListener('toggle',()=>{if(dTxt.open&&window.WMTX)WMTX.render($('ldaTxtBox'))});
  const applyAll=()=>{lblApply();tipsApply();if(window.WMTX)WMTX.apply()};
  setTimeout(()=>{scan(document.body,true);applyAll()},300);
- db().then(async d=>{if(!d)return;try{const s=await d.doc(PATH).get();if(!s||!s.exists)return;const r=s.data()||{};if((r.at||0)<=(A.at||0))return;const nChanged=(r.laN||12)!==(A.laN||12);A=r;window.LDA=A;keep();if(A.std&&!lsGet('std'))lsSet('std',A.std);applyAll();if(nChanged&&$('start')&&!$('start').hidden)location.reload()}catch(e){}});
+ db().then(async d=>{if(!d)return;try{const s=await d.doc(PATH).get();if(!s||!s.exists)return;const r=s.data()||{};if((r.at||0)<=(A.at||0))return;const nChanged=(r.laN||12)!==(A.laN||12);A=r;window.LDA=A;keep();if(A.std&&!lsGet('std'))lsSet('std',A.std);applyAll();if(nChanged&&$('start')&&!$('start').hidden)LD_RELOAD()}catch(e){}});
 })();
 </script>
 
@@ -4103,7 +4109,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=189">
-<script src="../wimove-ui.js?v=189"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=190">
+<script src="../wimove-ui.js?v=190"></script>
 </body>
 </html>

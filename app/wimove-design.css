@@ -1075,3 +1075,10 @@ html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::-webkit-deta
 html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::before{content:none!important}
 html:root body#body#body#body#body aside #admTxtBox .wmTxG>summary::after{content:""!important;flex:none!important;width:9px;height:9px;box-sizing:border-box;margin:0 4px 0 auto!important;border:0!important;border-right:2px solid var(--wmMute)!important;border-bottom:2px solid var(--wmMute)!important;transform:rotate(45deg);transition:transform .15s}
 html:root body#body#body#body#body aside #admTxtBox .wmTxG[open]>summary::after{transform:rotate(-135deg)}
+/* Infotexte der übrigen i-Knöpfe (wimove-texte.js) in der Liste „Infotexte“ */
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI{margin:8px 0 12px}html body :is(#admTipsBox,#ldaTipBox) .wmTxI[hidden]{display:none!important}
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxL{display:block;margin:0 0 4px;font:600 14px/1.45 var(--wmFont)!important;color:var(--wmInk)!important}html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxL small{font-weight:400;color:var(--wmMute)}
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI>div{display:flex;gap:6px;align-items:flex-start}html body :is(#admTipsBox,#ldaTipBox) .wmTxI textarea{flex:1 1 auto;min-width:0;width:100%}
+html:root body#body#body#body#body aside #admTipsBox .wmTxI .wmTxX,html:root body #ldPanel#ldPanel#ldPanel#ldPanel #ldaTipBox .wmTxI .wmTxX{flex:none!important;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important;cursor:pointer}
+html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxS{margin-top:6px!important}
+html:root body#body#body#body#body aside #admTipsBox .tipR .suback{border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important}

@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=189"></script>
+<script src="wimove-texte.js?v=190"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -8271,7 +8271,8 @@ function renderTipsAdm(){ const box=$("admTipsBox"); if(!box) return; try{ tipsA
     if(b.dataset.toff){ r.dataset.off="1"; const t=r.querySelector("[data-tk]"); if(t) t.value=""; } else r.dataset.off=""; store(); reKeep(); });
   box.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ const t=box.querySelector(`[data-tk="${CSS.escape(b.dataset.tr)}"]`); if(t) t.value=""; store(); const op=[...box.querySelectorAll(".tipG")].map(d=>d.open); renderTipsAdm(); box.querySelectorAll(".tipG").forEach((d,i)=>d.open=op[i]); });
   const filt=()=>{ const q=$("tipQ").value.trim().toLowerCase(), all=$("tipAll").checked; box.querySelectorAll(".tipG").forEach(d=>{ let any=false; d.querySelectorAll(".tipR").forEach(r=>{ const k=r.dataset.k, hit=(all||!r.classList.contains("tipNew"))&&(!q||(TIPS_LOC[k][1]+" "+TIPS0[k]+" "+(o[k]||"")).toLowerCase().includes(q)); r.hidden=!hit; if(hit) any=true; }); d.hidden=!any; if(q) d.open=any; }); };
-  $("tipQ").oninput=filt; $("tipAll").onchange=()=>{ V_TIPALL=$("tipAll").checked; filt(); }; $("tipAll").checked=!!window.V_TIPALL; filt(); }
+  $("tipQ").oninput=filt; $("tipAll").onchange=()=>{ V_TIPALL=$("tipAll").checked; filt(); }; $("tipAll").checked=!!window.V_TIPALL; filt();
+  if(window.WMTX) try{ WMTX.tips(box,{group:".tipG",cls:"acc tipG",id:(d,g,n)=>(d.querySelector("summary").firstChild.nodeValue||"").trim()===n,q:()=>$("tipQ"),all:()=>$("tipAll"),again:()=>renderTipsAdm(),say:t=>{ const n=$("tipNote"); if(n) n.textContent=t||""; }}); }catch(e){ console.error(e); } }
 var V_TIPALL=false;
 
 /* ================= Beschriftungen: jede feste Beschriftung (Knöpfe, Überschriften, Bezeichnungen, Reiter) im Admin umbenennbar (modelStd.labels: Original → neu) ================= */
@@ -9917,7 +9918,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=189">
-<script src="wimove-ui.js?v=189"></script>
+<link rel="stylesheet" href="wimove-design.css?v=190">
+<script src="wimove-ui.js?v=190"></script>
 </body>
 </html>
