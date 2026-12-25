@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=188">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=189">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=188"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=189"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -2550,14 +2550,12 @@ function vo2Ui(d){const box=$('#vo2Src');if(!box)return;const has=!!(window.WM&&
 $('#imgs').addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(b&&window.WM)WM.go(b.dataset.wm)});
 function count(){applySport();bfVis();const d=get();SECS.forEach(([id])=>{const s=$('#'+id),a=$(`nav a[data-s="${id}"]`);let n,f;
  a.hidden=s.hidden;
- if(id==='s-grafik'){vo2Ui(d);const ks=IMGS.filter(([k,,m])=>on(m)&&(m!=='laktat'||laUpload(d)));n=ks.length;f=ks.filter(([k])=>imgs[k]||(k==='img_VO2max'&&wmOn(d))).length}
+ if(id==='s-grafik'){vo2Ui(d);const ks=IMGS.filter(([k,,m])=>m!=='laktat'||laUpload(d));n=ks.length;f=ks.filter(([k])=>imgs[k]||(k==='img_VO2max'&&wmOn(d))).length}
  else if(id==='s-laktat'){n=1;f=dmax(d).err?0:1}
  else if(id==='s-optionen'){a.querySelector('span').textContent='';return}
  else{const ks=[...s.querySelectorAll('[data-k]')].filter(vis).filter(e=>!e.dataset.nc).map(e=>e.dataset.k);n=ks.length;f=ks.filter(k=>d[k]).length}
  a.querySelector('span').textContent=`${f}/${n}`;a.classList.toggle('done',n>0&&f===n)})}
 function applyPkg(){setTimeout(()=>document.dispatchEvent(new Event('ld-pkg')),0);const p=cur();
- $$('[data-mod]').forEach(e=>e.hidden=!on(e.dataset.mod));
- $('#s-grafik').hidden=!IMGS.some(([,,m])=>on(m));
  $('#title').textContent='Leistungsdiagnostik '+(p?p.name:'');
  $$('#pkgs button[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p?.id));
  count()}
@@ -3077,25 +3075,25 @@ $('#ldfImp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   s.appendChild(document.querySelector('#dg>.dgh'));m.insertBefore(s,m.firstElementChild)}
  /* ---------- Reiter PDF ---------- */
  {const m=document.querySelector('#dg main'),s=document.createElement('section');s.id='s-pdf';
-  s.innerHTML='<h2>Report</h2><p class="lead">Gesamtreport für das Paket <b id="pdfPk"></b>. Noch keine Rohdaten geladen – die Spiro-Seiten kommen dazu, sobald du in der Spiro-Analyse Rohdaten lädst. Leere Abschnitte erscheinen nicht.</p><div class="pdfgo"></div><p class="lead" id="pvInfo" style="margin-top:14px"></p><div id="pvBox"></div>';
+  s.innerHTML='<h2>Report</h2><p class="lead">Gesamtreport<span id="pdfPk"></span>. Noch keine Rohdaten geladen – die Spiro-Seiten kommen dazu, sobald du in der Spiro-Analyse Rohdaten lädst. Leere Abschnitte erscheinen nicht.</p><div class="pdfgo"></div><p class="lead" id="pvInfo" style="margin-top:14px"></p><div id="pvBox"></div>';
   s.querySelector('.pdfgo').append(document.getElementById('goP'),document.getElementById('rPdf'));   /* beide Knöpfe unten beieinander; „Nur Spiro-Seiten“ nur mit Rohdaten (wimove-design.css) */m.insertBefore(s,document.getElementById('s-optionen'))}
  {let pvT=0;window.__pv=async()=>{const box=document.getElementById('pvBox'),inf=document.getElementById('pvInfo');if(!box||!window.DG)return;const tok=++pvT;inf.textContent='Vorschau wird aufgebaut …';
    try{const r=await DG.previewPages();if(tok!==pvT)return;box.innerHTML='';r.urls.forEach(u=>{const i=new Image();i.src=u;i.className='pvpg';i.alt='Reportseite';box.appendChild(i)});inf.textContent=`Vorschau: ${r.urls.length} Seiten`}catch(e){inf.textContent='Vorschau nicht möglich: '+(e.message||e)}}}
- /* ---------- Menü (☰) mit Paketauswahl ---------- */
+ /* ---------- Menü (☰): Bereich und Sportart; das Paket wird nur im Reiter „Report“ gewählt ---------- */
  {const top=document.querySelector('.top');top.insertAdjacentHTML('afterbegin','<button type="button" class="menuB" id="menuB" aria-label="Menü" aria-expanded="false" aria-controls="wmMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>');
   document.querySelector('.top .mark').insertAdjacentHTML('afterend','<span class="pkn" id="pkn"></span>');
-  document.body.insertAdjacentHTML('beforeend','<div id="wmMenu" hidden role="menu"><h4>Bereich</h4><div class="mp" id="mBr"><button type="button" data-br="bf" aria-pressed="false">Bikefitting</button><button type="button" data-br="ld" aria-pressed="true">Leistungsdiagnostik</button></div><h4>Paket</h4><div class="mp" id="mPk"></div><h4>Sportart</h4><div class="mp" id="mSp"><button type="button" data-s="rad">Radfahren</button><button type="button" data-s="lauf">Laufen</button></div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="wmMenu" hidden role="menu"><h4>Bereich</h4><div class="mp" id="mBr"><button type="button" data-br="bf" aria-pressed="false">Bikefitting</button><button type="button" data-br="ld" aria-pressed="true">Leistungsdiagnostik</button></div><h4>Sportart</h4><div class="mp" id="mSp"><button type="button" data-s="rad">Radfahren</button><button type="button" data-s="lauf">Laufen</button></div></div>');
   const M=document.getElementById('wmMenu'),B=document.getElementById('menuB');
   const upd=()=>{if(!window.DG)return;const L=DG.pkgList(),c=DG.cur(),n=(L.find(p=>p.id===c)||{}).name||'';
    const spn=DG.sport()==='lauf'?'Laufen':'Radfahren';document.getElementById('pkn').innerHTML=n?'Paket <b></b> · '+spn:'';if(n)document.querySelector('#pkn b').textContent=n;document.querySelectorAll('#mSp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===DG.sport()));
-   document.getElementById('pPk').textContent=n?'Paket: '+n+' · Sportart: '+spn+' – ändern über das Menü ☰ oben links.':'';const q=document.getElementById('pdfPk');if(q)q.textContent=n;
-   const box=document.getElementById('mPk');box.innerHTML=L.map(p=>`<button type="button" data-p="" aria-pressed="${p.id===c}"></button>`).join('');[...box.children].forEach((x,i)=>{x.dataset.p=L[i].id;x.textContent=L[i].name})};
+   document.getElementById('pPk').textContent='Sportart: '+spn+' – ändern über das Menü ☰ oben links.';const q=document.getElementById('pdfPk');if(q)q.textContent=n?' für das Paket '+n:'';
+  };
   const show=o=>{M.hidden=!o;B.setAttribute('aria-expanded',o);if(o){upd();(M.querySelector('[aria-pressed=true]')||M.querySelector('button')).focus()}};
   B.addEventListener('click',e=>{e.stopPropagation();show(M.hidden)});
   document.addEventListener('click',e=>{if(!M.hidden&&!e.composedPath().includes(M))show(false)});   /* composedPath: die Paketknöpfe werden beim Klick neu gezeichnet */
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){show(false);B.focus()}});
   M.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;
-   if(x.dataset.br){if(x.dataset.br==='bf')location.href='../index.html#bikefitting';return}if(x.dataset.p){const i=x.dataset.p;DG.setPkg(DG.cur()===i?'none':i);upd();const b=[...M.querySelectorAll('[data-p]')].find(z=>z.dataset.p===i);if(b)b.focus();return}if(x.dataset.s){DG.setSport(x.dataset.s);upd();return}
+   if(x.dataset.br){if(x.dataset.br==='bf')location.href='../index.html#bikefitting';return}if(x.dataset.s){DG.setSport(x.dataset.s);upd();return}
    });
   const prev=window.DG&&DG.onPkgs;if(window.DG)DG.onPkgs=()=>{prev&&prev();upd()};upd();window.WMMENU={upd};}
  /* ---------- Reiter: Befund, Laktattest, Analyse, Spiro-Report, Grafiken, Einstellungen ---------- */
@@ -3580,7 +3578,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=188"></script>
+<script src="../wimove-texte.js?v=189"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3609,7 +3607,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const tab=()=>document.querySelector('.ntab[data-nt="optionen"]');
  Promise.resolve(window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:(window.claude&&claude.use?claude.use('user').then(u=>u&&u.canEdit?u.canEdit():true).catch(()=>true):true)).then(a=>{if(a===false){const t=tab();if(t)t.style.display='none';const s=$('s-optionen');if(s)s.style.display='none'}},()=>{});
  /* --- Beschriftungen --- */
- const SEL='button,summary,h2,h3,h4,label,th,legend,.ntab,.plab,.ldSh',NOT='#anamnese,#statik,#mobil,#kraft,#gesund,#painNew .pchips,#beschwerden,.chips,.pchips,select,option,textarea,script,style,svg,.ldInfo,#ldInfoTip,#ldaLblBox,#ldaTipBox,#laRows,.kpi,.card,#cmpList,#infoF,#pages,#pvBox,.toast,#tsel,#startK,#pkgs,#mPk,.wmPkChips,.pkTx,#ldaTxtBox';
+ const SEL='button,summary,h2,h3,h4,label,th,legend,.ntab,.plab,.ldSh',NOT='#anamnese,#statik,#mobil,#kraft,#gesund,#painNew .pchips,#beschwerden,.chips,.pchips,select,option,textarea,script,style,svg,.ldInfo,#ldInfoTip,#ldaLblBox,#ldaTipBox,#laRows,.kpi,.card,#cmpList,#infoF,#pages,#pvBox,.toast,#tsel,#startK,#pkgs,.wmPkChips,.pkTx,#ldaTxtBox';
  const ORIG=new WeakMap(),SEEN={};let SEQ=0;
  const grp=el=>{const sec=el.closest('#dg main>section');if(sec){const c=[...sec.classList].find(x=>x.startsWith('tb-'));const k=c?c.slice(3):'befund';const b=document.querySelector(`.ntab[data-nt="${k==='pdf'?'R':k}"]`);return[k,(b&&(ORIG.get(b.firstChild)||b.textContent))||k]}
    if(el.closest('#side,#ldS_A'))return['A','Spiro-Analyse'];if(el.closest('#ldR,#ldS_R,#ldGoEnd'))return['R','Report'];if(el.closest('#wmLdData'))return['daten','Daten'];if(el.closest('#ldS_la'))return['laktat','Laktattest'];if(el.closest('.ldTabsRow'))return['~tabs','Reiter'];if(el.closest('#start'))return['~start','Startseite'];if(el.closest('#wmMenu'))return['~menu','Menü'];return['~all','Allgemein']};
@@ -4105,7 +4103,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=188">
-<script src="../wimove-ui.js?v=188"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=189">
+<script src="../wimove-ui.js?v=189"></script>
 </body>
 </html>
