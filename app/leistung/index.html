@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=210">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=211">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=210"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=211"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -1403,10 +1403,6 @@ const DEFS=[
    c.data.datasets=[ds('Fettoxidation',lo.map(p=>({x:p.x,y:p.fat})),C.fat,'y',{borderWidth:2.2,fill:{target:'origin',above:'rgba(26,155,176,.12)'}}),ds('KH-Oxidation',lo.map(p=>({x:p.x,y:p.cho})),C.cho,'y2'),
     ds('oberhalb VT2 (nicht bewertet)',hi.map(p=>({x:p.x,y:p.fat})),'#a9b4bc','y',{borderDash:[4,4],borderWidth:1.4}),ds('KH oberhalb VT2',hi.map(p=>({x:p.x,y:p.cho})),'#d9c2b0','y2',{borderDash:[4,4],borderWidth:1.2}),
     ds('FatMax',[{x:f[L],y:(()=>{const q=lo.filter(p=>Number.isFinite(p.fat));if(!q.length)return f.fatgh;let j=0;for(let i=1;i<q.length;i++)if(Math.abs(q[i].x-f[L])<Math.abs(q[j].x-f[L]))j=i;return q[j].fat})()}],'#101418','y',{showLine:false,pointRadius:6,pointStyle:'rectRot'})];return c}},
- {k:'vslope',m:'ex',t:'V-Slope (VT1)',d:"Kohlendioxidabgabe gegen Sauerstoffaufnahme (10-s-Mittel). Am Knick der beiden Regressionsgeraden liegt die erste ventilatorische Schwelle (VT1).",
-  b:T=>slope(T,'vo2','vco2',T.A.vs,T.A.bb,"V'O₂ [l/min]","V'CO₂ [l/min]",'VT1',T.A.TH.vt1)},
- {k:'vevco2',m:'ex',t:"V'E / V'CO₂ (VT2)",d:'Atemminutenvolumen gegen Kohlendioxidabgabe. Der überproportionale Anstieg markiert den respiratorischen Kompensationspunkt (VT2).',
-  b:T=>slope(T,'vco2','ve',T.A.vv,T.A.bb,"V'CO₂ [l/min]","V'E [l/min]",'VT2',T.A.TH.vt2)},
  {k:'eq',t:'Atemäquivalente',d:"EQO₂ (V'E/V'O₂) und EQCO₂ (V'E/V'CO₂). Steigt EQO₂ bei noch flachem EQCO₂, ist VT1 erreicht; steigen beide, VT2.",
   b:T=>{const c=base(T,{axes:[{id:'y',s:ax('Atemäquivalent','#333')}]});c.data.datasets=[ds('EQO₂',ts(T,'eqo2'),C.vo2),ds('EQCO₂',ts(T,'eqco2'),C.cho)];return c}},
  {k:'pet',t:'Endtidale Partialdrücke',d:'PETO₂ steigt ab VT1 an, PETCO₂ fällt ab VT2 ab – eine zweite Bestätigung der Schwellen.',
@@ -1461,13 +1457,6 @@ const DEFS=[
 ];
 Chart.register({id:'center',afterDraw(c){const o=c.options.plugins.center;if(!o||typeof o.t1!=='string')return;const m=c.getDatasetMeta(0).data[0];if(!m)return;const ctx=c.ctx;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#101418';ctx.font='800 15px Barlow, sans-serif';ctx.fillText(o.t1,m.x,m.y);ctx.restore()}});
 Chart.register({id:'vlabel',afterDatasetsDraw(c){const vo=c.options.plugins.vlabel;if(!vo||vo.on!==1)return;const ctx=c.ctx;ctx.save();ctx.fillStyle='#101418';ctx.font='700 11px Barlow, sans-serif';ctx.textBaseline='middle';c.getDatasetMeta(0).data.forEach((b,i)=>ctx.fillText(fmt(c.data.datasets[0].data[i]),b.x+6,b.y));ctx.restore()}});
-function slope(T,xk,yk,seg,bb,xt,yt,lb,th){
- const c=base(T,{xkey:xk,xt,bands:false,axes:[{id:'y',s:ax(yt,'#333')}]});c.options.plugins.bands=null;c.options.interaction={mode:'nearest',intersect:true};
- const pts=bb.map(b=>({x:b[xk],y:b[yk]}));c.data.datasets=[ds('10-s-Mittel',pts,'#7a8a99','y',{showLine:false,pointRadius:2.2})];
- if(seg){const xs=pts.map(p=>p.x);const mk=(f,a,b)=>[{x:xs[a],y:f.m*xs[a]+f.c},{x:xs[b],y:f.m*xs[b]+f.c}];
-  c.data.datasets.push(ds('Regression unten',mk(seg.L,0,seg.k),C.vo2,'y',{borderWidth:2}),ds('Regression oben',mk(seg.R,seg.k,xs.length-1),C.cho,'y',{borderWidth:2}))}
- const tx=at(T.A.raw.t,T.A.sm[xk],th.t*60),ty=at(T.A.raw.t,T.A.sm[yk],th.t*60);
- c.data.datasets.push(ds(lb+' ('+mmss(th.t)+' min)',[{x:tx,y:ty}],'#101418','y',{showLine:false,pointRadius:7,pointStyle:'rectRot'}));return c}
 function customDef(cu){return{k:cu.id,t:cu.title||'Eigenes Diagramm',d:(cu.x==='time'?'':'Nur Rampe (Start bis Belastungsende). ')+'Eigenes Diagramm: '+cu.ys.filter(Boolean).map(k=>M[k][0]).join(', ')+' gegen '+(cu.x==='time'?'Zeit':M[cu.x][0])+'.',custom:1,
  b:T=>{const isT=cu.x==='time';const ys=cu.ys.filter(Boolean);const axes=ys.map((k,i)=>({id:i?'y'+(i+1):'y',s:ax(lab(k),PAL[i],i?'right':'left')}));const c=base(T,{xkey:cu.x,axes,bands:isT||['power','hr','speed'].includes(cu.x)});
   c.data.datasets=ys.map((k,i)=>{let d;if(isT)d=ts(T,k);else{const A=T.A,o=[],n=A.raw.t.length,s=Math.max(1,Math.ceil(n/700));for(let j=0;j<n;j+=s){if(A.raw.t[j]<A.tS||A.raw.t[j]>A.tE)continue;const x=A.sm[cu.x][j],y=A.sm[k][j];if(Number.isFinite(x)&&Number.isFinite(y))o.push({x,y})}d=o}
@@ -1556,7 +1545,9 @@ const XDEFS=[
 ];
 
 const ORDER={rest:['rhr','rgas','rree','rsub','rtdee']};
-const allDefs=(T=tests[cur])=>{const o=(S.ord&&S.ord[T.type])||ORDER[T.type]||[],r=k=>{const i=o.indexOf(k);return i<0?o.length:i};const okT=d=>!d.m||(Array.isArray(d.m)?d.m.includes(T.type):d.m===T.type);return DEFS.filter(d=>okT(d)&&(d.k!=='compare'||tests.length>1)).concat(XDEFS.filter(okT)).concat(S.custom.map(customDef)).map((d,i)=>[d,i]).sort((a,b)=>r(a[0].k)-r(b[0].k)||a[1]-b[1]).map(x=>x[0])};
+/* Beim Belastungstest zeigt die 9-Felder-Grafik diese Verläufe schon (Felder 6, 9 und 2; V-Slope und V'E/V'CO₂ sind Feld 5 und 4) – dort nicht noch einmal als Einzeldiagramm */
+const NINE_HAS=['eq','pet','o2p'];
+const allDefs=(T=tests[cur])=>{const o=(S.ord&&S.ord[T.type])||ORDER[T.type]||[],r=k=>{const i=o.indexOf(k);return i<0?o.length:i};const okT=d=>!(T.type==='ex'&&NINE_HAS.includes(d.k))&&(!d.m||(Array.isArray(d.m)?d.m.includes(T.type):d.m===T.type));return DEFS.filter(d=>okT(d)&&(d.k!=='compare'||tests.length>1)).concat(XDEFS.filter(okT)).concat(S.custom.map(customDef)).map((d,i)=>[d,i]).sort((a,b)=>r(a[0].k)-r(b[0].k)||a[1]-b[1]).map(x=>x[0])};
 
 /* ---------- Zeitleiste Ruhetest ---------- */
 const TL={a:0,b:0,drag:null};
@@ -2653,7 +2644,8 @@ const pkView=()=>{const r=WM.repGet();return JSON.stringify([r.hidA,r.sel,r.xpOp
 function usePkgRep(p=cur()){if(p&&p.rep&&window.WM&&WM.repSet)try{const a=pkView();WM.repSet(JSON.parse(p.rep),p.id);if(pkView()!==a)WM.toast(`Spiro-Auswahl des Pakets „${p.name}“ eingestellt`)}catch(e){}}
 /* „Als Standard speichern“: hat das gewählte Paket eine Spiro-Vorauswahl, gilt der neue Stand auch dort (sonst käme beim Wählen des Pakets der alte zurück) */
 window.LD_PK_VIEW=()=>{const p=cur();if(!p||!p.rep||p===NOPK)return'';p.rep=JSON.stringify(WM.repGet());savePkgs();if($('#dlg').open&&!pkE)renderEd();return p.name};
-const repInfo=r=>{try{const c=JSON.parse(r);const n=Object.values(c.blocks||{}).filter(Boolean).length;return `gespeichert: Spiro-Analyse ${(c.hidA||[]).length} Diagramme ausgeblendet${c.xpOpen?', Experten-Diagramme offen':''} · Spiro-Report ${n} Bausteine, ${(c.sel||[]).length} Grafiken${Object.keys(c.hide||{}).length?`, ${Object.keys(c.hide).length} ausgeblendete Zeilen`:''}`}catch(e){return ''}};
+const NINE_OLD=['vslope','vevco2','eq','pet','o2p'];   /* stehen nur noch in der 9-Felder-Grafik */
+const repInfo=r=>{try{const c=JSON.parse(r);const n=Object.values(c.blocks||{}).filter(Boolean).length;return `gespeichert: Spiro-Analyse ${(c.hidA||[]).filter(k=>!NINE_OLD.includes(k)).length} Diagramme ausgeblendet${c.xpOpen?', Experten-Diagramme offen':''} · Spiro-Report ${n} Bausteine, ${(c.sel||[]).filter(k=>!NINE_OLD.includes(k)).length} Grafiken${Object.keys(c.hide||{}).length?`, ${Object.keys(c.hide).length} ausgeblendete Zeilen`:''}`}catch(e){return ''}};
 function fromDocs(docs){return docs.map(s=>({id:s.id,...clean(s.data())})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name))}
 const dbP=window.claude&&claude.use?claude.use('db').catch(()=>null):Promise.resolve(null);
 function localLoad(){let s=null;try{s=JSON.parse(localStorage.getItem(LSP)||'null')}catch(e){}pkLoaded(Array.isArray(s)?s.map(p=>({id:p.id,...clean(p)})):[])}
@@ -3669,7 +3661,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=210"></script>
+<script src="../wimove-texte.js?v=211"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4187,7 +4179,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=210">
-<script src="../wimove-ui.js?v=210"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=211">
+<script src="../wimove-ui.js?v=211"></script>
 </body>
 </html>
