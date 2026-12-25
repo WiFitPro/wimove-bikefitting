@@ -902,10 +902,10 @@ html:root[data-theme="dark"] body#body#body aside #tab-admin#tab-admin .btGroup:
   --g2Rim:inset .8px .9px .7px rgba(255,255,255,.85),inset -.8px -.8px .7px rgba(255,255,255,.42),inset 0 0 9px rgba(255,255,255,.22);
   --g2Lift:0 1px 2px rgba(0,45,75,.06),0 6px 18px rgba(0,45,75,.10);
   --g2LiftHi:0 1px 3px rgba(0,45,75,.07),0 10px 26px rgba(0,45,75,.14);
-  --g2Pane:linear-gradient(165deg,rgba(255,255,255,.70),rgba(255,255,255,.54) 45%,rgba(244,251,255,.60));
+  --g2Pane:radial-gradient(90% 60% at 95% 100%,rgba(150,215,248,.30),transparent 70%),radial-gradient(80% 45% at 0% 0%,rgba(170,226,250,.26),transparent 70%),linear-gradient(165deg,rgba(250,254,255,.92),rgba(234,247,254,.90));
   --g2Stage:linear-gradient(165deg,rgba(255,255,255,.50),rgba(255,255,255,.34));
   --g2Lens:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.74));
-  --g2Track:rgba(20,70,100,.14); --g2Spring:cubic-bezier(.3,1.5,.5,1);
+  --g2Track:rgba(20,70,100,.26); --g2Spring:cubic-bezier(.3,1.5,.5,1);
   --lgR:30px;
   --lgBlur:blur(30px) saturate(112%) brightness(1.03);
   --lgFill:rgba(255,255,255,.50); --lgFill2:rgba(255,255,255,.34); --lgFillHi:rgba(255,255,255,.88);
@@ -913,15 +913,14 @@ html:root[data-theme="dark"] body#body#body aside #tab-admin#tab-admin .btGroup:
   --lgHi:var(--g2Rim); --lgBtnRim:var(--g2Rim);
   --wmBtnDepth:var(--g2Rim),var(--g2Lift); --wmBtnDepthHi:var(--g2Rim),var(--g2LiftHi); --wmBtnDepthDown:var(--g2Rim),0 1px 2px rgba(0,45,75,.08);
   --wmBtnSh:var(--g2Rim),var(--g2Lift); --wmBtnShHover:var(--g2Rim),var(--g2LiftHi); --wmBtnShDown:var(--g2Rim),0 1px 2px rgba(0,45,75,.08);
-  --wmPrimBg:linear-gradient(180deg,rgba(34,178,232,.92),rgba(3,155,212,.90));
   --wmGhostBg:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.40));
   --wmCardBg:rgba(255,255,255,.40); --wmCardSh:var(--g2Rim),0 1px 2px rgba(0,45,75,.04),0 8px 24px rgba(0,45,75,.08);
   --wmFieldBg:rgba(255,255,255,.80); --wmFieldEdge:rgba(20,85,125,.15)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --g2Rim:inset .8px .9px .7px rgba(255,255,255,.22),inset -.8px -.8px .7px rgba(255,255,255,.08),inset 0 0 9px rgba(255,255,255,.05);
   --g2Lift:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.24); --g2LiftHi:0 1px 3px rgba(0,0,0,.28),0 10px 26px rgba(0,0,0,.30);
-  --g2Pane:linear-gradient(165deg,rgba(26,40,50,.72),rgba(18,28,36,.66)); --g2Stage:linear-gradient(165deg,rgba(26,42,54,.42),rgba(16,28,38,.36));
-  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.14)); --g2Track:rgba(255,255,255,.16);
+  --g2Pane:linear-gradient(165deg,rgba(24,38,48,.91),rgba(15,25,33,.89)); --g2Stage:linear-gradient(165deg,rgba(26,42,54,.42),rgba(16,28,38,.36));
+  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.14)); --g2Track:rgba(255,255,255,.28);
   --lgBlur:blur(30px) saturate(115%);
   --lgFill:rgba(255,255,255,.10); --lgFill2:rgba(255,255,255,.07); --lgFillHi:rgba(255,255,255,.20);
   --lgShadow:0 18px 50px rgba(0,0,0,.38);
@@ -933,8 +932,8 @@ html:root[data-theme="dark"] body#body#body aside #tab-admin#tab-admin .btGroup:
 :root[data-theme="dark"]{
   --g2Rim:inset .8px .9px .7px rgba(255,255,255,.22),inset -.8px -.8px .7px rgba(255,255,255,.08),inset 0 0 9px rgba(255,255,255,.05);
   --g2Lift:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.24); --g2LiftHi:0 1px 3px rgba(0,0,0,.28),0 10px 26px rgba(0,0,0,.30);
-  --g2Pane:linear-gradient(165deg,rgba(26,40,50,.72),rgba(18,28,36,.66)); --g2Stage:linear-gradient(165deg,rgba(26,42,54,.42),rgba(16,28,38,.36));
-  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.14)); --g2Track:rgba(255,255,255,.16);
+  --g2Pane:linear-gradient(165deg,rgba(24,38,48,.91),rgba(15,25,33,.89)); --g2Stage:linear-gradient(165deg,rgba(26,42,54,.42),rgba(16,28,38,.36));
+  --g2Lens:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.14)); --g2Track:rgba(255,255,255,.28);
   --lgBlur:blur(30px) saturate(115%);
   --lgFill:rgba(255,255,255,.10); --lgFill2:rgba(255,255,255,.07); --lgFillHi:rgba(255,255,255,.20);
   --lgShadow:0 18px 50px rgba(0,0,0,.38);
@@ -944,8 +943,8 @@ html:root[data-theme="dark"] body#body#body aside #tab-admin#tab-admin .btGroup:
   --wmCardBg:rgba(255,255,255,.07); --wmCardSh:var(--g2Rim),0 8px 24px rgba(0,0,0,.18);
   --wmFieldBg:rgba(255,255,255,.09); --wmFieldEdge:rgba(255,255,255,.12)}
 
-/* 1) große Flächen: durchscheinendes Glas statt deckender Fläche; das Foto liegt weich dahinter */
-html:root body#body#body .app>aside,html:root body #ldPanel#ldPanel#ldPanel{background:var(--g2Pane)!important}
+/* 1) große Flächen: durchscheinendes Glas statt deckender Fläche; das Foto bleibt auf der Eingabeseite dezent sichtbar */
+html:root body#body#body .app>aside,html:root body #ldPanel#ldPanel#ldPanel{background:var(--g2Pane),url(brand/panel_bg.jpg) center/cover no-repeat!important}
 @media (min-width:901px){
   html:root body#body#body .app>aside,html:root body #ldPanel#ldPanel#ldPanel,html:root body#body#body .app>.stage,html:root body #ldStage#ldStage{box-shadow:var(--g2Rim),var(--lgShadow)!important}
   html:root body#body#body .app>.stage,html:root body #ldStage#ldStage{background:var(--g2Stage)!important}
@@ -975,9 +974,9 @@ html:root body#body#body aside :is(input,select,textarea):focus,html:root body #
 
 /* 6) Schieberegler: schmale Schiene, weiße Glaskapsel (--wmP = Füllstand, setzt wimove-ui.js) */
 html:root body :is(aside,#ldPanel) input[type=range].wmRng{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;border:0!important;padding:0!important;height:24px!important;min-height:24px!important;cursor:pointer;box-shadow:none!important}
-html:root body input[type=range].wmRng::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%));box-shadow:inset 0 .5px 1px rgba(0,45,75,.12)}
-html:root body input[type=range].wmRng::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%))}
-html:root body input[type=range].wmRng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-7px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff,#F4F9FC);box-shadow:0 .5px 1px rgba(0,45,75,.16),0 3px 9px rgba(0,45,75,.22);transition:transform .3s var(--g2Spring)}
+html:root body input[type=range].wmRng::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%));box-shadow:inset 0 .5px 1px rgba(0,45,75,.12)}
+html:root body input[type=range].wmRng::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,rgb(var(--lgTint)) var(--wmP,50%),var(--g2Track) var(--wmP,50%))}
+html:root body input[type=range].wmRng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-6px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff,#F4F9FC);box-shadow:0 .5px 1px rgba(0,45,75,.16),0 3px 9px rgba(0,45,75,.22);transition:transform .3s var(--g2Spring)}
 html:root body input[type=range].wmRng::-moz-range-thumb{width:30px;height:20px;border-radius:999px;border:0;background:#fff;box-shadow:0 .5px 1px rgba(0,45,75,.16),0 3px 9px rgba(0,45,75,.22)}
 html:root body input[type=range].wmRng:active::-webkit-slider-thumb{transform:scale(1.14)}
 html:root body input[type=range].wmRng:disabled{opacity:.45}
@@ -995,11 +994,9 @@ html:root body dialog{border-radius:30px!important}
 @media (prefers-color-scheme:dark){html:root:not([data-theme="light"]) body :is(.vmPanel,#wmMenu,.selpop){background:rgba(28,40,50,.74)!important}}
 html:root[data-theme="dark"] body :is(.vmPanel,#wmMenu,.selpop){background:rgba(28,40,50,.74)!important}
 
-/* 9) Startseiten: Knöpfe als klare Glaskapseln */
-html:root body#body#body #startScr#startScr .startBtns .startBtn,html:root body #start#start#start .sk button{border-radius:999px!important;background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.16))!important;-webkit-backdrop-filter:blur(18px) saturate(125%)!important;backdrop-filter:blur(18px) saturate(125%)!important;
-  box-shadow:inset 1px 1.1px 1px rgba(255,255,255,.62),inset -1px -1px 1px rgba(255,255,255,.26),inset 0 0 14px rgba(255,255,255,.14),0 8px 26px rgba(0,45,75,.18)!important;transition:transform .35s var(--g2Spring),background .2s!important}
-html:root body#body#body #startScr#startScr .startBtns .startBtn:hover,html:root body #start#start#start .sk button:hover{background:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.24))!important}
-html:root body#body#body #startScr#startScr .startBtns .startBtn:active,html:root body #start#start#start .sk button:active{transform:scale(.97)!important}
+/* 9) Startseiten: der weiß-blaue Verlauf bleibt wie gehabt (Regeln weiter oben), neu sind nur Kapselform und federndes Antippen */
+html:root body#body#body #startScr#startScr .startBtns .startBtn,html:root body #start#start#start>div.sb>.sk button{border-radius:999px!important;transition:transform .35s var(--g2Spring),box-shadow .2s,filter .2s!important}
+html:root body#body#body #startScr#startScr .startBtns .startBtn:active,html:root body #start#start#start>div.sb>.sk button:active{transform:scale(.97)!important}
 
 /* 9b) Diagnostik: Spiro-Karten, „Standardwerte“, Lupe, Upload-Felder und Startfläche im selben Glas */
 html:root body #ldPanel#ldPanel#ldPanel#ldPanel :is(#side>details,#ldR>details,#ldR>*>details,#wmLdData details.wmAccLd,#wmLdRepSet>:is(section,details)){border-radius:22px!important;box-shadow:var(--wmCardSh)!important}
@@ -1013,6 +1010,6 @@ html:root body #ldStage#ldStage#ldStage .drop.hero .big{border-radius:999px!impo
 html:root body #ldStage#ldStage#ldStage .drop.hero .feat div{border-radius:18px!important}
 
 /* 10) Bedienungshilfen: „Transparenz reduzieren“ und „Bewegung reduzieren“ des Geräts beachten */
-@media (prefers-reduced-transparency:reduce){:root{--g2Pane:#F4F9FC;--g2Stage:#F8FCFE;--wmCardBg:#fff;--lgFill:#fff;--lgFill2:#EAF3F8;--wmGhostBg:#fff;--wmFieldBg:#fff;--wmFieldEdge:#C5D6E0}
+@media (prefers-reduced-transparency:reduce){:root{--g2Pane:linear-gradient(#F4F9FC,#F4F9FC);--g2Stage:#F8FCFE;--wmCardBg:#fff;--lgFill:#fff;--lgFill2:#EAF3F8;--wmGhostBg:#fff;--wmFieldBg:#fff;--wmFieldEdge:#C5D6E0}
   html:root body :is(.vmPanel,#wmMenu,.selpop){background:#fff!important}}
 @media (prefers-reduced-motion:reduce){html:root body *{transition-duration:.01ms!important}}
