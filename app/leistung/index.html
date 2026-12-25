@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=196">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=197">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=196"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=197"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -299,12 +299,13 @@ main{padding:18px;overflow:hidden}
     <div class="f"><label for="sClk">Klick ins Diagramm setzt</label><select id="sClk"><option value="">– nichts –</option></select></div>
     <button class="btn sm" id="rstTh">Zeitpunkte auf automatisch</button>
   </details>
+  <details id="rNotesBox"><summary>Kommentar / Empfehlung</summary>
+    <textarea id="rNotes" rows="5" aria-label="Kommentar / Empfehlung" placeholder="z. B. Trainingsempfehlung für die nächsten 8 Wochen"></textarea>
+  </details>
   <details><summary>Report</summary>
     <div class="f"><label for="rTitle">Titel</label><input id="rTitle" placeholder="Name des Tests"></div>
     <div class="f"><label for="rPer">Diagramme je Zeile</label><select id="rPer"><option value="1">1</option><option value="2">2</option></select></div>
     <div id="blkF"></div>
-    <label for="rNotes" style="font-size:13px;color:var(--mut)">Kommentar / Empfehlung im Report</label>
-    <textarea id="rNotes" placeholder="z. B. Trainingsempfehlung für die nächsten 8 Wochen"></textarea>
     <label class="ck" style="margin-top:10px"><input type="checkbox" id="rMeta">Personendaten unsichtbar im PDF mitspeichern</label>
     <p class="hint" style="margin-top:2px">Name, Geburtsdatum, Geschlecht, Größe, Gewicht und Testdatum werden in die Dokumenteigenschaften (Schlüsselwörter) geschrieben, damit andere Apps sie automatisch erkennen. Nicht auf den Seiten sichtbar, aber in jedem PDF-Programm unter „Eigenschaften“ lesbar.</p>
   </details>
@@ -958,6 +959,8 @@ const DEF={sm:20,mx:15,clk:'',rep:{title:'',ac:'#03A3DA',foot:'',per:1,notes:'',
 const S=Object.assign({},DEF,store.get('set',{}));S.rep=Object.assign({},DEF.rep,S.rep);if(S.rep.ac==='#0f7c8c')S.rep.ac='#03A3DA';S.rep.blocks=Object.assign({},DEF.rep.blocks,S.rep.blocks);S.rep.rblocks=Object.assign({},DEF.rep.rblocks,S.rep.rblocks);S.rep.fblocks=Object.assign({},DEF.rep.fblocks,S.rep.fblocks);
 try{store.set('logo',null)}catch(e){}   /* Logo im Report-Kopf entfernt */
 const tests=[];let cur=-1,view='D';
+/* Titel und Kommentar gehören zum Kunden: beim Öffnen und Neuladen leer starten (außer die App lädt selbst neu) */
+try{if(sessionStorage.getItem('ld-keep')!=='1'){S.rep.title='';S.rep.notes=''}}catch(e){}
 const save=()=>store.set('set',S);
 if(!S.perMig){S.rep.per=1;S.perMig=1;save()}
 
@@ -1310,7 +1313,7 @@ function fillBlocks(){const T=tests[cur],B=blocksOf(T);$('#blkF').innerHTML=`<p 
 fillBlocks();
 $('#blkF').addEventListener('change',e=>{const k=e.target.dataset.b;if(k){blocksOf(tests[cur])[k]=e.target.checked?1:0;save();if(view==='R')renderReport()}});
 const rIn=[['#rTitle','title'],['#rPer','per'],['#rNotes','notes']];   /* Akzentfarbe (Standard-Blau) und Fußzeilen-Text werden nicht mehr eingestellt */
-rIn.forEach(([s,k])=>{$(s).value=S.rep[k];$(s).addEventListener('change',e=>{S.rep[k]=k==='per'?+e.target.value:e.target.value;save();if(view==='R')renderReport()})});
+rIn.forEach(([s,k])=>{$(s).value=S.rep[k];$(s).addEventListener('change',e=>{S.rep[k]=k==='per'?+e.target.value:e.target.value;save();if(view==='R')renderReport();else if(k==='notes'&&window.__pv)__pv()})});
 
 /* ---------- Standardwerte ---------- */
 const STDX=['fieldInit','restInit','perMig'];
@@ -2260,7 +2263,7 @@ $('#rMeta').checked=S.rep.meta!==false;$('#rMeta').addEventListener('change',e=>
 function fitPages(){const P=$('#pages');const w=P.parentElement.clientWidth;const z=Math.min(1,w/820);P.style.transform=z<1?`scale(${z})`:'';P.style.height=z<1?P.scrollHeight*z+'px':'';P.style.width=z<1?'820px':''}
 const mkEl=document.querySelector('.top .mark');const mkRo=new ResizeObserver(()=>{const w=Math.min(Math.round(mkEl.parentElement.clientHeight*194/160),innerWidth<600?96:150)+'px';if(mkEl.style.width!==w)mkEl.style.width=w});mkRo.observe(mkEl.parentElement);
 const rz=new ResizeObserver(()=>{if(view==='R')fitPages()});rz.observe(document.querySelector('main'));
-$('#rPdf').addEventListener('click',async e=>{const T=tests[cur];if(!T)return;const b=e.currentTarget;b.disabled=true;const old=b.textContent;
+$('#rPdf').addEventListener('click',async e=>{const T=tests[cur];if(!T)return toast('Lade zuerst im Reiter „Spiro-Analyse“ Rohdaten, dann gibt es den Spiro-Report als PDF.');const b=e.currentTarget;b.disabled=true;const old=b.textContent;
  try{const P=$('#pages');const tr=P.style.transform;P.style.transform='';const pages=[...P.querySelectorAll('.page')];const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
   for(let i=0;i<pages.length;i++){b.textContent=`Seite ${i+1}/${pages.length} …`;const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,ignoreElements:el=>el.classList&&el.classList.contains('rx')});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
   const props={title:(S.rep.title||T.info.title)+' – '+T.info.person,creator:'WiMove Leistungsanalyse'};if(S.rep.meta!==false)props.keywords=JSON.stringify(pdfMeta(T));pdf.setProperties(props);
@@ -2284,6 +2287,7 @@ window.WM={has:()=>!!(tests[cur]&&tests[cur].A),
   if(!ch)return;if(+T.info.weight)T.wMissing=false;refreshSel();fillInfo();ensure()},
  capturing:false,
  mode:'ld',
+ notes(){return String(S.rep.notes||'').trim()},setNotes(t){S.rep.notes=String(t||'');$('#rNotes').value=S.rep.notes;save()},
  setMode(m){WM.mode=m;document.body.dataset.mode=m;const rp=document.getElementById('rPdf');if(rp)rp.textContent=m==='raw'?'PDF speichern':'Nur Spiro-Seiten als PDF';if(view==='R'&&tests[cur])renderReport()},
  repGet(){const r=S.rep;return JSON.parse(JSON.stringify({blocks:r.blocks,rblocks:r.rblocks,fblocks:r.fblocks,hide:r.hide||{},per:r.per,sel:S.sel,ord:S.ord,hidA:S.hidA||[],xpOpen:!!S.xpOpen}))},
  repSet(c){if(!c)return;const r=S.rep;for(const k of['blocks','rblocks','fblocks'])if(c[k])r[k]=Object.assign({},DEF.rep[k],c[k]);if(c.hide)r.hide={...c.hide};if(c.per)r.per=+c.per;if(Array.isArray(c.sel))S.sel=c.sel.slice();if(c.ord)S.ord=JSON.parse(JSON.stringify(c.ord));if(Array.isArray(c.hidA))S.hidA=c.hidA.slice();if('xpOpen' in c)S.xpOpen=!!c.xpOpen;save();try{syncCtl()}catch(e){}if(view==='R'&&tests[cur])renderReport();else if(view==='A'&&tests[cur])renderA()},
@@ -2582,7 +2586,7 @@ let ldKeep=false;try{ldKeep=sessionStorage.getItem('ld-keep')==='1';sessionStora
 window.LD_RELOAD=()=>{try{sessionStorage.setItem('ld-keep','1')}catch(e){}window.WF_SKIP_UNLOAD=true;location.reload()};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');$('#datum').value=today();if(s){if(s.pkg)selId=s.pkg;if(ldKeep){$('#kunde').value=s.kunde||'';$('#datum').value=s.datum||today();set(s.f||{})}else localStorage.removeItem(LS)}if(!ldKeep)persist()}catch(e){$('#datum').value=today()}
 /* Sicherheitsabfrage vor dem Neuladen oder Schließen, solange Kundendaten eingegeben sind (Text kommt vom Browser) */
-window.addEventListener('beforeunload',e=>{if(window.WF_SKIP_UNLOAD)return;let d={};try{d=get()}catch(x){}const has=$('#kunde').value.trim()||Object.keys(imgs).length||(window.WM&&WM.has())||Object.entries(d).some(([k,v])=>k!=='ld_sport'&&k!=='vo2_upload'&&v&&v!=='–'&&v!==LD_LEER[k]);if(!has)return;e.preventDefault();e.returnValue=''});
+window.addEventListener('beforeunload',e=>{if(window.WF_SKIP_UNLOAD)return;let d={};try{d=get()}catch(x){}const has=$('#kunde').value.trim()||Object.keys(imgs).length||(window.WM&&(WM.has()||WM.notes()))||Object.entries(d).some(([k,v])=>k!=='ld_sport'&&k!=='vo2_upload'&&v&&v!=='–'&&v!==LD_LEER[k]);if(!has)return;e.preventDefault();e.returnValue=''});
 const LD_LEER=get();   /* Werte des leeren Formulars */
 renderPkgs();
 
@@ -2938,6 +2942,8 @@ async function buildPdf(o={}){
   if(m==='vo2'&&wmOn(d)){if(o.preview){o.vo2At=doc.getNumberOfPages();continue}const pgs=await WM.pages(t=>msg(t));for(const u of pgs){doc.addPage();doc.addImage(u,'JPEG',0,0,PW,PH,undefined,'FAST')}continue}
   const im=imgs[k];if(!im){missing.push(l.split(',')[0]);continue}
   page();h1(l);const[w,h]=fit(im,CW,BOT-y-6);doc.addImage(im.src,im.ext==='png'?'PNG':'JPEG',ML+(CW-w)/2,y,w,h,undefined,'FAST')}
+ // Kommentar / Empfehlung als eigener Abschnitt am Ende wie im Bikefitting; mit Spiro-Seiten steht er dort
+ {const nt=window.WM&&WM.notes?WM.notes():'';if(nt&&!(on('vo2')&&wmOn(d))){page();h1('Kommentar / Empfehlung');nt.split(/\n{2,}/).forEach(t=>{t.split('\n').forEach(l=>para(l,10));y+=6})}}
  // Rückseite
  doc.addPage();doc.addImage(A.back.u,'JPEG',0,0,PW,PH,'back');
  doc.setProperties({title:'Leistungsdiagnostik '+(cur()?.name||'')+($('#kunde').value?' – '+$('#kunde').value:''),author:'wimove · Wildrad'});
@@ -2952,12 +2958,12 @@ const busy=(b,f)=>async()=>{b.disabled=true;try{await f()}catch(e){console.error
 $('#goP').addEventListener('click',busy($('#goP'),async()=>{msg('PDF wird erstellt…');const{blob,missing}=await buildPdf();window.__lastPdf=blob;
  await save(fname('pdf'),blob,missing.length?` – Hinweis: ohne Grafik ${missing.join(' / ')}`:'')}));
 $('#saveJ').addEventListener('click',async()=>{await Promise.all(Object.values(imgs).map(i=>i.busy));const im={};for(const k in imgs){const{name,src,w,h,ext}=imgs[k];im[k]={name,src,w,h,ext}}
- save(fname('json'),JSON.stringify({v:2,kunde:$('#kunde').value,datum:$('#datum').value,pkg:selId,pkgName:cur()?.name,f:get(),imgs:im}))});
+ save(fname('json'),JSON.stringify({v:2,kunde:$('#kunde').value,datum:$('#datum').value,pkg:selId,pkgName:cur()?.name,f:get(),notes:window.WM&&WM.notes?WM.notes():'',imgs:im}))});
 $('#loadJ').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const s=JSON.parse(await f.text());
- $('#kunde').value=s.kunde||'';$('#datum').value=s.datum||'';if(s.pkg==='none'||s.pkg&&pkgs.some(p=>p.id===s.pkg))selId=s.pkg;set(s.f||{});IMGS.forEach(([k])=>{delete imgs[k];if(s.imgs&&s.imgs[k])imgs[k]={...s.imgs[k],orig:s.imgs[k].src,boxes:[],nAuto:0,pages:1};showImg(k)});applyPkg();persist();msg('Kundendaten geladen: '+f.name)}catch(err){msg('Datei nicht lesbar.',1)}});
+ $('#kunde').value=s.kunde||'';$('#datum').value=s.datum||'';if(s.pkg==='none'||s.pkg&&pkgs.some(p=>p.id===s.pkg))selId=s.pkg;set(s.f||{});if(window.WM&&WM.setNotes)WM.setNotes(s.notes);IMGS.forEach(([k])=>{delete imgs[k];if(s.imgs&&s.imgs[k])imgs[k]={...s.imgs[k],orig:s.imgs[k].src,boxes:[],nAuto:0,pages:1};showImg(k)});applyPkg();persist();msg('Kundendaten geladen: '+f.name)}catch(err){msg('Datei nicht lesbar.',1)}});
 const conf=$('#neu');let armed=0;
 conf.addEventListener('click',()=>{if(!armed){armed=1;conf.textContent='Wirklich alles leeren?';setTimeout(()=>{armed=0;conf.textContent='Neu'},3500);return}
- armed=0;conf.textContent='Neu';$('#kunde').value='';$('#datum').value=today();set({});IMGS.forEach(([k])=>{delete imgs[k];showImg(k)});persist();msg('Neuer Report.')});
+ armed=0;conf.textContent='Neu';$('#kunde').value='';$('#datum').value=today();set({});if(window.WM&&WM.setNotes)WM.setNotes('');IMGS.forEach(([k])=>{delete imgs[k];showImg(k)});persist();msg('Neuer Report.')});
 
 /* ---------- Verbindung zur Spiro-Auswertung ---------- */
 const isoD2=v=>{v=String(v||'').trim();let m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);if(m)return m[0];m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
@@ -2971,7 +2977,7 @@ window.DG={fromTest(I){if(!I)return;const p={name:I.person||'',date:isoD2(I.date
  sport(){return SPORT()},
  setSport(v){$('#ld_sport').value=v==='lauf'?'lauf':'rad';persist();count();laUpdate();window.WMMENU&&WMMENU.upd();document.dispatchEvent(new Event('ld-pkg'))},
  cur(){return cur()?.id},onPkgs:null,
- async previewPages(){const key=JSON.stringify([get(),$('#kunde').value,$('#datum').value,selId,cur(),Object.keys(imgs),window.WM&&WM.has()&&WM.label()]);if(pvC&&pvC.key===key)return pvC;if(pvP&&pvP.key===key)return pvP.p;
+ async previewPages(){const key=JSON.stringify([window.WM&&WM.notes&&WM.notes(),get(),$('#kunde').value,$('#datum').value,selId,cur(),Object.keys(imgs),window.WM&&WM.has()&&WM.label()]);if(pvC&&pvC.key===key)return pvC;if(pvP&&pvP.key===key)return pvP.p;
   const p=(async()=>{const o={preview:true},r=await buildPdf(o),lib=await pdfjs(),pdf=await lib.getDocument({data:new Uint8Array(await r.blob.arrayBuffer())}).promise,urls=[];
    for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:1}),v=pg.getViewport({scale:1191/vp.width}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;urls.push(c.toDataURL('image/jpeg',.86))}
    msg('');return pvC={key,urls,at:r.vo2At}})();pvP={key,p};try{return await p}finally{if(pvP&&pvP.p===p)pvP=null}}};
@@ -3344,7 +3350,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const dg=$('dg');if(dg)scroll.insertBefore(dg,ldR);
  const side=$('side');if(side)scroll.insertBefore(side,ldR);
  const rbar=document.querySelector('#viewR .rbar');if(rbar)ldR.appendChild(rbar);
- if(side)[...side.querySelectorAll(':scope>details')].forEach(d=>{const t=d.querySelector('summary').textContent.trim();if(t==='Report'||t==='Standardwerte'){d.open=false;ldR.appendChild(d)}   /* zugeklappt wie die Karten im Bikefitting */});
+ if(side)[...side.querySelectorAll(':scope>details')].forEach(d=>{const t=d.querySelector('summary').textContent.trim();if(d.id==='rNotesBox'||t==='Report'||t==='Standardwerte'){d.open=false;ldR.appendChild(d)}   /* zugeklappt wie die Karten im Bikefitting */});
  const bar=document.querySelector('body>.bar, .bar');if(bar)$('ldPanel').appendChild(bar);
  /* Darstellung links */
  const la=$('laChart');if(la){const col=la.parentNode,lab=col.querySelector('label.chk');if(lab){const t=document.querySelector('#s-laktat table');t&&t.after(lab)}
@@ -3599,7 +3605,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=196"></script>
+<script src="../wimove-texte.js?v=197"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3829,6 +3835,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
    const tn=[...sum.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim()); tn?tn.after(b):sum.appendChild(b);
    const tip=$('ldInfoTip'); if(!tip) return; const show=()=>{ tip.textContent=b.dataset.tip; tip.hidden=false; const r=b.getBoundingClientRect(); tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px'; tip.style.top=(r.bottom+6)+'px'; };
    b.addEventListener('mouseenter',show); b.addEventListener('mouseleave',()=>tip.hidden=true); b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); tip.hidden?show():tip.hidden=true; }); };
+ { const nb=$('rNotesBox'); if(nb) tipBtn(nb.querySelector(':scope>summary'),'Erscheint im Report als eigener Abschnitt am Ende, mit Spiro-Auswertung am Ende der Spiro-Seiten. Gilt für diesen Kunden.'); }
  const go=()=>{ const sec=$('s-optionen'); if(!sec||!$('ldaXfer')) return setTimeout(go,400);
    const f=$('ldfDlg'); if(f){ const sm=f.querySelector(':scope>summary'); const tn=sm&&[...sm.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim()); if(tn&&/Felder verwalten/.test(tn.nodeValue)) tn.nodeValue=tn.nodeValue.replace('Felder verwalten','Felder je Tab'); }
    /* Reihenfolge wie im Bikefitting: Felder je Tab, Admin-Einstellungen übertragen, Infotexte, Beschriftungen – danach die Bereiche, die es nur in der Diagnostik gibt */
@@ -4116,7 +4123,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=196">
-<script src="../wimove-ui.js?v=196"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=197">
+<script src="../wimove-ui.js?v=197"></script>
 </body>
 </html>
