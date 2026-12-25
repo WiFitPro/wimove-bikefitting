@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=199">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=200">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=199"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=200"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -303,7 +303,6 @@ main{padding:18px;overflow:hidden}
     <textarea id="rNotes" rows="5" aria-label="Kommentar / Empfehlung" placeholder="z. B. Trainingsempfehlung für die nächsten 8 Wochen"></textarea>
   </details>
   <details><summary>Report</summary>
-    <div class="f"><label for="rTitle">Titel</label><input id="rTitle" placeholder="Name des Tests"></div>
     <div class="f"><label for="rPer">Diagramme je Zeile</label><select id="rPer"><option value="1">1</option><option value="2">2</option></select></div>
     <div id="blkF"></div>
     <label class="ck" style="margin-top:10px"><input type="checkbox" id="rMeta">Personendaten unsichtbar im PDF mitspeichern</label>
@@ -312,7 +311,7 @@ main{padding:18px;overflow:hidden}
   <details><summary>Standardwerte</summary>
     <p class="hint" id="stdInfo" style="margin-top:0"></p>
     <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn sm pri" id="stdSave">Als Standard speichern</button><button class="btn sm" id="stdLoad">Standard wiederherstellen</button></div>
-    <p class="hint">Gespeichert werden Auswertungs- und Report-Einstellungen (Glättung, Maximalwerte, Leistung an Schwellen, Methoden, Akzentfarbe, Fußzeile, Diagramme je Zeile, Bausteine, ausgewählte Diagramme, Pausen- und Totraum-Voreinstellungen). Titel und Kommentar bleiben testbezogen.</p>
+    <p class="hint">Gespeichert werden Auswertungs- und Report-Einstellungen (Glättung, Maximalwerte, Leistung an Schwellen, Methoden, Akzentfarbe, Fußzeile, Diagramme je Zeile, Bausteine, ausgewählte Diagramme, Pausen- und Totraum-Voreinstellungen). Der Kommentar bleibt testbezogen.</p>
   </details>
 </aside>
 
@@ -955,12 +954,13 @@ function vo2Class(v,age,sex){const tb=NORM[/^w|^f/i.test(sex||'')?'W':'M'];const
  const lo=c?b[c-1]:b[0]-6,hi=c<6?b[c]:b[5]+6;return{c,pos:(c+Math.max(0,Math.min(1,(v-lo)/(hi-lo))))/7}}
 
 /* ---------- Zustand ---------- */
-const DEF={sm:20,mx:15,clk:'',rep:{title:'',ac:'#03A3DA',foot:'',per:1,notes:'',blocks:{header:1,info:1,vo2:1,max:1,key:1,rec:1,zones:1,nine:0,table:0,charts:1,cap:1,explain:1,notes:1},fblocks:{header:1,info:1,fsum:1,ivs:1,max:1,table:0,charts:1,cap:1,explain:1,notes:1},rblocks:{header:1,info:1,rmr:1,rate:1,tdee:1,rhr:1,rrer:1,rmet:1,table:0,charts:1,cap:1,explain:1,notes:1}},sel:['training','rer'],custom:[]};
+const DEF={sm:20,mx:15,clk:'',rep:{ac:'#03A3DA',foot:'',per:1,notes:'',blocks:{header:1,info:1,vo2:1,max:1,key:1,rec:1,zones:1,nine:0,table:0,charts:1,cap:1,explain:1,notes:1},fblocks:{header:1,info:1,fsum:1,ivs:1,max:1,table:0,charts:1,cap:1,explain:1,notes:1},rblocks:{header:1,info:1,rmr:1,rate:1,tdee:1,rhr:1,rrer:1,rmet:1,table:0,charts:1,cap:1,explain:1,notes:1}},sel:['training','rer'],custom:[]};
 const S=Object.assign({},DEF,store.get('set',{}));S.rep=Object.assign({},DEF.rep,S.rep);if(S.rep.ac==='#0f7c8c')S.rep.ac='#03A3DA';S.rep.blocks=Object.assign({},DEF.rep.blocks,S.rep.blocks);S.rep.rblocks=Object.assign({},DEF.rep.rblocks,S.rep.rblocks);S.rep.fblocks=Object.assign({},DEF.rep.fblocks,S.rep.fblocks);
 try{store.set('logo',null)}catch(e){}   /* Logo im Report-Kopf entfernt */
 const tests=[];let cur=-1,view='D';
-/* Titel und Kommentar gehören zum Kunden: beim Öffnen und Neuladen leer starten (außer die App lädt selbst neu) */
-try{if(sessionStorage.getItem('ld-keep')!=='1'){S.rep.title='';S.rep.notes=''}}catch(e){}
+delete S.rep.title;
+/* Der Kommentar gehört zum Kunden: beim Öffnen und Neuladen leer starten (außer die App lädt selbst neu) */
+try{if(sessionStorage.getItem('ld-keep')!=='1')S.rep.notes=''}catch(e){}
 let ansHook=()=>{};const save=()=>{store.set('set',S);ansHook()};
 if(!S.perMig){S.rep.per=1;S.perMig=1;save()}
 
@@ -1312,7 +1312,7 @@ const blocksOf=T=>T&&T.type==='rest'?S.rep.rblocks:T&&T.type==='field'?S.rep.fbl
 function fillBlocks(){const T=tests[cur],B=blocksOf(T);$('#blkF').innerHTML=`<p class="hint" style="margin-top:10px">Bausteine (${T&&T.type==='rest'?'Ruhetest':T&&T.type==='field'?'Feldtest':'Belastungstest'})</p>`+(T&&T.type==='rest'?BLR:T&&T.type==='field'?BLF:BL).map(([k,l])=>`<label class="ck"><input type="checkbox" data-b="${k}" ${B[k]?'checked':''}>${l}</label>`).join('')}
 fillBlocks();
 $('#blkF').addEventListener('change',e=>{const k=e.target.dataset.b;if(k){blocksOf(tests[cur])[k]=e.target.checked?1:0;save();if(view==='R')renderReport()}});
-const rIn=[['#rTitle','title'],['#rPer','per'],['#rNotes','notes']];   /* Akzentfarbe (Standard-Blau) und Fußzeilen-Text werden nicht mehr eingestellt */
+const rIn=[['#rPer','per'],['#rNotes','notes']];   /* Akzentfarbe (Standard-Blau) und Fußzeilen-Text werden nicht mehr eingestellt */
 rIn.forEach(([s,k])=>{$(s).value=S.rep[k];$(s).addEventListener('change',e=>{S.rep[k]=k==='per'?+e.target.value:e.target.value;save();if(view==='R')renderReport();else if(k==='notes'&&window.__pv)__pv()})});
 
 /* ---------- Standardwerte ---------- */
@@ -1346,7 +1346,7 @@ const acctP=(async()=>{try{if(!window.claude||!claude.use)return null;const d=aw
   push()}catch(e){console.warn('Ansicht',e)}});
 $('#stdSave').addEventListener('click',async()=>{const v={at:Date.now(),S:stdSnap()};store.set('std',stdU?{...v,uid:stdU}:v);stdInfo();
  if(stdU)try{await stdDoc().set(v)}catch(e){return toast('Nur in diesem Browser gespeichert ('+(e.code||e.message)+')')}toast('Aktuelle Einstellungen als Standard gespeichert')});
-$('#stdLoad').addEventListener('click',()=>{const d=store.get('std',null);if(!d)return;const keep={title:S.rep.title,notes:S.rep.notes},v=JSON.parse(JSON.stringify(d.S));
+$('#stdLoad').addEventListener('click',()=>{const d=store.get('std',null);if(!d)return;const keep={notes:S.rep.notes},v=JSON.parse(JSON.stringify(d.S));
  Object.keys(v).forEach(k=>{if(k!=='rep')S[k]=v[k]});S.rep=Object.assign({},DEF.rep,v.rep||{},keep);S.rep.blocks=Object.assign({},DEF.rep.blocks,(v.rep||{}).blocks);S.rep.rblocks=Object.assign({},DEF.rep.rblocks,(v.rep||{}).rblocks);S.rep.fblocks=Object.assign({},DEF.rep.fblocks,(v.rep||{}).fblocks);
  save();syncCtl();tests.forEach(x=>{if(x.A)compute(x)});recompute();toast('Standardwerte wiederhergestellt')});
 stdInfo();
@@ -2128,7 +2128,7 @@ $('#cAdd').addEventListener('click',()=>{const cu={id:'c'+Date.now().toString(36
 
 /* ---------- Report ---------- */
 const hx=(id,l,b)=>` data-h="${id}" data-hl="${esc(l)}"${b?' data-hb':''}`;
-function rHeader(T){const I=T.info;return`<div class="blk rh"><span class="rmk"></span><div class="wrap"><div><div class="t">${esc(S.rep.title||I.title)}</div><div class="d">${esc(dDate(I.date))}${I.time?', '+esc(I.time):''}</div></div></div>
+function rHeader(T){const I=T.info;return`<div class="blk rh"><span class="rmk"></span><div class="wrap"><div><div class="t">${esc(I.title)}</div><div class="d">${esc(dDate(I.date))}${I.time?', '+esc(I.time):''}</div></div></div>
  <div class="wrap"><div class="g"><div><span>Name</span><b>${esc(I.person)}</b></div><div><span>Alter</span><b>${esc(I.age)}</b></div><div><span>Größe</span><b>${esc(I.height)} cm</b></div><div><span>Gewicht</span><b>${esc(fmt(+I.weight,1))} kg</b></div></div>${logo?`<img src="${esc(logo)}" alt="Logo">`:''}</div></div>`}
 function rInfo(T){const I=T.info;return`<div class="blk"><div class="two"><div class="box"><h4>Protokolltyp</h4>${esc(I.protocol)}${T.trim?`<div style="margin-top:3px;color:#55606a">Ausgewerteter Abschnitt: ${mmss(T.trim.a/60)}–${mmss(T.trim.b/60)} min</div>`:''}${pzList(T).length?`<div style="margin-top:3px;color:#55606a">${pzList(T).length} Pausen (${mmss(pzList(T).reduce((a,x)=>a+x.e-x.s,0)/60)} min) herausgeschnitten</div>`:''}</div><div class="box"><h4>Verwendete Ausrüstung</h4>${esc(I.equip)}</div></div>${I.comment?`<div class="box" style="margin-top:8px"><h4>Kommentar</h4>${esc(I.comment)}</div>`:''}</div>`}
 function rVo2(T){const A=T.A;return`<div class="blk rsec"><h4>VO₂max-Einordnung</h4><div style="display:flex;justify-content:space-between;align-items:baseline"><div><b style="font-size:22px;color:var(--rac)">${fmt(A.MX.vo2kg.v,1)}</b> ml/kg/min &nbsp;·&nbsp; ${fmt(A.MX.vo2.v,2)} l/min</div><div><b>${CLS[A.cls.c]}</b> <span style="color:#7a858f">(${esc(T.info.age)} J., ${/^w/i.test(T.info.sex)?'weiblich':'männlich'})</span></div></div>
@@ -2282,7 +2282,7 @@ const rz=new ResizeObserver(()=>{if(view==='R')fitPages()});rz.observe(document.
 $('#rPdf').addEventListener('click',async e=>{const T=tests[cur];if(!T)return;const b=e.currentTarget;b.disabled=true;const old=b.textContent;
  try{const P=$('#pages');const tr=P.style.transform;P.style.transform='';const pages=[...P.querySelectorAll('.page')];const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
   for(let i=0;i<pages.length;i++){b.textContent=`Seite ${i+1}/${pages.length} …`;const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,ignoreElements:el=>el.classList&&el.classList.contains('rx')});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
-  const props={title:(S.rep.title||T.info.title)+' – '+T.info.person,creator:'WiMove Leistungsanalyse'};if(S.rep.meta!==false)props.keywords=JSON.stringify(pdfMeta(T));pdf.setProperties(props);
+  const props={title:T.info.title+' – '+T.info.person,creator:'WiMove Leistungsanalyse'};if(S.rep.meta!==false)props.keywords=JSON.stringify(pdfMeta(T));pdf.setProperties(props);
   P.style.transform=tr;await saveFile(pdf.output('blob'),fname()+'_Report.pdf')}catch(err){console.error(err);toast('PDF-Erstellung fehlgeschlagen: '+err.message)}
  b.disabled=false;b.textContent=old;fitPages()});
 
@@ -3621,7 +3621,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=199"></script>
+<script src="../wimove-texte.js?v=200"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3900,7 +3900,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   if(!st){st=document.createElement('style');st.id='ldBrandCss';document.head.appendChild(st)}
   try{st.textContent=active(B)?`.page .pf{background-image:url(${await footer(B)})!important}`:''}catch(e){st.textContent=''}}
  /* Karte im Reiter „Report“ */
- function card(){const rt=$('rTitle'),rep=rt&&rt.closest('details');if(!rep||$('ldBrandCard'))return!!$('ldBrandCard');
+ function card(){const rt=$('rPer'),rep=rt&&rt.closest('details');if(!rep||$('ldBrandCard'))return!!$('ldBrandCard');
   const d=document.createElement('details');d.id='ldBrandCard';d.innerHTML='<summary>Bericht: Logo und Kontaktdaten</summary><div id="ldBrandBox"></div>';rep.after(d);
   const box=d.querySelector('#ldBrandBox');
   const f=document.createElement('div');f.id='ldBrandFoot';box.appendChild(f);d.addEventListener('toggle',()=>{if(d.open)form()});return true}
@@ -4139,7 +4139,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=199">
-<script src="../wimove-ui.js?v=199"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=200">
+<script src="../wimove-ui.js?v=200"></script>
 </body>
 </html>
