@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=192"></script>
+<script src="wimove-texte.js?v=193"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -9884,15 +9884,16 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
   const st=document.createElement("div"); st.id="rptStage"; st.innerHTML='<div id="rptInfo"></div><div id="rptBox"></div>'; stage.appendChild(st);
   const info=st.querySelector("#rptInfo"), box=st.querySelector("#rptBox"); let tok=0, tm=0, last="";
   const on=()=>{ const b=document.querySelector('.tab[data-tab="pdf"]'); return !!(b&&b.getAttribute("aria-selected")==="true"); };
-  async function build(){ const my=++tok; info.textContent="Vorschau wird aufgebaut …";
+  async function build(){ const my=++tok, busy=()=>{ if(my===tok&&!done) info.textContent="Vorschau wird aufgebaut …"; }; let done=false; if(box.querySelector("img")) setTimeout(busy,2500); else busy();
     let blob=null; try{ blob=await makePdf(true); }catch(e){ blob=null; }
-    if(my!==tok) return; if(!blob){ box.innerHTML=""; info.textContent="Keine Inhalte ausgewählt. Wähle rechts ein Paket oder einzelne Inhalte."; return; }
+    if(my!==tok) return; if(!blob){ done=true; box.innerHTML=""; info.textContent="Keine Inhalte ausgewählt. Wähle rechts ein Paket oder einzelne Inhalte."; return; }
     try{ const L=await pdfjsLoad(), doc=await L.getDocument({data:await blob.arrayBuffer()}).promise; if(my!==tok) return;
-      const W=1191, frag=document.createDocumentFragment();
+      const W=1191, urls=[];
       for(let i=1;i<=doc.numPages;i++){ const pg=await doc.getPage(i); if(my!==tok) return; const v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:W/v0.width}), c=document.createElement("canvas");
-        c.width=Math.round(vp.width); c.height=Math.round(vp.height); const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:x,viewport:vp}).promise; const im=new Image(); im.alt="Reportseite "+i; im.src=c.toDataURL("image/jpeg",.86); frag.appendChild(im); }   /* gleiche Auflösung wie in der Diagnostik */
-      if(my!==tok) return; box.replaceChildren(frag); info.textContent="Vorschau: "+doc.numPages+(doc.numPages===1?" Seite":" Seiten");
-    }catch(e){ info.textContent="Vorschau nicht möglich ("+(e&&e.message||e)+")."; } }
+        c.width=Math.round(vp.width); c.height=Math.round(vp.height); const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:x,viewport:vp}).promise; urls.push(c.toDataURL("image/jpeg",.86)); }   /* gleiche Auflösung wie in der Diagnostik */
+      const ims=await WMPV.load(urls,u=>{ const im=new Image(); im.alt="Reportseite"; im.src=u; return im; });
+      if(my!==tok) return; done=true; WMPV.put(box,()=>[...box.querySelectorAll("img")],ims); info.textContent="Vorschau: "+doc.numPages+(doc.numPages===1?" Seite":" Seiten");
+    }catch(e){ if(my!==tok) return; done=true; info.textContent="Vorschau nicht möglich ("+(e&&e.message||e)+")."; } }
   const later=(ms)=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(on()) build(); },ms||700); };
   const sync=()=>{ const o=on(); document.body.classList.toggle("rptMode",o); if(o&&last!=="pdf") later(80); last=o?"pdf":""; };
   document.querySelectorAll(".tab").forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["aria-selected"]}));
@@ -9918,7 +9919,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=192">
-<script src="wimove-ui.js?v=192"></script>
+<link rel="stylesheet" href="wimove-design.css?v=193">
+<script src="wimove-ui.js?v=193"></script>
 </body>
 </html>

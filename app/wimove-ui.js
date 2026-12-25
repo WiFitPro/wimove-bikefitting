@@ -268,3 +268,12 @@ try{ localStorage.removeItem("wm-design-tokens"); }catch(e){}
   const go=()=>{ const els=document.querySelectorAll("aside,#ldPanel,#ldStage"); els.forEach(el=>{ scan(el); new MutationObserver(M=>{ for(const m of M){ if(m.type==="attributes"){ if(m.target.type==="range"&&m.target.classList.contains("wmRng")) upd(m.target); } else m.addedNodes.forEach(scan); } }).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["min","max","value"]}); }); };
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go();
 })();
+/* Reportvorschau ohne Flackern (beide Apps): neue Seiten erst fertig laden, dann über die alten legen und die alten danach entfernen.
+   Unveränderte Seiten bleiben stehen, die Scrollposition bleibt erhalten. */
+window.WMPV={
+ load:(urls,mk)=>Promise.all(urls.map(u=>{const im=mk(u);if(im.src!==u)im.src=u;im.style.aspectRatio='210/297';return(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>im)})),
+ put(box,olds,ims,ref){if(box._pvFin)box._pvFin();if(getComputedStyle(box).position==='static')box.style.position='relative';
+  const old=olds(),P=[];ims.forEach((im,i)=>{const o=old[i];if(!o){box.insertBefore(im,ref||null);return}if(o.src===im.src)return;
+   const st={position:'absolute',left:o.offsetLeft+'px',top:o.offsetTop+'px',margin:'0'};for(const k in st)im.style.setProperty(k,st[k],'important');o.after(im);P.push([o,im])});
+  old.slice(ims.length).forEach(o=>o.remove());
+  if(!P.length)return;let t=0;const fin=()=>{clearTimeout(t);box._pvFin=null;P.forEach(([o,im])=>{o.remove();['position','left','top','margin'].forEach(k=>im.style.removeProperty(k))})};box._pvFin=fin;t=setTimeout(fin,160)}};
