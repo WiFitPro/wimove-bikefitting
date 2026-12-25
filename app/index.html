@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=201"></script>
+<script src="wimove-texte.js?v=202"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -1362,7 +1362,7 @@ const CFG_BT=["hood0","saddleH0","crank0","spacer0","cap0","stemLen0","stemH0","
 const cfgBT=(k,bt)=>{ try{ const T=((cfgOf().byT||{})[bt||btype()])||{}; const v=T[k]; return v!==undefined&&v!==null&&v!==""&&isFinite(+v)?+v:undefined; }catch(e){ return undefined; } };
 function cfgV(k,bt){ if(CFG_BT.includes(k)){ const t=cfgBT(k,bt); if(t!==undefined) return t; if(k==="postFwd"&&(bt||btype())==="tri") return 70; }   /* Triathlon: moderne Stützen erlauben bis +70 mm */ const v=cfgOf()[k], d=(()=>{ try{ return cfgDefaults()[k]; }catch(e){ return {crank0:170,sd1:1,sd2:2}[k]; } })(); return typeof d==="number"?(isFinite(+v)&&v!==""&&v!==null?+v:d):(v!==undefined?v:d); }
 const tipKey=t=>{ let h=5381; const x=String(t||"").replace(/\s+/g," ").trim(); for(let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); };
-function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?o:t; }
+function tipText(t){ const o=(cfgOf().tips||{})[tipKey(t)]; return o?(txDash(o)?"":o):t; }
 const CFG_ACUTE=new Set();   /* Grundeinstellungen, die seit dem letzten Speichern als Standard geändert wurden */
 /* Regler-Bereiche (Admin → Allgemein): von/bis je Schieberegler; Kopien der Regler erben min/max (Object.create), damit Änderungen überall wirken */
 let RNG0=null; const rngList=()=>[...COMP.filter(p=>isFinite(p.min)&&isFinite(p.max)).map(p=>["Bauteile & Sattel",p]),...PARAMS.filter(p=>isFinite(p.min)&&isFinite(p.max)&&p.key!=="wheel").map(p=>["Rahmen",p])];
@@ -4395,9 +4395,10 @@ const fldOv=(ns,k,bt)=>ns&&k!=null?fldAll(bt)[ns+":"+k]||null:null;
 const fldNum=(o,f)=>o&&o[f]!==undefined&&o[f]!==null&&o[f]!==""&&isFinite(+o[f])?+o[f]:undefined;
 const fldHid=o=>!!o&&!!(S.basic?o.hideB:o.hide);   // getrennt für WiFitPro (hide) und WiFitBasic (hideB)
 const fldHidden=(ns,k)=>fldHid(fldOv(ns,k));
+const txDash=t=>/^\s*[-–—]\s*$/.test(String(t??"")), txOut=t=>txDash(t)?"":String(t??"").trim();   /* überall gleich: ein einzelner Strich = kein Text */
 const fldShow=l=>String(l).trim()==="-"?"\u200B":l;   /* „-“ = keine Beschriftung (unsichtbares Zeichen, damit nicht der Standard erscheint) */
 const fldLabel=(ns,k,l)=>{ const o=fldOv(ns,k); return o&&o.l?fldShow(o.l):l; };
-const fldDesc=(ns,k,d)=>{ const o=fldOv(ns,k); return o&&typeof o.d==="string"&&o.d!==""?o.d:d; };
+const fldDesc=(ns,k,d)=>{ const o=fldOv(ns,k); return o&&typeof o.d==="string"&&o.d!==""?(txDash(o.d)?"":o.d):d; };
 /* Liste aus Zeilen: ausgeblendete weg, Bezeichnung ersetzt, innerhalb der Abschnitte (Zeilen ohne Schlüssel = Überschrift) neu sortiert */
 function fldRows(ns,list,keyOf,lblIdx){ const F=fldAll(), out=[]; let seg=[];
   const flush=()=>{ seg.sort((a,b)=>a.o-b.o||a.i-b.i); for(const x of seg) out.push(x.r); seg=[]; };
@@ -4419,7 +4420,7 @@ function fldDecorate(box,ns,list){ if(!box||!ns) return; let anyOrd=false;
   for(const p of list){ const n=box.querySelector(`[id$="n_${CSS.escape(p.key)}"]`); const row=n&&n.closest(".param"); if(!row) continue; const o=fldOv(ns,p.key);
     row.classList.toggle("fldHide",fldHid(o)); row.dataset.fk=p.key;
     const lb=row.querySelector("label.lbl"); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3){ if(lb.dataset.l0===undefined) lb.dataset.l0=lb.firstChild.textContent; if(!(p.key==="gripX"||p.key==="gripY")||(o&&o.l)) lb.firstChild.textContent=o&&o.l?(fldShow(o.l)==="\u200B"?"\u200B":o.l+" "):lb.dataset.l0; }
-    let dd=lb&&lb.querySelector(".fldD"); const dt=o&&typeof o.d==="string"?o.d:"", ib=lb&&lb.querySelector(".infoBtn");
+    let dd=lb&&lb.querySelector(".fldD"); const dt=o&&typeof o.d==="string"&&(!txDash(o.d)||lb&&lb.querySelector(".infoBtn"))?o.d:"", ib=lb&&lb.querySelector(".infoBtn");
     if(ib){ if(ib.dataset.tip0===undefined) ib.dataset.tip0=ib.dataset.tip||""; const t=dt||ib.dataset.tip0; if(ib.dataset.tip!==t){ ib.dataset.tip=t; ib.setAttribute("aria-label","Info: "+t); } if(dd) dd.remove(); }   /* Beschreibung ersetzt den i-Text, wo es einen gibt */
     else if(dt){ if(!dd){ dd=document.createElement("small"); dd.className="fldD"; lb.appendChild(dd); } dd.textContent=dt; } else if(dd) dd.remove();
     if(fldNum(o,"ord")!==undefined) anyOrd=true; }
@@ -5366,7 +5367,7 @@ function infoize(root=document){ let neu=false;
 { const tip=document.createElement("div"); tip.id="infoTip"; tip.hidden=true; tip.setAttribute("role","tooltip"); document.body.appendChild(tip); let cur=null, shownAt=0, touchAt=0; const touchy=()=>Date.now()-touchAt<1000;   // bei Touch nur Antippen (click) auswerten
   document.addEventListener("pointerdown",e=>{ if(e.pointerType&&e.pointerType!=="mouse") touchAt=Date.now(); },true);
   document.addEventListener("touchstart",()=>{ touchAt=Date.now(); },{capture:true,passive:true});
-  const show=b=>{ if(cur!==b||tip.hidden) shownAt=Date.now(); cur=b; tip.textContent=tipText(b.dataset.tip); tip.hidden=false; const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+  const show=b=>{ if(!tipText(b.dataset.tip)) return; if(cur!==b||tip.hidden) shownAt=Date.now(); cur=b; tip.textContent=tipText(b.dataset.tip); tip.hidden=false; const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
     tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+8+h>innerHeight-8?Math.max(8,r.top-8-h):r.bottom+8)+"px"; };
   const hide=()=>{ cur=null; tip.hidden=true; };
   document.addEventListener("mouseover",e=>{ if(touchy()) return; const b=e.target.closest&&e.target.closest(".infoBtn"); if(b) show(b); });
@@ -7388,7 +7389,7 @@ function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(
     <div id="rpOrd">${O.map((k,i)=>`<div class="row rpRow" data-k="${k}" style="flex-wrap:nowrap;margin-top:6px;gap:6px"><span class="note" style="margin:0;width:1.6em;text-align:right">${i+1}.</span><input class="bfi" data-rph="${esc(U[k][2])}" value="${esc(H[U[k][2]]||"")}" placeholder="${esc(U[k][2])}" title="${esc(U[k][1])}" style="flex:1;min-width:0"><button class="btn ghost small" type="button" data-up="${i}" aria-label="nach oben"${i?"":" disabled"}>▲</button><button class="btn ghost small" type="button" data-dn="${i}" aria-label="nach unten"${i<O.length-1?"":" disabled"}>▼</button></div>`).join("")}</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="rpOrdR">Standardreihenfolge</button></div>
     <h3>Textbausteine</h3>
-    <p class="note" style="margin:0 0 6px">Standard für alle Konten. Jedes Konto kann im Tab „PDF“ unter „Bericht: Logo und Kontaktdaten“ eigene Texte eintragen.</p>
+    <p class="note" style="margin:0 0 6px">Standard für alle Konten, „-“ = kein Text. Jedes Konto kann im Tab „PDF“ unter „Bericht: Logo und Kontaktdaten“ eigene Texte eintragen.</p>
     <label class="f" for="rpIntro">Einleitung (erste Seite, unter dem Kopf)</label><textarea class="bfi" id="rpIntro" rows="3" style="width:100%;max-width:560px" placeholder="z. B. Vielen Dank für dein Vertrauen. Hier sind die Ergebnisse deines Bikefittings.">${esc(R.intro||"")}</textarea>
     <label class="f" for="rpOutro">Schlusstext (am Ende, klein, z. B. Hinweis oder Gewährleistung)</label><textarea class="bfi" id="rpOutro" rows="3" style="width:100%;max-width:560px" placeholder="z. B. Die Empfehlungen beruhen auf den gemessenen Werten am Tag des Fittings …">${esc(R.outro||"")}</textarea>
     <p class="note" id="rpNote"></p>`;
@@ -7403,7 +7404,7 @@ function renderRptAdm(){ const box=$("admRptBox"); if(!box) return; const R=RPT(
   box.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{ const rows=[...box.querySelectorAll(".rpRow")], i=+(b.dataset.up??b.dataset.dn), j=b.dataset.up!=null?i-1:i+1; if(j<0||j>=rows.length) return;
     const par=rows[i].parentNode; if(j<i) par.insertBefore(rows[i],rows[j]); else par.insertBefore(rows[j],rows[i]); store(true); });
   $("rpOrdR").onclick=()=>{ box.querySelectorAll(".rpRow").forEach(()=>{}); const v={...RPT()}; delete v.order; S.modelStd=S.modelStd||{}; S.modelStd.report=v; renderRptAdm(); store(true); }; }
-var pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'");   /* var statt const: so kann die Umbenennung der Beschriftungen (pj) pdfTxt erweitern */
+var pdfTxt=s=>String(s??"").replace(/−/g,"-").replace(/–/g,"-").replace(/Δ/g,"Diff.").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[„“”]/g,'"').replace(/[’‘]/g,"'").replace(/\u200B/g,"");   /* var statt const: so kann die Umbenennung der Beschriftungen (pj) pdfTxt erweitern */
 /* Rad ohne Fahrer mit den Maßen der Sitzposition (ab Tretlagermitte) */
 function fitDimsSVG(g){
   const Sd=g.seat, G=g.grip, O={x:0,y:0}, top=Math.max(Sd.y,G.y);
@@ -7502,6 +7503,9 @@ function renderPkgMgr(){
       <label class="f" for="pkgEdName">Name des Pakets</label><input class="bfi" id="pkgEdName" maxlength="40" placeholder="z. B. Bikefitting Plus" value="${esc(E.name)}">
       <div class="row" style="margin-top:10px;justify-content:space-between"><span class="note" style="margin:0">Inhalte (${E.secs.length} von ${PDF_SECS.length})</span><button type="button" class="btn ghost small" id="pkgEdAll">${edAll?"Alle abwählen":"Alle auswählen"}</button></div>
       ${PDF_SECS.filter(([k])=>k!=="comment").map(([k,l])=>`<label class="toggle" style="display:flex;margin:6px 0"><input type="checkbox" data-pkged="${k}"${E.secs.includes(k)?" checked":""}> ${l}</label>`).join("")}
+      <label class="f" for="pkgEdIntro" style="margin-top:14px">Text der Einleitungsseite</label>
+      <p class="note" style="margin:0 0 6px">Erscheint als eigene Seite nach dem Deckblatt. Leer = Einleitung aus „Bericht: Logo und Kontaktdaten“, „-“ = kein Text. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt.</p>
+      <textarea class="bfi" id="pkgEdIntro" rows="8" maxlength="8000" style="width:100%" placeholder="z. B. Danke für deinen Besuch zum Bikefitting. Auf den folgenden Seiten findest du deine Ergebnisse.">${esc(E.intro||"")}</textarea>
       <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="pkgEdSave">Speichern</button><button type="button" class="btn ghost small" id="pkgEdCancel">Abbrechen</button></div></div>`:"";
   box.innerHTML=`<p class="note info" style="margin-top:0">Eigene Pakete gelten nur für dein Konto.</p>
     ${own.length?`<div class="plist">${own.map((x,i)=>`<div class="pentry"><div style="flex:1;min-width:0"><b data-pkgname="${i}">${esc(x.name)}</b><br><span class="note">${esc(secNames(x.secs)||"–")}</span></div>
@@ -7513,10 +7517,10 @@ function renderPkgMgr(){
   $("pkgDef").value=findPkg(PDFPREFS.def)||PDFPREFS.def==="all"?PDFPREFS.def:"";
   const done=async t=>{ const w=await pdfPrefsSave(); renderPdfTab(); $("pkgNote").textContent=`${t} – gespeichert ${w}.`; };
   const openEd=v=>{ pkgEdit=v; renderPkgMgr(); const ed=$("pkgEditor"); if(ed){ try{ ed.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} if(v.i===null) $("pkgEdName").focus(); } };
-  if($("pkgNew")) $("pkgNew").onclick=()=>openEd({i:null,name:"",secs:[]});
-  box.querySelectorAll("[data-pkgupd]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.pkgupd, x=PDFPREFS.pkgs[i]; openEd({i,name:x.name,secs:[...x.secs]}); });
+  if($("pkgNew")) $("pkgNew").onclick=()=>openEd({i:null,name:"",secs:[],intro:""});
+  box.querySelectorAll("[data-pkgupd]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.pkgupd, x=PDFPREFS.pkgs[i]; openEd({i,name:x.name,secs:[...x.secs],intro:x.intro||""}); });
   if(E){
-    $("pkgEdName").oninput=e=>{ E.name=e.target.value; };
+    $("pkgEdName").oninput=e=>{ E.name=e.target.value; }; $("pkgEdIntro").oninput=e=>{ E.intro=e.target.value; };
     box.querySelectorAll("[data-pkged]").forEach(c=>c.onchange=()=>{ const k=c.dataset.pkged; E.secs=c.checked?[...new Set([...E.secs,k])]:E.secs.filter(z=>z!==k); renderPkgMgr(); });
     $("pkgEdAll").onclick=()=>{ E.secs=edAll?[]:PDF_SECS.map(([k])=>k); renderPkgMgr(); };
     $("pkgEdCancel").onclick=()=>{ pkgEdit=null; renderPkgMgr(); };
@@ -7524,7 +7528,7 @@ function renderPkgMgr(){
       if(!n){ $("pkgNote").textContent="Bitte einen Namen eingeben."; return; }
       if(!secs.length){ $("pkgNote").textContent="Bitte mindestens einen Inhalt anhaken."; return; }
       if(allPkgs().some(y=>(!cur||y.id!==cur.id)&&y.name.toLowerCase()===n.toLowerCase())){ $("pkgNote").textContent="Ein Paket mit diesem Namen gibt es schon."; return; }
-      let id; if(cur){ cur.name=n; cur.secs=secs; id=cur.id; } else { id="u_"+Date.now().toString(36); PDFPREFS.pkgs.push({id,name:n,secs}); }
+      const intro=(E.intro||"").trim().slice(0,8000); let id, pk=cur; if(cur){ cur.name=n; cur.secs=secs; id=cur.id; } else { id="u_"+Date.now().toString(36); pk={id,name:n,secs}; PDFPREFS.pkgs.push(pk); } if(intro) pk.intro=intro; else delete pk.intro;
       pkgEdit=null; S.pdfTier=id; S.pdfTouched=true; S.pdfSel=Object.fromEntries(PDF_SECS.map(([k])=>[k,secs.includes(k)||k==="comment"]));   /* gespeichertes Paket gleich auswählen */
       done(cur?`Paket „${n}“ aktualisiert`:`Paket „${n}“ angelegt`); };
   }
@@ -7793,7 +7797,7 @@ async function brandFooter(base,B){
   const bg=x.getImageData(5,5,1,1).data, BG=`rgb(${bg[0]},${bg[1]},${bg[2]})`;
   const lines=(B.lines||[]).map(s=>String(s||"").trim());
   if(lines.some(Boolean)){ x.fillStyle=BG; x.fillRect(520*k,0,640*k,H); x.font=await brandFont(Math.round(28*k)); x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle";
-    const L=lines.filter(Boolean), ys=L.length===1?[92]:L.length===2?[70,114]:[48,92,137];
+    const L=lines.map(txOut).filter(Boolean), ys=L.length===1?[92]:L.length===2?[70,114]:[48,92,137];
     L.slice(0,3).forEach((t,i)=>{ let f=Math.round(28*k); while(x.measureText(t).width>620*k&&f>14){ f--; x.font=`400 ${f}px Barlow, Arial, sans-serif`; } x.fillText(t,827*k,ys[i]*k); x.font=`400 ${Math.round(28*k)}px Barlow, Arial, sans-serif`; }); }
   if(B.logo){ x.fillStyle=BG; x.fillRect(1320*k,0,W-1320*k,H); await drawLogo(x,B.logo,B.logoWhite!==false,1350*k,24*k,250*k,H-48*k); }
   return c.toDataURL("image/png");
@@ -7802,9 +7806,9 @@ async function brandFooter(base,B){
 async function brandBack(base,B){
   const im=await loadImgEl(base), c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight;
   const x=c.getContext("2d"); x.drawImage(im,0,0); const k=c.width/1240;
-  const lines=(B.lines||[]).map(s=>String(s||"").trim()).filter(Boolean);
+  const set=(B.lines||[]).some(s=>String(s||"").trim()), lines=(B.lines||[]).map(txOut).filter(Boolean);
   const X0=Math.round(438*k), X1=Math.round(802*k), Y0=Math.round(786*k), Y1=Math.round(926*k), w=X1-X0, h=Y1-Y0;
-  if(lines.length||B.logo){ /* alten Text übermalen: Fläche aus den vier Rändern weich ergänzen */
+  if(set||B.logo){ /* alten Text übermalen: Fläche aus den vier Rändern weich ergänzen */
     const T=x.getImageData(X0,Y0-1,w,1).data, Bo=x.getImageData(X0,Y1,w,1).data, L=x.getImageData(X0-1,Y0,1,h).data, R=x.getImageData(X1,Y0,1,h).data;
     const c00=x.getImageData(X0-1,Y0-1,1,1).data, c10=x.getImageData(X1,Y0-1,1,1).data, c01=x.getImageData(X0-1,Y1,1,1).data, c11=x.getImageData(X1,Y1,1,1).data;
     const img=x.getImageData(X0,Y0,w,h), p=img.data;
@@ -7833,7 +7837,7 @@ function renderBrandForm(){
     <h3>Texte im Bericht</h3>
     <label class="f" for="brIntro">Einleitung (erste Seite, unter dem Kopf)</label><textarea class="bfi" id="brIntro" rows="3" style="width:100%" placeholder="${esc(RPT().intro||"z. B. Vielen Dank für dein Vertrauen. Hier sind die Ergebnisse deines Bikefittings.")}">${esc(B.intro||"")}</textarea>
     <label class="f" for="brOutro">Schlusstext (am Ende, klein)</label><textarea class="bfi" id="brOutro" rows="3" style="width:100%" placeholder="${esc(RPT().outro||"z. B. Die Empfehlungen beruhen auf den gemessenen Werten am Tag des Fittings …")}">${esc(B.outro||"")}</textarea>
-    <p class="note" style="margin-top:4px">Leer = Standard aus dem Admin${RPT().intro||RPT().outro?" (grau angezeigt; Klick ins leere Feld übernimmt ihn zum Bearbeiten)":""}.</p>
+    <p class="note" style="margin-top:4px">Leer = Standard aus dem Admin, „-“ = kein Text${RPT().intro||RPT().outro?" (grau angezeigt; Klick ins leere Feld übernimmt ihn zum Bearbeiten)":""}.</p>
     <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="brSave">Speichern</button><button class="btn ghost small" type="button" id="brReset">Standard (wimove / Wildrad)</button></div>
     <p class="note" id="brNote"></p>`;
   const prev=async()=>{ const base=S.basic?"brand/footer_basic.png":"brand/footer.png"; try{ $("brPrev").src=(B.logo||B.lines.some(s=>s.trim()))?await brandFooter(base,B):base; }catch(e){ $("brPrev").src=base; } };
@@ -7895,8 +7899,9 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   const T=(t,size=10,bold=false,c=C.ink,x=M,w=PW)=>{ font(size,bold); col(c); const lines=doc.splitTextToSize(pdfTxt(t),w); need(lines.length*size*0.42); doc.text(lines,x,y+size*0.35); y+=lines.length*size*0.42+1.5; col(C.ink); };
   let firstTop=M;   // erste Inhaltsseite beginnt unter dem Titelkopf
   let lastSec="";   // zuletzt gedruckter Abschnitt (Richtwerte dürfen direkt unter den Vorschlag)
-  const H1=(t0,keep=false)=>{ const t=(RPT().h&&RPT().h[t0]||"").trim()||t0; if(!keep&&y>(doc.getNumberOfPages()===(BR?2:1)?firstTop:M)+0.5){ doc.addPage(); y=M; }   /* jede Hauptüberschrift auf neuer Seite */
-    need(22); y+=4; col(C.pri,"Fill"); doc.rect(M,y,2.2,7,"F"); font(15,true); col(C.ink); doc.text(pdfTxt(t),M+5,y+5.6); y+=10; col(C.line,"Draw"); doc.setLineWidth(0.3); doc.line(M,y,M+PW,y); y+=5; };
+  const H1=(t0,keep=false)=>{ const t=(RPT().h&&RPT().h[t0]||"").trim()||t0; if(!keep&&y>(doc.getNumberOfPages()===(BR?2:1)?firstTop:M)+0.5){ doc.addPage(); y=M; }   /* jede Hauptüberschrift auf neuer Seite */ if(txDash(t)) return;   /* Überschrift „-“: Abschnitt ohne Überschrift */
+    need(22); y+=4; hBar(t); };
+  const hBar=t=>{ col(C.pri,"Fill"); doc.rect(M,y,2.2,7,"F"); font(15,true); col(C.ink); doc.text(pdfTxt(t),M+5,y+5.6); y+=10; col(C.line,"Draw"); doc.setLineWidth(0.3); doc.line(M,y,M+PW,y); y+=5; };
   const H2=t=>{ need(24); y+=1;   /* genug Platz für Überschrift plus erste Zeile (mit Testbild) */ font(10.5,true); col(C.pri); doc.text(pdfTxt(t),M,y+3.6); col(C.ink); y+=7; };
   const newPage=()=>{ if(y>M+40){ doc.addPage(); y=M; } };
   const tiles=(items,per=4)=>{   // Kennzahlen als Kacheln: großer Wert, kleine Beschriftung
@@ -7952,7 +7957,7 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   /* Ampel für Befunde: grün unauffällig, gelb leicht, rot deutlich */
   const lvl=(v,opts)=>{ const i=opts?opts.indexOf(v):-1; return i>=3?C.bad:i===2?C.mid:i===1?C.ok:null; };
   const lrLine=(lab,l,r,opts,note,ik)=>{   // eine Zeile links/rechts mit farbigen Punkten; ohne rechten Wert als Einzelwert; ik = Testbild rechts
-    const show=x=>x&&x!=="–"&&x!=="-"; if(!show(l)&&!show(r)) return;
+    const show=x=>x&&x!=="–"&&x!=="-"; if(!show(l)&&!show(r)) return; note=txOut(note);
     const im=ik&&TI[ik], tw=im?Math.min(30,15*im.w/im.h):0, th=im?tw*im.h/im.w:0, tg=im?tw+3:0;
     const single=r===""&&!opts; font(9.5,true); const ll=doc.splitTextToSize(pdfTxt(lab),55);
     const nl=note?(font(8),doc.splitTextToSize(pdfTxt(note),PW-58-tg)):[];
@@ -8000,12 +8005,12 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   UN.koerper=async()=>{
   if(pdfOn("pain")||pdfOn("anam")) H1("Körperliche Voraussetzungen");
   if(pdfOn("anam")){ H2("Anamnese"); let any=false;
-    for(const [grp,list] of ANAM){ const r=list.filter(([k])=>{ const x=String(Bf[k]??"").trim(); return x&&x!=="–"; }).map(([k,l,t,o])=>[l,String(Bf[k])+(t==="numu"?" "+(Bf[k+"_u"]||o[0]):"")]);
+    for(const [grp,list] of ANAM){ const r=list.filter(([k])=>{ const x=txOut(Bf[k]); return !!x; }).map(([k,l,t,o])=>[l,String(Bf[k])+(t==="numu"?" "+(Bf[k+"_u"]||o[0]):"")]);
       if(!r.length) continue; any=true;
       font(8.5,true); col(C.mute); need(8); doc.text(pdfTxt(grp.toUpperCase()),M,y+3); y+=5;
       kv(r,2); }
     if(!any) T("Keine Angaben.",9.5,false,C.mute); }
-  if(pdfOn("xf")){ const rows=[]; for(const tab of Object.keys(XF_TABS)){ if(tab==="setup") continue; for(const d of xfTab(tab)){ const v=xfVal(d).trim(); if(v&&v!=="–") rows.push([d.l,v+(d.t==="num"&&d.u?" "+d.u:"")]); } }
+  if(pdfOn("xf")){ const rows=[]; for(const tab of Object.keys(XF_TABS)){ if(tab==="setup") continue; for(const d of xfTab(tab)){ const v=txOut(xfVal(d)); if(v) rows.push([d.l,v+(d.t==="num"&&d.u?" "+d.u:"")]); } }
     if(rows.length){ H2("Weitere Angaben"); kv(rows,2); } }
 
   if(pdfOn("pain")){ migratePain(); H2("Beschwerden");
@@ -8013,7 +8018,7 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
     if(!L.length) T(Bf.noPain===true?"Keine Beschwerden.":"Keine Beschwerden angegeben.",9.5,false,C.mute);
     for(const e of L){   // je Bereich eine Karte mit Schmerzskala
       const lines=[]; if(e.items.length) lines.push(e.items.join(", ")); if(e.qual.length) lines.push("Schmerzqualität: "+e.qual.join(", ")); if(e.when&&e.when!=="–") lines.push("Auftreten: "+e.when);
-      const ft=String(Bf["p_"+e.region]||"").trim(); font(9); const wrap=lines.concat(ft?[ft]:[]).flatMap(t=>doc.splitTextToSize(pdfTxt(t),PW-60));
+      const ft=txOut(Bf["p_"+e.region]); font(9); const wrap=lines.concat(ft?[ft]:[]).flatMap(t=>doc.splitTextToSize(pdfTxt(t),PW-60));
       font(10.5,true); const tl=doc.splitTextToSize(pdfTxt(e.regionLabel),47), ty=(tl.length-1)*4.4;   // Bereichsname links umbrechen, damit er nicht in den Text rechts läuft
       const hh=Math.max(19+ty,8+wrap.length*4); need(hh+3);
       col(C.soft,"Fill"); doc.roundedRect(M,y,PW,hh,2,2,"F");
@@ -8180,12 +8185,21 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   }
   };
   /* Kommentar / Empfehlung (je Fitting, Tab PDF) – als Abschnitt in der Reihenfolge */
-  UN.comment=async()=>{ const c=String(S.pdfComment||"").trim(); if(!pdfOn("comment")||!c) return; lastSec="comment"; H1("Kommentar / Empfehlung"); for(const para of c.split(/\n{2,}/)){ T(para,10,false,C.ink); y+=1.5; } };
+  UN.comment=async()=>{ const c=txOut(S.pdfComment); if(!pdfOn("comment")||!c) return; lastSec="comment"; H1("Kommentar / Empfehlung"); for(const para of c.split(/\n{2,}/)){ T(para,10,false,C.ink); y+=1.5; } };
   /* Einleitungstext: eigener Text des Kontos (Tab PDF), sonst Standard aus dem Admin */
-  { const t=String((MYBRAND&&MYBRAND.intro)||RPT().intro||"").trim(); if(t){ T(t,10,false,C.ink); y+=2; firstTop=y; } }   /* erster Abschnitt direkt darunter */
+  const PI=S.basic?"":String((findPkg(pdfTier())||{}).intro||"").trim();
+  if(PI&&!txDash(PI)){   /* Paket mit eigener Einleitungsseite: steht allein unter dem Titelkopf, der erste Abschnitt beginnt auf der nächsten Seite */
+    let para=[]; const fl=()=>{ if(para.length){ T(para.join(" "),10,false,C.ink); y+=2.5; para=[]; } }; y+=1;
+    for(const l of PI.split(/\r?\n/)){ const x=l.trim(); let m; if(!x){ fl(); continue; }
+      if(m=/^##\s*(.*)$/.exec(x)){ fl(); need(12); T(m[1],10,true,C.ink); continue; }
+      if(m=/^#\s*(.*)$/.exec(x)){ fl(); need(24); y+=2; hBar(m[1]); continue; }
+      if(m=/^[-•*–]\s+(.*)$/.exec(x)){ fl(); need(6); col(C.pri,"Fill"); doc.circle(M+1.6,y+2.1,0.8,"F"); T(m[1],10,false,C.ink,M+5,PW-5); continue; }
+      para.push(x); }
+    fl(); }
+  else if(!PI){ const t=txOut((MYBRAND&&MYBRAND.intro)||RPT().intro); if(t){ T(t,10,false,C.ink); y+=2; firstTop=y; } }   /* erster Abschnitt direkt darunter */
   for(const k of rptOrder()) if(UN[k]) try{ await UN[k](); }catch(e){ console.error("PDF-Abschnitt",k,e); }
   /* Schlusstext: eigener Text des Kontos (Tab PDF), sonst Standard aus dem Admin */
-  { const o=String((MYBRAND&&MYBRAND.outro)||RPT().outro||"").trim();
+  { const o=txOut((MYBRAND&&MYBRAND.outro)||RPT().outro);
     if(o){ need(20); y+=4; col(C.line,"Draw"); doc.setLineWidth(0.2); need(12); doc.line(M,y,M+PW,y); y+=4; T(o,8.5,false,C.mute); } }
   const n=doc.getNumberOfPages(), first=BR?2:1, cnt=n-first+1;
   for(let i=first;i<=n;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(120);
@@ -8240,7 +8254,9 @@ function tipsInit(){ try{ infoStatic(); }catch(e){ console.error(e); } tipsReg()
 function tipsAllBt(){ if(typeof ADM_BT==="undefined") return; const keep=[ADM_BT,ADM_ALL];
   try{ for(const bt of Object.keys(BTYPES)){ ADM_BT=bt; ADM_ALL=false; for(const f of [renderFitModel,renderStyleStd,renderSegStd]) try{ f(); }catch(e){} try{ infoize(document); }catch(e){} tipsReg(); } }
   finally{ ADM_BT=keep[0]; ADM_ALL=keep[1]; for(const f of [renderFitModel,renderStyleStd,renderSegStd]) try{ f(); }catch(e){} try{ infoize(document); }catch(e){} tipsReg(); tipsApply(); } }
-function tipsApply(){ const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd&&S.modelStd.tipsOff)||[];
+function tipsApply(){
+  { const ct=cfgOf().tips||{}, D=new Set(Object.keys(ct).filter(k=>txDash(ct[k]))); if(D.size||tipsApply.d){ tipsApply.d=D.size; document.querySelectorAll(".infoBtn").forEach(b=>{ const h=D.has(tipKey(b.dataset.tip)); if(h&&!b.hidden){ b.hidden=true; b.dataset.dsh="1"; } else if(!h&&b.dataset.dsh){ b.hidden=false; delete b.dataset.dsh; } }); } }   /* „-“ bei Beschreibungen der Grundeinstellungen: kein i-Knopf */
+  const o=(S.modelStd&&S.modelStd.tips)||{}, off=(S.modelStd&&S.modelStd.tipsOff)||[];
   /* Mehrere Einträge für dieselbe Überschrift (z. B. „Grundeinstellungen für alle Radarten“ und „… – Rennrad“): nur der zum aktuellen Text passende bekommt einen i-Knopf */
   const byH=new Map(); for(const k of Object.keys(TIPS0)){ const h=TIPS_H[k]; if(!h||h.classList.contains("infoBtn")) continue; (byH.get(h)||byH.set(h,[]).get(h)).push(k); }
   const skip=new Set(); byH.forEach((ks,h)=>{ if(ks.length<2) return; let cur=""; try{ cur=tipLab(h).trim(); }catch(e){} const lab=k=>k.slice(k.indexOf("|")+1).trim();
@@ -9917,7 +9933,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=201">
-<script src="wimove-ui.js?v=201"></script>
+<link rel="stylesheet" href="wimove-design.css?v=202">
+<script src="wimove-ui.js?v=202"></script>
 </body>
 </html>

@@ -1084,3 +1084,6 @@ html body :is(#admTipsBox,#ldaTipBox) .wmTxI .wmTxS{margin-top:6px!important}
 html:root body#body#body#body#body aside #admTipsBox .tipR .suback{border:0!important;border-radius:50%!important;background:var(--wmGhostBg)!important;color:var(--wmMute)!important;box-shadow:var(--wmBtnSh)!important;font:400 14px/1 var(--wmFont)!important}
 
 #wmPkRow .wmPkNo{font-size:14px;color:var(--wmMute)}
+
+/* Infotext „-“ = kein i-Knopf (Fitting und Diagnostik) */
+html body :is(.infoBtn,.ldInfo):is([data-tip="-"],[data-tip="–"],[data-tip="—"]){display:none!important}

@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=201">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=202">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=201"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=202"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -545,6 +545,10 @@ main{padding:18px;overflow:hidden}
 .page .pf{left:0;right:0;bottom:0;height:88px;border:0;padding:0;background:url(pdf/footer.jpg) center/100% 100% no-repeat}
 .page .pf>span{display:none}
 .blk{margin-bottom:12px}
+/* Teil des Gesamtreports: Ränder und Überschriften wie auf den PDF-Seiten (Balken 6,2 × 19,8 pt, 15 pt fett, Linie) */
+.page.ldp .pb{top:62px;left:60px;right:60px}
+.page .rH1{position:relative;font:700 20px/26px Helvetica,Arial,sans-serif;color:#141c22;padding:0 0 11px 19px;border-bottom:1px solid #a0acba;margin:13px 0 19px}
+.page .rH1::before{content:"";position:absolute;left:0;top:0;width:8px;height:26px;background:#03A2D9}
 .rh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;background:var(--rac);border-radius:0 40px 40px 0;color:#fff;padding:14px 16px;position:relative}
 .rh .rmk{position:absolute;left:0;top:0;bottom:0;width:80px;background:transparent;background-image:var(--mk);background-position:left top;background-size:auto 100%;background-repeat:no-repeat}
 .rh{padding-left:92px!important}
@@ -2231,10 +2235,11 @@ function renderRep1(T,P,ti,last){
  const defs=allDefs(T).filter(d=>S.sel.includes(d.k));const chartQ=[];
  if(B.charts&&defs.length){const per=S.rep.per;for(let i=0;i<defs.length;i+=per){const g=defs.slice(i,i+per);items.push(`<div class="blk chs c${per}">${g.map(d=>{chartQ.push(d);return`<div class="chb" data-ck="${esc(d.k)}"><h5>${esc(d.t)}</h5><div class="cv"><canvas></canvas></div>${d.rx?d.rx(T):''}${B.cap&&!d.rx?`<p>${esc(dDesc(d,T))}</p>`:''}</div>`}).join('')}</div>`)}}
  if(B.qc)items.push(rQc(T));
- if(last&&B.notes&&S.rep.notes.trim())items.push(`<div class="blk rsec"><h4>Kommentar &amp; Empfehlung</h4><div class="note">${esc(S.rep.notes)}</div></div>`);
- const foot=esc(S.rep.foot);const newPage=()=>{const p=document.createElement('div');p.className='page';p.style.setProperty('--rac',S.rep.ac);p.style.setProperty('--rac2',tint(S.rep.ac,.55));p.innerHTML=`<div class="pb"></div><div class="pf"><span>${foot||esc(T.info.person+' · '+T.info.title)}</span><span class="pn"></span></div>`;P.appendChild(p);return p.firstChild};
+ if(last&&B.notes&&WM.notes())items.push(WM.mode==='raw'?`<div class="blk rsec"><h4>Kommentar &amp; Empfehlung</h4><div class="note">${esc(S.rep.notes)}</div></div>`:`<div class="blk"><div class="rH1">Kommentar / Empfehlung</div><div class="note">${esc(S.rep.notes)}</div></div>`);
+ const foot=esc(S.rep.foot);const newPage=()=>{const p=document.createElement('div');p.className='page'+(WM.mode==='raw'?'':' ldp');p.style.setProperty('--rac',S.rep.ac);p.style.setProperty('--rac2',tint(S.rep.ac,.55));p.innerHTML=`<div class="pb"></div><div class="pf"><span>${foot||esc(T.info.person+' · '+T.info.title)}</span><span class="pn"></span></div>`;P.appendChild(p);return p.firstChild};
  let pb=newPage();
  const place=html=>{const w=document.createElement('div');w.innerHTML=html;const el=w.firstElementChild;applyHide(el);pb.appendChild(el);if(pb.scrollHeight>pb.clientHeight+1&&pb.children.length>1){el.remove();pb=newPage();pb.appendChild(el)}};
+ if(WM.mode!=='raw'&&items.length)items.unshift(`<div class="blk rH1">${T.type==='rest'?'Spiroergometrie in Ruhe':'VO2max / Spiroergometrie'}</div>`);   /* Abschnittsüberschrift wie auf den übrigen Seiten des Reports */
  items.forEach(place);
  P.querySelectorAll('[data-hk]').forEach(h=>{const k=h.dataset.hk,n=(RH[k]||[]).filter(x=>HID()[x.id]).length;const b=document.createElement('button');b.className='rx rxm';b.dataset.hm=k;b.title='Anzeige anpassen';b.innerHTML=`⚙${n?` <span>${n}</span>`:''}`;h.appendChild(b)});
  if(last&&B.explain){pb=newPage();place(rExplain(T))}
@@ -2303,7 +2308,7 @@ window.WM={has:()=>!!(tests[cur]&&tests[cur].A),
   if(!ch)return;if(+T.info.weight)T.wMissing=false;refreshSel();fillInfo();ensure()},
  capturing:false,
  mode:'ld',
- notes(){return String(S.rep.notes||'').trim()},setNotes(t){S.rep.notes=String(t||'');$('#rNotes').value=S.rep.notes;save()},
+ notes(){const t=String(S.rep.notes||'').trim();return/^[-–—]$/.test(t)?'':t},setNotes(t){S.rep.notes=String(t||'');$('#rNotes').value=S.rep.notes;save()},
  setMode(m){WM.mode=m;document.body.dataset.mode=m;const rp=document.getElementById('rPdf');if(rp)rp.textContent=m==='raw'?'PDF speichern':'Nur Spiro-Seiten als PDF';if(view==='R'&&tests[cur])renderReport()},
  repGet(){const r=S.rep;return JSON.parse(JSON.stringify({blocks:r.blocks,rblocks:r.rblocks,fblocks:r.fblocks,hide:r.hide||{},per:r.per,sel:S.sel,ord:S.ord,hidA:S.hidA||[],xpOpen:!!S.xpOpen}))},
  repSet(c){if(!c)return;const r=S.rep;for(const k of['blocks','rblocks','fblocks'])if(c[k])r[k]=Object.assign({},DEF.rep[k],c[k]);if(c.hide)r.hide={...c.hide};if(c.per)r.per=+c.per;if(Array.isArray(c.sel))S.sel=c.sel.slice();if(c.ord)S.ord=JSON.parse(JSON.stringify(c.ord));if(Array.isArray(c.hidA))S.hidA=c.hidA.slice();if('xpOpen' in c)S.xpOpen=!!c.xpOpen;save();try{syncCtl()}catch(e){}if(view==='R'&&tests[cur])renderReport();else if(view==='A'&&tests[cur])renderA()},
@@ -2367,7 +2372,8 @@ const LDF_SECS=[...LDF_DEF.ANAM.map(g=>['a:'+g[0],'Anamnese – '+g[0]]),['a:Ges
 const ldfT=sec=>sec.startsWith('a:')?'a':sec;
 const ldfArr=(sec,D)=>{D=D||{ANAM,GES,STATIK,MOB,KRAFT,PAIN};if(sec==='a:Gesundheit')return D.GES[1];if(sec.startsWith('a:')){const g=D.ANAM.find(x=>(x.ldfG||x[0])===sec.slice(2));return g?g[1]:[]}return D[{pain:'PAIN',statik:'STATIK',mobil:'MOB',kraft:'KRAFT'}[sec]]||[]};
 const ldfGet=(sec,r)=>{const t=ldfT(sec);if(t==='a')return{l:r[1],d:Array.isArray(r[2])?null:(r[2]||''),o:Array.isArray(r[2])?r[2]:null};if(t==='statik')return{l:r[1],d:null,o:r[3]};if(t==='pain')return{l:r[1],d:null,o:null};return{l:r[1],d:r[2]||'',o:null}};
-const ldfSet=(sec,r,v)=>{const t=ldfT(sec);if(v.l)r[1]=v.l;if(t==='a'){if(Array.isArray(r[2])){if(v.o&&v.o.length)r[2]=v.o}else if(v.d!=null)r[2]=v.d}else if(t==='statik'){if(v.o&&v.o.length>1)r[3]=v.o}else if(t!=='pain'&&v.d!=null)r[2]=v.d};
+const ldfDash=x=>/^\s*[-–—]\s*$/.test(x)?'':x;
+const ldfSet=(sec,r,v)=>{const t=ldfT(sec);if(v.l)r[1]=ldfDash(v.l);if(typeof v.d==='string')v={...v,d:ldfDash(v.d)};if(t==='a'){if(Array.isArray(r[2])){if(v.o&&v.o.length)r[2]=v.o}else if(v.d!=null)r[2]=v.d}else if(t==='statik'){if(v.o&&v.o.length>1)r[3]=v.o}else if(t!=='pain'&&v.d!=null)r[2]=v.d};
 const ldfMake=x=>{const t=ldfT(x.s),k=x.k,o=Array.isArray(x.o)?x.o:[];if(t==='a')return x.t==='sel'?[k,x.l,o]:x.t==='multi'?[k,x.l,o,'multi']:x.t==='area'?[k,x.l,x.d||'','wide']:[k,x.l,x.d||''];
  if(t==='statik')return[k,x.l,x.lr?'lr':'one',o.length>1?o:['unauffällig','auffällig']];if(t==='pain')return[k,x.l,x.lr?1:0];if(t==='mobil')return[k,x.l,x.d||''];return[k,x.l,x.d||'',x.lr?'lr':'one',x.u||'']};
 function ldfApply(){const F=LDF.f||{},H=LDF.h||{},O=LDF.ord||{},X=Array.isArray(LDF.x)?LDF.x:[];
@@ -2377,7 +2383,7 @@ function ldfApply(){const F=LDF.f||{},H=LDF.h||{},O=LDF.ord||{},X=Array.isArray(
   const ord=O[sec];if(Array.isArray(ord)){const b=a.slice(),ix=k=>{const i=ord.indexOf(k);return i<0?1e3:i};a.sort((p,q)=>ix(p[0])-ix(q[0])||b.indexOf(p)-b.indexOf(q))}
   const keep=a.filter(r=>!H[sec+':'+r[0]]);a.splice(0,a.length,...keep)}
  const lst=(t,src)=>{if(Array.isArray(src))src.forEach((v,i)=>{if(v&&i<t.length)t[i]=String(v)})};lst(MOB_OPTS,LDF.mo);lst(KRAFT_OPTS,LDF.ko);
- const G=LDF.g||{};ANAM.forEach(g=>{if(G[g[0]]){g.ldfG=g[0];g[0]=String(G[g[0]])}})}
+ const G=LDF.g||{};ANAM.forEach(g=>{if(G[g[0]]){g.ldfG=g[0];g[0]=ldfDash(String(G[g[0]]))}})}
 try{ldfApply()}catch(e){console.warn('Feldeinstellungen',e)}
 /* Testbilder wie in WiFitPro: [Datei, Erklärung zu mehrteiligen Bildern] */
 const IMGF={s_fuss:['fussgewoelbe','oben physiologisch, Mitte Hohlfuß, unten Senk-/Plattfuß'],s_beinachse:['beinachse','links X-Bein (Valgus), Mitte physiologisch, rechts O-Bein (Varus)'],
@@ -2654,10 +2660,10 @@ function pkEditor(){const E=pkE,n=MODS.filter(([m])=>E.mods[m]).length,all=n===M
  <div class="pkAll"><span class="pkNote">Inhalte (${n} von ${MODS.length})</span><button type="button" class="ghost" data-pk="all">${all?'Alle abwählen':'Alle auswählen'}</button></div>
  ${MODS.map(([m,l])=>`<label class="pkC"><input type="checkbox" data-m="${m}"${E.mods[m]?' checked':''}> ${l}</label>`).join('')}
  <details class="pkMore"${E.more?' open':''}><summary>Texte und Spiro-Vorauswahl</summary>
- <label class="pkL" for="pkIntro">Text der Einleitungsseite</label><p class="pkNote">Leer lassen = Standardtext. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt, {UMFANG} = Liste „Umfang der Diagnostik“.</p>
+ <label class="pkL" for="pkIntro">Text der Einleitungsseite</label><p class="pkNote">Leer lassen = Standardtext, „-“ = kein Text. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt, {UMFANG} = Liste „Umfang der Diagnostik“.</p>
  <textarea id="pkIntro" rows="8" placeholder="${esc(INTRO_DEF)}">${esc(E.intro)}</textarea>
  <div class="pkBt"><button type="button" class="ghost" data-pk="introDef">Standardtext bearbeiten</button>${E.intro?'<button type="button" class="ghost" data-pk="introClr">Wieder Standardtext</button>':''}</div>
- <label class="pkL" for="pkUmf">Umfang der Diagnostik</label><p class="pkNote">Leer lassen = automatisch aus den Inhalten und den ausgefüllten Abschnitten.</p>
+ <label class="pkL" for="pkUmf">Umfang der Diagnostik</label><p class="pkNote">Leer lassen = automatisch aus den Inhalten und den ausgefüllten Abschnitten, „-“ = kein Text.</p>
  <textarea id="pkUmf" rows="8" placeholder="${esc(umfText(m=>E.mods[m]))}">${esc(E.umf)}</textarea>
  <div class="pkBt"><button type="button" class="ghost" data-pk="umfAuto">Automatischen Text bearbeiten</button>${E.umf?'<button type="button" class="ghost" data-pk="umfClr">Wieder automatisch</button>':''}</div>
  ${E.mods.vo2?`<span class="pkL">Spiro-Vorauswahl</span><p class="pkNote">${E.rep?esc(repInfo(E.rep))+'. Wird beim Wählen des Pakets automatisch eingestellt.':'Keine. Diagramme und Bausteine in „Spiro-Analyse“ und „Report“ einstellen und hier übernehmen.'}</p>
@@ -2804,7 +2810,8 @@ $$('.drop').forEach(d=>{d.addEventListener('dragover',e=>{e.preventDefault();d.c
 
 /* ---------- Umfang der Diagnostik (aus Modulen) ---------- */
 const KOERP=['beschwerden','statik','mobil','kraft'];
-const filled=v=>v!=null&&v!==false&&String(v).trim()!=='';
+const txDash=t=>/^\s*[-–—]\s*$/.test(String(t??''));   /* überall gleich: ein einzelner Strich = kein Text */
+const filled=v=>v!=null&&v!==false&&String(v).trim()!==''&&!txDash(v);
 const rowFilled=(d,k)=>{const pre=STATIK.some(r=>r[0]===k)?'s_':MOB.some(r=>r[0]===k)?'m_':'k_';return ['','_l','_r'].some(x=>filled(d[pre+k+x]))};
 const ANAMK=ANAM.flatMap(([,fs])=>fs.map(f=>f[0]));
 function effFn(d){const any=L=>L.some(([k])=>rowFilled(d,k));
@@ -2821,7 +2828,7 @@ function umfang(act=on){const parts=[['statik','Statikbefund'],['mobil','Mobilit
    const end=i===keep.length-1?'.':keep.length===2?' und':',';return [t+end,pre]}),keep.length]})}
 
 const INTRO_DEF='Danke für deinen Besuch zur Leistungsdiagnostik bei Wildrad. Nachfolgend findest du die Auswertung deiner Diagnostik. Bei Fragen zu den Dokumenten stehe ich gerne zur Verfügung. Beim Re-Test bekommst du 10% Nachlass auf die Diagnostik.\n\nBei Fragen zur Trainingssteuerung oder bei Bedarf an einem Trainingsplan findest du Informationen unter mppeak.com und kannst mir dort über das Kontaktformular eine Nachricht senden.\n\n# Umfang der Diagnostik\n{UMFANG}';
-function introParse(t){t=(t||'').trim()?t:INTRO_DEF;const out=[];let para=[];const fl=()=>{if(para.length){out.push(['p',para.join(' ')]);para=[]}};
+function introParse(t){if(txDash(t))return[];t=(t||'').trim()?t:INTRO_DEF;const out=[];let para=[];const fl=()=>{if(para.length){out.push(['p',para.join(' ')]);para=[]}};
  String(t).split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x){fl();return}if(/^\{UMFANG\}$/i.test(x)){fl();out.push(['umf']);return}
   let m;if((m=/^##\s*(.*)$/.exec(x))){fl();out.push(['h2',m[1]]);return}if((m=/^#\s*(.*)$/.exec(x))){fl();out.push(['h1',m[1]]);return}if((m=/^[-•*–]\s+(.*)$/.exec(x))){fl();out.push(['li',m[1]]);return}para.push(x)});fl();return out}
 function umfText(act){return umfang(act).filter(g=>g[2]).map(([h,items])=>[h,...items.filter(x=>x[0]!==null).map(x=>'- '+x[0])].join('\n')).join('\n\n')}
@@ -2851,14 +2858,16 @@ async function buildPdf(o={}){
  const A=await loadAssets(),d=get(),blank=false,ef=effFn(d);
  const val=k=>d[k]?san(d[k]):(blank?'':'–');
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4',compress:true});
- const PW=595.28,PH=841.89,ML=70.9,CW=PW-2*ML,TOP=70.9,BOT=752,INK=[20,28,34],MUTE=[96,108,118],LINE=[160,172,186],BLUE=[3,162,217];
+ const PW=595.28,PH=841.89,ML=45.35,CW=PW-2*ML,TOP=56,BOT=752,INK=[20,28,34],MUTE=[96,108,118],LINE=[160,172,186],BLUE=[3,162,217];
  const FH=PW*A.footer.h/A.footer.w;
  let y=TOP;doc.setTextColor(...INK);
  const font=(st,sz,c=INK)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c)};
  const page=()=>{doc.addPage();doc.addImage(A.footer.u,'JPEG',0,PH-FH,PW,FH,'footer');y=TOP};
  const need=h=>{if(y+h>BOT)page()};
  const lines=(t,w)=>doc.splitTextToSize(t,w);
- const h1=t=>{font('bold',16);const ls=lines(san(t),CW);need(ls.length*20+10);ls.forEach(l=>{doc.text(l,ML,y+14);y+=20});y+=10};
+ /* Überschriften wie im Bikefitting-Report: blauer Balken, 15 pt fett, Linie darunter; Zwischenüberschriften 10,5 pt fett in Blau */
+ const h1=t=>{font('bold',15);const ls=lines(san(t),CW-14);need(ls.length*18+48);ls.forEach((l,k)=>{if(!k){doc.setFillColor(...BLUE);doc.rect(ML,y,6.2,19.8,'F')}doc.text(l,ML+14,y+15.6);y+=k<ls.length-1?18:28});doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=14};
+ const h2=(t,x=ML)=>{need(30);font('bold',10.5,BLUE);doc.text(san(t),x,y+10.5);y+=16;font('normal',9.5)};
  const para=(t,sz=9.5,st='normal',x=ML,w=CW)=>{font(st,sz);const lh=sz*1.4;lines(san(t),w).forEach(l=>{need(lh);doc.text(l,x,y+sz);y+=lh})};
  const fit=(a,mw,mh)=>{const s=Math.min(mw/a.w,mh/a.h);return [a.w*s,a.h*s]};
  const box=(x,yy,s,c)=>{doc.setLineWidth(.7);doc.setDrawColor(...(c?BLUE:INK));if(c){doc.setFillColor(...BLUE);doc.rect(x,yy,s,s,'FD');doc.setDrawColor(255,255,255);doc.setLineWidth(1.1);doc.line(x+1.8,yy+s/2,x+s*.42,yy+s-2);doc.line(x+s*.42,yy+s-2,x+s-1.6,yy+1.6)}else doc.rect(x,yy,s,s)};
@@ -2876,45 +2885,48 @@ async function buildPdf(o={}){
  /* Kopf und Personendaten wie im Bikefitting-Report: blaues Band mit Titel, Name · Datum; darunter „Person“ als Kacheln */
  {const pn=san(cur()?.name||''),kn=san($('#kunde').value.trim()),dt=$('#datum').value,BH=96;
   doc.setFillColor(...BLUE);doc.rect(0,0,PW,BH,'F');
-  font('bold',17,[255,255,255]);doc.text(san(pn?`${pn} Report`:'Leistungsdiagnostik Report'),ML*0.55,38);
-  font('normal',8.5,[255,255,255]);doc.text([kn,dt&&fmt(dt)].filter(Boolean).join(' · '),ML*0.55,56);
-  const sp=san(({rad:'Radfahren',lauf:'Laufen'})[d.ld_sport]||d.ld_sport||'');if(sp){font('normal',7.5,[255,255,255]);doc.text(sp,ML*0.55,69)}
+  font('bold',17,[255,255,255]);doc.text(san(pn?`${pn} Report`:'Leistungsdiagnostik Report'),ML,38);
+  font('normal',8.5,[255,255,255]);doc.text([kn,dt&&fmt(dt)].filter(Boolean).join(' · '),ML,56);
+  const sp=san(({rad:'Radfahren',lauf:'Laufen'})[d.ld_sport]||d.ld_sport||'');if(sp){font('normal',7.5,[255,255,255]);doc.text(sp,ML,69)}
   y=BH+34;
-  const a=age(d.pd_geb,dt),T=[['Körpergröße',d.pd_cm?d.pd_cm+' cm':''],['Gewicht',d.la_kg?d.la_kg+' kg':''],['Alter',a!=null?a+' Jahre':''],['Geschlecht',d.pd_sex||'']].filter(t=>t[1]);
-  if(T.length){font('bold',13);doc.setFillColor(...BLUE);doc.rect(ML*0.55,y,3.2,15,'F');doc.text('Person',ML*0.55+11,y+12);y+=24;doc.setDrawColor(...LINE);doc.setLineWidth(.5);doc.line(ML*0.55,y,PW-ML*0.55,y);y+=10;
-   const X0=ML*0.55,GW=(PW-2*X0-3*8)/4,TH=38;T.forEach(([l,v],i)=>{const x=X0+i*(GW+8);doc.setFillColor(238,242,245);doc.roundedRect(x,y,GW,TH,4,4,'F');font('normal',6.5,MUTE);doc.text(san(l),x+8,y+12);font('bold',11);doc.text(san(v),x+8,y+28)});y+=TH+22}
-  else y+=6}
+  }
+ /* Reihenfolge: erst die Einleitung, dann die Personendaten. Mit Anamnese stehen sie auf der nächsten Seite direkt darüber, sonst unter der Einleitung */
+ const persDraw=()=>{const a=age(d.pd_geb,$('#datum').value),T=[['Körpergröße',d.pd_cm?d.pd_cm+' cm':''],['Gewicht',d.la_kg?d.la_kg+' kg':''],['Alter',a!=null?a+' Jahre':''],['Geschlecht',d.pd_sex||'']].filter(t=>t[1]);if(!T.length)return;
+  need(110);h1('Person');const GW=(CW-3*8)/4,TH=38;T.forEach(([l,v],i)=>{const x=ML+i*(GW+8);doc.setFillColor(238,242,245);doc.roundedRect(x,y,GW,TH,4,4,'F');font('normal',6.5,MUTE);doc.text(san(l),x+8,y+12);font('bold',11);doc.text(san(v),x+8,y+28)});y+=TH+22};
+ let persNew=false;
  {const umfDraw=()=>{const UG=(cur()?.umf||'').trim()?umfParse(cur().umf).map(([h,it])=>[h,it.map(t=>[t]),1]):umfang(ef);
    for(const[h,items,n]of UG){if(!n)continue;if(h){para(h,9.5,'bold');y+=1}
     for(const[t]of items){if(t===null)continue;doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;para(t,9.5,'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S')}y+=5}};
   const linkLine=(l,x0,yy)=>{const re=/(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|de|eu|at|ch|net|org)(\/\S*)?/gi;let m;while((m=re.exec(l))){const x=x0+doc.getTextWidth(l.slice(0,m.index)),w=doc.getTextWidth(m[0]);doc.setLineWidth(.5);doc.setDrawColor(...INK);doc.line(x,yy+11,x+w,yy+11);doc.link(x,yy,w,12,{url:/^https?:/.test(m[0])?m[0]:'http://'+m[0]})}};
   const ptext=(t,st='normal',x=ML,w=CW)=>{font(st,9.5);lines(san(t),w).forEach(l=>{need(13.3);doc.text(l,x,y+9.5);linkLine(l,x,y);y+=13.3})};
-  for(const b of introParse(cur()?.intro)){
+  const IP=introParse(cur()?.intro),uo=(cur()?.umf||'').trim(),noU=uo?txDash(uo):!umfang(ef).some(g=>g[2]);
+  for(const[bi,b]of IP.entries()){if(noU&&(b[0]==='umf'||/^h/.test(b[0])&&IP[bi+1]&&IP[bi+1][0]==='umf'))continue;   /* Umfang „-“ oder leer: weder Liste noch ihre Überschrift */
    if(b[0]==='umf'){umfDraw();continue}
-   if(b[0]==='h1'){y+=10;need(30);font('bold',12);doc.text(san(b[1]),ML,y+12);y+=24;continue}
+   if(b[0]==='h1'){if(y>140)y+=10;h1(b[1]);continue}
    if(b[0]==='h2'){need(20);ptext(b[1],'bold');y+=1;continue}
    if(b[0]==='li'){doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;ptext(b[1],'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S');continue}
-   if(b[0]==='p'){ptext(b[1]);y+=4;continue}}}
+   if(b[0]==='p'){ptext(b[1]);y+=4;continue}}
+  if(IP.length&&ef('anamnese')){page();persNew=true}else if(IP.length)y+=16;persDraw()}
  // Anamnese
- if(ef('anamnese')){page();h1('Anamnese');const LW=CW*.52;
-  for(const[g,fs]of [...ANAM.map(([g,fs0])=>[sL(g,g),fs0.filter(f=>filled(d[f[0]])).map(([k,l])=>[sL(k,l),d[k]])])]){if(!fs.length)continue;need(40);font('bold',9.5);doc.text(g,ML,y+9.5);y+=14;doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
+ if(ef('anamnese')){if(!persNew)page();h1('Anamnese');const LW=CW*.52;
+  for(const[g,fs]of [...ANAM.map(([g,fs0])=>[sL(g,g),fs0.filter(f=>filled(d[f[0]])).map(([k,l])=>[sL(k,l),d[k]])])]){if(!fs.length)continue;need(44);h2(g);doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
    for(const[l,v]of fs){font('normal',9.5);const vl=lines(san(v),CW-LW);font('bold',8);const ll=lines(l,LW-10);const h=Math.max(vl.length*12.5,ll.length*10.5)+3;need(h);
     font('bold',8);ll.forEach((t,i)=>doc.text(t,ML,y+9+i*10.5));font('normal',9.5);vl.forEach((t,i)=>doc.text(t,ML+LW,y+9.5+i*12.5));y+=h}
    y+=12}}
  // Körperliche Voraussetzungen / Beschwerden
- if(ef('beschwerden')){page();const LW=250;font('bold',16);lines('Körperliche Voraussetzungen',LW-20).forEach(l=>{doc.text(l,ML,y+14);y+=20});y+=12;
-  const RUN=SPORT()==='lauf',PIC=RUN?A.picto_run:A.picto,gx=ML+264.5,gy=TOP,gw=189,gh=146.9;doc.addImage(PIC.u,'JPEG',gx,gy,gw,gh,RUN?'picto_run':'picto');
+ if(ef('beschwerden')){page();const LW=290;h1('Körperliche Voraussetzungen');
+  const RUN=SPORT()==='lauf',PIC=RUN?A.picto_run:A.picto,gx=ML+CW-189,gy=y,gw=189,gh=146.9;doc.addImage(PIC.u,'JPEG',gx,gy,gw,gh,RUN?'picto_run':'picto');
   const PPOS=RUN?{fuss:[.55,.84],knie:[.59,.65],huefte:[.46,.55],ruecken:[.49,.43],nacken:[.53,.30],schulter:[.58,.37],haende:[.71,.37]}:{fuss:[.47,.80],knie:[.49,.45],huefte:[.36,.31],ruecken:[.47,.22],nacken:[.66,.20],schulter:[.62,.25],haende:[.81,.40]};
   const pr=PAIN.map(([k,l,lr])=>{const t=lr?[['links',d[`p_${k}_l`]],['rechts',d[`p_${k}_r`]]].filter(x=>filled(x[1])).map(([a,v])=>`${a}: ${v}`).join('; '):d['p_'+k];return filled(t)?[k,l,t]:null}).filter(Boolean);
-  {let PL=[];try{PL=JSON.parse(d.pp_list||'{}').list||[]}catch(e){}PL.forEach(e=>pr.push([e.region.replace(/_[lrb]$/,''),e.label,[e.items.join(', '),e.qual.join(', '),e.vas!==''?`Stärke ${e.vas}/10`:'',e.when&&e.when!=='–'?e.when:'',e.text].filter(Boolean).join(' · ')]))}
-  if(pr.length||filled(d.tf_Besch_Sonst)){font('bold',11);doc.text('Beschwerden:',ML,y+11);y+=22}
+  {let PL=[];try{PL=JSON.parse(d.pp_list||'{}').list||[]}catch(e){}PL.forEach(e=>pr.push([e.region.replace(/_[lrb]$/,''),e.label,[e.items.join(', '),e.qual.join(', '),e.vas!==''?`Stärke ${e.vas}/10`:'',e.when&&e.when!=='–'?e.when:'',txDash(e.text)?'':e.text].filter(Boolean).join(' · ')]))}
+  if(pr.length||filled(d.tf_Besch_Sonst)){h2('Beschwerden');y+=4}
   pr.forEach(([k,l,t],i)=>{const[fx,fy]=PPOS[k]||[-1,-1],px=gx+fx*gw,py=gy+fy*gh;
    if(fx>=0){doc.setLineWidth(2.2);doc.setDrawColor(0,0,0);doc.setFillColor(...BLUE);doc.circle(px,py,7.2,'FD');font('bold',8,[255,255,255]);doc.text(String(i+1),px,py+2.9,{align:'center'})}
    font('bold',9.5);doc.text(i+1+'.',ML,y+9.5);doc.text(san(l),ML+16,y+9.5);y+=13;const ls=lines(san(t),LW-16);font('normal',9.5);ls.forEach((x,j)=>doc.text(x,ML+16,y+9.5+j*13));y+=ls.length*13+5});
   if(filled(d.tf_Besch_Sonst)){font('bold',9.5);doc.text('Weitere:',ML,y+9.5);y+=13;const ls=lines(san(d.tf_Besch_Sonst),LW-16);font('normal',9.5);ls.forEach((x,j)=>doc.text(x,ML+16,y+9.5+j*13));y+=ls.length*13+5}
   y=Math.max(y,gy+gh+10);
   const gs=GES[1].filter(f=>filled(d[f[0]])).map(([k,l])=>[l,d[k]]);
-  if(gs.length){const LW2=CW*.52;y+=10;need(40);font('bold',9.5);doc.text('Gesundheit',ML,y+9.5);y+=14;doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
+  if(gs.length){const LW2=CW*.52;y+=10;need(44);h2('Gesundheit');doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=6;
    for(const[l,v]of gs){font('normal',9.5);const vl=lines(san(v),CW-LW2);font('bold',8);const ll=lines(l,LW2-10);const h=Math.max(vl.length*12.5,ll.length*10.5)+3;need(h);
     font('bold',8);ll.forEach((t,i)=>doc.text(t,ML,y+9+i*10.5));font('normal',9.5);vl.forEach((t,i)=>doc.text(t,ML+LW2,y+9.5+i*12.5));y+=h}}}
  // Tabellen mit Abbildung
@@ -2929,10 +2941,10 @@ async function buildPdf(o={}){
    let yy=top+(h-16-ch)/2;font('bold',8.5);doc.text(san(l),X2,yy+8.5);yy+=14;
    L.forEach(([a,v,ex])=>{font('normal',8.5,MUTE);doc.text(a+':',X2,yy+7.5);font('bold',9,filled(v)?rcol(v,o,1):MUTE);doc.text(san((v||'–')+(ex||'')),X3,yy+7.5);yy+=13});y+=h}
   if(filled(d.tf_Sonstige)){y+=6;font('normal',9);need(20+lines(val('tf_Sonstige'),CW).length*12.6);para('Sonstige anatomische Auffälligkeiten:',9,'bold');para(val('tf_Sonstige'),9)}}
- const lrTable=(title,head,pre,rows,O)=>{page();h1(title);const X2=ML+112,XL=ML+292,XR=ML+380,VW=82,hd=()=>tableHead([[head,X2],['Links',XL],['Rechts',XR]]);hd();
+ const lrTable=(title,head,pre,rows,O)=>{page();h1(title);const X2=ML+112,XL=ML+335,XR=ML+425,VW=80,hd=()=>tableHead([[head,X2],['Links',XL],['Rechts',XR]]);hd();
   for(const[k,l,sub,mode,u]of rows){const one=mode==='one',un=u==='s'?'s':'Wdh.',abn=['l','r'].some(x=>ABN(d[`${pre}${k}_${x}`],O));
    const vv=x=>{const v=d[`${pre}${k}_${x}`];if(!filled(v))return '–';const n=pre==='k_'?d[`k_${k}_v${x}`]:'';return v+(ABN(v,O)&&filled(n)?` (${n} ${un})`:'')};
-   font('normal',8);const sl=lines(san(sub||''),170),nt=d[`${pre}${k}_n`],nl=abn&&filled(nt)?lines(san('Notiz: '+nt),170):[];
+   font('normal',8);const sl=lines(san(sub||''),210),nt=d[`${pre}${k}_n`],nl=abn&&filled(nt)?lines(san('Notiz: '+nt),210):[];
    font('bold',9);const vl=one?[lines(san(vv('l')),VW*2)]:[lines(san(vv('l')),VW),lines(san(vv('r')),VW)];
    const ch=Math.max(12+sl.length*10+nl.length*10,...vl.map(x=>x.length*11)),ih=A[pre+k]?fit(A[pre+k],100,82)[1]:0,h=Math.max(ih,ch)+16;
    if(y+h>BOT){page();hd()}const top=y+8,mid=top+(h-16)/2;tImg(pre+k,top,h);
@@ -2946,13 +2958,13 @@ async function buildPdf(o={}){
  for(const[k,l,m]of IMGS){if(!on(m))continue;
   if(m==='laktat'&&!laUpload(d)){page();h1('Laktatauswertung');font('normal',9.5,MUTE);doc.text(U().test+' · modifizierte Dmax-Methode (Polynom 3. Grades)',ML,y+2);y+=14;
    const cv=document.createElement('canvas');drawLa(cv,R,1800,1000);const ch=CW*1000/1800;doc.addImage(cv.toDataURL('image/png'),'PNG',ML,y,CW,ch,undefined,'FAST');y+=ch+18;
-   const T=laTables(R),cols=[[ML,'left'],[ML+215,'right'],[ML+285,'right'],[ML+370,'right'],[ML+CW,'right']];
-   const tbl=(title,head,rows)=>{font('bold',10);doc.text(title,ML,y+10);y+=16;font('bold',7.5,MUTE);head.forEach((h,i)=>doc.text(h,cols[i][0],y+8,{align:cols[i][1]}));y+=12;
+   const T=laTables(R),cols=[[ML,'left'],[ML+240,'right'],[ML+320,'right'],[ML+415,'right'],[ML+CW,'right']];
+   const tbl=(title,head,rows)=>{h2(title);font('bold',7.5,MUTE);head.forEach((h,i)=>doc.text(h,cols[i][0],y+8,{align:cols[i][1]}));y+=12;
     doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(ML,y,ML+CW,y);y+=3;rows.forEach(rw=>{font('normal',9.5);rw.forEach((c,i)=>{font(i?'normal':'bold',9.5);doc.text(san(c),cols[i][0],y+10,{align:cols[i][1]})});y+=15});y+=12};
    tbl('Schwellenberechnungen',['','Laktat (mmol/L)',U().sh,U().rel,'Herzfrequenz (S/min)'],T.thr);
    tbl('Interpolationen',['','',U().sh,U().rel,'Herzfrequenz (S/min)'],T.ip);
-   const mc=[[ML,'left'],[ML+90,'right'],[ML+170,'right'],[ML+245,'right'],[ML+310,'right']];need(40);font('bold',10);doc.text('Messwerte',ML,y+10);y+=16;
-   font('bold',7.5,MUTE);['Stufe',U().sh,'Laktat (mmol/L)','HF (S/min)','Borg'].forEach((h,i)=>doc.text(h,mc[i][0],y+8,{align:mc[i][1]}));y+=12;doc.line(ML,y,ML+310,y);y+=2;
+   const mc=[[ML,'left'],[ML+110,'right'],[ML+220,'right'],[ML+320,'right'],[ML+400,'right']];need(44);h2('Messwerte');
+   font('bold',7.5,MUTE);['Stufe',U().sh,'Laktat (mmol/L)','HF (S/min)','Borg'].forEach((h,i)=>doc.text(h,mc[i][0],y+8,{align:mc[i][1]}));y+=12;doc.line(ML,y,ML+400,y);y+=2;
    font('normal',9);R.r.forEach(p=>{need(13);[String(p.i),de(p.P,U().dg),de(p.L,1),p.H==null?'–':de(p.H),san(p.B||'')].forEach((c,i)=>doc.text(c,mc[i][0],y+9.5,{align:mc[i][1]}));y+=12.5});
    continue}
   if(m==='vo2'&&wmOn(d)){if(o.preview){o.vo2At=doc.getNumberOfPages();continue}const pgs=await WM.pages(t=>msg(t));for(const u of pgs){doc.addPage();doc.addImage(u,'JPEG',0,0,PW,PH,undefined,'FAST')}continue}
@@ -3621,7 +3633,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=201"></script>
+<script src="../wimove-texte.js?v=202"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3889,9 +3901,9 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const x=c.getContext('2d');x.drawImage(im,0,0,w,h);if(white){x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}ctx.drawImage(c,bx+(bw-w)/2,by+(bh-h)/2)}
  /* gleiche Aufteilung wie im Bikefitting: wimove-Logo links bleibt, Kontaktdaten in der Mitte, Logo rechts */
  async function footer(b){const im=await img('pdf/footer.jpg'),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
-  const W=c.width,H=c.height,k=W/1654,bg=x.getImageData(5,5,1,1).data,BG=`rgb(${bg[0]},${bg[1]},${bg[2]})`,L=(b.lines||[]).map(s=>String(s||'').trim()).filter(Boolean);
+  const W=c.width,H=c.height,k=W/1654,bg=x.getImageData(5,5,1,1).data,BG=`rgb(${bg[0]},${bg[1]},${bg[2]})`,L0=(b.lines||[]).map(s=>String(s||'').trim()).filter(Boolean),L=L0.filter(s=>!/^[-–—]$/.test(s));
   try{await document.fonts.load(`400 ${Math.round(28*k)}px Barlow`)}catch(e){}
-  if(L.length){x.fillStyle=BG;x.fillRect(520*k,0,640*k,H);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';const ys=L.length===1?[92]:L.length===2?[70,114]:[48,92,137],sy=H/(183*k);
+  if(L0.length){x.fillStyle=BG;x.fillRect(520*k,0,640*k,H);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';const ys=L.length===1?[92]:L.length===2?[70,114]:[48,92,137],sy=H/(183*k);
    L.slice(0,3).forEach((t,i)=>{let f=Math.round(28*k);x.font=`400 ${f}px Barlow, Arial, sans-serif`;while(x.measureText(t).width>620*k&&f>10){f--;x.font=`400 ${f}px Barlow, Arial, sans-serif`}x.fillText(t,827*k,ys[i]*k*sy)})}
   if(b.logo){x.fillStyle=BG;x.fillRect(1320*k,0,W-1320*k,H);await drawLogo(x,b.logo,b.logoWhite!==false,1350*k,24*k*(H/(183*k)),250*k,H-48*k*(H/(183*k)))}
   return c.toDataURL('image/jpeg',.92)}
@@ -4139,7 +4151,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=201">
-<script src="../wimove-ui.js?v=201"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=202">
+<script src="../wimove-ui.js?v=202"></script>
 </body>
 </html>
