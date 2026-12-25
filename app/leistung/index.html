@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=193">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=194">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=193"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=194"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -3585,7 +3585,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=193"></script>
+<script src="../wimove-texte.js?v=194"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -3647,7 +3647,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
  const lsGet=k=>{try{return JSON.parse(localStorage.getItem('srs_'+k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('srs_'+k,JSON.stringify(v))}catch(e){}};
  $('ldaStdSave').onclick=()=>{const b=$('stdSave');if(b)b.click();const v=lsGet('std');if(v){A.std=v;saveC()}else note('Kein Standard vorhanden.')};
  $('ldaStdLoad').onclick=()=>{if(A.std)lsSet('std',A.std);const b=$('stdLoad');if(b)b.click()};
- const dLbl=mk('ldaLbl','Beschriftungen',`<p class="ldaNote" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Feld leeren = Standard. Feldnamen, Auswahllisten und Tests stellst du unter „Felder verwalten“ ein, Erklärungen unter „Erklärungen und Hinweise“.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaQ" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaOnlyCh" style="width:18px;min-height:18px;margin:0"> nur geänderte</label></div><div id="ldaLblBox"></div>`);
+ const dLbl=mk('ldaLbl','Beschriftungen',`<p class="ldaNote" style="margin-top:0">Eigene Bezeichnungen für Knöpfe, Überschriften und Reiter. „-“ eintragen = keine Beschriftung, nur der Knopf bzw. das Symbol. Feld leeren = Standard. Feldnamen, Auswahllisten und Tests stellst du unter „Felder je Tab“ ein, Erklärungen unter „Erklärungen und Hinweise“.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaQ" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaOnlyCh" style="width:18px;min-height:18px;margin:0"> nur geänderte</label></div><div id="ldaLblBox"></div>`);
  const dTip=mk('ldaTip','Infotexte',`<p class="ldaNote" style="margin-top:0">Texte der i-Knöpfe an den Abschnitten. Text eintragen = i-Knopf hinzufügen, ✕ = i-Knopf entfernen. Feld leeren = Standardtext.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0"><input id="ldaTq" placeholder="Suchen …" style="max-width:300px"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" id="ldaAllT" style="width:18px;min-height:18px;margin:0"> alle Beschreibungen anzeigen</label></div><div id="ldaTipBox"></div>`);
  const dTxt=mk('ldaTxt','Erklärungen und Hinweise',`<p class="ldaNote" style="margin-top:0">Erklärungstexte, Hinweise, Meldungen, Tooltips und Beispieltexte in leeren Feldern. Text ändern: einfach überschreiben, Feld leeren = Standardtext. ✕ = Text löschen (ausblenden). Mit „+ Erklärung hinzufügen“ kommt ein eigener Text unter eine Überschrift. Der gleiche Text an mehreren Stellen wird überall geändert. Texte mit berechneten Werten (z. B. „12 mm vor der Pedalachse“) sind nicht enthalten.</p><div id="ldaTxtBox"></div>`);
  const nt=document.createElement('p');nt.className='ldaNote';nt.id='ldaNote';sec.appendChild(nt);note=t=>{nt.textContent=t||''};
@@ -3659,7 +3659,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
   /* speichert alles wie im Bikefitting: übrige Admin-Bereiche und – falls geändert – „Felder je Tab“ (lädt danach neu) */
   sb.querySelector('#ldaSaveAll').onclick=async()=>{await saveC();try{if(window.LD_LDF_DIRTY&&LD_LDF_DIRTY())LD_LDF_SAVE()}catch(e){}};}
  /* Admin-Einstellungen übertragen (wie im Bikefitting): exportieren als Datei, importieren ersetzt die vorhandenen Einstellungen */
- {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder verwalten und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
+ {const dX=mk('ldaXfer','Admin-Einstellungen übertragen',`<p class="ldaNote" style="margin-top:0">Überträgt die Admin-Einstellungen der Leistungsdiagnostik (Laktattest, Spiro- und Report-Standard, Beschriftungen, Infotexte, Felder je Tab und Pakete) zwischen Web-App und Artefakt: hier exportieren, dort importieren. Der Import ersetzt die vorhandenen Einstellungen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost" id="ldaExp">Admin-Einstellungen exportieren</button><button type="button" class="ghost" id="ldaImpB">Admin-Einstellungen importieren</button><input type="file" id="ldaImpF" accept=".json,application/json" hidden></div><div id="ldaImpAsk" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span id="ldaImpTxt" style="flex:1 1 100%;font-size:14px"></span><button type="button" class="go" id="ldaImpOk">Ja, ersetzen</button><button type="button" class="ghost" id="ldaImpNo">Abbrechen</button></div>`);
   const sbB=$('ldaSaveBar');if(sbB&&dX.previousElementSibling!==sbB){}   /* Reihenfolge: Bereich steht mit den übrigen Admin-Bereichen */
   $('ldaExp').onclick=()=>{try{const d=new Date(),p=n=>String(n).padStart(2,'0'),f=`wimove-diagnostik-admin-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;note('Exportiere …');Promise.resolve(window.WM_LDX?WM_LDX.collect():{app:'wimove-ld-all',v:1,ls:{},docs:{}}).then(x=>{x.admin=A;const b=new Blob([JSON.stringify(x,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);note('Exportiert: '+f)}).catch(e=>note('Nicht exportiert ('+(e.message||e)+').'))}catch(e){note('Nicht exportiert ('+(e.message||e)+').')}};
   let pend=null;const ask=$('ldaImpAsk'),fi=$('ldaImpF');$('ldaImpB').onclick=()=>{fi.value='';fi.click()};
@@ -3678,7 +3678,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
    $('ldaLblBox').querySelectorAll('[data-lk]').forEach(t=>{t.addEventListener('focus',()=>{if(!t.value.trim()){t.value=t.dataset.tx;t.select()}});t.addEventListener('blur',()=>{if(t.value.trim()===t.dataset.tx)t.value=''});
      t.onchange=()=>{const v={...(A.labels||{})},x=t.value.replace(/\s+/g,' ').trim();if(x&&x!==t.dataset.tx)v[t.dataset.lk]=x.slice(0,120);else delete v[t.dataset.lk];A.labels=v;lblApply();saveC();setTimeout(renderLbl,0)}});
    const q=$('ldaQ'),oc=$('ldaOnlyCh');const filt=()=>{const s=q.value.trim().toLowerCase(),only=oc.checked;$('ldaLblBox').querySelectorAll('.ldaG').forEach(d=>{let any=false;d.querySelectorAll('.ldaRow').forEach(r=>{const h=(!s||r.textContent.toLowerCase().includes(s)||(r.querySelector('input').value||'').toLowerCase().includes(s))&&(!only||r.dataset.ch==='1');r.hidden=!h;if(h)any=true});d.hidden=!any;if(s||only)d.open=any})};q.oninput=filt;oc.onchange=filt;filt()};
- const renderTip=()=>{const secs=[...document.querySelectorAll('#ldScroll #dg main>section')].filter(s=>s.id!=='s-optionen'&&s.querySelector(':scope>h2'));const o=A.tips||{},off=A.tipsOff||[];
+ const renderTip=()=>{const secs=[...document.querySelectorAll('#ldScroll #dg main>section')].filter(s=>s.querySelector(':scope>h2'));const o=A.tips||{},off=A.tipsOff||[];
    /* wie im Bikefitting: Gruppen je Reiter mit „x geändert“, Hinweis „noch kein i / neu / geändert“, Standardtext grau, Knopf „Standardtext“ */
    const TAB=s=>{const c=[...s.classList].find(x=>x.startsWith('tb-'));const k=c?c.slice(3):'befund',nt=k==='pdf'?'R':k;const b=document.querySelector(`#ldPanel .ntab[data-nt="${nt}"]`);return[nt,(b&&((b.querySelector('.wmTabLab')||b).textContent||'').trim())||k]};
    const G=new Map();secs.forEach(s=>{const[k,n]=TAB(s);if(!G.has(k))G.set(k,{n,ss:[]});G.get(k).ss.push(s)});
@@ -3828,8 +3828,6 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
    order.forEach(d=>note&&note.parentElement===sec?sec.insertBefore(d,note):sec.appendChild(d));
    /* Erklärtext (erster Hinweis in der Karte) in den i-Knopf an der Überschrift, wie im Bikefitting */
    sec.querySelectorAll(':scope>details').forEach(d=>{ const sm=d.querySelector(':scope>summary'), p=sm&&sm.nextElementSibling; if(p&&p.matches('p.ldaNote')&&p.textContent.trim()&&!p.id){ tipBtn(sm,p.textContent.trim()); p.hidden=true; } });
-   /* Hinweis zu „Felder verwalten“ in den Beschriftungen an den neuen Namen anpassen */
-   const lt=$('ldaLbl')&&$('ldaLbl').querySelector('.ldInfo'); if(lt) lt.dataset.tip=lt.dataset.tip.replace('„Felder verwalten“','„Felder je Tab“');
  };
  /* Pfeile wie im Bikefitting (↑/↓ statt ▲/▼); die Zeilen werden neu gezeichnet, daher beobachten */
  const arrows=()=>document.querySelectorAll('#ldfDlg .ldfMv button[data-mv]').forEach(b=>{ const t=b.dataset.mv==='-1'?'↑':'↓'; if(b.textContent!==t) b.textContent=t; });
@@ -4110,7 +4108,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=193">
-<script src="../wimove-ui.js?v=193"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=194">
+<script src="../wimove-ui.js?v=194"></script>
 </body>
 </html>
