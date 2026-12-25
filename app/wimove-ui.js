@@ -293,5 +293,5 @@ window.WMPV={
   ['input','change'].forEach(t=>i.addEventListener(t,e=>e.stopPropagation()));
   i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();end(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}});i.addEventListener('blur',()=>end(true))}
  ['input','change'].forEach(t=>document.addEventListener(t,e=>{const s=e.target;if(!isE(s)||s.value!==V)return;e.stopImmediatePropagation();if(t==='change'){const x=s._eigQ||'';s._eigQ='';open(s,x)}},true));
- window.WM_EIG={ensure,opt:'<option value="'+V+'">Eigene Eingabe…</option>'};
+ window.WM_EIG={ensure,opt:'<option value="'+V+'">+ Eigene Eingabe…</option>'};
 })();

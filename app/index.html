@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=207"></script>
+<script src="wimove-texte.js?v=208"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -1960,7 +1960,7 @@ const xfUnit=d=>(d.t==="num"||d.t==="rng")&&d.u?" ("+d.u+")":"";
 /* Auswahlmöglichkeiten: feste Liste oder Bereich von–bis in Schritten */
 const xfOpts=d=>{ if(d.t!=="rng") return d.o||[]; const a=+d.min, b=+d.max, st=+d.st; if(!(isFinite(a)&&isFinite(b)&&st>0)) return []; const dec=Math.max(0,...[a,st].map(x=>(String(x).split(".")[1]||"").length)), out=[]; for(let v=a,i=0;v<=b+st*1e-6&&i<501;v=a+(++i)*st) out.push(v.toFixed(dec).replace(".",",")); return out; };
 /* Einträge samt eigenem Text und „Eigene Eingabe…“ */
-const xfOptH=(d,v)=>{ const L=xfOpts(d); v=String(v??""); return L.map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")+(v&&!L.includes(v)?`<option value="${esc(v)}" data-eigv="1" selected>${esc(v)}</option>`:"")+'<option value="__eig">Eigene Eingabe…</option>'; };
+const xfOptH=(d,v)=>{ const L=xfOpts(d); v=String(v??""); return L.map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")+(v&&!L.includes(v)?`<option value="${esc(v)}" data-eigv="1" selected>${esc(v)}</option>`:"")+'<option value="__eig">+ Eigene Eingabe…</option>'; };
 const xfIsSel=d=>d.t==="sel"||d.t==="rng";
 const xfDesc=d=>{ const t=fldDesc("xf",d.id,d.d||""); if(!t) return ""; return d.di?`<button type="button" class="infoBtn" data-tip="${esc(t)}" aria-label="Info: ${esc(t)}">i</button>`:`<small style="display:block;font-size:11px;font-weight:400;color:var(--muted)">${esc(t)}</small>`; };   // Beschreibung als Unterschrift oder i-Button
 const xfVal=(d)=>{ const v=d.tab==="befund"?bf()["x_"+d.id]:(S.xf||{})[d.id]; return v===undefined||v===null?"":String(v); };
@@ -6434,7 +6434,7 @@ function renderPainPicker(){
   const box=$("bfPainPick"); if(!box) return;
   const hasList=(bf().painList||[]).length>0, none=noPainOn();
   /* „Keine Beschwerden“ als erster Eintrag der Bereichsauswahl */
-  const regionSel=`<label class="f" for="pp_region">Bereich</label><select class="bfi ppRegion" id="pp_region" data-eig>${!none&&!painDraft.region?`<option value="" selected disabled>${hasList?"Weiteren Bereich wählen …":"Bereich wählen …"}</option>`:""}<option value="__none"${none?" selected":""}${hasList?" disabled":""}>Keine Beschwerden${hasList?" (erst Einträge löschen)":""}</option>${BF_PAIN.map(([k,l])=>`<option value="${k}"${!none&&k===painDraft.region.replace(/_[lrb]$/,"")?" selected":""}>${l}</option>`).join("")}${!none&&painDraft.region.startsWith("own:")?`<option value="${esc(painDraft.region.slice(4))}" data-eigv="1" selected>${esc(painDraft.region.slice(4))}</option>`:""}<option value="__eig">Eigene Eingabe…</option></select>`;
+  const regionSel=`<label class="f" for="pp_region">Bereich</label><select class="bfi ppRegion" id="pp_region" data-eig>${!none&&!painDraft.region?`<option value="" selected disabled>${hasList?"Weiteren Bereich wählen …":"Bereich wählen …"}</option>`:""}<option value="__none"${none?" selected":""}${hasList?" disabled":""}>Keine Beschwerden${hasList?" (erst Einträge löschen)":""}</option>${BF_PAIN.map(([k,l])=>`<option value="${k}"${!none&&k===painDraft.region.replace(/_[lrb]$/,"")?" selected":""}>${l}</option>`).join("")}${!none&&painDraft.region.startsWith("own:")?`<option value="${esc(painDraft.region.slice(4))}" data-eigv="1" selected>${esc(painDraft.region.slice(4))}</option>`:""}<option value="__eig">+ Eigene Eingabe…</option></select>`;
   const onRegion=e=>{ const v=e.target.value; if(v==="__none"){ bf().noPain=true; } else { bf().noPain=false; if(!BF_PAIN.some(x=>x[0]===v)){ painDraft.region="own:"+v; painDraft.items=[]; save(); renderPainPicker(); return; } const lr=(BF_PAIN.find(x=>x[0]===v)||[])[2], side=(painDraft.region.match(/_([lrb])$/)||[])[1]; painDraft.region=lr&&side?v+"_"+side:v; painDraft.items=[]; } save(); renderPainPicker(); };
   const plist=()=>{ const list=bf().painList||[]; return list.length?`<div class="plist">${list.map((e,i)=>`<div class="pentry"><div><b>${esc(e.regionLabel)}</b>: ${esc(e.items.join(", ")||"–")}<br><span class="note">${esc([e.qual.join(", "),e.vas!==""?`Stärke ${e.vas}/10`:"",e.when&&e.when!=="–"?e.when:""].filter(Boolean).join(" · "))}</span>${bf()["p_"+e.region]?`<br><span class="note"><i>${esc(bf()["p_"+e.region])}</i></span>`:""}</div><button type="button" class="suback" data-pdel="${i}" aria-label="Eintrag entfernen" title="Entfernen">✕</button></div>`).join("")}</div>`:""; };
   const bindDel=()=>box.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{ bf().painList.splice(+b.dataset.pdel,1); save(); renderPainPicker(); });
@@ -6449,7 +6449,7 @@ function renderPainPicker(){
     <label class="f" for="pp_itemO">Beschwerden${cat.length?` <span class="note">(Mehrfachauswahl)</span>`:""}</label>${cat.length?`<div class="chips">${chips(cat,D.items,"data-pitem")}</div>`:`<div class="chips"></div>`}<input class="bfi" id="pp_itemO" value="${esc(D.items.filter(x=>!cat.includes(x)).join(", "))}" placeholder="Eigene Eingabe (optional)" style="width:100%;margin-top:6px">
     <label class="f">Schmerzqualität <span class="note">(Mehrfachauswahl)</span></label><div class="chips">${chips(PAIN_QUAL,D.qual,"data-pqual")}</div><input class="bfi" id="pp_qualO" aria-label="Schmerzqualität eigene Eingabe" value="${esc(D.qual.filter(x=>!PAIN_QUAL.includes(x)).join(", "))}" placeholder="Eigene Eingabe (optional)" style="width:100%;margin-top:6px">
     <div><div><label class="f" for="pp_vas">Stärke (0–10)</label><select class="bfi" id="pp_vas"><option value="">–</option>${Array.from({length:11},(_,i)=>`<option${String(i)===String(D.vas)?" selected":""}>${i}</option>`).join("")}</select></div>
-      <div><label class="f" for="pp_when">Auftreten</label><select class="bfi" id="pp_when" data-eig>${PAIN_WHEN.map(x=>`<option${x===D.when?" selected":""}>${x}</option>`).join("")}${D.when&&!PAIN_WHEN.includes(D.when)?`<option value="${esc(D.when)}" data-eigv="1" selected>${esc(D.when)}</option>`:""}<option value="__eig">Eigene Eingabe…</option></select></div></div>
+      <div><label class="f" for="pp_when">Auftreten</label><select class="bfi" id="pp_when" data-eig>${PAIN_WHEN.map(x=>`<option${x===D.when?" selected":""}>${x}</option>`).join("")}${D.when&&!PAIN_WHEN.includes(D.when)?`<option value="${esc(D.when)}" data-eigv="1" selected>${esc(D.when)}</option>`:""}<option value="__eig">+ Eigene Eingabe…</option></select></div></div>
     <label class="f" for="pp_text">Freitext zu ${esc(regionLab(D.region))}</label><input class="bfi" id="pp_text" value="${esc(bf()["p_"+D.region]||"")}" placeholder="z. B. seit wann, Auslöser, Besserung">
     <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="pp_add">Hinzufügen</button></div><p class="note warn" id="pp_err"></p>
     ${plist()}`;
@@ -6655,7 +6655,7 @@ function renderSetup(){
       if(g==="c"&&(fArr||SU_ARR[k]||xl&&(xl==="cleatPcts"||(L[xl]||[]).length))){   // Auswahlliste mit den Vorlagen aus der Excel, eigener Wert jederzeit möglich
         const arr=fArr?fArr:SU_ARR[k]?SU_ARR[k][0]:xl==="cleatPcts"?CLEAT_PCTS:L[xl], cv=val===""||val==null?"":num(val), unit=SU_ARR[k]?SU_ARR[k][1]:xl==="cleatPcts"?" %":"";
         if(suCust(pk)||(cv!==""&&isFinite(cv)&&!arr.includes(cv))){ h+=suFree(pk,fmt(val),"num",ph); continue; }
-        h+=`<select data-su="${pk}" data-t="num"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+unit+")":"–"}</option>${arr.map(x=>`<option value="${x}"${x===cv?" selected":""}>${String(x).replace(".",",")}${unit}</option>`).join("")}<option value="__custom">Eigener Wert …</option></select>`;
+        h+=`<select data-su="${pk}" data-t="num"><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+unit+")":"–"}</option>${arr.map(x=>`<option value="${x}"${x===cv?" selected":""}>${String(x).replace(".",",")}${unit}</option>`).join("")}<option value="__custom">+ Eigener Wert …</option></select>`;
         continue;
       }
       if(typ==="xsel"){ const d=r[4]||{}; h+=`<select data-su="${g}|${w}|${k}" data-t="text" data-eig><option value="">${w==="opt"&&ph?"wie Ist ("+esc(ph)+")":"–"}</option>${xfOptH(d,val)}</select>`; continue; }
@@ -7150,7 +7150,7 @@ const bf=()=>S.befund=S.befund||{};
 const bfAbn=(key,opts)=>["_l","_r"].some(s=>opts.indexOf(bf()[key+s])>=2);
 function renderBefund(){
   const B=bf(), v=k=>esc(B[k]||"");
-  const own=(k,opts)=>B[k]&&!opts.includes(B[k])?`<option value="${esc(B[k])}" data-eigv="1" selected>${esc(B[k])}</option>`:"", EIG='<option value="__eig">Eigene Eingabe…</option>';   /* eigener Text: als gewählter Eintrag vor „Eigene Eingabe…“ */
+  const own=(k,opts)=>B[k]&&!opts.includes(B[k])?`<option value="${esc(B[k])}" data-eigv="1" selected>${esc(B[k])}</option>`:"", EIG='<option value="__eig">+ Eigene Eingabe…</option>';   /* eigener Text: als gewählter Eintrag vor „Eigene Eingabe…“ */
   const sel=(k,opts)=>`<select data-bf="${k}" data-eig>${opts.map(o=>`<option${(B[k]||opts[0])===o?" selected":""}>${esc(o)}</option>`).join("")}${own(k,opts)}${EIG}</select>`;
   migratePain(); migrateAnam(); migrateUmfang(); renderPainPicker();
   $("bfPain").innerHTML=`<div class="bfg"><span></span><b>Links</b><b>Rechts</b>`+fldRows("bfp",BF_PAIN,r=>r[0],1).map(([k,l,lr])=>lr
@@ -9939,7 +9939,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=207">
-<script src="wimove-ui.js?v=207"></script>
+<link rel="stylesheet" href="wimove-design.css?v=208">
+<script src="wimove-ui.js?v=208"></script>
 </body>
 </html>
