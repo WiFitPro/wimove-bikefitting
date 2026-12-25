@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=190">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=191">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=190"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=191"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -2833,7 +2833,8 @@ async function buildPdf(o={}){
  /* wie im Bikefitting: Logo fest, darunter nur der Paketname; ohne Paket „Leistungsdiagnostik“ */
  {const k=PW/1240,pn=san(cur()?.name||''),none=!pn,LW=540*k,LT=440*k,LH=A.logo?LW*A.logo.h/A.logo.w:LW*510/900;
   if(A.logo)doc.addImage(A.logo.u,'PNG',(PW-LW)/2,LT,LW,LH,'logo');
-  const tt=[none?'Leistungsdiagnostik':pn];let ts=Math.round(64*k);font('bold',ts,[255,255,255]);
+  let tt=[none?'Leistungsdiagnostik':pn];let ts=Math.round(64*k);font('bold',ts,[255,255,255]);
+  if(pn.includes(' ')&&doc.getTextWidth(pn)>PW*0.86*0.55){const sp=[...pn.matchAll(/ /g)].map(m=>m.index),c=sp.reduce((b,i)=>Math.abs(i-pn.length/2)<Math.abs(b-pn.length/2)?i:b,sp[0]);tt=[pn.slice(0,c),pn.slice(c+1)]}   /* längere Namen zweizeilig, an der Lücke nahe der Mitte – wie im Bikefitting */
   while(Math.max(...tt.map(t=>doc.getTextWidth(t)))>PW*0.86&&ts>16){ts-=1;doc.setFontSize(ts)}
   const y1=LT+LH+50*k+ts*0.755;   /* Abstand Schriftzug → Text wie auf der letzten Seite (50 von 1240; Versalhöhe Helvetica fett gemessen) */tt.forEach((t,i)=>doc.text(t,PW/2,y1+i*ts*1.2,{align:'center'}));}   /* ohne Kundenname, wie im Bikefitting */
  // Einleitung
@@ -3584,7 +3585,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=190"></script>
+<script src="../wimove-texte.js?v=191"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4109,7 +4110,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=190">
-<script src="../wimove-ui.js?v=190"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=191">
+<script src="../wimove-ui.js?v=191"></script>
 </body>
 </html>
