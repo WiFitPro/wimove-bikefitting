@@ -117,11 +117,9 @@ aside{background-image:linear-gradient(color-mix(in srgb,var(--panel) 95%,transp
 #vRepList>p.note{grid-column:1/-1;margin:14px 0 0!important}   /* Hinweis „Noch keine Bilder“ über die volle Breite, mit Abstand zu den Knöpfen */
 #vShotNote:empty,#vMarkNote:empty,#vMarkList:empty{display:none}
 .vNewRow{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}.vNewRow .btn{width:100%;min-width:0;margin:0!important;justify-content:center}
-.vAnaTools{margin-top:10px}
 #vAnaTop .frow{margin-top:0}
-.vSubBack{padding-bottom:0!important}
 /* Kameraeinstellungen: aufklappbare Abschnitte ohne Trennstriche, 10 px Abstand */
-html body aside section:not(.ldAcc):is(.vSubBack,#vCamSec,#vFpsSec,#vLensSec){border-bottom:0!important;border-top:0!important;padding-bottom:10px!important;margin-bottom:0!important}
+html body aside section:not(.ldAcc):is(#vCamSec,#vFpsSec,#vLensSec){border-bottom:0!important;border-top:0!important;padding-bottom:10px!important;margin-bottom:0!important}
 html body aside section:not(.ldAcc):is(#vCamSec,#vFpsSec,#vLensSec){padding-top:0!important;margin-top:0!important}
 html body aside :is(#vCamSec,#vFpsSec,#vLensSec)>details.acc{margin:0!important}
 .vDlg{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(207,233,246,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -688,7 +686,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=218"></script>
+<script src="wimove-texte.js?v=219"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -1023,9 +1021,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
           <input type="file" id="vFile" accept="video/*,.mov,.mp4,.webm,.avi" hidden>
         </div></div>
       </section>
-      <section data-vm="rec cmp" data-vt="dl" class="vSubBack">
-        <div class="row"><button class="btn ghost small" type="button" id="vSubBack">‹ zurück</button></div>
-      </section>
       <section data-vm="rec" data-vt="cam" id="vCamSec">
         <details class="acc" id="vCamAcc" open><summary>Kameras</summary>
         <p class="note" id="vCamNote" style="margin-top:0">Kameras werden erst nach Freigabe im Browser angezeigt.</p>
@@ -1043,9 +1038,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div id="vCamSaved"></div>
         </details>
       </section>
-      <section data-vm="rec cmp" data-vt="ana cmp" id="vAnaTop">
+      <section data-vm="rec" data-vt="ana" id="vAnaTop">
         <div class="frow" data-vm2="rec" id="vAnaTakeRow"><label class="f" for="vAnaTake">Aufnahme</label><select id="vAnaTake"></select></div>
-        <div class="row vAnaTools"><button class="btn ghost small" type="button" id="vGoDl">Ausschnitt herunterladen</button></div>
       </section>
       <section data-vm="rec" data-vt="ana">
         <h2>Situationen markieren</h2>
@@ -1106,7 +1100,14 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <p class="note" id="vFrameNote"></p>
         <div id="vFrameList"></div>
       </section>
-      <section data-vm="rec cmp" data-vt="dl" id="vDlSec">
+      <section data-vm="list cmp" data-vt="cmp">
+        <h2>Bilder für den Report</h2>
+        <p class="note" style="margin-top:0">Haken „im Report“ blendet ein Bild im PDF ein oder aus, ✕ löscht es. Vergleichsbild: links und rechts die Stelle einstellen und messen, dann beide Bilder mit den Messlinien übernehmen (vorher/nachher).</p>
+        <div class="row" data-vm2="cmp"><button class="btn small" type="button" id="vShot">Vergleichsbild speichern</button><button class="btn ghost small" type="button" id="vFrame2">Einzelbild speichern</button></div>
+        <p class="note" id="vShotNote"></p>
+        <div id="vRepList"></div>
+      </section>
+      <section data-vm="rec cmp" data-vt="ana cmp" id="vDlSec">
         <h2>Herunterladen</h2>
         <p class="note" style="margin-top:0" id="vDlFor"></p>
         <p class="note">Bereich wählen: an die Stelle gehen und „Anfang“ bzw. „Ende“ setzen oder die Sekunden eintippen. Der Bereich ist auf der Zeitleiste orange markiert.</p>
@@ -1116,13 +1117,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <div class="row" style="margin-top:8px"><label class="toggle"><input type="checkbox" id="vDlOv"> mit Messlinien und Knielot</label><label class="toggle"><input type="checkbox" id="vDlBoth"> beide Videos</label></div>
         <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="vDlGo">Ausschnitt herunterladen</button><button class="btn ghost small" type="button" id="vDlFull">Ganzes Video</button></div>
         <p class="note" id="vDlNote">Der Ausschnitt wird bildgenau erstellt, jedes Bild bleibt erhalten, auch bei 120 fps. Das Erstellen dauert etwa so lange wie der Bereich, bei hoher Bildrate länger.</p>
-      </section>
-      <section data-vm="list cmp" data-vt="cmp">
-        <h2>Bilder für den Report</h2>
-        <p class="note" style="margin-top:0">Haken „im Report“ blendet ein Bild im PDF ein oder aus, ✕ löscht es. Vergleichsbild: links und rechts die Stelle einstellen und messen, dann beide Bilder mit den Messlinien übernehmen (vorher/nachher).</p>
-        <div class="row" data-vm2="cmp"><button class="btn small" type="button" id="vShot">Vergleichsbild speichern</button><button class="btn ghost small" type="button" id="vFrame2">Einzelbild speichern</button></div>
-        <p class="note" id="vShotNote"></p>
-        <div id="vRepList"></div>
       </section>
     </div>
 
@@ -9397,8 +9391,7 @@ const VID=(()=>{
     $("vCalBox").hidden=V.lensMode!=="cal"; const n=(V.calLines||[]).filter(l=>l.length>=3).length; $("vCalGo").disabled=!n;
     if(V.lensMode==="cal") $("vCalNote").textContent=`${(V.calLines||[]).length} Linie(n), ${n} mit mindestens 3 Punkten. ${n?"„Berechnen“ oder weitere Linie.":"Punkte entlang einer geraden Kante klicken (mind. 3, besser 5–8, über die ganze Länge)."}`; }
   function lensMode(m){ V.lensMode=V.lensMode===m?null:m; V.lvl=null; if(V.lensMode==="cal"){ V.calLines=[[]]; const v=el(V.act).vid; if(!isLive(V.act)) try{ v.pause(); }catch(e){} } V.cropDrag=null; PANES.forEach(lensRefresh); lensUi(); drawAll(); }
-  /* Unterreiter im Tab Video: Videoaufnahme · Analyse · Kamera · Download – zeigen die passenden Abschnitte der aktuellen Ansicht */
-  const VT={rec:"Videoaufnahme",ana:"Analyse",cam:"Kamera",dl:"Download"};
+  /* Unterreiter im Tab Video: Kamera · Aufnahme · Aufnahmen (mit Messen) · Vergleich – zeigen die passenden Abschnitte der aktuellen Ansicht */
   /* Schritte oben: Aufnahmen → Messen → Vergleich & Report */
   let camDlgOpen=()=>{};
   /* „Messen“: Fenster mit allen Aufnahmen (neueste oben), die zuletzt genutzte ist markiert */
@@ -9439,13 +9432,13 @@ const VID=(()=>{
     if(box.innerHTML!==h) box.innerHTML=h; }
   function vtApply(){ const m=V.mode, t=V.vt||"rec"; let any=false;
     document.querySelectorAll("#tab-video [data-vm]").forEach(x=>{ const okM=x.dataset.vm.split(" ").includes(m), okT=!x.dataset.vt||x.dataset.vt.split(" ").includes(t); x.hidden=!(okM&&okT); if(!x.hidden&&x.tagName==="SECTION") any=true; });
+    if(!V.review) $("vAnaTop").hidden=true;
     document.querySelectorAll("#tab-video [data-vm2]").forEach(x=>{ const h=!x.dataset.vm2.split(" ").includes(m)||(x.id==="vAnaTakeRow"&&!V.review); if(x.hidden!==h) x.hidden=h; });
-    const st=t==="dl"?(m==="cmp"?"cmp":"lib"):t==="ana"?"lib":t;   /* Messen gehört zu „Aufnahmen“ */
+    const st=t==="ana"?"lib":t;   /* Messen gehört zu „Aufnahmen“ */
     document.querySelectorAll("#vSub [data-vt]").forEach(b=>{ const v=String(b.dataset.vt===st); if(b.getAttribute("aria-selected")!==v) b.setAttribute("aria-selected",v); });
     const H=$("vVtHint"), T=$("vVtHintT"), B=$("vVtHintB"); H.hidden=any; if(any) return; B.innerHTML="";
     const btn=(txt,fn,ghost)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(ghost?" ghost":""); b.textContent=txt; b.onclick=fn; B.appendChild(b); };
     if(t==="cam"){ T.textContent="Kameras auswählen, starten und kalibrieren. Dafür das Live-Bild öffnen. Hier stellst du auch Ausschnitt, Drehung und Linse ein."; btn("Live-Bild öffnen",()=>setMode("rec",{vt:"cam"})); }
-    else if(t==="dl"){ T.textContent="Zum Herunterladen eine Aufnahme unter „Aufnahmen“ mit „Messen“ öffnen, dann den Bereich wählen. Ganze Aufnahmen: ⋯ auf der Karte → Herunterladen."; }
     else if(t==="ana"){ T.textContent="Noch keine Aufnahme zum Messen. Unter „Aufnahme“ live aufnehmen oder unter „Aufnahmen“ ein Video laden."; btn("Zu den Aufnahmen",()=>goStep("lib")); }
     else { T.textContent=""; btn("Aufnahme",()=>goStep("rec")); } }
   /* angeklickten Punkt löschen (Entf/Rücktaste): angefangener Punkt → nur dieser Punkt; Punkt einer Messung → ganze Messung; Knielot → Lot */
@@ -9516,8 +9509,6 @@ const VID=(()=>{
     $("vCamDlg").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); camDlgClose(); } });
     $("vCamDlg").addEventListener("pointerdown",e=>{ if(e.target===$("vCamDlg")) camDlgClose(); });
     $("vAnaTake").onchange=e=>{ if(takeOf(e.target.value)) setMode("rec",{review:e.target.value,vt:"ana"}); };
-    $("vGoDl").onclick=()=>{ V.vt="dl"; vtApply(); ui(); drawAll(); };
-    $("vSubBack").onclick=()=>{ V.vt=V.mode==="cmp"?"cmp":V.mode==="rec"&&V.review?"ana":"rec"; vtApply(); ui(); drawAll(); };
     $("vFrame2").onclick=()=>frameShot();
 
     $("vLiveView").onclick=()=>setMode("rec",{vt:"rec"});
@@ -9621,7 +9612,7 @@ const VID=(()=>{
     addEventListener("pagehide",()=>PS.forEach(stopLive));
     new ResizeObserver(()=>drawAll()).observe($("vidStage"));
     $("vDur").addEventListener("change",()=>V.durSet=true);
-    [["vLoadOpen","upload"],["vLoadGo","upload"],["vCmpStep","cmp"],["vLiveAll","cam"],["vRecCamBtn","gear"],["vGoDl","dl"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
+    [["vLoadOpen","upload"],["vLoadGo","upload"],["vCmpStep","cmp"],["vLiveAll","cam"],["vRecCamBtn","gear"],["vFrame2","photo"],["vFind","search"],["vShot","photo"],["vFrame","photo"],["vDlGo","dl"],["vDlFull","dl"],["vClr","eraser"],["vLotClr","trash"],["vCalBtn","target"],["vCalGo","check"],["vCalNext","plus"],["vCalUndo","undo"],["vCropBtn","crop"],["vRotL","rotl"],["vRotR","rotr"],["vLevelBtn","levv"],["vLevelHBtn","levh"],["vLensReset","undo"],["vLiveView","cam"],["vSelClr","x"],["vMeasClr","trash"],["vToCal","knee"]].forEach(([id,ic])=>{ const b=$(id); if(b) setB(b,ic,b.textContent.replace(/^\+\s*/,"").trim()); });
     setB($("vRecBtn"),"rec","Aufnahme starten"); setB($("vCmpGo"),"cmp","Zum Vergleich"); setB($("vShot"),"photo","Vergleichsbild speichern"); PS.forEach(p=>setB($("vLive_"+p),"cam","Live starten"));
     /* einheitliche Knöpfe: Klasse vU (Standardgröße), Zeile vURow */
     const vUni=()=>{ const root=$("tab-video"); if(!root||!root.offsetParent) return;
@@ -9945,7 +9936,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=218">
-<script src="wimove-ui.js?v=218"></script>
+<link rel="stylesheet" href="wimove-design.css?v=219">
+<script src="wimove-ui.js?v=219"></script>
 </body>
 </html>
