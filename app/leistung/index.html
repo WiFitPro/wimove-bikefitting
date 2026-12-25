@@ -6,11 +6,11 @@
 <title>wimove</title>
 
 <script>try{window.LDA=JSON.parse(localStorage.getItem("wm-ldadmin")||"{}")||{}}catch(e){window.LDA={}}window.LDA_N=Math.max(4,Math.min(20,+(window.LDA.laN)||12));</script>
-<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=215">
+<link rel="preload" as="image" href="assets/start-bg.jpg"><link rel="preload" as="image" href="assets/logo-stack.png"><link rel="preload" as="style" href="../wimove-design.css?v=216">
 <link rel="icon" type="image/png" href="../icons/wimove-favicon.png?v=2"><link rel="shortcut icon" href="../favicon.ico?v=2">
 <link rel="apple-touch-icon" href="../icons/wimove-touch.png?v=2">
 <!-- WiFitPro: Anmeldung prüfen (nur in der Web-App wirksam) -->
-<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=215"></script>
+<script src="../vendor/supabase.js"></script><script src="../config.js"></script><script src="guard.js?v=216"></script>
 <meta name="claude:search" content="WiMove Leistungsdiagnostik: Spiroergometrie-Auswertung und Leistungsdiagnostik-Report in einer App. Anamnese, Beschwerden, Statikbefund, Mobilitäts- und Krafttests, Laktatstufentest (Dmax) und Pakete; Gesamt-PDF mit Deckblatt und den Spiro-Seiten. SpiroFit-Rohdaten (Excel) laden; Belastungstests mit Schwellen VT1, VT2 (per Ziehen in der 9-Felder-Grafik nach Wasserman) und FatMax Ruhetests mit Ruheumsatz (RMR), Kalorienbedarf und RER sowie Feldtests mit automatischer Intervallerkennung auswerten, über ein Dutzend Diagramme ansehen oder eigene zusammenstellen. Ausgewählte Diagramme und Kennwerte werden zu einem A4-Report zusammengesetzt und als PDF gespeichert. Ähnlich einer Leistungsdiagnostik-Software.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,600;1,700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -2641,7 +2641,8 @@ const msg=(t,err)=>{const m=$('#msg');m.textContent=t;m.className=err?'err':''};
 
 /* ---------- Pakete speichern (gemeinsam über db, sonst lokal) ---------- */
 let db=null;
-const clean=p=>({name:String(p.name||'Paket').slice(0,60),order:+p.order||0,mods:Object.fromEntries(MODS.map(([m])=>[m,!!(p.mods&&p.mods[m])])),rep:typeof p.rep==='string'?p.rep.slice(0,30000):'',intro:typeof p.intro==='string'?p.intro.slice(0,8000):''});
+/* {UMFANG} gibt es nicht mehr: alter Platzhalter samt seiner Überschrift wird aus gespeicherten Texten entfernt */
+const clean=p=>({name:String(p.name||'Paket').slice(0,60),order:+p.order||0,mods:Object.fromEntries(MODS.map(([m])=>[m,!!(p.mods&&p.mods[m])])),rep:typeof p.rep==='string'?p.rep.slice(0,30000):'',intro:typeof p.intro==='string'?p.intro.slice(0,8000).replace(/(^|\n)(#[^\n]*\n\s*)?\{UMFANG\}[^\n]*/gi,'$1').trim():''});
 /* Spiro-Vorauswahl des Pakets einstellen */
 function usePkgRep(p=cur()){if(p&&p.rep&&window.WM&&WM.repSet)try{WM.repSet(JSON.parse(p.rep),p.id)}catch(e){}}
 /* „Als Standard speichern“: hat das gewählte Paket eine Spiro-Vorauswahl, gilt der neue Stand auch dort (sonst käme beim Wählen des Pakets der alte zurück) */
@@ -2691,7 +2692,7 @@ function pkEditor(){const E=pkE,n=MODS.filter(([m])=>E.mods[m]).length,all=n===M
  <div class="pkAll"><span class="pkNote">Inhalte (${n} von ${MODS.length})</span><button type="button" class="ghost" data-pk="all">${all?'Alle abwählen':'Alle auswählen'}</button></div>
  ${MODS.map(([m,l])=>`<label class="pkC"><input type="checkbox" data-m="${m}"${E.mods[m]?' checked':''}> ${l}</label>`).join('')}
  <details class="pkMore"${E.more?' open':''}><summary>Texte und Spiro-Vorauswahl</summary>
- <label class="pkL" for="pkIntro">Text der Einleitungsseite</label><p class="pkNote">Erscheint nach dem Deckblatt. Leer lassen = keine Einleitung. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt, {UMFANG} = automatische Liste, was gemacht wurde.</p>
+ <label class="pkL" for="pkIntro">Text der Einleitungsseite</label><p class="pkNote">Erscheint nach dem Deckblatt. Leer lassen = keine Einleitung. Leerzeile = neuer Absatz, „# “ = Überschrift, „## “ = fette Zwischenzeile, „- “ = Aufzählungspunkt.</p>
  <textarea id="pkIntro" rows="8" placeholder="z. B. Danke für deinen Besuch zur Leistungsdiagnostik. Auf den folgenden Seiten findest du deine Ergebnisse.">${esc(E.intro)}</textarea>
  ${E.mods.vo2?`<span class="pkL">Spiro-Vorauswahl</span><p class="pkNote">${E.rep?esc(repInfo(E.rep))+'. Wird beim Wählen des Pakets automatisch eingestellt. Ist das Paket gerade gewählt, übernimmt „Speichern“ die aktuelle Auswahl.':'Keine. Diagramme und Bausteine in „Spiro-Analyse“ und „Report“ einstellen und hier übernehmen.'}</p>
  <div class="pkBt"><button type="button" class="ghost" data-pk="repTake">Aktuelle Auswahl übernehmen</button>${E.rep?'<button type="button" class="ghost" data-pk="repClr">Vorauswahl entfernen</button>':''}</div><p class="pkNote" id="pkMsgR" role="status"></p>`:''}</details>
@@ -2839,8 +2840,6 @@ $('#imgs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
 $$('.drop').forEach(d=>{d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));
  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');takeFile(d.id.slice(2),e.dataTransfer.files[0])})});
 
-/* ---------- Umfang der Diagnostik (aus Modulen) ---------- */
-const KOERP=['beschwerden','statik','mobil','kraft'];
 const txDash=t=>/^\s*[-–—]\s*$/.test(String(t??''));   /* überall gleich: ein einzelner Strich = kein Text */
 const filled=v=>v!=null&&v!==false&&String(v).trim()!==''&&!txDash(v);
 const rowFilled=(d,k)=>{const pre=STATIK.some(r=>r[0]===k)?'s_':MOB.some(r=>r[0]===k)?'m_':'k_';return ['','_l','_r'].some(x=>filled(d[pre+k+x]))};
@@ -2848,18 +2847,8 @@ const ANAMK=ANAM.flatMap(([,fs])=>fs.map(f=>f[0]));
 function effFn(d){const any=L=>L.some(([k])=>rowFilled(d,k));
  const E={anamnese:ANAMK.some(k=>filled(d[k])),beschwerden:PAIN.some(([k])=>['','_l','_r'].some(x=>filled(d['p_'+k+x])))||(()=>{try{return(JSON.parse(d.pp_list||'{}').list||[]).length>0}catch(e){return false}})()||filled(d.tf_Besch_Sonst)||GES[1].some(f=>filled(d[f[0]])),statik:any(STATIK)||filled(d.tf_Sonstige),mobil:any(MOB),kraft:any(KRAFT),vo2:wmOn(d)||!!imgs.img_VO2max,laktat:laUpload(d)?!!imgs.img_Laktat:true};
  return m=>on(m)&&E[m]}
-function umfang(act=on){const parts=[['statik','Statikbefund'],['mobil','Mobilitätstests'],['kraft','Krafttests']].filter(([m])=>act(m)).map(x=>x[1]);
- const kl=parts.length===3?'Statikbefund, Mobilitäts- und Krafttests':parts.length?parts.slice(0,-1).join(', ')+(parts.length>1?' und ':'')+parts.at(-1):'';
- const G=[['Erfassung',[['der persönlichen Ziele und Rahmenbedingungen (Anamnese)',['anamnese'],'der persönlichen Ziele'],[`der körperlichen Voraussetzungen${kl?` (${kl})`:''}`,KOERP,'der körperlichen Voraussetzungen']]],
-  ['Messung',[['der Atemgase',['vo2'],'der Atemgase'],['der Laktatwerte',['laktat'],'der Laktatwerte']]],
-  ['Bestimmung',[['der maximalen Sauerstoffaufnahme (VO2max) mittels eigenständigem Rampentest',['vo2'],'der maximalen Sauerstoff'],['der ventilatorischen Schwellen (aerobe & anaerobe Schwelle)',['vo2'],'der ventilatorischen'],['der metabolischen Schwellen (Laktat-Schwellen)',['laktat'],'der metabolischen'],['der Trainingszonen',['vo2','laktat'],'der Trainingszonen']]],
-  ['Auswertung als PDF-Dokument',[['Körperliche Funktionsuntersuchung',KOERP,'Körperliche Funktions'],['VO2max, ventilatorische Schwellen, Trainingszonen und Stoffwechselanalyse',['vo2'],'VO2max, ventilatorische Schwellen, Trainingszonen'],['Laktatauswertung',['laktat'],'Laktatauswertung']]]];
- return G.map(([h,items])=>{const keep=items.filter(([,ms])=>ms.some(act));
-  return [h,items.map(([t,ms,pre])=>{const i=keep.findIndex(x=>x[2]===pre);if(i<0)return [null,pre];
-   const end=i===keep.length-1?'.':keep.length===2?' und':',';return [t+end,pre]}),keep.length]})}
-
 function introParse(t){if(txDash(t)||!(t||'').trim())return[];const out=[];let para=[];const fl=()=>{if(para.length){out.push(['p',para.join(' ')]);para=[]}};
- String(t).split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x){fl();return}if(/^\{UMFANG\}$/i.test(x)){fl();out.push(['umf']);return}
+ String(t).split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x){fl();return}
   let m;if((m=/^##\s*(.*)$/.exec(x))){fl();out.push(['h2',m[1]]);return}if((m=/^#\s*(.*)$/.exec(x))){fl();out.push(['h1',m[1]]);return}if((m=/^[-•*–]\s+(.*)$/.exec(x))){fl();out.push(['li',m[1]]);return}para.push(x)});fl();return out}
 const fmt=s=>{const[y,m,d]=s.split('-');return `${d}.${m}.${y}`};
 const age=(g,t)=>{if(!g)return null;const[a,b,c]=g.split('-').map(Number),[x,y,z]=(t||today()).split('-').map(Number);let n=x-a;if(y<b||(y===b&&z<c))n--;return n>=0&&n<120?n:null};
@@ -2922,14 +2911,10 @@ async function buildPdf(o={}){
  /* Reihenfolge: erst die Einleitung, dann die Personendaten. Mit Anamnese stehen sie auf der nächsten Seite direkt darüber, sonst unter der Einleitung. */
  const persDraw=()=>{const a=age(d.pd_geb,$('#datum').value),T=[['Körpergröße',d.pd_cm?d.pd_cm+' cm':''],['Gewicht',d.la_kg?d.la_kg+' kg':''],['Alter',a!=null?a+' Jahre':''],['Geschlecht',d.pd_sex||'']].filter(t=>t[1]);if(!T.length)return;
   need(110);h1('Person');const GW=(CW-3*8)/4,TH=38;T.forEach(([l,v],i)=>{const x=ML+i*(GW+8);doc.setFillColor(238,242,245);doc.roundedRect(x,y,GW,TH,4,4,'F');font('normal',6.5,MUTE);doc.text(san(l),x+8,y+12);font('bold',11);doc.text(san(v),x+8,y+28)});y+=TH+22};
- {const umfDraw=()=>{
-   for(const[h,items,n]of umfang(ef)){if(!n)continue;if(h){para(h,9.5,'bold');y+=1}
-    for(const[t]of items){if(t===null)continue;doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;para(t,9.5,'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S')}y+=5}};
-  const linkLine=(l,x0,yy)=>{const re=/(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|de|eu|at|ch|net|org)(\/\S*)?/gi;let m;while((m=re.exec(l))){const x=x0+doc.getTextWidth(l.slice(0,m.index)),w=doc.getTextWidth(m[0]);doc.setLineWidth(.5);doc.setDrawColor(...INK);doc.line(x,yy+11,x+w,yy+11);doc.link(x,yy,w,12,{url:/^https?:/.test(m[0])?m[0]:'http://'+m[0]})}};
+ {const linkLine=(l,x0,yy)=>{const re=/(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|de|eu|at|ch|net|org)(\/\S*)?/gi;let m;while((m=re.exec(l))){const x=x0+doc.getTextWidth(l.slice(0,m.index)),w=doc.getTextWidth(m[0]);doc.setLineWidth(.5);doc.setDrawColor(...INK);doc.line(x,yy+11,x+w,yy+11);doc.link(x,yy,w,12,{url:/^https?:/.test(m[0])?m[0]:'http://'+m[0]})}};
   const ptext=(t,st='normal',x=ML,w=CW)=>{font(st,9.5);lines(san(t),w).forEach(l=>{need(13.3);doc.text(l,x,y+9.5);linkLine(l,x,y);y+=13.3})};
-  const IP=selId==='none'||cur()===NOPK?[]:introParse(cur()?.intro),noU=!umfang(ef).some(g=>g[2]);
-  for(const[bi,b]of IP.entries()){if(noU&&(b[0]==='umf'||/^h/.test(b[0])&&IP[bi+1]&&IP[bi+1][0]==='umf'))continue;   /* Umfang leer: weder Liste noch ihre Überschrift */
-   if(b[0]==='umf'){umfDraw();continue}
+  const IP=selId==='none'||cur()===NOPK?[]:introParse(cur()?.intro);
+  for(const b of IP){
    if(b[0]==='h1'){if(y>140)y+=10;h1(b[1]);continue}
    if(b[0]==='h2'){need(20);ptext(b[1],'bold');y+=1;continue}
    if(b[0]==='li'){doc.setLineWidth(.9);doc.setDrawColor(...INK);const ls0=y;ptext(b[1],'normal',ML+13,CW-13);doc.circle(ML+4,ls0+6.3,2.8,'S');continue}
@@ -3659,7 +3644,7 @@ body.ldShellOn #wmMenu{top:72px;left:24px}
 #ldPkWrap details.admAcc .db{margin-top:6px;grid-template-columns:minmax(0,1fr)!important}
 #ldPkWrap>details>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
 </style>
-<script src="../wimove-texte.js?v=215"></script>
+<script src="../wimove-texte.js?v=216"></script>
 <style id="ldAdmCss">
 #s-optionen details.admAcc{border-bottom:1px solid var(--line);padding:2px 0 12px;margin:0 0 14px}
 #s-optionen details.admAcc>summary{font-size:18px;font-weight:700;padding:6px 0;cursor:pointer}
@@ -4177,7 +4162,7 @@ svg.ldIco{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-
   const go=()=>{ mkH(); if(mk()) return; const mo=new MutationObserver(()=>{ mkH(); if(mk()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(()=>mo.disconnect(),30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();
 </script>
-<link rel="stylesheet" href="../wimove-design.css?v=215">
-<script src="../wimove-ui.js?v=215"></script>
+<link rel="stylesheet" href="../wimove-design.css?v=216">
+<script src="../wimove-ui.js?v=216"></script>
 </body>
 </html>
