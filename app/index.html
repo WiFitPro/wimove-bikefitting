@@ -688,7 +688,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=200"></script>
+<script src="wimove-texte.js?v=201"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -7976,7 +7976,7 @@ async function makePdf(pv){ pv=pv===true;   /* pv: nur für die Vorschau erzeuge
   const RT=S.basic?"WiFitBasic Report":`${tier[1]||"WiFitPro"} Report`;   /* Paketname + Report, sonst WiFitPro Report */
   font(20,true); col([255,255,255]); doc.text(RT,M,16);
   font(10.5); doc.text(pdfTxt(`${Bf.name||"Name nicht angegeben"}${Bf.date?" · "+new Date(Bf.date).toLocaleDateString("de-DE"):""}`),M,24);
-  const cb=findBike(S.sel); font(8.5); doc.text(pdfTxt(`Rad: ${cb?`${cb.b} ${cb.m} ${cb.s}`:"-"} · ${BTYPES[btype()]}${discLabel()?" ("+discLabel()+")":""} · Fahrstil: ${P.style}`),M,29.5);
+  const cb=findBike(S.sel); font(8.5); doc.text(pdfTxt(`Rad: ${cb?`${cb.b} ${cb.m} ${cb.s}`:"-"} · ${BTYPES[btype()]}${discLabel()?" ("+discLabel()+")":""}`),M,29.5);
   col(C.ink); y=44; firstTop=y;
 
   /* Abschnitte als Bausteine – Reihenfolge im Admin unter „Bericht (PDF)“ einstellbar */
@@ -9917,7 +9917,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=200">
-<script src="wimove-ui.js?v=200"></script>
+<link rel="stylesheet" href="wimove-design.css?v=201">
+<script src="wimove-ui.js?v=201"></script>
 </body>
 </html>
