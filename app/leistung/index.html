@@ -2605,7 +2605,7 @@ function applyDef(){if(pkPicked||!pkDef||pkDef!=='none'&&!pkgs.some(p=>p.id===pk
 let pkUid=null;const pkDoc=()=>'data/users/'+pkUid+'/pakete';
 const saveOwn=async()=>{await db.doc(pkDoc()).set({at:Date.now(),def:pkDef,list:pkgs.map(q=>({id:q.id,...clean(q)}))})};
 let pkErr='';
-const pkAdm=()=>window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:claude.use('user').then(u=>!!(u&&u.canEdit&&u.canEdit()));
+const pkAdm=()=>window.LD_HOST&&('admin' in LD_HOST)?LD_HOST.admin:claude.use('user').then(u=>u&&u.canEdit&&u.canEdit());
 const pkOld=()=>new Promise((ok,no)=>{let un=null;const t=setTimeout(()=>no(new Error('Zeitüberschreitung')),10000);un=db.collection('pakete').onSnapshot(q=>{if(q.metadata.fromCache&&q.empty)return;clearTimeout(t);ok(fromDocs(q.docs));setTimeout(()=>{try{un&&un()}catch(e){}},0)},e=>{clearTimeout(t);no(e)})});
 dbP.then(async d=>{if(!d)return localLoad();db=d;
  try{pkUid=await uidP}catch(e){}if(!pkUid)return localLoad();
