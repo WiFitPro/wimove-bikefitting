@@ -686,7 +686,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=226"></script>
+<script src="wimove-texte.js?v=227"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -9655,7 +9655,7 @@ const VID=(()=>{
     try{ new ResizeObserver(vUrun).observe($("tab-video")); }catch(e){} vUrun();
     lensInit(); camList(); applyVC(); renderMeas(); renderClips(); setMode("list"); }
   /* Zugriff für die Vermessung mit der Messstation */
-  const api={pid,loadClips,addClip,clips:()=>CL,hasCam,glMake,lensOn,outWH,lensFor:n=>{ const d=camDevs()[String(n||"").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,"").trim()]; return d&&d.lens?{...LENS0,...d.lens}:null; }};
+  const api={pid,hasCam,glMake,lensOn,outWH,lensFor:n=>{ const d=camDevs()[String(n||"").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,"").trim()]; return d&&d.lens?{...LENS0,...d.lens}:null; }};
   return {api,init,cfg:applyVC,adm,show:on=>{ document.body.classList.toggle("vidMode",on); $("vidStage").hidden=!on; const first=on&&!V.shown; V.shown=on; if(on){ loadClips(); renderMeas(); if(first&&!V.rec){ if(PS.some(p=>CAM[p].stream)) setMode("list"); else goStep("cam"); } else ui();   /* ohne verbundene Kamera im Reiter „Kamera“ starten */ setTimeout(drawAll,60); } },reset:()=>{ S.vid={meas:[]}; curPid=null; V.sel=[]; PANES.forEach(k=>{ P[k].take=""; setSrc(k,""); }); renderMeas(); }};
 })();
 try{ VID.init(); }catch(e){ console.error(e); }
@@ -9669,14 +9669,14 @@ const MST=(()=>{
   const LEN=[["shoulderW","Schulterbreite"],["foot","Fußlänge rechts"],["footL","Fußlänge links"]];
   const OFF=[["grip","Schrittgriff"],["head","Kopfplatte"],["chest","Brustbein"],["shoulder","Schulter"],["hand","Hand"]];
   const HOWT={lo:"Die Trittfläche an der Säule antippen (dort, wo die Füße stehen).",hi:"Die obere Marke an der Säule antippen. Ihre Höhe steht unter „Messstation einrichten“.",mid:"Die mittlere Marke an der Säule antippen.",
-    inseam:"Einmal auf den Schrittgriff an der Säule tippen, dann „Bis Anschlag verfolgen“. Die App sucht den höchsten Punkt, an dem der Griff kurz stehen bleibt.",
-    height:"Zum Bild gehen, in dem die Kopfplatte aufliegt, und die Unterkante an der Säule antippen.",sternum:"Zum Bild gehen, in dem der Schieber am Brustbein anliegt, und ihn an der Säule antippen.",
-    acromion:"Zum Bild mit dem Schieber am rechten Schulterdach gehen und ihn an der Säule antippen.",acromionL:"Zum Bild mit dem Schieber am linken Schulterdach gehen und ihn an der Säule antippen.",
-    hand:"Zum Bild mit dem Schieber an der rechten Hand gehen und ihn an der Säule antippen.",handL:"Zum Bild mit dem Schieber an der linken Hand gehen und ihn an der Säule antippen."};
+    inseam:"Der Griff ist bis zum Anschlag hochgezogen: seine Oberkante an der Säule antippen.",
+    height:"Die Kopfplatte liegt auf: ihre Unterkante an der Säule antippen.",sternum:"Den Schieber am Brustbein an der Säule antippen.",
+    acromion:"Den Schieber am rechten Schulterdach an der Säule antippen.",acromionL:"Den Schieber am linken Schulterdach an der Säule antippen.",
+    hand:"Den Schieber an der rechten Hand an der Säule antippen.",handL:"Den Schieber an der linken Hand an der Säule antippen."};
   const LSTEP=["Anfang der Vergleichsstrecke antippen (bekannte Länge, gleicher Abstand zur Kamera).","Ende der Vergleichsstrecke antippen.","Anfang der gesuchten Strecke antippen.","Ende der gesuchten Strecke antippen."];
   const DEF={hi:2000,mid:1000,ref:"",off:{grip:0,head:0,chest:0,shoulder:0,hand:0}};
   const cfg=()=>{ try{ const c=JSON.parse(localStorage.getItem(LK)||"{}"); return {...DEF,...c,off:{...DEF.off,...(c.off||{})}}; }catch(e){ return {...DEF,off:{...DEF.off}}; } };
-  let C=cfg(), M=null, A="lo", drag=null, busy=0, cam=null, who=null, url=null, FC=null, GL=null, dlg=null;
+  let C=cfg(), M=null, A="lo", drag=null, busy=0, cam=null, who=null, FC=null, dlg=null;
   const save=()=>{ try{ localStorage.setItem(LK,JSON.stringify(C)); }catch(e){} };
   const isH=k=>HGT.some(h=>h[0]===k), isL=k=>LEN.some(h=>h[0]===k);
 
@@ -9685,7 +9685,7 @@ const MST=(()=>{
   const pos=(X,p)=>(p.x-X.a.x)*X.ux+(p.y-X.a.y)*X.uy;
   function persp(X){ let c=0, dev=0; const m=M.ref.mid; if(m&&C.mid>0&&C.mid<C.hi){ const s=pos(X,m); if(s>0&&s<X.L){ c=(C.mid/s-C.hi/X.L)/(C.hi-C.mid); dev=Math.abs(s/X.L-C.mid/C.hi); } } return {c,a:C.hi/X.L+c*C.hi,dev}; }
   const mmAt=(X,s)=>{ const q=persp(X); return q.a*s/(1+q.c*s); };
-  function value(k){ if(!M) return NaN; const r=M.res[k]; if(!r) return NaN;
+  function value(k){ if(!M) return NaN; const r=M.res[k]; if(!r) return k in M.old?M.old[k]:NaN;   /* Werte aus früheren Fotos derselben Person bleiben stehen */
     if(isL(k)){ const p=r.pts; if(p.length<4||!(C.ref>0)) return NaN; const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), s=d(p[0],p[1]); return s>5?d(p[2],p[3])/s*C.ref:NaN; }
     const X=axis(); if(!X) return NaN; return mmAt(X,pos(X,r.p))+(+C.off[HGT.find(h=>h[0]===k)[2]]||0); }
 
@@ -9696,13 +9696,12 @@ const MST=(()=>{
 #msDlg .msSt canvas,#msDlg .msSt video{position:absolute;inset:0;width:100%;height:100%}#msDlg .msSt video{object-fit:contain}#msDlg .msSt canvas{touch-action:none;cursor:crosshair}
 #msDlg .msEmp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#c9d8e1;padding:24px;font-size:15px;line-height:1.45}
 #msDlg .msHow{margin:10px 0 0;font-weight:600;min-height:2.8em;line-height:1.4}
-#msDlg .msTl{display:flex;gap:8px;align-items:center;margin-top:10px}#msDlg .msTl input{flex:1;min-width:0;accent-color:var(--frame)}#msDlg .msTl span{min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
 #msDlg h3{font-size:15px;margin:16px 0 6px}#msDlg .msP>h3:first-child{margin-top:0}
 #msDlg .msR{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:42px;padding:6px 10px;margin:0 0 5px;border:1px solid var(--rule);border-radius:12px;background:var(--field);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 #msDlg .msR[aria-pressed="true"]{border-color:rgb(var(--lgTint,3,163,218));box-shadow:0 0 0 2px rgba(var(--lgTint,3,163,218),.35)}
 #msDlg .msR i{width:12px;height:12px;border-radius:50%;background:var(--c);opacity:.3;justify-self:center}#msDlg .msR.ok i{opacity:1}#msDlg .msR small{display:block;color:var(--muted);font-size:12px;line-height:1.3}#msDlg .msR b{white-space:nowrap}
 #msDlg .msRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#msDlg .msF{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px 10px;align-items:center;margin-top:8px}#msDlg input[type=number]{width:100%;height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;text-align:right}#msDlg select{max-width:100%}
-#msDlg .msW{color:#b3261e;font-weight:600}#msDlg .msCh{width:100%;height:84px;display:block;margin:4px 0 8px;border-radius:10px;background:var(--field);border:1px solid var(--rule)}
+#msDlg .msW{color:#b3261e;font-weight:600}
 #msDlg .msT{display:grid;grid-template-columns:22px minmax(0,1fr) 92px 56px;gap:6px 8px;align-items:center}#msDlg .msG>div:first-child{position:sticky;top:0;z-index:2}
 @media(max-width:860px){#msDlg{padding:6px}#msDlg .msBox{padding:14px}#msDlg .msG{grid-template-columns:minmax(0,1fr)}#msDlg .msG>div:first-child{top:-14px;margin:0 -14px;padding:0 14px 8px;background:var(--panel,#fff)}#msDlg .msSt{height:40vh;min-height:220px}#msDlg .msHow{min-height:0;font-size:14px}}`;
   const COL={lo:"#22c55e",hi:"#22c55e",mid:"#22c55e",inseam:"#f59e0b",height:"#38bdf8",sternum:"#a78bfa",acromion:"#f472b6",acromionL:"#fb7185",hand:"#2dd4bf",handL:"#5eead4",shoulderW:"#facc15",foot:"#fb923c",footL:"#fdba74"};
@@ -9710,65 +9709,46 @@ const MST=(()=>{
   function build(){ const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
     dlg=document.createElement("div"); dlg.className="vDlg"; dlg.id="msDlg"; dlg.hidden=true; dlg.setAttribute("role","dialog"); dlg.setAttribute("aria-modal","true"); dlg.setAttribute("aria-labelledby","msH");
     dlg.innerHTML=`<div class="vDlgBox msBox"><div class="msHead"><div class="vDlgT" id="msH" role="heading" aria-level="2">Mit Kamera vermessen</div><button class="btn ghost small" type="button" id="msClose">Schließen</button></div>
-<div class="msG"><div><div class="msSt" id="msSt"><video id="msVid" playsinline muted preload="auto" style="opacity:0"></video><canvas id="msCan" tabindex="0" aria-label="Messbild"></canvas><div class="msEmp" id="msEmp"></div></div>
-<div class="msTl" id="msTl" hidden><button class="btn ghost small" type="button" id="msPrev" aria-label="Ein Bild zurück">‹</button><button class="btn ghost small" type="button" id="msNext" aria-label="Ein Bild vor">›</button><input type="range" id="msPos" min="0" max="1000" step="1" value="0" aria-label="Zeit im Video"><span id="msTime"></span></div>
+<div class="msG"><div><div class="msSt" id="msSt"><video id="msVid" playsinline muted style="opacity:0"></video><canvas id="msCan" tabindex="0" aria-label="Messbild"></canvas><div class="msEmp" id="msEmp"></div></div>
 <p class="msHow" id="msHow" aria-live="polite"></p></div>
-<div class="msP"><h3>Aufnahme</h3><div class="msRow" id="msSrc"></div><p class="note" id="msNote" aria-live="polite"></p><div id="msBody"></div></div></div></div>`;
+<div class="msP"><h3>Foto</h3><div class="msRow" id="msSrc"></div><p class="note" id="msNote" aria-live="polite"></p><div id="msBody"></div></div></div></div>`;
     document.body.appendChild(dlg);
-    const inp=document.createElement("input"); inp.type="file"; inp.accept="video/*,image/*"; inp.hidden=true; inp.id="msFile"; dlg.appendChild(inp);
-    inp.onchange=()=>{ const f=inp.files&&inp.files[0]; inp.value=""; if(f) loadBlob(f,null); };
+    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.hidden=true; inp.id="msFile"; dlg.appendChild(inp);
+    inp.onchange=()=>{ const f=inp.files&&inp.files[0]; inp.value=""; if(f) loadFile(f); };
     $("msClose").onclick=close; dlg.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } });
-    $("msPos").oninput=()=>{ if(M&&M.vid&&!M.run) seek(+$("msPos").value/1000*M.dur); }; $("msPrev").onclick=()=>stepF(-1); $("msNext").onclick=()=>stepF(1);
     const c=$("msCan"); c.addEventListener("pointerdown",down); c.addEventListener("pointermove",move); ["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,up));
-    c.addEventListener("keydown",e=>{ const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]; if(!d) return; const p=curPt(); if(!p) return; e.preventDefault(); const f=e.shiftKey?10:1; p.x+=d[0]*f; p.y+=d[1]*f; if(M.res[A]) delete M.res[A].auto; draw(); body(); });
+    c.addEventListener("keydown",e=>{ const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]; if(!d) return; const p=curPt(); if(!p) return; e.preventDefault(); const f=e.shiftKey?10:1; p.x+=d[0]*f; p.y+=d[1]*f; draw(); body(); });
     new ResizeObserver(draw).observe($("msSt")); }
 
-  async function open(){ if(!dlg) build(); C=cfg(); const id=VID.api.pid(); if(who!==id){ reset(); who=id; } dlg.hidden=false; await VID.api.loadClips(); src(); body(); draw(); setTimeout(()=>$("msClose").focus(),30); }
-  function close(){ camStop(); busy++; if(M) M.run=false; dlg.hidden=true; try{ $("measCamBtn").focus(); }catch(e){} }
-  function reset(){ busy++; if(url){ URL.revokeObjectURL(url); url=null; } M=null; A="lo"; const v=$("msVid"); if(v){ v.removeAttribute("src"); v.load(); } }
+  async function open(){ if(!dlg) build(); C=cfg(); const id=VID.api.pid(); if(who!==id){ reset(); who=id; } dlg.hidden=false; src(); body(); draw(); setTimeout(()=>$("msClose").focus(),30); }
+  function close(){ camStop(); busy++; dlg.hidden=true; try{ $("measCamBtn").focus(); }catch(e){} }
+  function reset(){ busy++; M=null; A="lo"; }
   const note=(t,w)=>{ const n=$("msNote"); n.textContent=t||""; n.classList.toggle("msW",!!w); };
 
-  /* ---------- Quelle: Kamera, gespeicherte Aufnahme, Datei ---------- */
-  function src(){ const b=$("msSrc"), cl=VID.api.clips();
-    if(cam){ b.innerHTML=`<select id="msDev" aria-label="Kamera"></select><button class="btn small" type="button" id="msRec">${cam.rec?"Aufnahme beenden":"Aufnahme starten"}</button><button class="btn ghost small" type="button" id="msCamX">Kamera aus</button>`;
-      $("msDev").innerHTML=cam.devs.map(d=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cam.id?"selected":""}>${esc(d.label||"Kamera")}</option>`).join(""); $("msDev").disabled=!!cam.rec; $("msDev").onchange=e=>camStart(e.target.value); $("msRec").onclick=()=>cam.rec?recStop():recStart(); $("msCamX").onclick=()=>{ camStop(); src(); body(); draw(); }; return; }
-    b.innerHTML=(VID.api.hasCam?`<button class="btn small" type="button" id="msCam">Kamera starten</button>`:"")+`<button class="btn ghost small" type="button" id="msUp">Video oder Foto laden</button>`+(cl.length?`<select id="msClip" aria-label="Gespeicherte Aufnahme"><option value="">Gespeicherte Aufnahme …</option>${cl.slice().reverse().map(c=>`<option value="${c.id}" ${M&&M.cid===c.id?"selected":""}>${esc(c.name)} · ${c.persp==="back"?"Rücken":"Seite"}</option>`).join("")}</select>`:"");
-    if($("msCam")) $("msCam").onclick=()=>camStart(); $("msUp").onclick=()=>$("msFile").click();
-    if($("msClip")) $("msClip").onchange=e=>{ const c=VID.api.clips().find(x=>x.id===e.target.value); if(c) loadBlob(c.blob,c.lens,c); }; }
-  async function camStart(id){ camStop(); note("Kamera wird gestartet …"); try{ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(id?{deviceId:{exact:id}}:{}),width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
+  /* ---------- Foto: Kamera oder Datei ---------- */
+  function src(){ const b=$("msSrc");
+    if(cam){ b.innerHTML=`<select id="msDev" aria-label="Kamera"></select><button class="btn small" type="button" id="msShot">Foto aufnehmen</button><button class="btn ghost small" type="button" id="msCamX">${M?"Zurück zum Foto":"Kamera aus"}</button>`;
+      $("msDev").innerHTML=cam.devs.map(d=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cam.id?"selected":""}>${esc(d.label||"Kamera")}</option>`).join(""); $("msDev").onchange=e=>camStart(e.target.value); $("msShot").onclick=shot; $("msCamX").onclick=()=>{ camStop(); src(); body(); draw(); }; return; }
+    b.innerHTML=(VID.api.hasCam?`<button class="btn ${M?"ghost ":""}small" type="button" id="msCam">${M?"Neues Foto":"Kamera starten"}</button>`:"")+`<button class="btn ghost small" type="button" id="msUp">Foto laden</button>`;
+    if($("msCam")) $("msCam").onclick=()=>camStart(); $("msUp").onclick=()=>$("msFile").click(); }
+  async function camStart(id){ camStop(); note("Kamera wird gestartet …"); try{ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(id?{deviceId:{exact:id}}:{facingMode:"environment"}),width:{ideal:3840},height:{ideal:2160}}});
       if(dlg.hidden){ s.getTracks().forEach(t=>t.stop()); return; }
-      const t=s.getVideoTracks()[0], devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"); cam={s,devs,id:t.getSettings().deviceId||id,name:t.label,fps:Math.round(t.getSettings().frameRate||30)}; const v=$("msVid"); v.removeAttribute("src"); v.srcObject=s; v.style.opacity=1; $("msCan").hidden=true; v.play().catch(()=>{});
-      note("Säule ganz ins Bild nehmen, Kamera seitlich auf Hüfthöhe. Dann die Aufnahme starten und den Griff bis zum Anschlag hochziehen und kurz halten."); src(); body(); draw(); }
+      const t=s.getVideoTracks()[0], devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"); cam={s,devs,id:t.getSettings().deviceId||id,name:t.label}; const v=$("msVid"); v.srcObject=s; v.style.opacity=1; $("msCan").hidden=true; v.play().catch(()=>{});
+      note("Säule ganz ins Bild nehmen, Kamera seitlich auf Hüfthöhe. Wenn die Schieber anliegen und der Griff am Anschlag ist: Foto aufnehmen."); src(); body(); draw(); }
     catch(e){ cam=null; note("Kamera ließ sich nicht starten ("+(e.name||"Fehler")+"). Läuft sie noch in einem anderen Programm?",1); src(); } }
-  function camStop(){ if(!cam) return; if(cam.rec){ cam.rec.onstop=null; try{ cam.rec.stop(); }catch(e){} clearInterval(cam.tm); } cam.s.getTracks().forEach(t=>t.stop()); cam=null; const v=$("msVid"); v.pause(); v.srcObject=null; v.style.opacity=0; $("msCan").hidden=false; note(""); if(M&&M.vid&&url){ v.src=url; seek(M.t); } }
-  function recStart(){ if(!window.MediaRecorder) return note("Dieser Browser kann nicht aufnehmen. Bitte ein Video laden.",1); const parts=[], T=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m)); let r; try{ r=new MediaRecorder(cam.s,{mimeType:T,videoBitsPerSecond:16e6}); }catch(e){ r=new MediaRecorder(cam.s); }
-    r.ondataavailable=e=>{ if(e.data&&e.data.size) parts.push(e.data); }; const me=cam; r.onstop=async()=>{ clearInterval(me.tm); const type=(r.mimeType||T||"video/webm").split(";")[0], blob=new Blob(parts,{type}), lens=VID.api.lensFor(me.name); me.rec=null; camStop(); let n="Vermessung", i=2; while(VID.api.clips().some(c=>c.name===n)) n=`Vermessung ${i++}`; const c=await VID.api.addClip(blob,"side",n,me.fps,type.includes("mp4")?"mp4":"webm",lens); await loadBlob(blob,c.lens,c); };
-    cam.rec=r; const t0=Date.now(); r.start(500); cam.tm=setInterval(()=>note(`● Aufnahme ${de((Date.now()-t0)/1000,1)} s. Griff bis zum Anschlag hochziehen und kurz halten.`),200); src(); }
-  function recStop(){ if(cam&&cam.rec) cam.rec.stop(); }
-
-  async function loadBlob(blob,lens,clip){ const keep=M; camStop(); reset(); const my=busy, v=$("msVid"); url=URL.createObjectURL(blob); note("Aufnahme wird geladen …");
-    try{ if((blob.type||"").startsWith("image/")){ const im=await createImageBitmap(blob); if(my!==busy) return; M={img:im,W:im.width,H:im.height}; }
-      else { v.srcObject=null; v.src=url; await new Promise((ok,no)=>{ v.onloadeddata=ok; v.onerror=()=>no(new Error()); setTimeout(()=>no(new Error()),20000); }); if(my!==busy) return;
-        if(!isFinite(v.duration)){ await new Promise(ok=>{ const h=()=>{ if(isFinite(v.duration)){ v.removeEventListener("durationchange",h); ok(); } }; v.addEventListener("durationchange",h); v.currentTime=1e7; setTimeout(ok,4000); }); if(my!==busy) return; }
-        const L=lens&&VID.api.lensOn(lens)?lens:null, [W,H]=VID.api.outWH(v,L); M={vid:v,W,H,lens:L,dur:isFinite(v.duration)?v.duration:0,fps:clip&&clip.fps||30}; } }
-    catch(e){ if(my===busy){ reset(); note("Die Datei lässt sich nicht abspielen. Am besten klappen MP4 und JPG.",1); src(); body(); draw(); } return; }
-    M.t=0; M.cid=clip&&clip.id; M.ref={lo:null,hi:null,mid:null}; M.res={};
-    /* gleiche Bildgröße: Säulenmarken der vorigen Aufnahme als Startwert übernehmen (Kamera steht meist noch) */
-    if(keep&&keep.W===M.W&&keep.H===M.H&&keep.ref.lo&&keep.ref.hi){ M.ref=JSON.parse(JSON.stringify(keep.ref)); M.kept=true; }
-    FC=document.createElement("canvas"); FC.width=M.W; FC.height=M.H; GL=M.lens?VID.api.glMake(M.W,M.H):null; A=M.ref.hi?"inseam":"lo";
-    if(M.vid){ await go(Math.min(.05,M.dur/2)); await seek(0); } else FC.getContext("2d").drawImage(M.img,0,0);
-    note(M.kept?"Säulenmarken der vorigen Aufnahme übernommen. Bitte prüfen, ob sie noch passen.":""); src(); body(); draw(); }
-
-  const paint=()=>{ if(!M||!M.vid) return; const x=FC.getContext("2d",{willReadFrequently:true}); if(GL){ GL.draw(M.vid,M.lens); x.drawImage(GL.cv,0,0,M.W,M.H); } else x.drawImage(M.vid,0,0,M.W,M.H); };
-  function go(t){ const v=M.vid; t=Math.max(0,Math.min(Math.max(0,M.dur-.01),t)); return new Promise(ok=>{ if(Math.abs(v.currentTime-t)<1e-4&&v.readyState>=2) return ok(); const f=()=>{ v.removeEventListener("seeked",f); clearTimeout(w); ok(); }, w=setTimeout(f,2500); v.addEventListener("seeked",f); v.currentTime=t; }); }
-  let sq=0; async function seek(t){ if(!M||!M.vid) return; const my=++sq, m=M; M.t=Math.max(0,Math.min(M.dur,t)); tl(); await go(M.t); if(my!==sq||m!==M) return; paint(); draw(); }
-  const stepF=d=>{ if(M&&M.vid&&!M.run) seek(M.t+d/M.fps); };
-  function tl(){ const on=!!(M&&M.vid&&!cam); $("msTl").hidden=!on; if(!on) return; $("msPos").value=Math.round(M.t/(M.dur||1)*1000); $("msTime").textContent=de(M.t,2)+" s"; }
+  function camStop(){ if(!cam) return; cam.s.getTracks().forEach(t=>t.stop()); cam=null; const v=$("msVid"); v.pause(); v.srcObject=null; v.style.opacity=0; $("msCan").hidden=false; note(""); }
+  function shot(){ const v=$("msVid"); if(!cam||!v.videoWidth) return note("Die Kamera liefert noch kein Bild.",1); const L=VID.api.lensFor(cam.name), on=L&&VID.api.lensOn(L), [W,H]=on?VID.api.outWH(v,L):[v.videoWidth,v.videoHeight], c=document.createElement("canvas"); c.width=W; c.height=H; const g=on&&VID.api.glMake(W,H);
+    if(g){ g.draw(v,L); c.getContext("2d").drawImage(g.cv,0,0,W,H); } else c.getContext("2d").drawImage(v,0,0,W,H); camStop(); take1(c); }
+  async function loadFile(f){ camStop(); const my=++busy; note("Foto wird geladen …"); let im; try{ im=await createImageBitmap(f); }catch(e){ if(my===busy) note("Das Foto lässt sich nicht öffnen. Am besten klappen JPG und PNG.",1); return; } if(my!==busy) return;
+    const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; c.getContext("2d").drawImage(im,0,0); take1(c); }
+  /* neues Foto: bisherige Werte bleiben, Säulenmarken gelten weiter, wenn die Kamera nicht bewegt wurde */
+  function take1(c){ const k=M, old=k?{...k.old}:{}; if(k) for(const z of [...HGT,...LEN]){ const v=value(z[0]); if(isFinite(v)) old[z[0]]=v; }
+    FC=c; M={W:c.width,H:c.height,ref:{lo:null,hi:null,mid:null},res:{},old}; const kept=!!(k&&k.W===M.W&&k.H===M.H&&k.ref.lo&&k.ref.hi); if(kept) M.ref=JSON.parse(JSON.stringify(k.ref));
+    A=!kept?"lo":(HGT.find(z=>!(z[0] in old))||HGT[0])[0]; note(kept?"Säulenmarken vom vorigen Foto übernommen. Bitte prüfen, ob sie noch passen.":""); src(); body(); draw(); }
 
   /* ---------- Bild und Punkte ---------- */
   const fit=()=>{ const c=$("msCan"), w=c.clientWidth, h=c.clientHeight, s=Math.min(w/M.W,h/M.H); return {s,ox:(w-M.W*s)/2,oy:(h-M.H*s)/2,w,h}; };
-  const here=r=>!M.vid||r.t==null||Math.abs(r.t-M.t)<.6/M.fps;
-  function draw(){ if(!dlg||dlg.hidden) return; tl(); const c=$("msCan"), e=$("msEmp"); $("msHow").textContent=how(); e.hidden=!!(M||cam); if(!e.hidden) e.textContent=VID.api.hasCam?"Kamera starten, eine gespeicherte Aufnahme wählen oder ein Video laden. Die ganze Säule muss von der Seite zu sehen sein.":"Eine gespeicherte Aufnahme wählen oder ein Video laden. Die ganze Säule muss von der Seite zu sehen sein. Direkt aufnehmen geht nur in der Web-App.";
+  function draw(){ if(!dlg||dlg.hidden) return; const c=$("msCan"), e=$("msEmp"); $("msHow").textContent=how(); e.hidden=!!(M||cam); if(!e.hidden) e.textContent=VID.api.hasCam?"Kamera starten oder ein Foto laden. Die ganze Säule muss von der Seite zu sehen sein.":"Ein Foto laden, auf dem die ganze Säule von der Seite zu sehen ist. Am Handy lässt es sich dabei direkt aufnehmen.";
     if(!c.clientWidth) return; const D=window.devicePixelRatio||1; c.width=Math.round(c.clientWidth*D); c.height=Math.round(c.clientHeight*D); const x=c.getContext("2d"); x.scale(D,D); if(!M||cam) return; const R=fit(); x.drawImage(FC,R.ox,R.oy,M.W*R.s,M.H*R.s);
     const S=p=>[R.ox+p.x*R.s,R.oy+p.y*R.s], X=axis();
     const line=(p,q,col,w=2)=>{ for(const [k,l] of [["rgba(0,0,0,.45)",w+2],[col,w]]){ x.strokeStyle=k; x.lineWidth=l; x.beginPath(); x.moveTo(...S(p)); x.lineTo(...S(q)); x.stroke(); } };
@@ -9776,50 +9756,22 @@ const MST=(()=>{
       if(t){ x.font="600 13px Barlow,system-ui,sans-serif"; const w=x.measureText(t).width+12, l=a+14+w>R.w?a-14-w:a+14; x.fillStyle="rgba(8,20,28,.78)"; x.beginPath(); x.roundRect?x.roundRect(l,b-11,w,22,7):x.rect(l,b-11,w,22); x.fill(); x.fillStyle="#fff"; x.textBaseline="middle"; x.fillText(t,l+6,b+.5); } };
     if(M.ref.lo&&M.ref.hi) line(M.ref.lo,M.ref.hi,COL.lo,1.5);
     if(M.ref.lo) dot(M.ref.lo,COL.lo,"0",A==="lo"); if(M.ref.hi) dot(M.ref.hi,COL.hi,de(+C.hi),A==="hi"); if(M.ref.mid) dot(M.ref.mid,COL.mid,de(+C.mid),A==="mid");
-    for(const [k,l] of HGT){ const r=M.res[k]; if(!r||!(here(r)||k===A&&!M.vid)) continue; if(X){ const s=pos(X,r.p); line({x:X.a.x+X.ux*s,y:X.a.y+X.uy*s},r.p,COL[k]); } const v=value(k); dot(r.p,COL[k],isFinite(v)?`${l} ${de(v)} mm`:l,k===A); }
-    for(const [k,l] of LEN){ const r=M.res[k]; if(!r||!here(r)) continue; const p=r.pts, v=value(k); if(p[1]) line(p[0],p[1],COL.lo); if(p[3]) line(p[2],p[3],COL[k]); p.forEach((q,i)=>dot(q,i<2?COL.lo:COL[k],i===3&&isFinite(v)?`${l} ${de(v)} mm`:"",k===A&&i===p.length-1)); }
+    for(const [k,l] of HGT){ const r=M.res[k]; if(!r) continue; if(X){ const s=pos(X,r.p); line({x:X.a.x+X.ux*s,y:X.a.y+X.uy*s},r.p,COL[k]); } const v=value(k); dot(r.p,COL[k],isFinite(v)?`${l} ${de(v)} mm`:l,k===A); }
+    for(const [k,l] of LEN){ const r=M.res[k]; if(!r) continue; const p=r.pts, v=value(k); if(p[1]) line(p[0],p[1],COL.lo); if(p[3]) line(p[2],p[3],COL[k]); p.forEach((q,i)=>dot(q,i<2?COL.lo:COL[k],i===3&&isFinite(v)?`${l} ${de(v)} mm`:"",k===A&&i===p.length-1)); }
     if(drag&&drag.p){ const p=drag.p, r=62, z=Math.max(3,R.s*4), [a]=S(p), cx=a<R.w/2?R.w-r-12:r+12, cy=r+12; x.save(); x.beginPath(); x.arc(cx,cy,r,0,7); x.clip(); x.fillStyle="#0e1a22"; x.fillRect(cx-r,cy-r,2*r,2*r); x.drawImage(FC,cx-p.x*z,cy-p.y*z,M.W*z,M.H*z); x.strokeStyle="#fff"; x.lineWidth=1; x.beginPath(); x.moveTo(cx-r,cy); x.lineTo(cx+r,cy); x.moveTo(cx,cy-r); x.lineTo(cx,cy+r); x.stroke(); x.restore(); x.strokeStyle="#fff"; x.lineWidth=2; x.beginPath(); x.arc(cx,cy,r,0,7); x.stroke(); } }
-  function how(){ if(cam||!M) return ""; if(M.run) return "Der Griff wird verfolgt …"; if(isL(A)){ const r=M.res[A], n=r?r.pts.length:0; return !(C.ref>0)?"Zuerst unter „Messstation einrichten“ die Länge der Vergleichsstrecke eintragen.":n<4?LSTEP[n]:"Fertig. Punkte lassen sich verschieben."; }
+  function how(){ if(cam||!M) return ""; if(isL(A)){ const r=M.res[A], n=r?r.pts.length:0; return !(C.ref>0)?"Zuerst unter „Messstation einrichten“ die Länge der Vergleichsstrecke eintragen.":n<4?LSTEP[n]:"Fertig. Punkte lassen sich verschieben."; }
     if(isH(A)&&!axis()) return "Zuerst die Säule unten und oben antippen."; return HOWT[A]||""; }
-  const curPt=()=>{ if(!M) return null; if(A in M.ref) return M.ref[A]; const r=M.res[A]; return !r||!here(r)?null:r.pts?r.pts[r.pts.length-1]:r.p; };
-  function down(e){ if(!M||cam||M.run) return; const c=$("msCan"), b=c.getBoundingClientRect(), R=fit(), px=e.clientX-b.left, py=e.clientY-b.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s}; if(q.x<0||q.y<0||q.x>M.W||q.y>M.H) return;
-    const L=[]; for(const [k] of REF) if(M.ref[k]) L.push([k,M.ref[k]]); for(const k in M.res){ const r=M.res[k]; if(here(r)) (r.pts||[r.p]).forEach(p=>L.push([k,p])); }
+  const curPt=()=>{ if(!M) return null; if(A in M.ref) return M.ref[A]; const r=M.res[A]; return !r?null:r.pts?r.pts[r.pts.length-1]:r.p; };
+  function down(e){ if(!M||cam) return; const c=$("msCan"), b=c.getBoundingClientRect(), R=fit(), px=e.clientX-b.left, py=e.clientY-b.top, q={x:(px-R.ox)/R.s,y:(py-R.oy)/R.s}; if(q.x<0||q.y<0||q.x>M.W||q.y>M.H) return;
+    const L=[]; for(const [k] of REF) if(M.ref[k]) L.push([k,M.ref[k]]); for(const k in M.res){ const r=M.res[k]; (r.pts||[r.p]).forEach(p=>L.push([k,p])); }
     const near=L.map(([k,p])=>[k,p,Math.hypot(R.ox+p.x*R.s-px,R.oy+p.y*R.s-py)-(k===A?4:0)]).filter(z=>z[2]<14).sort((a,z)=>a[2]-z[2])[0]; let p, neu=false;
     if(near){ A=near[0]; p=near[1]; }
     else if(A in M.ref){ p=M.ref[A]=q; neu=true; }
-    else if(isL(A)){ let r=M.res[A]; if(!r||r.pts.length>=4||!here(r)) r=M.res[A]={pts:[],t:M.vid?M.t:null}; r.pts.push(p=q); neu=true; }
-    else { if(!axis()){ $("msHow").textContent=how(); return; } p=q; M.res[A]={p:q,t:M.vid?M.t:null}; neu=true; }
-    if(M.res[A]) { delete M.res[A].auto; delete M.res[A].tr; } drag={p,dx:p.x-q.x,dy:p.y-q.y,neu}; try{ c.setPointerCapture(e.pointerId); }catch(x){} c.focus({preventScroll:true}); draw(); }
+    else if(isL(A)){ let r=M.res[A]; if(!r||r.pts.length>=4) r=M.res[A]={pts:[]}; r.pts.push(p=q); neu=true; }
+    else { if(!axis()){ $("msHow").textContent=how(); return; } p=q; M.res[A]={p:q}; neu=true; }
+    drag={p,dx:p.x-q.x,dy:p.y-q.y,neu}; try{ c.setPointerCapture(e.pointerId); }catch(x){} c.focus({preventScroll:true}); draw(); }
   function move(e){ if(!drag||!M) return; const b=$("msCan").getBoundingClientRect(), R=fit(); drag.p.x=Math.max(0,Math.min(M.W,(e.clientX-b.left-R.ox)/R.s+drag.dx)); drag.p.y=Math.max(0,Math.min(M.H,(e.clientY-b.top-R.oy)/R.s+drag.dy)); draw(); }
   function up(){ if(!drag) return; const n=drag.neu; drag=null; if(n&&A==="lo"&&!M.ref.hi) A="hi"; else if(n&&A==="hi"&&!Object.keys(M.res).length) A="inseam"; body(); draw(); }
-
-  /* ---------- Schrittgriff bis zum Anschlag verfolgen ----------
-     Der Griff kann sich nur entlang der Säule bewegen: Bildausschnitt um den angetippten Punkt in jedem Bild auf dem Streifen entlang der Säule suchen (normierte Korrelation). */
-  async function track(){ const X=axis(), r=M&&M.res.inseam; if(!X||!r||!M.vid||M.run) return; const m=M, my=++busy, t0=r.t, s0=pos(X,r.p), o0=-(r.p.x-X.a.x)*X.uy+(r.p.y-X.a.y)*X.ux;
-    M.run=true; body(); draw(); const f=Math.min(1,900/X.L), hw=Math.max(8,Math.round(X.L*f*.024)), ph=Math.max(8,Math.round(X.L*f*.024)), pad=ph+2, N=Math.ceil(X.L*f*1.04)+2*pad, W=2*hw+1, cv=document.createElement("canvas"); cv.width=W; cv.height=N; const x=cv.getContext("2d",{willReadFrequently:true});
-    const grab=()=>{ paint(); x.setTransform(1,0,0,1,0,0); x.fillStyle="#808080"; x.fillRect(0,0,W,N); /* Zeile = Lage auf der Säule, Spalte = quer dazu */ const ex=X.a.x-X.uy*o0, ey=X.a.y+X.ux*o0; x.setTransform(-X.uy*f,X.ux*f,X.ux*f,X.uy*f,hw+.5-(-X.uy*ex+X.ux*ey)*f,pad+.5-(X.ux*ex+X.uy*ey)*f); x.drawImage(FC,0,0); const d=x.getImageData(0,0,W,N).data, g=new Float32Array(W*N); for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11; return g; };
-    const row0=pad+s0*f, r0=Math.round(row0), PH=2*ph+1; await go(t0); let g=grab(); if(r0-ph<0||r0+ph>=N){ M.run=false; note("Der angetippte Punkt liegt außerhalb der Säule.",1); body(); draw(); return; }
-    const T=new Float32Array(W*PH); { let q=0; for(let i=0;i<T.length;i++) q+=T[i]=g[(r0-ph)*W+i]; q/=T.length; let e=0; for(let i=0;i<T.length;i++){ T[i]-=q; e+=T[i]*T[i]; } e=Math.sqrt(e)||1; if(e/Math.sqrt(T.length)<4){ M.run=false; note("Der angetippte Bereich hat zu wenig Kontrast. Bitte genau auf den Rand des Schiebers tippen.",1); body(); draw(); return; } for(let i=0;i<T.length;i++) T[i]/=e; }
-    const score=(g,c)=>{ let s=0,q=0,d=0, b=(c-ph)*W; for(let i=0;i<T.length;i++){ const v=g[b+i]; s+=v; q+=v*v; d+=v*T[i]; } const e=q-s*s/T.length; return e>1?d/Math.sqrt(e):0; };
-    const find=(g,a,b)=>{ a=Math.max(ph+1,a); b=Math.min(N-ph-2,b); let bc=a, bs=-2; for(let c=a;c<=b;c++){ const s=score(g,c); if(s>bs){ bs=s; bc=c; } } const l=score(g,bc-1), h=score(g,bc+1), k=l-2*bs+h; return {c:bc+(Math.abs(k)>1e-6?Math.max(-.5,Math.min(.5,(l-h)/(2*k))):0),s:bs}; };
-    /* Streifen aller Bilder einsammeln: Video einmal durchspielen (schnell); ohne Bildrückmeldung des Browsers Bild für Bild springen */
-    const dt=Math.max(1/15,M.dur/360), G=[], v=M.vid, pack=(t,g)=>{ const u=new Uint8Array(g.length); for(let i=0;i<g.length;i++) u[i]=g[i]; G.push([t,u]); }, alive=()=>my===busy&&m===M&&!dlg.hidden, pct=t=>note(`Griff wird verfolgt: ${Math.min(99,Math.round(t/M.dur*100))} %`);
-    if(v.requestVideoFrameCallback){ await go(0); if(!alive()){ m.run=false; return; } await new Promise(ok=>{ let last=-1, beat=Date.now(), id=0; const end=()=>{ clearInterval(iv); v.removeEventListener("ended",end); if(id&&v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(id); v.pause(); v.playbackRate=1; ok(); }, iv=setInterval(()=>{ if(!alive()||Date.now()-beat>3000) end(); },250);
-        const cb=(_,md)=>{ if(!alive()) return end(); beat=Date.now(); const t=md.mediaTime; if(t-last>=dt*.8){ last=t; pack(t,grab()); pct(t); } id=v.requestVideoFrameCallback(cb); }; id=v.requestVideoFrameCallback(cb); v.addEventListener("ended",end); v.playbackRate=M.dur>24?2:1; const pl=v.play(); if(pl) pl.catch(end); }); }
-    if(!alive()){ m.run=false; return; }
-    if(!G.length||G[G.length-1][0]<M.dur-1||G.length<Math.min(8,M.dur*3)){ G.length=0; for(let t=0;t<M.dur;t+=dt*1.5){ await go(t); if(!alive()){ m.run=false; return; } pack(t,grab()); pct(t); } }
-    const fw=G.filter(z=>z[0]>=t0-1e-3), bw=G.filter(z=>z[0]<t0-1e-3).reverse(), out=[], rg=Math.round(X.L*f*.07); let n=0;
-    for(const run of [fw,bw]){ let last=r0; for(const [t,g] of run){ let h=find(g,Math.round(last)-rg,Math.round(last)+rg); if(h.s<.72){ const w=find(g,0,N); if(w.s>h.s+.08) h=w; } if(h.s>=.6) last=h.c; out.push({t,s:(h.c-pad)/f-(r0-row0)/f,q:h.s}); if(++n%25===0){ await new Promise(r=>setTimeout(r)); if(!alive()){ m.run=false; return; } } } }
-    out.sort((a,b)=>a.t-b.t); M.run=false; const ok=out.filter(p=>p.q>=.7), mm=s=>mmAt(X,s), tol=Math.max(3,1.2*C.hi/X.L), iv=ok.slice(1).map((p,i)=>p.t-ok[i].t).sort((a,b)=>a-b), gap=Math.min(.8,Math.max(.25,2.6*(iv[iv.length>>1]||0))); let best=null;
-    for(let i=0;i<ok.length;i++){ let j=i, lo=1e9, hi=-1e9; while(j<ok.length&&(j===i||ok[j].t-ok[j-1].t<gap)){ const v=mm(ok[j].s), a=Math.min(lo,v), b=Math.max(hi,v); if(b-a>tol) break; lo=a; hi=b; j++; } if(j-i>=3&&ok[j-1].t-ok[i].t>=.4){ const w=ok.slice(i,j).map(p=>p.s).sort((a,b)=>a-b), med=w[w.length>>1]; if(!best||mm(med)>best.v+.5||Math.abs(mm(med)-best.v)<=.5&&ok[j-1].t-ok[i].t>best.b-best.a) best={v:mm(med),s:med,a:ok[i].t,b:ok[j-1].t,t:ok[(i+j-1)>>1].t}; } }
-    const hold=!!best; if(!best&&ok.length){ const p=ok.reduce((a,b)=>b.s>a.s?b:a); best={v:mm(p.s),s:p.s,a:p.t,b:p.t,t:p.t}; }
-    if(!best){ note("Der Griff ließ sich nicht verfolgen. Bitte im Bild mit dem Anschlag direkt antippen.",1); await seek(t0); body(); draw(); return; }
-    const o={x:X.a.x+X.ux*best.s-X.uy*o0,y:X.a.y+X.uy*best.s+X.ux*o0}; M.res.inseam={p:o,t:best.t,auto:true,tr:{pts:ok.map(p=>[p.t,mm(p.s)]),a:best.a,b:best.b,hold}}; A="inseam";
-    const top=Math.max(...ok.map(p=>mm(p.s)));
-    note(!hold?"Der Griff wurde nirgends ruhig gehalten. Genommen ist der höchste Punkt, bitte prüfen.":top-best.v>15?`Kurzzeitig war der Griff ${de(top-best.v)} mm höher, dort aber nicht ruhig gehalten. Bitte prüfen.`:`Anschlag gefunden: ${de(best.b-best.a,1)} s ruhig gehalten.`,!hold||top-best.v>15);
-    await seek(best.t); body(); draw(); }
-  function chart(tr){ const P=tr.pts, W=340, H=84, a=Math.min(...P.map(p=>p[1])), b=Math.max(...P.map(p=>p[1])), y=v=>H-10-(v-a)/Math.max(1,b-a)*(H-24), x=t=>6+t/(M.dur||1)*(W-12);
-    return `<svg class="msCh" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Höhe des Griffs über die Zeit"><rect x="${x(tr.a)-1}" y="0" width="${Math.max(3,x(tr.b)-x(tr.a)+2)}" height="${H}" fill="#f59e0b" opacity=".25"/><polyline fill="none" stroke="#f59e0b" stroke-width="2" vector-effect="non-scaling-stroke" points="${P.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join(" ")}"/></svg>`; }
 
   /* ---------- rechte Spalte ---------- */
   function body(){ const b=$("msBody"); if(!b) return; const acc=b.querySelector("details"), op=acc?acc.open:!localStorage.getItem(LK); const X=M&&axis(), q=X&&persp(X);
@@ -9829,12 +9781,11 @@ const MST=(()=>{
     let h="";
     if(M&&!cam){ h+=`<h3>1. Säule</h3>`+REF.map(([k,l,s])=>row(k,l,s,M.ref[k]?"gesetzt":"",!!M.ref[k])).join("");
       if(X) h+=`<p class="note ${q.dev>.06?"msW":""}">${q.dev>.06?"Die mittlere Marke passt nicht zu ihrer Höhe. Bitte Marken und eingetragene Höhen prüfen.":`Auflösung: 1 Bildpunkt entspricht etwa ${de(C.hi/X.L,1)} mm.${C.hi/X.L>3?" Für genauere Werte näher heran oder die Kamera hochkant stellen.":""}`}</p>`;
-      const vr=(k,l)=>{ const r=M.res[k], v=value(k); return row(k,l,r&&r.auto?"automatisch am Anschlag":"",isFinite(v)?de(v)+" mm":r?"…":"",isFinite(v)); };
-      h+=`<h3>2. Höhen</h3>`+HGT.slice(0,1).map(z=>vr(...z)).join(""); if(M.vid) h+=`<div class="msRow" style="margin:2px 0 8px"><button class="btn small" type="button" id="msTrack" ${X&&M.res.inseam&&!M.run?"":"disabled"}>${M.run?"Wird verfolgt …":"Bis Anschlag verfolgen"}</button></div>`; if(M.res.inseam&&M.res.inseam.tr) h+=chart(M.res.inseam.tr);
+      const vr=(k,l)=>{ const r=M.res[k], v=value(k); return row(k,l,k in M.old&&!r?"aus einem früheren Foto":"",isFinite(v)?de(v)+" mm":r?"…":"",isFinite(v)); };
+      h+=`<h3>2. Höhen</h3>`+HGT.slice(0,1).map(z=>vr(...z)).join("");
       h+=HGT.slice(1).map(z=>vr(...z)).join("")+`<h3>3. Breite und Füße</h3>`+LEN.map(z=>vr(...z)).join("")+take(); }
     b.innerHTML=h+set;
-    b.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>{ if(M.run) return; A=e.dataset.k; const r=M.res[A]; body(); if(r&&r.t!=null&&M.vid) seek(r.t); else draw(); });
-    if($("msTrack")) $("msTrack").onclick=track;
+    b.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>{ A=e.dataset.k; body(); draw(); });
     const num=(id,f)=>{ $(id).onchange=e=>{ f(e.target.value); save(); body(); draw(); }; }; num("ms_hi",v=>C.hi=+v||0); num("ms_mid",v=>C.mid=+v||0); num("ms_ref",v=>C.ref=+v||""); OFF.forEach(([k])=>num("mso_"+k,v=>C.off[k]=+v||0));
     if($("msApply")) $("msApply").onclick=apply; }
   const cur=k=>{ const el=$(MEAS_F.find(x=>x[0]===k)[2]); return el?el.value:""; };
@@ -9845,7 +9796,7 @@ const MST=(()=>{
   function apply(){ let n=0; for(const [k,,id] of MEAS_F){ const c=dlg.querySelector(`[data-mk="${k}"]`), i=dlg.querySelector(`[data-mv="${k}"]`), el=$(id), v=i?+i.value:NaN; if(!c||!c.checked||!el||!(v>0)) continue; el.value=Math.round(v); el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); n++; }
     body(); note(n?`${n} ${n===1?"Messwert":"Messwerte"} bei der Person eingetragen.`:"Kein Wert ausgewählt.",!n); }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#measCamBtn"); if(b){ e.preventDefault(); open(); } });
-  return {open,_t:{get M(){ return M; },value,track}};
+  return {open,_t:{get M(){ return M; },value}};
 })();
 
 /* ================= Start ================= */
@@ -10157,7 +10108,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=226">
-<script src="wimove-ui.js?v=226"></script>
+<link rel="stylesheet" href="wimove-design.css?v=227">
+<script src="wimove-ui.js?v=227"></script>
 </body>
 </html>
