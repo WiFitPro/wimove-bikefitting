@@ -1,0 +1,187 @@
+import re
+def mk(p):
+    st={'s':open(p).read()}
+    def R(a,b,n=1):
+        assert st['s'].count(a)==n,(p,st['s'].count(a),a[:100]);st['s']=st['s'].replace(a,b)
+    return R,(lambda:open(p,'w').write(st['s'])),(lambda:st['s'])
+R,W,_=mk('rider.js')
+R("export function buildRider(D){\n  const h=D.h,","""/* D ist auf Normgröße umgerechnet (Körpergröße 1825 mm); D.k = tatsächliche Größe / Normgröße, Rad und Sattel haben echte Maße */
+export function buildRider(D){
+  const kS=D.k||1,ZL=99/kS,ZH=206/kS,fem=!!D.fem,GF=fem?.94:1;
+  const h=D.h,""")
+R("sh=H(D.sh,163), el=H(D.elbow,207), wr=[D.hand[0]-55,D.hand[1]+16.5,208]","sh=H(D.sh,fem?151:163), el=H(D.elbow,207+(ZH-206)*.6-(fem?5:0)), wr=[D.hand[0]-55,D.hand[1]+16.5,ZH+2], dX=HV[0]+184,dY=HV[1]-805.7")
+for a in ["],h),\n    TB=scale(","],h),\n    TW=scale("]: R(a,a.replace("],h)","],h*GF)"))
+R("[1.05,.034]],h);","[1.05,.034]].map(([t,v])=>[t,fem?v*(1-.09*sm(.25,.75,t)-.05*Math.exp(-(((t-.3)/.14)**2))):v]),h);")
+t=_();seg=t[t.index("  const upA=limb("):t.index("  const delt=")];R(seg,seg.replace("],h)","],h*GF*(fem?.95:1))"))
+t=_();seg=t[t.index("  const th2=limb("):t.index("  const bis=")];R(seg,seg.replace("],h)","],h*GF)").replace("sk=1.16*h","sk=1.16*h*GF"))
+R("(n[0]-.3)*neck.L+n[1]*.22)-60*","(n[0]-.3)*neck.L+n[1]*.22-24-krG(neck(x,y,z))-220*sm(104,165,a))-60*")   # Kragenschnitt wirkt weit außen nicht (gestreckter Arm); Saum bleibt
+R("const delt=ell([sh[0]-4,sh[1]+6,sh[2]+8],[56,54,46])","const delt=ell([sh[0]-4,sh[1]+6,sh[2]+8],fem?[49,47,40]:[56,54,46])")
+R("const rump=(x,y,z)=>{const a=","const rump=(x0,y0,z)=>{const x=x0-dX,y=y0-dY,a=")
+R("if(y<990&&y>800&&x<-60)d=smax(d,rump(x,y,z)-40*sm(870,820,y),24);","if(y-dY<1012&&y-dY>800&&x-dX<-60)d=smax(d,rump(x,y,z)-40*sm(870,820,y-dY),24);")
+R("if(x<-60&&y<990)d=smax(d,rump(x,y,z)-1.6,24);","if(x-dX<-60&&y-dY<1012)d=smax(d,rump(x,y,z)-1.6,24);")
+R("pec=cone([sh[0]+6,sh[1]-38,48],[sh[0]+8,sh[1]-20,128],42,40)","pec=fem?cone([sh[0]-14,sh[1]-30,60],[sh[0]-4,sh[1]-14,126],24,32):cone([sh[0]+6,sh[1]-38,48],[sh[0]+8,sh[1]-20,128],42,40)")
+R("d=smin(d,pec(x,y,a),72);","d=smin(d,pec(x,y,a),72);if(fem)d=smin(d,bust(x,y,a),64);")
+R("  const olec=sphere(","  const bust=(()=>{const t=torso.u,n=torso.n,c=add(add(hip,mul(t,torso.L*.7)),mul(n,64));const o=add(add(hip,mul(t,torso.L*.93)),mul(n,34)),e=ell([c[0],c[1],64],[60,60,54]),f=cone([o[0],o[1],70],[c[0]+n[0]*4,c[1]+n[1]*4,65],30,50);return(x,y,a)=>smin(e(x,y,a),f(x,y,a),30);})();/* Brust läuft von oben flach an, keine zweite Wölbung darüber */\n  const olec=sphere(")
+R("const E=[300,1277,0],ph=-6.5*Math.PI/180","const hLg=Math.max(1,132/Math.hypot(D.head[0]-chest[0],D.head[1]-chest[1])),E=[chest[0]+(D.head[0]-chest[0])*hLg,chest[1]+(D.head[1]-chest[1])*hLg,0],ph=D.head[2]")
+R("Z0=206,hd=D.hand","Z0=ZH,hd=D.hand")
+R("out.jersey=mesh(jersey,[-330,690,-290],[370,1290,290],4.6","""const bx=(P,m)=>[[0,1].map(i=>Math.min(...P.map(p=>p[i]))-m),[0,1].map(i=>Math.max(...P.map(p=>p[i]))+m)],on=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],sE=on(sh,el,.82),zJ=Math.max(el[2],sh[2]+30)+83,bJ=bx([[hip[0]-70,hip[1]-46],[chest[0]+70,chest[1]+50],[sh[0]+84,sh[1]+40],[hip[0]+120,hip[1]+60],[sE[0]+8,sE[1]]],74);
+  out.jersey=mesh(jersey,[...bJ[0],-zJ],[...bJ[1],zJ],4.6""")
+R("mesh(armS,s>0?[240,670,140]:[240,670,-260],s>0?[580,960,260]:[580,960,-140],3.4,armCol)","mesh(armS,[...bA[0],s>0?zA[0]:-zA[1]],[...bA[1],s>0?zA[1]:-zA[0]],3.4,armCol)")
+R("  for(const s of [1,-1]) out[s>0?'armR'","  const bA=bx([on(sh,el,.7),el,on(el,wr,.87)],50),zA=[Math.min(sh[2],el[2],wr[2])-50,Math.max(sh[2],el[2],wr[2])+52];\n  for(const s of [1,-1]) out[s>0?'armR'")
+R("mesh(handS,[430,590,140],[720,840,268],1.8","mesh(handS,[Math.min(hd[0]-100,on(el,wr,.76)[0]-44),hd[1]-70,ZH-66],[hd[0]+82,Math.max(hd[1]+66,on(el,wr,.76)[1]+48),ZH+60],1.8")
+R("mesh(headS,[150,1080,-95],[465,1412,95],2.4","mesh(headS,[Math.min(E[0]-140,chest[0]-80),Math.min(E[1]-150,chest[1]-90),-95],[E[0]+160,E[1]+132,95],2.4")
+t=_();i=t.index("  const hairS=");seg=t[i:t.index("  /* ---------- Helm",i)]
+new=seg.replace("const hairS=(x,y,z)=>{const q=L(x,y),X=q[0],Y=q[1],a=Math.abs(z);const d=hairQ(X,Y,z);","const tail=(()=>{const P=[[-70,22,0,17],[-92,20,0,21],[-112,4,0,27],[-124,-24,0,28],[-128,-58,2,23],[-120,-92,4,13],[-112,-112,5,4]],c=P.slice(1).map((p,i)=>cone(P[i],p,P[i][3],p[3]));return(X,Y,z)=>{let d=1e9;for(const q of c)d=smin(d,q(X,Y,z*.92),14);return d-1.3*Math.sin(z*.7+Y*.06)*Math.sin(X*.3-Y*.05);};})();\n  const hairS=(X,Y,z)=>{const a=Math.abs(z);const d=hairQ(X,Y,z);")
+new=new.replace("return smax(Math.max(d,-er),cut,5);};","const r=smax(Math.max(d,-er),cut,5);return fem?Math.min(r,Math.max(tail(X,Y,z),X+66)):r;};")
+new=new.replace("out.hair=mesh(hairS,[165,1200,-92],[450,1440,92],3.4,(x,y,z)=>{const q=L(x,y);","out.hair=mesh(hairS,[fem?-165:-90,fem?-124:-80,-92],[112,132,92],3.4,(x,y,z)=>{const q=[x,y];")
+new=new.replace("return[k,k,k];});","return[k,k,k];},'haar'+fem);")
+assert "'haar'+fem" in new and "tail(X,Y,z)" in new and "const q=[x,y]" in new;R(seg,new)
+R("const helm=(x,y,z)=>{const q=L(x,y),X=q[0],Y=q[1],","const helm=(X,Y,z)=>{const ")
+R("  const wc=M(20,95,0);\n","")
+R("mesh(helm,[wc[0]-165,wc[1]-125,-99],[wc[0]+165,wc[1]+125,99],1.6,(x,y,z)=>{const q=L(x,y),X=q[0],Y=q[1],","mesh(helm,[-128,-8,-99],[168,178,99],1.6,(X,Y,z)=>{const ")
+R("const k=(1-.7*sm(-1.5,-9.5,o))*(1-.6*sm(5,.6,h));return[k,k,k];});","const k=(1-.7*sm(-1.5,-9.5,o))*(1-.6*sm(5,.6,h));return[k,k,k];},'helm');")
+R("out.legSkin=mesh(skinL,[-60,140,-82],[250,690,82],3.4,legCol);","const bL=bx([on(h0,K,.76),K,on(K,An,.68)],92);out.legSkin=mesh(skinL,[...bL[0],-82],[...bL[1],82],3.4,legCol);")
+R("const SX=D.g.seat[0],SY=D.g.seat[1],satW=","const SX=D.seat[0],SY=D.seat[1],satW=")
+R("const satS=(x,y,a)=>smax(smax(a-satW(x)+2,y-(SY-7),14),Math.max(x-SX-130,SX-112-x),10);","const satS=(x0,y0,a0)=>{const x=x0*kS,y=y0*kS,a=a0*kS;return smax(smax(a-satW(x)+2,y-(SY-7),14),Math.max(x-SX-130,SX-112-x),10)/kS;};")
+t=_();R(t,t.replace("as-99","as-ZL").replace("a-99","a-ZL").replace("Math.abs(z)-99","Math.abs(z)-ZL").replace("shorts(x,y,z+99)","shorts(x,y,z+ZL)"))
+R("mesh(shorts,[-330,470,-186],[210,1040,186],5.2","mesh(shorts,[Math.min(hip[0]-146,on(h0,K,.85)[0]-90),Math.min(hip[1]-150,on(h0,K,.85)[1]-100),-ZL-87],[Math.max(hip[0]+210,on(h0,K,.85)[0]+100),Math.max(hip[1]+234,on(h0,K,.85)[1]+100),ZL+87],5.2")
+R("b*fS+192.3,-a*fS+b*fC-22.5]","b*fS+D.x0,-a*fS+b*fC-22.5/kS]")
+R("[-34,-2,-62],[302,116,62],2.1","[-34,-2,-62],[F+32,116,62],2.1");R("[-36,-4,-64],[304,14,64],2.4,WHITE)","[-36,-4,-64],[F+34,14,64],2.4,WHITE,'sohle'+Math.round(F*2))")
+R("k=1-.3*sm(yc(x)-5,yc(x)-.5,y);return[k,k*1.005,k*1.02];});","k=1-.3*sm(yc(x)-5,yc(x)-.5,y);return[k,k*1.005,k*1.02];},'schuh'+Math.round(F*2));")
+R("cl=21*sm(862,752,y)","cl=10*sm(862,752,y)")   # Gesäßfalte dezenter
+R("inT=(1-sm(top-.012,top+.008,t))*sm(.035,.075,t)","inT=(1-sm(top-.012,top+.008,t))*sm(.05,.235,t)")   # Taschen laufen nach unten flach aus, keine Beule über dem Saum
+R("[880,-249.5],[900,-238],[960,-216]]","[880,-250],[900,-238],[920,-224.5],[940,-210],[960,-193],[985,-168],[1010,-141]]")   # Rücken läuft ohne Beule in das Gesäß
+R("clamp(y,600,960)","clamp(y,600,1010)");R("-60*sm(885,960,y)","-60*sm(935,1012,y)")
+R("return 5.5*inT*side*seam;","return 3.8*inT*side*seam;")
+# --- glatter Übergang Trikot → Hose: Trikot läuft unten flach auf die Hosenoberfläche aus, ohne Bund, Wulst und Schatten
+R("tr=c2>40?c2:smax(trunk(x,y,z)-1.6+(6+fr*110)*sm(.14+fr*.95,.24+fr*.62,tl[0]),c2,3);","tr=flach?trunk(x,y,z)-1.6:c2>40?c2:smax(trunk(x,y,z)-1.6+(6+fr*110)*sm(.14+fr*.95,.24+fr*.62,tl[0]),c2,3);")
+R("const shorts=(x,y,z)=>{","const shorts=(x,y,z,flach)=>{")
+R("smax(-g+cloth(x,y,z),c,15);};","smax(-g+cloth(x,y,z),c,15);};\n  const saum=(x,y,z)=>{const l=torso.loc(x,y,z);if(l[0]>.5||Math.abs(z)>200||x>hip[0]+345)return 1e3;return(l[0]-(.028+.055*sm(-118,-10,l[1])+.165*sm(-45,75,l[1])))*torso.L;};/* Höhe über dem Trikotsaum */\n  const jerseyG=(x,y,z)=>{const e=saum(x,y,z);if(e>165)return jersey(x,y,z);if(e<-34)return Math.max(-e-14,shorts(x,y,z,1)-3);const w=1-sm(0,160,e),b=cloth(x,y,z),h=b>60?b:shorts(x,y,z,1)-3;return Math.max(b+(h-b)*w-1.5*sm(31,25,e),-e-14,e<120?trunk(x,y,z)-30:-1e3);};/* Bund 28 mm, leicht aufgesetzt; 14 mm Zugabe, die Kante schneidet der Shader glatt ab */")
+R("return smin(d,arm(x,y,z),30);};","return smin(d,arm(x,y,z),30);};")
+t=_();i0=t.index("  out.jersey=mesh(jersey,");i1=t.index("  /* ---------- Arme (Haut)");blk=t[i0:i1];R(blk,"")
+blk=blk.replace("out.jersey=mesh(jersey,","out.jersey=mesh(jerseyG,").replace("const e=-c;let k=1-.26*(1-sm(10,18,e));","const e=-c,am=l[0]>.5||a>200||x>hip[0]+345?1:0;let k=1-.26*(1-sm(10,18,e))*am;");assert "*am;" in blk
+R("  out.shortsW=","  out.jerseyF=jerseyG;\n"+blk+"  out.shortsW=")
+R("out.shortsF=(x,y,z)=>shorts(x,y,z+ZL);","out.shortsF=(x,y,z)=>shorts(x,y,z+ZL);out.saum=saum;out.jerseyW=(x,y,z)=>{const e=saum(x,y,z);return e>200?0:out.shortsW(x,y,z)*(1-sm(60,160,e));};")
+# --- Konturen am Trikot: Körperform (Schulterblätter, Rückenrinne, Latissimus, Brust), Kragen, Nähte
+R("  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(","""  const gs=(v,m,w)=>Math.exp(-(((v-m)/w)**2)),krG=q=>300*sm(-16,115,q)+3*Math.max(0,q-90);/* Kragenschnitt nur am Hals */
+  const kontur=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],o=l[1];if(t<.1||t>1.05)return 0;const nb=Math.max(1-sm(.08,.32,upA.loc(x,y,a)[0]),sm(12,60,upA(x,y,a)));const r=sm(6,-34,o),v=sm(6,40,o);let h=0;
+    if(r>0){const m=a-(58+70*(.80-t));/* Schulterblatt: innen steile, außen weiche Kante */
+      h+=r*(9*gs(t,.78,.095)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
+    if(v>0)h+=v*(fem?0:1)*(5*gs(t,.76,.075)*gs(a,62,36)-3.6*gs(t,.645,.04)*gs(a,60,46)-1.6*gs(a,0,12)*sm(.4,.55,t)*(1-sm(.8,.9,t))+1.8*gs(t,.42,.12)*gs(a,0,60));
+    return h*.75*nb*sm(.1,.2,t)*sm(1.05,.98,t);};
+  const hals=(x,y,z)=>{const a=Math.abs(z);return smin(smin(neck(x,y,z),scm(x,y,a)-1.5,11),trap(x,y,a)+2,40);};/* Haut am Hals: daran liegt der Kragen an */
+  /* Seitennaht und Kragenkante als Abstände, dazu die Höhe am Rumpf (0 = Taschenoberkante) */
+  const krag=(x,y,z)=>{const n=neck.loc(x,y,z);return krG(neck(x,y,z))-((n[0]-.3)*neck.L+n[1]*.22);};
+  out.naht=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),s0=l[1]+4;return[s0,a>105?60:Math.min(60,krag(x,y,z)),(l[0]-.262)*torso.L];};
+  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(""")
+R("if(b>40)return b-5;return b-5-4.5*","if(b>40)return b-5;const kr=a<105?krag(x,y,z):999;if(kr<130){const rv=sm(-45,25,torso.loc(x,y,z)[1]),w=sm(130-50*rv,0,kr)*sm(104,66,a),q=smin(hals(x,y,z),body(x,y,z)+7*(1-rv),8+26*rv*sm(6,60,kr))-1.8-2*rv*sm(6,60,kr);return(b-5-kontur(x,y,z))*(1-w)+q*w;}return b-5-kontur(x,y,z)-4.5*")
+t=_();i=t.index("if(o>10&&t<.3){const top=.262;");j=t.index("return[k,k,k];",i);R(t[i:j],"if(o>10&&t<.27&&a<130)k-=.10*sm(.262,.255,t)*sm(.225,.262,t);k=Math.min(1.05,k*(1+clamp(kontur(x,y,z)*.021,-.13,.07)));\n    ")   # Linien zeichnet der Shader
+# --- Athletische Muskelkonturen an Armen, Beinen, Gesäß und Hals; Gesäß umschließt den Sattel
+R("  const delt=ell(","""  /* Muskelrelief: weiche Linien (Vertiefungen < 0, Muskelbäuche > 0) auf der abgewickelten Gliedmaße, Lage als [Längsanteil, Winkel in Grad: 0 vorn, 90 außen, 180 hinten] */
+  const MF=fem?.6:.95,relief=(L,R0,T0)=>{const T=T0.map(([amp,w,P])=>{const c=P.reduce((s,p)=>s+p[1],0)/P.length;return{amp:amp*MF*(amp<0?.82:1),w:w*(amp<0?1.35:1.1),c,P:P.map(p=>[p[0]*L,p[1]*Math.PI/180*R0])};});
+    return l=>{const X=l[0]*L,g0=Math.atan2(l[2],l[1])*180/Math.PI;let r=0,v=0;for(const q of T){let g=g0;while(g-q.c>180)g-=360;while(g-q.c<-180)g+=360;const Y=g*Math.PI/180*R0;let m=1e9;if(q.P.length===1)m=(X-q.P[0][0])**2+(Y-q.P[0][1])**2;else for(let i=1;i<q.P.length;i++){const a=q.P[i-1],b=q.P[i],dx=b[0]-a[0],dy=b[1]-a[1],k=clamp(((X-a[0])*dx+(Y-a[1])*dy)/(dx*dx+dy*dy),0,1);m=Math.min(m,(X-a[0]-dx*k)**2+(Y-a[1]-dy*k)**2);}
+      if(m<9*q.w*q.w){const e=q.amp*Math.exp(-m/(q.w*q.w));if(e<0)v=Math.min(v,e);else r+=e;}}return r+v;};};/* Vertiefungen überlagern sich nicht zu Löchern */
+  const rO=relief(upA.L,46,[[-3,12,[[.1,22],[.28,52],[.44,84]]],[-3,12,[[.1,168],[.28,128],[.44,92]]],[-2.8,9,[[.46,84],[.72,72],[.95,58]]],[-2.4,10,[[.4,-80],[.92,-62]]],[3.2,24,[[.55,0]]],[3.4,20,[[.34,138],[.55,130]]],[-2.4,13,[[.66,172],[.84,176]]],[2,16,[[.5,-140]]]]),
+    rF=relief(foA.L,37,[[3.2,13,[[.03,62],[.2,48],[.34,34]]],[-2.6,10,[[.04,92],[.2,80],[.4,62],[.62,48]]],[2.2,12,[[.16,108],[.34,100]]],[-2.2,10,[[.08,134],[.3,126],[.6,112],[.8,104]]],[-1.8,10,[[.06,176],[.4,166],[.85,150]]],[2.4,16,[[.16,-60],[.32,-50]]],[-1.6,8,[[.2,-8],[.5,4],[.82,8]]]]);
+  const armR=(x,y,a)=>{const u=upA.loc(x,y,a),f=foA.loc(x,y,a);return .75*rO(u)*sm(1.02,.9,u[0])+.45*rF(f)*sm(-.02,.07,f[0])*sm(.77,.62,f[0]);};
+  const delt=ell(""")
+R("d=smin(d,olec(x,y,a),26);return d;};","d=smin(d,olec(x,y,a),26);return d>26?d:d-armR(x,y,a)*sm(26,9,d);};")
+R("return skinC(.35*e);};","const m=1+clamp(armR(x,y,Math.abs(z))*.03,-.11,.04);return skinC(.35*e).map(v=>v*m);};")
+R("  const legF=(x,y,z)=>{let d=smin(th2(x,y,z),shk(x,y,z),18);","""  const rT=relief(th2.L,76,[[3.4,24,[[.32,0],[.7,0]]],[-3.6,11,[[.26,42],[.55,38],[.84,28]]],[-3.4,11,[[.46,-36],[.7,-34],[.86,-26]]],[4.2,30,[[.5,66]]],[3.6,20,[[.84,-46]]],[-4.2,12,[[.24,104],[.55,106],[.9,116]]],[3,20,[[.42,142],[.66,142]]],[-3,10,[[.5,180],[.92,180]]],[-2.8,14,[[.14,-46],[.5,-80],[.92,-112]]]]),
+    rS=relief(shk.L,46,[[2,18,[[.1,34],[.3,30],[.5,24]]],[-2.6,7,[[.08,58],[.35,54],[.62,44]]],[-2.8,8,[[.12,94],[.4,98],[.68,104]]],[-4,9,[[.36,106],[.45,128],[.47,152],[.4,176]]],[-4.4,9,[[.41,184],[.52,208],[.52,232],[.42,256]]],[-3.8,8,[[.08,180],[.4,180]]],[3.6,20,[[.27,146]]],[4.2,22,[[.29,-146]]],[2,14,[[.58,122],[.62,-122]]]]);
+  const legR=(x,y,z)=>{const t=th2.loc(x,y,z),q=shk.loc(x,y,z);return isTh(x,y,z)?rT(t)*sm(.99,.88,t[0])*sm(.02,.16,t[0]):rS(q)*sm(.02,.12,q[0]);};
+  const legF=(x,y,z)=>{const d=legF0(x,y,z);return d>26?d:d-legR(x,y,z)*sm(26,9,d);};
+  const legF0=(x,y,z)=>{let d=smin(th2(x,y,z),shk(x,y,z),18);""")
+R("k=1-.04*Math.exp(-(((e-7)/6)**2));","k=(1-.04*Math.exp(-(((e-7)/6)**2)))*(1+clamp(legR(x,y,z)*.03,-.11,.04));")
+# Gesäß: untere Gesäßfalte, volle Backen, Mulde am Rollhügel; Sattel drückt sich ein
+R("  const shorts=(x,y,z,flach)=>{","""  const falte=table([[0,6],[15,2],[40,-6],[70,-15],[100,-16],[122,-15],[145,0],[165,36],[180,70]]);
+  const poR=(x,y,z)=>{const a=Math.abs(z),X=x-hip[0],h=sm(-14,-64,X);let r=0;if(h>0&&y<hip[1]+140){const v=y-(SY/kS+falte(Math.min(a,180))),k=1-.55*sm(138,176,a);r+=h*k*(4*Math.exp(-(((v-34)/30)**2))*sm(4,40,a)-1.2*sm(60,95,a)*Math.exp(-(((v+6)/18)**2)));}
+    r-=4.5*Math.exp(-(((X+26)/30)**2)-(((y-hip[1]-8)/36)**2))*sm(118,150,a);return r*(fem?.8:1);};
+  const shorts=(x,y,z,flach)=>{""")
+R("if(t<.5)d=smax(d,-satS(x,y,a),15);return d;};","if(d<40&&t<.4){d-=poR(x,y,z)*sm(38,14,d)*sm(.4,.3,t);d=smax(d,(SY/kS+falte(Math.min(a,180))-y)*.8-70*sm(58,112,a)-90*sm(SX-92,SX-40,x*kS),18);}if(t<.5)d=smax(d,-satS(x,y,a),9);return d;};")
+R("smax(smax(a-satW(x)+2,y-(SY-7),14),Math.max(x-SX-130,SX-112-x),10)","smax(smax(a-satW(Math.max(x,SX-100))+9,y-(SY-10),16),x-SX-130,9)")
+R("k-=.26*Math.exp(-(((l[1]-6)/5)**2));return[k,k,k];});","k-=.26*Math.exp(-(((l[1]-6)/5)**2));k*=1+clamp((poR(x,y,z)+(t>.1?legR(x,y,a-ZL):0))*.024,-.12,.05);return[k,k,k];});")
+# Hals: Kopfnicker klarer
+R("    if(X>60)d-=mouth(Y,a);","    d+=(fem?.5:1.1)*Math.exp(-(((X-74)/20)**2)-(((Y+50+(74-X)*.35)/11)**2))*sm(24,42,a);/* Wange */\n    if(X>60)d-=mouth(Y,a);")
+R("for(const m of meta)p=smin(p,m(x,y,z),13);","for(const m of meta)p=smin(p,m(x,y,z),14);")   # Handrücken weich gespannt
+R("n=smin(n,scm(x,y,a),16);","n=smin(n,scm(x,y,a)-1.5,11);")
+t=_();n=t.count("(n[0]-.3)*neck.L");print('Kragen',n);R(t,t.replace("(n[0]-.3)*neck.L","(n[0]-KH)*neck.L").replace("  const armpit=","  const KH=fem?.1:.17;/* Kragenhöhe am Hals */\n  const armpit="))
+R("  const headS=(x,y,z)=>","  out.headF=headF;\n  const headS=(x,y,z)=>")
+# --- Haare: Strähnen statt Karomuster, Zopf mit Haargummi, der nach hinten fällt und auf dem Rücken aufliegt
+t=_();i=t.index("  const tail=(()=>");j=t.index("  const hairS=",i);R(t[i:j],"""  const G2=(P,q)=>P.reduce((b,p,i)=>{if(!i)return b;const a=P[i-1],dx=p[0]-a[0],dy=p[1]-a[1],l=dx*dx+dy*dy,k=clamp(((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l,0,1),X=a[0]+dx*k,Y=a[1]+dy*k,z=q[2],D=(q[0]-X)**2+(q[1]-Y)**2+z*z;return D<b.D?{D,s:(i-1+k)/(P.length-1),n:((q[0]-X)*-dy+(q[1]-Y)*dx)/Math.sqrt(l),z}:b;},{D:1e18});
+  /* Mittellinie: vom Haargummi weg, fällt mit der Schwerkraft, wird vom Rücken abgestützt */
+  const zR=table([[0,9.5],[.04,9],[.1,15],[.22,21.5],[.4,23.5],[.6,21],[.78,15.5],[.92,8.5],[1,3]]),zP=fem?(()=>{const N=24,st=7.6,P=[];let p=M(-80,25,0),v=M(-100,31,0);v=[v[0]-p[0],v[1]-p[1]];let l=Math.hypot(...v);v=[v[0]/l,v[1]/l];
+    for(let i=0;i<=N;i++){P.push([p[0],p[1]]);const g=.20;v=[v[0]*(1-g),v[1]*(1-g)-g*1.05];l=Math.hypot(...v);v=[v[0]/l,v[1]/l];let q=[p[0]+v[0]*st,p[1]+v[1]*st];const r=zR((i+1)/N)*.86+11;
+      for(let k=0;k<6;k++){const f=trunk(q[0],q[1],0);if(f>=r)break;const e=1,gx=trunk(q[0]+e,q[1],0)-f,gy=trunk(q[0],q[1]+e,0)-f,gl=Math.hypot(gx,gy)||1;q=[q[0]+gx/gl*(r-f)*.8,q[1]+gy/gl*(r-f)*.8];}
+      l=Math.hypot(q[0]-p[0],q[1]-p[1]);v=[(q[0]-p[0])/l,(q[1]-p[1])/l];p=[p[0]+v[0]*st,p[1]+v[1]*st];}
+    for(let k=0;k<14;k++)for(let i=1;i<N;i++){const c=.5;P[i]=[P[i][0]*(1-c)+(P[i-1][0]+P[i+1][0])*c/2,P[i][1]*(1-c)+(P[i-1][1]+P[i+1][1])*c/2];}
+    return P.map(q=>L(q[0],q[1]));})():null;
+  const zopf=(X,Y,z)=>{const g=G2(zP,[X,Y,z*.9]),r=zR(g.s),d=Math.sqrt(g.D);if(d>r+12)return{d:d-r-4,k:1,s:g.s};const w=Math.atan2(g.z,g.n),f=.62*Math.cos(9*w+2.2*Math.sin(g.s*5+1))+.38*Math.cos(16*w-3.1*g.s*3+.7),a=sm(.05,.16,g.s)*(1.2+.5*sm(.75,1,g.s));return{d:d-r-a*f,k:g.s<.045&&g.s>.0?.16:.86+.24*f*sm(.05,.14,g.s)-.10*sm(.8,1,g.s),s:g.s};};
+  /* Kopfhaar: beim Zopf nach hinten gekämmt, sonst nach unten fallend */
+  const straehn=(X,Y,z)=>{const w=fem?Math.atan2(z,Y-6+.12*(X+84)):Math.atan2(z,X+14)*1.4,l=fem?X*.02:Y*.03;return .6*Math.cos(23*w+1.6*Math.sin(l*2))+.4*Math.cos(41*w-2.3*l);};
+""")
+t=_();a="-1.2*Math.sin(z*.55+Y*.12)*Math.sin(X*.18+Y*.32)";assert t.count(a)==1;R(a,"-.8*straehn(X,Y,z)")
+R("Math.min(r,Math.max(tail(X,Y,z),X+66))","Math.min(r,X>-60?1e3:zopf(X,Y,z).d)")
+t=_();i=t.index("  out.hair=mesh(hairS,");j=t.index("\n",i);R(t[i:j],"""  const zb=fem?[Math.min(...zP.map(p=>p[0]))-26,Math.min(...zP.map(p=>p[1]))-26,Math.max(...zP.map(p=>p[1]))+26]:null;
+  out.hair=mesh(hairS,[fem?Math.min(-90,zb[0]):-90,fem?Math.min(-80,zb[1]):-80,-92],[112,Math.max(132,fem?zb[2]:0),92],fem?2.3:2.6,(X,Y,z)=>{const q=fem&&X<-60?zopf(X,Y,z):null;const k=q&&q.d<hairQ(X,Y,z)?q.k:.88+.2*straehn(X,Y,z);return[k,k,k];},'haar'+fem);""")
+# --- Gesicht der Frau: Mund und Kinn weiter hinten, Nase kleiner, schmalerer Kiefer, kein Bartschatten
+R("[34,111],[60,108]],-122,60),fW=","[34,111],[60,108]].map(([y,v])=>[y,fem?v-4.5*sm(-30,-62,y)-2.5*sm(-72,-98,y):v]),-122,60),fW=")
+R("[30,69],[60,66]],-122,60)","[30,69],[60,66]].map(([y,v])=>[y,fem?v*(1-.045*sm(10,-40,y)-.17*sm(-35,-112,y)):v]),-122,60)")
+R("smax(d,(-109+(95-X)*.5-Y)*.88,16)","smax(d,((fem?-111:-109)+(95-X)*.5-Y)*.88,16)")
+R("[18,108],[30,103]],-46,30),nW=","[18,108],[30,103]].map(([y,v])=>[fem?y+1.5:y,v>109?109+(v-109)*(fem?.76:.85):v]),-46,30),nW=")
+R("[12,3.4],[30,5]],-46,30),nS=","[12,3.4],[30,5]].map(([y,v])=>[y,v*(fem?.86:.92)]),-46,30),nS=")
+R("al=ell([121.5,-34.5,11],[9.5,6.2,4.8]),ntr=ell([125.5,-42.5,6.2],[5.4,3.6,2.4])","al=fem?ell([116.5,-33.5,9.4],[8,5.4,4.2]):ell([118.8,-34,10.2],[8.8,5.8,4.5]),ntr=fem?ell([119.5,-40.8,5.4],[4.5,3.1,2.1]):ell([122.2,-41.8,5.8],[4.9,3.4,2.3])")
+R("const st=sm(-20,-62,q[1])","const st=fem?0:sm(-20,-62,q[1])")
+R("(-22-Y>0?(-22-Y)**2*.05:0)","(-20-Y>0?(-20-Y)**2*.02:0)")
+R("Math.max(0,8-Y)*.12)*(Y<16?1:0),7);","Math.max(0,8-Y)*.12)*(Y<16?1:0),Y<-6?7+9*sm(-6,-26,Y):7);")   # Wange läuft unter der Brille flach weiter, keine Wulst
+R("if(X>55&&Y>-60&&Y<62)","if(X>55&&Y>-78&&Y<62)")
+# Mund der Frau schmaler, Lippen etwas voller
+R("const mouth=(Y,a)=>{const y=Y-MY(a),","const mouth=(Y,a0)=>{const a=fem?a0*1.2:a0,y=(Y-MY(a))/(fem?1.12:1),")
+R("const lipM=(Y,a)=>{const y=Y-MY(a),","const lipM=(Y,a0)=>{const a=fem?a0*1.2:a0,y=(Y-MY(a))/(fem?1.12:1),")
+R("return 1.45*u*G1(y-4.2,3.4)+1.75*u*G1(y+5,4)","return (fem?1.9:1.45)*u*G1(y-4.2,3.4)+(fem?2.3:1.75)*u*G1(y+5,4)")
+# --- Gesäß plastischer: zwei runde Backen mit weicher Mulde dazwischen, seitlich stärker gerundet
+R("const glute=ell([hip[0]-24,hip[1]-12,62],[80,84,78])","const glute=ell([hip[0]-28,hip[1]-14,66],[fem?92:88,86,80])")
+R("bk=5*sm(850,770,y)*Math.exp(-(((a-66)/36)**2))","bk=(fem?12:10)*sm(900,790,y)*(1-.7*sm(765,712,y))*Math.exp(-(((a-68)/43)**2))")
+t=_();assert t.count("u=Math.min(a,150)/178")==1 and t.count("g=165/178*u/q")==1;R(t,t.replace("u=Math.min(a,150)/178","u=Math.min(a,150)/170").replace("g=165/178*u/q","g=165/170*u/q"))
+R("-60*sm(935,1012,y)","-60*sm(935,1012,y)-110*sm(-128,-62,x)")   # Übergang zur Flanke weich ausblenden (sonst rauer Streifen an der Tasche)
+R("return 3.8*inT*side*seam;","return 3.8*inT*side*seam*sm(10,46,o);")   # Tasche läuft seitlich weich aus
+t=_();a="if(o>10&&t<.27&&a<130)k-=.10*";assert t.count(a)==1;R(a,"if(o>10&&t<.27&&a<130)k-=.10*sm(10,46,o)*sm(130,118,a)*")
+# --- hinterer Oberschenkel voller, Gesäß unten runder (kein spitzer Übergang am Sattel)
+R("[-.16,.012],[0,.034],[.14,.0465],[.3,.0452],[.48,.0418],[.66,.0352]","[-.16,.018],[0,.046],[.14,.0575],[.3,.0545],[.48,.0475],[.66,.0372]")
+R("[[600,-262],[690,-262],[705,-267],[720,-276],[740,-285],[760,-290.5],[780,-291.5],[800,-288.5],[820,-282]","[[600,-205],[660,-228],[690,-243],[705,-252],[720,-261.5],[740,-273.5],[760,-282.5],[780,-287],[800,-286.5],[820,-281.5]")
+# --- Hand: weichere Finger, keine Beule am Zeigefingergrundgelenk, Mulde am 5. Mittelhandknochen gefüllt
+R("meta=fing.map((f,i)=>cone(W(...mcR[i]),W(...f[0]),12,f[4]*1.2))","meta=fing.map((f,i)=>{const e=W(...f[0]);if(i===0){e[0]-=4;e[1]-=2.6;e[2]-=1.6;}return cone(W(...mcR[i]),e,10.8,f[4]*[1.0,1.06,1.08,1.12][i]);})")
+R("cone(W(-42,19,4),W(-14,12,14),13,11)]","cone(W(-42,19,4),W(-14,12,14),13,11),cone(W(-72,17,9),W(-35,-9.5,22),13.5,10.8),cone(W(-60,8,11),W(-40,-7,19),12.5,10.5)]")
+R("ra=t=>r*(1.12-.12*sm(0,.3,t)-.15*sm(.35,1,t))","ra=t=>r*(1.12-.05*sm(0,.4,t)-.17*sm(.5,1,t))")
+R("f=smin(f,g(x,y,z),3.6)","f=smin(f,g(x,y,z),5.5)")
+R("let d=smin(p,f,10);","let d=smin(p,f,13);")
+# --- Mittelhand flach auf dem Griff: Daumenballen, Daumenfalte und Übergänge schlanker
+R("ell(W(-32,18,-11),[28,16,15])","ell(W(-33,14.5,-11),[28,12,14])")
+R("ell(W(-46,11.5,13),[24,13,13])","ell(W(-46,9.5,13),[24,11.5,13])")
+R("cone(W(-44,18,-11),W(-20,15,-27),12.5,11)","cone(W(-44,14.5,-11),W(-20,11.5,-26),11,10)")
+R("cone(W(-20,15,-27),W(7,-1.5,-26.5),10.6,9.3)","cone(W(-20,11.5,-26),W(7,-1.5,-26.5),10,9.3)")
+R("cone(W(-40,22,-4),W(-12,18,-3),12,13),cone(W(-8,12,-21),W(6,13,18),10.5,9.5),cone(W(-32,21,-16),W(-8,18,14),11.5,11)","cone(W(-40,18.5,-4),W(-12,13.5,-3),10.5,10.5),cone(W(-8,8.5,-21),W(6,10,18),9.5,9),cone(W(-32,16.5,-16),W(-8,13.5,14),10,10)")
+R("cone(W(-78,31,-4),W(-34,18,-13),13.5,13)","cone(W(-82,30,-3),W(-34,14.5,-12),12.5,11.5)")
+R("p=smin(p,q(x,y,z),14);return p","p=smin(p,q(x,y,z),10);return p") if _().count("p=smin(p,q(x,y,z),14);return p")==1 else None
+R("d=smin(d,web(x,y,z),17)","d=smin(d,web(x,y,z),13)")
+R("smin(w0,fillT(x,y,z),20),40)","smin(w0,fillT(x,y,z),18),42)")
+R("mcR=[[-57,33,1],[-60,26,5],[-63,19,8],[-66,16.5,9]]","mcR=[[-62,31.5,1],[-63,25.5,5],[-65,19.5,8],[-67,16.5,9]]")
+W()
+R,W,_=mk('bike.js')
+R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
+t=_();print('Rahmenkopien',t.count("frame.clone()"));R(t,t.replace("frame.clone()","fcl()"))
+R("  const M=(geo,m,par=B)=>","  frames.push(frame);const fcl=()=>{const m=frame.clone();frames.push(m);return m;};\n  const M=(geo,m,par=B)=>")
+R("ss=stay(g.ssTop,g.rAxle,[[0,5],[34,13],[111,33],[340,56],[468,66]]","sL=Math.hypot(g.ssTop[0]-g.rAxle[0],g.ssTop[1]-g.rAxle[1])/468,cL=Math.hypot(g.rAxle[0]-14,g.rAxle[1]-1)/421,ss=stay(g.ssTop,g.rAxle,[[0,5],[34,13],[111,33],[340*sL,56],[468*sL,66]]")
+R("[[0,18],[106,34],[320,58],[422,66]]","[[0,18],[106*cL,34],[320*cL,58],[422*cL,66]]")
+R("[108,60,-32],[492,618,32]","bF[0],bF[1]",2)
+R("    const body=(x,y,z)=>{const h0=ht(x,y,z)","    const mxX=Math.max(g.htTop[0],g.htBot[0]),bF=[[108,Math.min(118*g.dtF[1]/g.dtF[0]-60,g.htBot[1]-40),-32],[mxX+38,g.htTop[1]+30,32]];\n    const body=(x,y,z)=>{const h0=ht(x,y,z)")
+R("[-416,-36,-78],[140,566,78]","[g.rAxle[0]-16,Math.min(-36,g.rAxle[1]-20),-78],[140,Math.max(g.stTop[1]+24,g.ttRear[1]+(g.ttFront[1]-g.ttRear[1])*(140-g.ttRear[0])/(g.ttFront[0]-g.ttRear[0])+42),78]")
+R("[300,540,-27],[440,622,27],1.3","[g.htTop[0]-104,g.htTop[1]-50,-27],[g.htTop[0]+36,g.htTop[1]+32,27],1.3")
+R("[415,40,-68],[628,440,68],2.2,1)","[Math.min(g.htBot[0],g.fAxle[0])-40,g.fAxle[1]-32,-68],[Math.max(g.htBot[0],g.fAxle[0])+28,g.htBot[1]+20,68],2.2,1)")
+R("S0=15.5,S1=44,c=g.barC;","S0=15.5+(D.spacer||0),S1=S0+Math.max(24,Math.min(D.stemH||28.5,46)),c=g.barC;")
+R("tube([v(q(9.2)),v(q(15.2))],[22.3,19.2],blk);","for(let s=9.2;s<S0-1;){const e=Math.min(S0-.3,s+((S0-.3-s)>14?10:20));tube([v(q(s)),v(q(e-.35))],[22.3,19.2],blk);s=e;}")
+R("ty.push([R-15+15*Math.cos(a),15*Math.sin(a)]);}","ty.push([R-tR+tR*Math.cos(a),tR*Math.sin(a)]);}")
+R("const R=g.R,r=g.rimR;const ty=[];","const R=g.R,tR=Math.max(13.5,Math.min(26,(R-g.rimR)/2)),r=R-2*tR+1;const ty=[];")
+R("return{group:B,spin,crank,cs,ped,setChain,mats:{frame}};}","return{group:B,spin,crank,cs,ped,setChain,frames};}")
+t=_();u=t.replace("mesh(hoodF,[-12,-34,-23],[132,98,23],1.8,()=>[1,1,1])","mesh(hoodF,[-12,-34,-23],[132,98,23],1.8,()=>[1,1,1],'griff')").replace("[-35,-14,-36],[49,21,36],1.25,()=>[1,1,1])","[-35,-14,-36],[49,21,36],1.25,()=>[1,1,1],'pedal')").replace("[Math.max(...xs)+6,Math.max(...ys)+6,mx],h,()=>[1,1,1]);","[Math.max(...xs)+6,Math.max(...ys)+6,mx],h,()=>[1,1,1],'hebel'+w);");assert u.count("'griff'")==1 and u.count("'pedal'")==1 and u.count("'hebel'")==1;R(t,u)
+W();print('ok')
