@@ -48,7 +48,7 @@ export function buildRider(D){
     const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
   const jersey=(x,y,z)=>{const c=jerCut(x,y,z);if(c>60)return c;const g=c>-17?-1.6*sm(-17,-9,c):0;return smax(-g+cloth(x,y,z),c,15);};
   const saum=(x,y,z)=>{const l=torso.loc(x,y,z);if(l[0]>.5||Math.abs(z)>200||x>hip[0]+260)return 1e3;return(l[0]-(.028+.055*sm(-118,-10,l[1])+.165*sm(-45,75,l[1])))*torso.L;};/* Höhe über dem Trikotsaum */
-  const jerseyG=(x,y,z)=>{const e=saum(x,y,z);if(e>165)return jersey(x,y,z);if(e<-34)return Math.max(-e-14,shorts(x,y,z,1)-1.5);const w=1-sm(0,160,e),b=cloth(x,y,z),h=b>60?b:shorts(x,y,z,1)-1.5;return Math.max(b+(h-b)*w,-e-14);};/* 14 mm Zugabe, die Kante schneidet der Shader glatt ab */
+  const jerseyG=(x,y,z)=>{const e=saum(x,y,z);if(e>165)return jersey(x,y,z);if(e<-34)return Math.max(-e-14,shorts(x,y,z,1)-3);const w=1-sm(0,160,e),b=cloth(x,y,z),h=b>60?b:shorts(x,y,z,1)-3;return Math.max(b+(h-b)*w,-e-14);};/* 14 mm Zugabe, die Kante schneidet der Shader glatt ab */
   out.jerseyF=jersey;out.torso=torso;out.hip=hip;
   const bx=(P,m)=>[[0,1].map(i=>Math.min(...P.map(p=>p[i]))-m),[0,1].map(i=>Math.max(...P.map(p=>p[i]))+m)],on=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],sE=on(sh,el,.82),zJ=Math.max(el[2],sh[2]+30)+83,bJ=bx([[hip[0]-70,hip[1]-46],[chest[0]+70,chest[1]+50],[sh[0]+84,sh[1]+40],[hip[0]+120,hip[1]+60],[sE[0]+8,sE[1]]],74);
   /* ---------- Arme (Haut) ---------- */
