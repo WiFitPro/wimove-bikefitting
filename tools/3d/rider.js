@@ -29,8 +29,8 @@ export function buildRider(D){
     rF=relief(foA.L,37,[[3.2,13,[[.03,62],[.2,48],[.34,34]]],[-2.6,10,[[.04,92],[.2,80],[.4,62],[.62,48]]],[2.2,12,[[.16,108],[.34,100]]],[-2.2,10,[[.08,134],[.3,126],[.6,112],[.8,104]]],[-1.8,10,[[.06,176],[.4,166],[.85,150]]],[2.4,16,[[.16,-60],[.32,-50]]],[-1.6,8,[[.2,-8],[.5,4],[.82,8]]]]);
   const armR=(x,y,a)=>{const u=upA.loc(x,y,a),f=foA.loc(x,y,a);return .75*rO(u)*sm(1.02,.9,u[0])+.45*rF(f)*sm(-.02,.07,f[0])*sm(.77,.62,f[0]);};
   const delt=ell([sh[0]-4,sh[1]+6,sh[2]+8],fem?[49,47,40]:[56,54,46]), trap=cone([chest[0]-22,chest[1]+6,34],[sh[0]-8,sh[1]+30,sh[2]-22],45,38),
-    lat=cone([sh[0]-125,sh[1]-70,108],[sh[0]-28,sh[1]-14,142],48,46), pec=cone([sh[0]+6,sh[1]-38,48],[sh[0]+8,sh[1]-20,128],42,40);
-  const bust=(()=>{const t=torso.u,n=torso.n,c=add(add(hip,mul(t,torso.L*.7)),mul(n,64));return ell([c[0],c[1],64],[60,60,54]);})();
+    lat=cone([sh[0]-125,sh[1]-70,108],[sh[0]-28,sh[1]-14,142],48,46), pec=fem?cone([sh[0]-14,sh[1]-30,60],[sh[0]-4,sh[1]-14,126],24,32):cone([sh[0]+6,sh[1]-38,48],[sh[0]+8,sh[1]-20,128],42,40);
+  const bust=(()=>{const t=torso.u,n=torso.n,c=add(add(hip,mul(t,torso.L*.7)),mul(n,64));const o=add(add(hip,mul(t,torso.L*.93)),mul(n,34)),e=ell([c[0],c[1],64],[60,60,54]),f=cone([o[0],o[1],70],[c[0]+n[0]*4,c[1]+n[1]*4,65],30,50);return(x,y,a)=>smin(e(x,y,a),f(x,y,a),30);})();/* Brust läuft von oben flach an, keine zweite Wölbung darüber */
   const olec=sphere([el[0]-1,el[1]-2,el[2]],24);   // Ellenbogen flach gerundet
   const arm=(x,y,z)=>{const a=Math.abs(z);let d=smin(upA(x,y,a),foA(x,y,a),34);d=smin(d,olec(x,y,a),26);return d>26?d:d-armR(x,y,a)*sm(26,9,d);};
   /* Gesäß: hinten eine einzige gleichmäßige Rundung (Ellipse im Querschnitt), gilt für Trikot und Hose */
@@ -53,7 +53,7 @@ export function buildRider(D){
   const kontur=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],o=l[1];if(t<.1||t>1.05)return 0;const nb=Math.max(1-sm(.08,.32,upA.loc(x,y,a)[0]),sm(12,60,upA(x,y,a)));const r=sm(6,-34,o),v=sm(6,40,o);let h=0;
     if(r>0){const m=a-(58+70*(.80-t));/* Schulterblatt: innen steile, außen weiche Kante */
       h+=r*(9*gs(t,.78,.095)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
-    if(v>0)h+=v*(fem?.3:1)*(5*gs(t,.76,.075)*gs(a,62,36)-3.6*gs(t,.645,.04)*gs(a,60,46)-1.6*gs(a,0,12)*sm(.4,.55,t)*(1-sm(.8,.9,t))+1.8*gs(t,.42,.12)*gs(a,0,60));
+    if(v>0)h+=v*(fem?0:1)*(5*gs(t,.76,.075)*gs(a,62,36)-3.6*gs(t,.645,.04)*gs(a,60,46)-1.6*gs(a,0,12)*sm(.4,.55,t)*(1-sm(.8,.9,t))+1.8*gs(t,.42,.12)*gs(a,0,60));
     return h*.75*nb*sm(.1,.2,t)*sm(1.05,.98,t);};
   /* Seitennaht und Kragenkante als Abstände, dazu die Höhe am Rumpf (0 = Taschenoberkante) */
   const krag=(x,y,z)=>{const n=neck.loc(x,y,z);return krG(neck(x,y,z))-((n[0]-.3)*neck.L+n[1]*.22);};
@@ -61,7 +61,7 @@ export function buildRider(D){
   const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;const kr=a<105?krag(x,y,z):99;return b-5-kontur(x,y,z)-1.5*sm(34,10,kr)-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
   const sleeveEnd=.79, bandS=s=>s>sleeveEnd-.085?-1.6:0;
   const jerCut=(x,y,z)=>{const a=Math.abs(z);if(inArm(x,y,a)||foA(x,y,a)<30&&a>150&&x>el[0]-60)return (upA.loc(x,y,a)[0]-sleeveEnd)*upA.L;
-    const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22-10-krG(neck(x,y,z))-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
+    const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22-24-krG(neck(x,y,z))-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
   const jersey=(x,y,z)=>{const c=jerCut(x,y,z);if(c>60)return c;const g=c>-17?-1.6*sm(-17,-9,c):0;return smax(-g+cloth(x,y,z),c,15);};
   const saum=(x,y,z)=>{const l=torso.loc(x,y,z);if(l[0]>.5||Math.abs(z)>200||x>hip[0]+345)return 1e3;return(l[0]-(.028+.055*sm(-118,-10,l[1])+.165*sm(-45,75,l[1])))*torso.L;};/* Höhe über dem Trikotsaum */
   const jerseyG=(x,y,z)=>{const e=saum(x,y,z);if(e>165)return jersey(x,y,z);if(e<-34)return Math.max(-e-14,shorts(x,y,z,1)-3);const w=1-sm(0,160,e),b=cloth(x,y,z),h=b>60?b:shorts(x,y,z,1)-3;return Math.max(b+(h-b)*w-1.5*sm(31,25,e),-e-14,e<120?trunk(x,y,z)-30:-1e3);};/* Bund 28 mm, leicht aufgesetzt; 14 mm Zugabe, die Kante schneidet der Shader glatt ab */
