@@ -98,13 +98,13 @@ export function buildRider(D){
   /* Gesicht aus Profil- und Breitenlinie statt aus einzelnen Kugeln: vorn die Profillinie ohne Nase, seitlich die halbe Breite je Höhe */
   const lt=(T0,x0,x1,n=240)=>{const f=table(T0),A=new Float32Array(n+1);for(let i=0;i<=n;i++)A[i]=f(x0+(x1-x0)*i/n);return x=>{const q=clamp((x-x0)/(x1-x0),0,1)*n,i=Math.min(n-1,q|0),k=q-i;return A[i]+(A[i+1]-A[i])*k;};};
   const cr=ell([28,44,0],[96,80,74]),chk=ell([76,-10,41],[27,20,21]),brow=cone([110,33,0],[99,33,38],11,11),eye=ell([112,8,31],[13,10,14]),fore=ell([72,42,0],[56,48,60]);
-  const fX=lt([[-122,76],[-112,88],[-106,95.5],[-99,101],[-92,104],[-85,105.3],[-78,106],[-71,108],[-64,109.8],[-56,110.8],[-48,110.4],[-40,110.8],[-25,111],[-5,109],[15,107],[34,111],[60,108]],-122,60),fW=lt([[-122,27],[-110,35],[-98,42.5],[-84,49.5],[-66,56],[-45,60.5],[-20,65],[5,68],[30,69],[60,66]],-122,60);
+  const fX=lt([[-122,76],[-112,88],[-106,95.5],[-99,101],[-92,104],[-85,105.3],[-78,106],[-71,108],[-64,109.8],[-56,110.8],[-48,110.4],[-40,110.8],[-25,111],[-5,109],[15,107],[34,111],[60,108]].map(([y,v])=>[y,fem?v-4.2*sm(-34,-60,y)-3.8*sm(-72,-98,y):v]),-122,60),fW=lt([[-122,27],[-110,35],[-98,42.5],[-84,49.5],[-66,56],[-45,60.5],[-20,65],[5,68],[30,69],[60,66]].map(([y,v])=>[y,fem?v*(1-.07*sm(-40,-95,y)):v]),-122,60);
   const G0=(X,Y,a)=>{const u=X>32?(X-32)/(fX(Y)-32):(32-X)/52,w=a/fW(Y);return Math.pow(Math.pow(u,2.25)+Math.pow(w,2.25),1/2.25)-1;};
   const mask=(X,Y,a)=>{const f=G0(X,Y,a);if(f>1.2)return f*34;const e=1,gx=(G0(X+e,Y,a)-G0(X-e,Y,a))/2,gy=(G0(X,Y+e,a)-G0(X,Y-e,a))/2,ga=(G0(X,Y,a+e)-G0(X,Y,Math.abs(a-e)))/2;let d=f/Math.max(.009,Math.hypot(gx,gy,ga));
-    d=smax(d,(-109+(95-X)*.5-Y)*.88,16);return smax(d,Y-50,10);};   // Unterkieferkante vom Kinn zum Kieferwinkel
-  const nR=lt([[-46,110],[-41,126],[-37.5,136],[-33,139],[-28,139.6],[-22,137],[-12,130.5],[0,122.5],[10,114.5],[18,108],[30,103]],-46,30),nW=lt([[-46,8],[-36,7],[-28,6],[-18,4.2],[-5,3],[12,3.4],[30,5]],-46,30),nS=lt([[-46,.5],[-34,.46],[-20,.42],[0,.4],[15,.5],[30,.7]],-46,30);
+    d=smax(d,((fem?-104:-109)+(95-X)*.5-Y)*.88,16);return smax(d,Y-50,10);};   // Unterkieferkante vom Kinn zum Kieferwinkel
+  const nR=lt([[-46,110],[-41,126],[-37.5,136],[-33,139],[-28,139.6],[-22,137],[-12,130.5],[0,122.5],[10,114.5],[18,108],[30,103]].map(([y,v])=>[fem?y+1.5:y,fem&&v>109?109+(v-109)*.76:v]),-46,30),nW=lt([[-46,8],[-36,7],[-28,6],[-18,4.2],[-5,3],[12,3.4],[30,5]].map(([y,v])=>[y,fem?v*.86:v]),-46,30),nS=lt([[-46,.5],[-34,.46],[-20,.42],[0,.4],[15,.5],[30,.7]],-46,30);
   const nose=(X,Y,a)=>{if(X<84||Y>44||Y<-60||a>40)return 40;const xr=nR(Y),b=(a-nW(Y)-Math.max(-6,xr-X)*nS(Y))*.91;let d=smax(b,(X-xr)*.82,8);d=smax(d,(-38.5-(138-X)*.12-Y)*.95,6);return Math.max(d,Y-24);};
-  const al=ell([121.5,-34.5,11],[9.5,6.2,4.8]),ntr=ell([125.5,-42.5,6.2],[5.4,3.6,2.4]);
+  const al=fem?ell([116.5,-33.5,9.4],[8,5.4,4.2]):ell([121.5,-34.5,11],[9.5,6.2,4.8]),ntr=fem?ell([119.5,-40.8,5.4],[4.5,3.1,2.1]):ell([125.5,-42.5,6.2],[5.4,3.6,2.4]);
   const earR=ell([-5,-6,62],[12,26,13]);const earA=ell([-2,2,75],[17,30,9]),earB=ell([4,5,86],[10,20,9]),lobe=sphere([4,-24,73],8);
   const scm=cone(M(0,-42,58),[chest[0]+34,chest[1]-6,18],10,12), adam=sphere(M(66,-128,0),12);
   const G1=(v,w)=>Math.exp(-((v/w)**2)), MY=a=>-63+3.6*sm(8,27,a)+1.6*G1(a-7,6)*.4;   // Mundlinie, Winkel leicht nach oben
@@ -112,7 +112,7 @@ export function buildRider(D){
     return 1.45*u*G1(y-4.2,3.4)+1.75*u*G1(y+5,4)-2.5*(1-sm(22,28,a))*G1(y,1.5)-1.0*G1(a,4)*G1(y-12,5)-2.4*(1-sm(8,30,a))*G1(y+15.5,6)-1.0*G1(a-29,4)*G1(y,5);};
   const lipM=(Y,a)=>{const y=Y-MY(a),w=1-sm(17,26,a);return w*(y>0?1-sm(4.6+1.4*G1(a-7,6),7.4+1.4*G1(a-7,6),y+a*.09):1-sm(6.4,9.6,-y+a*.12));};
   const face=(X,Y,a)=>{let d=smin(cr(X,Y,a),fore(X,Y,a),22);d=smin(d,mask(X,Y,a),26);d=smin(d,chk(X,Y,a),26);d=smin(d,brow(X,Y,a),16);d=smax(d,-eye(X,Y,a),14);
-    d+=(fem?.9:1.7)*Math.exp(-(((X-74)/20)**2)-(((Y+50+(74-X)*.35)/11)**2))*sm(24,42,a)-(fem?.5:1.3)*Math.exp(-(((Y+22+(76-X)*.2)/9)**2))*sm(34,46,a)*sm(40,64,X);/* Wangenknochen und Wange */
+    d+=(fem?.5:1.1)*Math.exp(-(((X-74)/20)**2)-(((Y+50+(74-X)*.35)/11)**2))*sm(24,42,a);/* Wange */
     if(X>60)d-=mouth(Y,a);const n=smin(nose(X,Y,a),al(X,Y,a),5);d=smin(d,n,9);d=smax(d,-ntr(X,Y,a),2.5);
     if(X>55&&Y>-60&&Y<62){const u=(X-43.5+(34-Y)*.1)/78,w=a/72,k0=Math.hypot(u,w);   // Haut bleibt hinter der Brillenscheibe
       d=smax(d,k0*(k0-1)/Math.hypot(u/78,w/72)-(-22-Y>0?(-22-Y)**2*.05:0)-.9*Math.max(0,Y-33)-1.6*Math.max(0,17-a+Math.max(0,8-Y)*.12)*(Y<16?1:0),7);}
@@ -123,7 +123,7 @@ export function buildRider(D){
   const lip=hex('#c98078'),one=[1,1,1];
   out.skinHead=mesh(headS,[Math.min(E[0]-140,chest[0]-80),Math.min(E[1]-150,chest[1]-90),-95],[E[0]+160,E[1]+132,95],2.4,(x,y,z)=>{const q=L(x,y),a=Math.abs(z);let r=.45*Math.exp(-((Math.hypot(q[0]-92,q[1]+20,a-40)/26)**2))+.5*Math.exp(-((Math.hypot(q[0]-137,q[1]+33,a)/12)**2))+.45*Math.exp(-((Math.hypot(q[0],q[1],a-80)/24)**2));
     let c=skinC(r);const k=q[0]>70?lipM(q[1],a):0;c=mix(c,[.90,.66,.64],k*.7);c=mix(c,[.55,.33,.32],q[0]>70?.75*G1(q[1]-MY(a),1.6)*(1-sm(22,27,a)):0);
-    const st=sm(-20,-62,q[1])*sm(30,60,q[0])*(1-k);c=mix(c,[.86,.83,.82],st*.45);return c;});   // leichter Bartschatten
+    const st=fem?0:sm(-20,-62,q[1])*sm(30,60,q[0])*(1-k);c=mix(c,[.86,.83,.82],st*.45);return c;});   // leichter Bartschatten
   const hairQ=(X,Y,z)=>{const a=Math.abs(z);let d=cr(X,Y,a)-5+3.5*sm(55,75,Y)-.8*straehn(X,Y,z);return smin(d,ell([-44,-2,0],[30,40,50])(X,Y,a)-1,14);};out.hairQ=hairQ;
   const G2=(P,q)=>P.reduce((b,p,i)=>{if(!i)return b;const a=P[i-1],dx=p[0]-a[0],dy=p[1]-a[1],l=dx*dx+dy*dy,k=clamp(((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l,0,1),X=a[0]+dx*k,Y=a[1]+dy*k,z=q[2],D=(q[0]-X)**2+(q[1]-Y)**2+z*z;return D<b.D?{D,s:(i-1+k)/(P.length-1),n:((q[0]-X)*-dy+(q[1]-Y)*dx)/Math.sqrt(l),z}:b;},{D:1e18});
   /* Mittellinie: vom Haargummi weg, fällt mit der Schwerkraft, wird vom Rücken abgestützt */

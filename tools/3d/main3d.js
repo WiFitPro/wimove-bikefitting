@@ -69,7 +69,7 @@ function buildFig(D){const legs=[],k=D.k,FU=22.5/k,X0=D.x0,ZL=99/k,r=buildRider(
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();mk(g,frM,hd);}
     /* Bügel: kantig mit Knick, geriffeltes Einlegefeld */
     const loft=(St,s,mt)=>{const V=St.map(([x,y,h,z,t])=>[[x,y+h*.5,z-t*.5],[x,y+h*.34,z+t*.5],[x,y-h*.34,z+t*.5],[x,y-h*.5,z-t*.5]].map(p=>[p[0],p[1],p[2]*s])),P=[],qd=(a,b,c,d)=>P.push(...a,...b,...c,...a,...c,...d);for(let i=0;i<V.length-1;i++)for(let k=0;k<4;k++)qd(V[i][k],V[i][(k+1)%4],V[i+1][(k+1)%4],V[i+1][k]);qd(...V[0]);qd(...V[V.length-1]);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();return mk(g,mt,hd);};
-    for(const s of[1,-1]){loft([[90.5,11,15,66.5,4],[84,13.4,13.5,71.3,5],[79,14.8,12,73.2,4.6]],s,frM);loft([[78.4,15,12,73.4,4.4],[46,24,11.5,76.6,4.2],[34,26.8,14,77.4,4.4],[20,32,9,78,4],[4,35.5,8,78,3.8],[-10,34,7.4,77,3.6],[-22,27.5,6.8,75.4,3.4],[-30,20,5.4,74,3],[-32,17.6,3,73.6,2.4]],s,frM);
+    for(const s of[1,-1]){loft([[90.5,11,15,66.5,4],[84,13.4,13.5,71.3,5],[79,14.8,12,73.2,4.6]],s,frM);loft([[78.4,15,12,73.4,4.4],[46,24,11.5,76.6,4.2],[34,26.8,14,77.4,4.4],[20,32,9,78,4],[5,35.6,7.8,78,3.8],[-6,34.4,7,77.2,3.7],[-14.5,30,6.6,76,3.6],[-20.5,22.5,6.4,74.8,3.5],[-23.5,13,6,73.8,3.4],[-24.5,3,5.6,72.8,3.3],[-24,-7,5,71.8,3.1],[-22.5,-13,3,71.2,2.4]],s,frM);
       loft([[73,16.1,7.2,75.9,.9],[48,23.4,7,78.7,.9]],s,rbM);for(let i=0;i<14;i++){const x=72-i*1.78,k=(73-x)/25;const o=new T.Mesh(new T.BoxGeometry(.6,4.6,.5),frM);o.position.set(x,16.1+7.3*k,(76.4+2.8*k)*s);o.rotation.z=-.28;hd.add(o);}}
     /* Nasenauflagen */
     const hsM=new T.MeshStandardMaterial({color:0x9da2a6,roughness:.85}),hrM=new T.MeshPhysicalMaterial({color:0xdfe3e6,roughness:.45});
@@ -77,7 +77,7 @@ function buildFig(D){const legs=[],k=D.k,FU=22.5/k,X0=D.x0,ZL=99/k,r=buildRider(
     for(const s of[1,-1])tb([[120.5,4,6*s],[119,-2,8.2*s],[118,-9,10.8*s],[117,-15,13*s]],2,rbM);
     for(const s of[1,-1]){
       const flat=(pts,w,mt=mat.strap)=>{const o=tb(pts,1,mt);const p=o.geometry.attributes.position,n=o.geometry.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*w,p.getY(i)+n.getY(i)*w*.5,p.getZ(i)+n.getZ(i)*.4);};
-      flat([[58,46,74*s],[46,12,73*s],[29,-24,71*s],[18,-44,66*s]],5,hsM);flat([[-34,44,74*s],[-20,8,77*s],[2,-28,73*s],[18,-44,66*s]],5,hsM);{/* Kinnriemen: läuft vom Schloss gerade nach unten und liegt am Kieferwinkel und unter dem Kinnansatz an der Haut an */
+      flat([[58,46,74*s],[46,12,73*s],[29,-24,71*s],[18,-44,66*s]],5,hsM);{const za=(X,Y,m)=>{let z=100;while(z>m&&Math.min(r.headF(...r.toWorld(X,Y,z)),r.hairQ(X,Y,z))>2.6)z-=.5;return z*s;};flat([[-41,44,72*s],[-38,24,za(-38,24,66)],[-34,4,za(-34,4,60)],[-26,-13,za(-26,-13,56)],[-14,-27,za(-14,-27,56)],[2,-38,za(2,-38,60)],[18,-44,66*s]],5,hsM);}{/* Kinnriemen: läuft vom Schloss gerade nach unten und liegt am Kieferwinkel und unter dem Kinnansatz an der Haut an */
         const c=[20,-34],d=[.2,-.98],pt=f=>{const cs=Math.cos(f),sn=Math.sin(f),at=q=>[c[0]+d[0]*q*sn,c[1]+d[1]*q*sn,q*cs];let q=95;while(q>25&&r.headF(...r.toWorld(...at(q)))>2.4)q-=.6;const p=at(q);return[p[0],p[1],p[2]*s];},P=[[18,-44,66*s]];for(let i=0;i<=9;i++)P.push(pt((.3+.7*i/9)*Math.PI/2));flat(P,5,hsM);}
       {const o=new T.Mesh(new T.BoxGeometry(13,9,5),hsM);o.position.set(18,-46,66.5*s);o.rotation.z=-1;hd.add(o);}}
     /* Kopfring mit Drehrad */
@@ -194,22 +194,25 @@ const netze=async(auf,q,id)=>{const erg={},festName={},will=[];
   else for(const k of will){await new Promise(r=>setTimeout(r,12));if(id!==lauf)return null;const a=auf.find(j=>j.was===k[0]);rechne(a.was,a.D,Math.max(q,1.35),i=>i===k,(i,m)=>nimm(i,m));}
   return id===lauf?erg:null;};
 const weg=g=>{if(!g)return;S.remove(g);const F0=new Set(Object.values(fest).map(m=>m.pos));g.traverse(o=>{if(o.geometry&&!(o.geometry.attributes.position&&F0.has(o.geometry.attributes.position.array)))o.geometry.dispose();if(o.isInstancedMesh)o.dispose();});};
-const einbau=(was,D,erg)=>{let n=0;hook.fn=()=>erg[was+(n++)]||LEER();try{
+/* Farben erst zusammen mit der passenden Figur wechseln, damit nicht die alte Figur schon umgefärbt wird */
+let farbW=null;const farbeJetzt=()=>{if(farbW){const c=farbW;farbW=null;farben(c);}};
+const einbau=(was,D,erg)=>{let n=0;if(was==='f')farbeJetzt();hook.fn=()=>erg[was+(n++)]||LEER();try{
   if(was==='f'){for(const k in DC)DC[k]=[];const a=fig;fig=null;const b=buildFig(D);if(a)weg(a.group);fig=b;S.add(b.group);}
   else{const b=buildBike(D);if(rad)weg(rad.group);rad=b;cdRad=null;S.add(b.group);farben();}}finally{hook.fn=null;}};
+const fertigeF=new Map();/* zuletzt gebaute Figuren, z. B. für den Wechsel Mann/Frau */
 async function baue(){const id=++lauf,D=soll;if(!D||!an)return;const kf=D.F?JSON.stringify(D.F):'',kr=JSON.stringify(D.R),auf=[];letzt={R:D.R};
   M0=D.M;gm.position.y=D.M.boden;if(!D.F&&fig){weg(fig.group);fig=null;fKey=feinF='';}
   const stufe=async q=>{const j=[];if(D.F&&(q>1?fKey!==kf:feinF!==kf))j.push({was:'f',D:D.F,fest:'|'+!!D.F.fem+Math.round(D.F.F*2)+(D.F.fem?JSON.stringify([D.F.head,D.F.chest,D.F.hip]):'')});if(q>1?rKey!==kr:feinR!==kr)j.push({was:'r',D:D.R,fest:''});if(!j.length)return true;
-    const e=await netze(j,q,id);if(!e||id!==lauf)return false;for(const a of j){einbau(a.was,a.D,e);if(a.was==='f'){fKey=kf;if(q<=1)feinF=kf;}else{rKey=kr;if(q<=1)feinR=kr;}}pose();dirty=3;return true;};
+    const vor=j.length===1&&j[0].was==='f'&&fertigeF.get(kf),e=vor||await netze(j,q,id);if(!e||id!==lauf)return false;if(q<=1&&e.f0){fertigeF.delete(kf);fertigeF.set(kf,Object.fromEntries(Object.entries(e).filter(([k])=>k[0]==='f')));if(fertigeF.size>3)fertigeF.delete(fertigeF.keys().next().value);}for(const a of j){einbau(a.was,a.D,e);if(a.was==='f'){fKey=kf;if(q<=1)feinF=kf;}else{rKey=kr;if(q<=1)feinR=kr;}}pose();dirty=3;return true;};
   try{const erst=!rad;if(feinF!==kf||feinR!==kr)sagen(erst?'3D-Ansicht wird aufgebaut …':'3D-Ansicht wird angepasst …');
-    if(!(await stufe(2.3)))return;if(erst){groesse();ansicht(sicht||'schraeg',true);}else if(sicht)ansicht(sicht,true);sagen('3D-Ansicht wird verfeinert …');if(!(await stufe(1)))return;sagen('');}
+    if(!(D.F&&fertigeF.has(kf)&&rKey===kr)&&!(await stufe(2.3)))return;if(erst){groesse();ansicht(sicht||'schraeg',true);}else if(sicht)ansicht(sicht,true);sagen('3D-Ansicht wird verfeinert …');if(!(await stufe(1)))return;sagen('');}
   catch(e){if(id!==lauf)return;console.error('3D',e);if(wOk&&W.length){stopp();wOk=false;baue();return;}sagen('Die 3D-Ansicht konnte nicht erzeugt werden.');}}
 let WM3D_URL='wimove-3d.js';
 return{
   /* D = {F: Fahrer oder null, R: Rad, M: Bildmitte} */
   zeige(ziel,url,meld){if(url)WM3D_URL=url;if(!R)init(ziel,meld);an=true;groesse();if(!laeuft){laeuft=true;requestAnimationFrame(loop);}},
   aus(){an=false;lauf++;clearTimeout(timer);if(feinF!==fKey||feinR!==rKey)stopp();},
-  daten(D,sofort){soll=D;clearTimeout(timer);const los=()=>{if(W.length&&(W.some(w=>w.abbr)))stopp();baue();};const g=(D.F?JSON.stringify(D.F):'')===feinF&&JSON.stringify(D.R)===feinR&&rad;if(g){if(lauf)lauf++;sagen('');return;}timer=setTimeout(los,sofort||!rad?0:320);},
-  kurbel(v){cd=v;pose();dirty=2;},farben(c){farben(c);dirty=2;},winkel(v,t){winkel=v;wT=t||[];if(fig&&!v)schilder();pose();dirty=2;},ansicht,
+  daten(D,sofort){soll=D;clearTimeout(timer);const los=()=>{if(W.length&&(W.some(w=>w.abbr)))stopp();baue();};const g=(D.F?JSON.stringify(D.F):'')===feinF&&JSON.stringify(D.R)===feinR&&rad;if(g){if(lauf)lauf++;farbeJetzt();dirty=2;sagen('');return;}timer=setTimeout(los,sofort||!rad||(D.F&&fertigeF.has(JSON.stringify(D.F)))?0:320);},
+  kurbel(v){cd=v;pose();dirty=2;},farben(c){farbW=c;if(!fig||!soll||!soll.F||JSON.stringify(soll.F)===fKey){farbeJetzt();dirty=2;}},winkel(v,t){winkel=v;wT=t||[];if(fig&&!v)schilder();pose();dirty=2;},ansicht,
   get bereit(){return!!rad&&feinR===rKey&&feinF===fKey;},get aktiv(){return an;},bild(){licht();R.render(S,cam);return cv.toDataURL('image/png');},_:()=>({T,S,cam,O,R,fig,rad,wOk,W})};
 })();
