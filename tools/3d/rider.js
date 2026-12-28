@@ -78,26 +78,26 @@ export function buildRider(D){
   const Z0=ZH,hd=D.hand, W=(x,y,z)=>{const k=x>34?0:x>12?(34-x)/22:1;return[hd[0]+x+3+6.5*k,hd[1]+y+2.4*k,Z0+z];};/* Handfläche liegt ganz vorn in der Mulde am Höcker, Fingerspitzen behalten Abstand zum Hebel */
   const fing=[ // Grundgelenk, Mittelgelenk, Endgelenk, Spitze (wie in der 2D-Zeichnung: alle vier Finger um den Griff)
     // Handrücken und Finger laufen in der Verlängerung des Unterarms (Handgelenk gerade, keine Ulnarduktion), erst am Griff biegen sie darunter
-    [[10,12.5,26.5],[32,-3,29.5],[42.5,-11.5,15],[43,-13.5,0],8.8],[[-6,4.5,29.5],[16.5,-11.5,31],[27,-21.5,16],[28,-22.5,0],9],[[-22,-4,29.5],[-1.2,-19,30.5],[9.8,-28.5,15],[10.8,-29.5,-1],8.7],[[-36.5,-12.5,27],[-18.5,-26,28.5],[-8,-35,15],[-7,-36,3],8]];
+    [[8,8.4,26],[32,-3.6,29.5],[42.5,-11.5,15],[43,-13.5,0],8.8],[[-6,4.5,29.5],[16.5,-11.5,31],[27,-21.5,16],[28,-22.5,0],9],[[-22,-4,29.5],[-1.2,-19,30.5],[9.8,-28.5,15],[10.8,-29.5,-1],8.7],[[-36.5,-12.5,27],[-18.5,-26,28.5],[-8,-35,15],[-7,-36,3],8]];
   const mcR=[[-49,24,1],[-52,18,4],[-55,12,6],[-57,6.5,7]];
   const fg=fing.map(f=>{const p=f.slice(0,4).map(q=>W(...q)),r=f[4],N=14,ds=p.map((q,i)=>i?len(sub(q,p[i-1])):0),L=ds.reduce((a,b)=>a+b),S=[];
     const raw=t=>{let d=t*L,i=1;while(i<3&&d>ds[i])d-=ds[i++];return mix(p[i-1],p[i],Math.min(1,d/ds[i]));},pt=t=>{let c=[0,0,0],w=0;for(let k=-3;k<=3;k++){const u=clamp(t+k*.034,0,1),g=Math.exp(-k*k/5);c=add(c,mul(raw(u),g));w+=g;}return mul(c,1/w);},ra=t=>r*(1.04-.17*sm(.05,.27,t)+.05*Math.exp(-(((t-.47)/.09)**2))-.03*sm(.5,.7,t)+.03*Math.exp(-(((t-.78)/.07)**2))-.05*sm(.85,1,t));
     for(let i=0;i<N;i++)S.push(cone(pt(i/N),pt((i+1)/N),ra(i/N),ra((i+1)/N)));
     return(x,y,z)=>{let d=1e9;for(const q of S)d=Math.min(d,q(x,y,z));return d;};});
-  const meta=fing.map((f,i)=>{const e=W(...f[0]);if(i===0){e[0]-=4;e[1]-=2.6;e[2]-=1.6;}return cone(W(...mcR[i]),e,10.8,f[4]*[1.0,1.06,1.08,1.12][i]);});
-  const pads=[ell(W(-33,14.5,-11),[28,12,14]),ell(W(-46,9.5,13),[24,11.5,13]),cone(W(-42,19,4),W(-14,12,14),13,11),cone(W(-58,7,8),W(-35,-9.5,22),11.5,10.8),cone(W(-54,3,10),W(-40,-7,19),11,10.5)];
-  const th=[cone(W(-44,14.5,-11),W(-20,11.5,-26),11,10),cone(W(-20,11.5,-26),W(7,-1.5,-26.5),10,9.3),cone(W(7,-1.5,-26.5),W(32,-15,-21.5),9.6,7.8)],web=((a,b,c)=>(x,y,z)=>smin(smin(a(x,y,z),b(x,y,z),12),c(x,y,z),12))(cone(W(-40,18.5,-4),W(-12,13.5,-3),10.5,10.5),cone(W(-8,8.5,-21),W(6,10,18),9.5,9),cone(W(-32,16.5,-16),W(-8,13.5,14),10,10))   /* erste Zwischenfingerfalte: weich gespannt statt eingebuchtet */;
+  const meta=fing.map((f,i)=>{const e=W(...f[0]);if(i===0){e[0]-=5;e[1]-=.6;e[2]-=1.2;}return cone(W(...mcR[i]),e,10.8,f[4]*[1.0,1.06,1.08,1.12][i]);});
+  const pads=[ell(W(-33,14.5,-11),[28,12,14]),ell(W(-46,9.5,13),[24,11.5,13]),cone(W(-42,16.5,4),W(-15,9.5,14),12.5,10.5),cone(W(-58,7,8),W(-35,-9.5,22),11.5,10.8),cone(W(-54,3,10),W(-40,-7,19),11,10.5)];
+  const th=[cone(W(-44,14.5,-11),W(-20,11.5,-26),11,10),cone(W(-20,11.5,-26),W(7,-1.5,-26.5),10,9.3),cone(W(7,-1.5,-26.5),W(32,-15,-21.5),9.6,7.8)],web=((a,b,c)=>(x,y,z)=>smin(smin(a(x,y,z),b(x,y,z),12),c(x,y,z),12))(cone(W(-40,18.5,-4),W(-12,13.5,-3),10.5,10.5),cone(W(-8,8.5,-21),W(1,6.6,17),9.5,8.6),cone(W(-32,16.5,-16),W(-10,10.5,14),10,9.6))   /* erste Zwischenfingerfalte: weich gespannt statt eingebuchtet */;
   const fillT=cone(W(-60,18,-3),W(-34,14.5,-12),11.5,11.5);   // Handgelenk läuft ohne Delle in den Daumenballen
   const hU=foA.u,hN=(()=>{const n=[.6,.8,0];return nrm(sub(n,mul(hU,dot(n,hU))));})(),hP=(t,g,r)=>{const a=g*Math.PI/180;return add(add(add(el,mul(hU,t*foA.L)),mul(hN,Math.cos(a)*r)),[0,0,Math.sin(a)*r]);};
-  const ulna=sphere(hP(.915,122,15.4),10.4),styl=cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5);   // Ellenköpfchen außen, Griffelfortsatz der Speiche oben
-  const wrist=(x,y,z)=>{const d=foA(x,y,z);return d>40?d:smin(smin(d,styl(x,y,z),9),ulna(x,y,z),10);};
+  const ulna=sphere(hP(.915,122,14.3),10.4),styl=cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5);   // Ellenköpfchen außen, Griffelfortsatz der Speiche oben
+  const wrist=(x,y,z)=>{const d=foA(x,y,z);return d>40?d:smin(smin(d,styl(x,y,z),9),ulna(x,y,z),12);};
   const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],k=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1);return[(x-a[0]-dx*k)**2+(y-a[1]-dy*k)**2,k];};
   const sO=fing.map((f,i)=>{const o=[10,4,-2,-8][i],p=add(hP(.78,90,0),mul(hN,o*.75)),q=add(hP(1.02,90,0),mul(hN,o)),e=W(...f[0]),N=9;return Array.from({length:N+1},(_,j)=>{const t=j/N,u=1-t;return add(add(mul(p,u*u),mul(q,2*u*t)),mul(e,t*t));});}),sU=[5.5,-3.5].map(o=>[add(hP(.78,90,0),mul(hN,o)),add(hP(1,90,0),mul(hN,o*1.1))]);
   const sD=[[hP(.90,48,21),W(-44,21,-9),W(-14,12,-27)]].map(P=>[cone(P[0],P[1],.1,.1),cone(P[1],P[2],.1,.1)]);
   /* Sehnen: Streckerzüge laufen über das Handgelenk zu den Grundgelenken, Daumenstrecker oben, zwei Beugesehnen innen */
-  const sehne=(x,y,z)=>{let r=0;const dz=z-ZH;if(dz>4){let v=0;for(const P of sO)for(let i=1;i<P.length;i++){const a=seg(x,y,P[i-1],P[i]);if(a[0]<90){const t=(i-1+a[1])/(P.length-1);v=Math.max(v,1.05*sm(.03,.3,t)*sm(1,.86,t)*Math.exp(-a[0]/(14+7*t)));}}r+=v*sm(4,12,dz);}
-    else if(dz<-6){let v=0;for(const[p,q]of sU){const a=seg(x,y,p,q);v=Math.max(v,.85*sm(0,.45,a[1])*sm(1,.7,a[1])*Math.exp(-a[0]/12));}r+=v*sm(-6,-13,dz);}
-    for(const[a,b]of sD){const m=Math.max(0,Math.min(a(x,y,z),b(x,y,z)));r+=1.3*Math.exp(-m*m/30);}return r;};
+  const sehne=(x,y,z)=>{let r=0;const dz=z-ZH;if(dz>4){let v=0;for(const P of sO)for(let i=1;i<P.length;i++){const a=seg(x,y,P[i-1],P[i]);if(a[0]<90){const t=(i-1+a[1])/(P.length-1);v=Math.max(v,.62*sm(.03,.3,t)*sm(1,.86,t)*Math.exp(-a[0]/(14+7*t)));}}r+=v*sm(4,12,dz);}
+    else if(dz<-6){let v=0;for(const[p,q]of sU){const a=seg(x,y,p,q);v=Math.max(v,.5*sm(0,.45,a[1])*sm(1,.7,a[1])*Math.exp(-a[0]/12));}r+=v*sm(-6,-13,dz);}
+    for(const[a,b]of sD){const m=Math.max(0,Math.min(a(x,y,z),b(x,y,z)));r+=.75*Math.exp(-m*m/36);}return r;};
   const handF=(x,y,z,o=0)=>{const t=foA.loc(x,y,z)[0],w0=wrist(x,y,z);if(t<.74)return w0;let p=1e9;for(const m of meta)p=smin(p,m(x,y,z),14);for(const q of pads)p=smin(p,q(x,y,z),14);
     let f=Math.min(fg[o](x,y,z),fg[o+2](x,y,z));let tt=smin(smin(th[0](x,y,z),th[1](x,y,z),7),th[2](x,y,z),6);let d=smin(p,f,7.5);d=smin(d,web(x,y,z),13);d=smin(d,tt,9);d=smin(d,smin(w0,fillT(x,y,z),14),24);return d>8?d:d-sehne(x,y,z)*sm(.80,.86,t);};
   const handB=(x,y,z)=>{const f=Math.min(fg[1](x,y,z),fg[3](x,y,z));return f>16?f-13:Math.max(handF(x,y,z,1)+.9*sm(4,12,f),f-13);};

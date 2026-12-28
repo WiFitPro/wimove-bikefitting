@@ -174,15 +174,15 @@ R("mcR=[[-62,31.5,1],[-63,25.5,5],[-65,19.5,8],[-67,16.5,9]]","mcR=[[-49,24,1],[
 R("cone(W(-72,17,9),W(-35,-9.5,22),13.5,10.8),cone(W(-60,8,11),W(-40,-7,19),12.5,10.5)","cone(W(-58,7,8),W(-35,-9.5,22),11.5,10.8),cone(W(-54,3,10),W(-40,-7,19),11,10.5)")
 R("cone(W(-82,30,-3),W(-34,14.5,-12),12.5,11.5)","cone(W(-60,18,-3),W(-34,14.5,-12),11.5,11.5)")
 R("  const wrist=foA;","""  const hU=foA.u,hN=(()=>{const n=[.6,.8,0];return nrm(sub(n,mul(hU,dot(n,hU))));})(),hP=(t,g,r)=>{const a=g*Math.PI/180;return add(add(add(el,mul(hU,t*foA.L)),mul(hN,Math.cos(a)*r)),[0,0,Math.sin(a)*r]);};
-  const ulna=sphere(hP(.915,122,15.4),10.4),styl=cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5);   // Ellenköpfchen außen, Griffelfortsatz der Speiche oben
-  const wrist=(x,y,z)=>{const d=foA(x,y,z);return d>40?d:smin(smin(d,styl(x,y,z),9),ulna(x,y,z),10);};
+  const ulna=sphere(hP(.915,122,14.3),10.4),styl=cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5);   // Ellenköpfchen außen, Griffelfortsatz der Speiche oben
+  const wrist=(x,y,z)=>{const d=foA(x,y,z);return d>40?d:smin(smin(d,styl(x,y,z),9),ulna(x,y,z),12);};
   const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],k=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1);return[(x-a[0]-dx*k)**2+(y-a[1]-dy*k)**2,k];};
   const sO=fing.map((f,i)=>{const o=[10,4,-2,-8][i],p=add(hP(.78,90,0),mul(hN,o*.75)),q=add(hP(1.02,90,0),mul(hN,o)),e=W(...f[0]),N=9;return Array.from({length:N+1},(_,j)=>{const t=j/N,u=1-t;return add(add(mul(p,u*u),mul(q,2*u*t)),mul(e,t*t));});}),sU=[5.5,-3.5].map(o=>[add(hP(.78,90,0),mul(hN,o)),add(hP(1,90,0),mul(hN,o*1.1))]);
   const sD=[[hP(.90,48,21),W(-44,21,-9),W(-14,12,-27)]].map(P=>[cone(P[0],P[1],.1,.1),cone(P[1],P[2],.1,.1)]);
   /* Sehnen: Streckerzüge laufen über das Handgelenk zu den Grundgelenken, Daumenstrecker oben, zwei Beugesehnen innen */
-  const sehne=(x,y,z)=>{let r=0;const dz=z-ZH;if(dz>4){let v=0;for(const P of sO)for(let i=1;i<P.length;i++){const a=seg(x,y,P[i-1],P[i]);if(a[0]<90){const t=(i-1+a[1])/(P.length-1);v=Math.max(v,1.05*sm(.03,.3,t)*sm(1,.86,t)*Math.exp(-a[0]/(14+7*t)));}}r+=v*sm(4,12,dz);}
-    else if(dz<-6){let v=0;for(const[p,q]of sU){const a=seg(x,y,p,q);v=Math.max(v,.85*sm(0,.45,a[1])*sm(1,.7,a[1])*Math.exp(-a[0]/12));}r+=v*sm(-6,-13,dz);}
-    for(const[a,b]of sD){const m=Math.max(0,Math.min(a(x,y,z),b(x,y,z)));r+=1.3*Math.exp(-m*m/30);}return r;};""")
+  const sehne=(x,y,z)=>{let r=0;const dz=z-ZH;if(dz>4){let v=0;for(const P of sO)for(let i=1;i<P.length;i++){const a=seg(x,y,P[i-1],P[i]);if(a[0]<90){const t=(i-1+a[1])/(P.length-1);v=Math.max(v,.62*sm(.03,.3,t)*sm(1,.86,t)*Math.exp(-a[0]/(14+7*t)));}}r+=v*sm(4,12,dz);}
+    else if(dz<-6){let v=0;for(const[p,q]of sU){const a=seg(x,y,p,q);v=Math.max(v,.5*sm(0,.45,a[1])*sm(1,.7,a[1])*Math.exp(-a[0]/12));}r+=v*sm(-6,-13,dz);}
+    for(const[a,b]of sD){const m=Math.max(0,Math.min(a(x,y,z),b(x,y,z)));r+=.75*Math.exp(-m*m/36);}return r;};""")
 R("smin(w0,fillT(x,y,z),18),42);return d;};","smin(w0,fillT(x,y,z),14),24);return d>8?d:d-sehne(x,y,z)*sm(.80,.86,t);};")
 # --- Finger einzeln: schlanker zwischen den Gelenken, eigene Spalten bis zur Schwimmhaut
 R("ra=t=>r*(1.12-.05*sm(0,.4,t)-.17*sm(.5,1,t))","ra=t=>r*(1.04-.17*sm(.05,.27,t)+.05*Math.exp(-(((t-.47)/.09)**2))-.03*sm(.5,.7,t)+.03*Math.exp(-(((t-.78)/.07)**2))-.05*sm(.85,1,t))")
@@ -197,6 +197,12 @@ R("const handS=(x,y,z)=>Math.max(handF(x,y,z)","const handB=(x,y,z)=>{const f=Ma
 t=_();i=t.index("  out.hand=mesh(");j=t.index("\n",i);l=t[i:j];k=l.index(",1.5,(x,y,z)=>")+5
 R(l,"  const handC="+l[k:].rstrip()[:-2]+";\n"+l[:k]+"handC);")
 t=_();i=t.index("  out.sole=mesh(");j=t.index("\n",i);R(t[i:j],t[i:j]+"\n  {const q=[1,3].flatMap(i=>fing[i].slice(0,4).map(p=>W(...p)));out.hand2=mesh(handB,[0,1,2].map(i=>Math.min(...q.map(p=>p[i]))-24),[0,1,2].map(i=>Math.max(...q.map(p=>p[i]))+24),1.5,handC);}")
+# --- Zeigefingergrundgelenk flacher: Handrücken läuft ohne Kuppe in den Finger
+R("[[10,12.5,26.5],[32,-3,29.5]","[[8,8.4,26],[32,-3.6,29.5]")
+R("if(i===0){e[0]-=4;e[1]-=2.6;e[2]-=1.6;}","if(i===0){e[0]-=5;e[1]-=.6;e[2]-=1.2;}")
+R("cone(W(-8,8.5,-21),W(6,10,18),9.5,9)","cone(W(-8,8.5,-21),W(1,6.6,17),9.5,8.6)")
+R("cone(W(-32,16.5,-16),W(-8,13.5,14),10,10)","cone(W(-32,16.5,-16),W(-10,10.5,14),10,9.6)")
+R("cone(W(-42,19,4),W(-14,12,14),13,11)","cone(W(-42,16.5,4),W(-15,9.5,14),12.5,10.5)")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
