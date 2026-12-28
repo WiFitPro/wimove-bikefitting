@@ -81,16 +81,16 @@ export function buildRider(D){
     [[10,12.5,26.5],[32,-3,29.5],[42.5,-11.5,15],[43,-13.5,0],8.8],[[-6,4.5,29.5],[16.5,-11.5,31],[27,-21.5,16],[28,-22.5,0],9],[[-22,-4,29.5],[-.5,-18.5,30.5],[10.5,-28,15],[11.5,-29,-1],8.7],[[-36,-12,27],[-17,-25,28.5],[-6.5,-34,15],[-5.5,-35,3],7.9]];
   const mcR=[[-57,33,1],[-60,26,5],[-63,19,8],[-66,16.5,9]];
   const fg=fing.map(f=>{const p=f.slice(0,4).map(q=>W(...q)),r=f[4],N=14,ds=p.map((q,i)=>i?len(sub(q,p[i-1])):0),L=ds.reduce((a,b)=>a+b),S=[];
-    const raw=t=>{let d=t*L,i=1;while(i<3&&d>ds[i])d-=ds[i++];return mix(p[i-1],p[i],Math.min(1,d/ds[i]));},pt=t=>{let c=[0,0,0],w=0;for(let k=-3;k<=3;k++){const u=clamp(t+k*.034,0,1),g=Math.exp(-k*k/5);c=add(c,mul(raw(u),g));w+=g;}return mul(c,1/w);},ra=t=>r*(1.12-.12*sm(0,.3,t)-.15*sm(.35,1,t));
+    const raw=t=>{let d=t*L,i=1;while(i<3&&d>ds[i])d-=ds[i++];return mix(p[i-1],p[i],Math.min(1,d/ds[i]));},pt=t=>{let c=[0,0,0],w=0;for(let k=-3;k<=3;k++){const u=clamp(t+k*.034,0,1),g=Math.exp(-k*k/5);c=add(c,mul(raw(u),g));w+=g;}return mul(c,1/w);},ra=t=>r*(1.12-.05*sm(0,.4,t)-.17*sm(.5,1,t));
     for(let i=0;i<N;i++)S.push(cone(pt(i/N),pt((i+1)/N),ra(i/N),ra((i+1)/N)));
     return(x,y,z)=>{let d=1e9;for(const q of S)d=Math.min(d,q(x,y,z));return d;};});
-  const meta=fing.map((f,i)=>cone(W(...mcR[i]),W(...f[0]),12,f[4]*1.2));
-  const pads=[ell(W(-32,18,-11),[28,16,15]),ell(W(-46,11.5,13),[24,13,13]),cone(W(-42,19,4),W(-14,12,14),13,11)];
+  const meta=fing.map((f,i)=>{const e=W(...f[0]);if(i===0){e[0]-=4;e[1]-=2.6;e[2]-=1.6;}return cone(W(...mcR[i]),e,12.4,f[4]*[1.06,1.16,1.18,1.2][i]);});
+  const pads=[ell(W(-32,18,-11),[28,16,15]),ell(W(-46,11.5,13),[24,13,13]),cone(W(-42,19,4),W(-14,12,14),13,11),cone(W(-72,17,9),W(-35,-9.5,22),13.5,10.8),cone(W(-60,8,11),W(-40,-7,19),12.5,10.5)];
   const th=[cone(W(-44,18,-11),W(-20,15,-27),12.5,11),cone(W(-20,15,-27),W(7,-1.5,-26.5),10.6,9.3),cone(W(7,-1.5,-26.5),W(32,-15,-21.5),9.6,7.8)],web=((a,b,c)=>(x,y,z)=>smin(smin(a(x,y,z),b(x,y,z),12),c(x,y,z),12))(cone(W(-40,22,-4),W(-12,18,-3),12,13),cone(W(-8,12,-21),W(6,13,18),10.5,9.5),cone(W(-32,21,-16),W(-8,18,14),11.5,11))   /* erste Zwischenfingerfalte: weich gespannt statt eingebuchtet */;
   const fillT=cone(W(-78,31,-4),W(-34,18,-13),13.5,13);   // Handgelenk läuft ohne Delle in den Daumenballen
   const wrist=foA;
-  const handF=(x,y,z)=>{const t=foA.loc(x,y,z)[0],w0=wrist(x,y,z);if(t<.74)return w0;let p=1e9;for(const m of meta)p=smin(p,m(x,y,z),9.5);for(const q of pads)p=smin(p,q(x,y,z),14);
-    let f=1e9;for(const g of fg)f=smin(f,g(x,y,z),3.6);let tt=smin(smin(th[0](x,y,z),th[1](x,y,z),7),th[2](x,y,z),6);let d=smin(p,f,10);d=smin(d,web(x,y,z),17);d=smin(d,tt,9);d=smin(d,smin(w0,fillT(x,y,z),20),40);return d;};
+  const handF=(x,y,z)=>{const t=foA.loc(x,y,z)[0],w0=wrist(x,y,z);if(t<.74)return w0;let p=1e9;for(const m of meta)p=smin(p,m(x,y,z),17);for(const q of pads)p=smin(p,q(x,y,z),14);
+    let f=1e9;for(const g of fg)f=smin(f,g(x,y,z),5.5);let tt=smin(smin(th[0](x,y,z),th[1](x,y,z),7),th[2](x,y,z),6);let d=smin(p,f,17);d=smin(d,web(x,y,z),17);d=smin(d,tt,9);d=smin(d,smin(w0,fillT(x,y,z),20),40);return d;};
   const handS=(x,y,z)=>Math.max(handF(x,y,z)+.6*(1-sm(.765,.80,foA.loc(x,y,z)[0])),(.76-foA.loc(x,y,z)[0])*foA.L);
   const tips=fing.map(f=>W(...f[3])),kn=fing.map(f=>W(...f[1])),k0=fing.map(f=>W(...f[0]));
   out.hand=mesh(handS,[Math.min(hd[0]-100,on(el,wr,.76)[0]-44),hd[1]-70,ZH-66],[hd[0]+82,Math.max(hd[1]+66,on(el,wr,.76)[1]+48),ZH+60],1.8,(x,y,z)=>{let r=0;for(const q of kn)r=Math.max(r,.28*Math.exp(-((Math.hypot(x-q[0],y-q[1],z-q[2])/14)**2)));for(const q of k0)r=Math.max(r,.25*Math.exp(-((Math.hypot(x-q[0],y-q[1],z-q[2])/15)**2)));for(const q of tips)r=Math.max(r,.4*Math.exp(-((Math.hypot(x-q[0],y-q[1],z-q[2])/12)**2)));return skinC(r);});
