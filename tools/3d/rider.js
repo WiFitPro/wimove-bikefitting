@@ -48,13 +48,10 @@ export function buildRider(D){
       h+=r*(9*gs(t,.78,.095)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
     if(v>0)h+=v*(5*gs(t,.76,.075)*gs(a,62,36)-3.6*gs(t,.645,.04)*gs(a,60,46)-1.6*gs(a,0,12)*sm(.4,.55,t)*(1-sm(.8,.9,t))+1.8*gs(t,.42,.12)*gs(a,0,60));
     return h;};
-  /* Nähte als Abstände (mit Vorzeichen): Raglannaht, Seitennaht, Kragen, Ärmelbund; dazu Höhe am Rumpf */
-  const nA=[40,1.075*torso.L],nB=[172,.665*torso.L],nD=[nB[0]-nA[0],nB[1]-nA[1]],nL=Math.hypot(...nD);
+  /* Seitennaht und Kragenkante als Abstände, dazu die Höhe am Rumpf (0 = Taschenoberkante) */
   const krag=(x,y,z)=>{const n=neck.loc(x,y,z);const c=-((n[0]-.3)*neck.L+n[1]*.22),q=Math.max(0,neck(x,y,z)-9);return c<0?c:Math.hypot(c,q);};
-  out.naht=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],u=(a-nA[0])*nD[0]/nL+(t*torso.L-nA[1])*nD[1]/nL,q=(a-nA[0])*nD[1]/nL-(t*torso.L-nA[1])*nD[0]/nL,ex=Math.max(-u,u-nL,0),arm=inArm(x,y,a),sg=v=>v<0?-1:1;
-    const s0=l[1]+4,al=(sleeveEnd-upA.loc(x,y,a)[0])*upA.L;
-    return[sg(q)*Math.max(Math.abs(q),ex*3),arm||t>.735?sg(s0)*60:s0,a>105?60:Math.min(60,krag(x,y,z)),arm?Math.min(60,al):60,(t-.262)*torso.L];};
-  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;const kr=a<105?krag(x,y,z):99;return b-5-kontur(x,y,z)-1.5*sm(23,20,kr)-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
+  out.naht=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),s0=l[1]+4;return[inArm(x,y,a)||l[0]>.735?(s0<0?-60:60):s0,a>105?60:Math.min(60,krag(x,y,z)),(l[0]-.262)*torso.L];};
+  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;const kr=a<105?krag(x,y,z):99;return b-5-kontur(x,y,z)-1.5*sm(34,10,kr)-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
   const sleeveEnd=.79, bandS=s=>s>sleeveEnd-.085?-1.6:0;
   const jerCut=(x,y,z)=>{const a=Math.abs(z);if(inArm(x,y,a)||foA(x,y,a)<30&&a>150&&x>el[0]-60)return (upA.loc(x,y,a)[0]-sleeveEnd)*upA.L;
     const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
