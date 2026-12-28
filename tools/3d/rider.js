@@ -42,7 +42,19 @@ export function buildRider(D){
     const top=.262, inT=(1-sm(top-.012,top+.008,t))*sm(.05,.235,t), side=1-sm(122,130,a), seam=1-.6*Math.exp(-(((a-46)/3.5)**2));
     return 3.8*inT*side*seam;};
   const inArm=(x,y,a)=>{const s=upA.loc(x,y,a);return s[0]>.35&&upA(x,y,a)<trunk(x,y,a)+6;};
-  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;return b-5-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
+  const gs=(v,m,w)=>Math.exp(-(((v-m)/w)**2));
+  const kontur=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],o=l[1];if(t<.1||t>1.05||upA.loc(x,y,a)[0]>.3)return 0;const r=sm(6,-34,o),v=sm(6,40,o);let h=0;
+    if(r>0){const m=a-(58+70*(.80-t));/* Schulterblatt: innen steile, außen weiche Kante */
+      h+=r*(9*gs(t,.78,.095)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
+    if(v>0)h+=v*(5*gs(t,.76,.075)*gs(a,62,36)-3.6*gs(t,.645,.04)*gs(a,60,46)-1.6*gs(a,0,12)*sm(.4,.55,t)*(1-sm(.8,.9,t))+1.8*gs(t,.42,.12)*gs(a,0,60));
+    return h;};
+  /* Nähte als Abstände (mit Vorzeichen): Raglannaht, Seitennaht, Kragen, Ärmelbund; dazu Höhe am Rumpf */
+  const nA=[40,1.075*torso.L],nB=[172,.665*torso.L],nD=[nB[0]-nA[0],nB[1]-nA[1]],nL=Math.hypot(...nD);
+  const krag=(x,y,z)=>{const n=neck.loc(x,y,z);const c=-((n[0]-.3)*neck.L+n[1]*.22),q=Math.max(0,neck(x,y,z)-9);return c<0?c:Math.hypot(c,q);};
+  out.naht=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],u=(a-nA[0])*nD[0]/nL+(t*torso.L-nA[1])*nD[1]/nL,q=(a-nA[0])*nD[1]/nL-(t*torso.L-nA[1])*nD[0]/nL,ex=Math.max(-u,u-nL,0),arm=inArm(x,y,a),sg=v=>v<0?-1:1;
+    const s0=l[1]+4,al=(sleeveEnd-upA.loc(x,y,a)[0])*upA.L;
+    return[sg(q)*Math.max(Math.abs(q),ex*3),arm||t>.735?sg(s0)*60:s0,a>105?60:Math.min(60,krag(x,y,z)),arm?Math.min(60,al):60,(t-.262)*torso.L];};
+  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;const kr=a<105?krag(x,y,z):99;return b-5-kontur(x,y,z)-1.5*sm(23,20,kr)-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
   const sleeveEnd=.79, bandS=s=>s>sleeveEnd-.085?-1.6:0;
   const jerCut=(x,y,z)=>{const a=Math.abs(z);if(inArm(x,y,a)||foA(x,y,a)<30&&a>150&&x>el[0]-60)return (upA.loc(x,y,a)[0]-sleeveEnd)*upA.L;
     const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
@@ -173,8 +185,7 @@ export function buildRider(D){
   out.shorts=mesh(shorts,[Math.min(hip[0]-146,on(h0,K,.85)[0]-90),Math.min(hip[1]-150,on(h0,K,.85)[1]-100),-ZL-87],[Math.max(hip[0]+210,on(h0,K,.85)[0]+100),Math.max(hip[1]+234,on(h0,K,.85)[1]+100),ZL+87],5.2,(x,y,z)=>{const a=Math.abs(z),l=th2.loc(x,y,a-ZL),t=l[0];let k=1-.3*sm(HE-.09,HE-.066,t);if(t>.12&&t<HE-.12&&l[2]>0)k-=.26*Math.exp(-(((l[1]-6)/5)**2));return[k,k,k];});
   out.jerseyF=jerseyG;
   out.jersey=mesh(jerseyG,[...bJ[0],-zJ],[...bJ[1],zJ],4.6,(x,y,z)=>{const c=jerCut(x,y,z);const a=Math.abs(z),l=torso.loc(x,y,z);const e=-c,am=l[0]>.5||a>200||x>hip[0]+260?1:0;let k=1-.26*(1-sm(10,18,e))*am; // Bünde
-    const t=l[0],o=-l[1];if(o>10&&t<.3){const top=.262;if(a<130)k-=.32*Math.exp(-(((t-top)/.0095)**2));if(t<top&&t>.05)k-=.22*(Math.exp(-(((a-46)/4.6)**2))+Math.exp(-(((a-127)/4.6)**2)));}
-    if(l[1]>0&&t>.1)k-=.35*Math.exp(-((z/4)**2));if(a>40&&t>.12&&t<.72)k-=.2*Math.exp(-(((l[1]+4)/4.6)**2))*(inArm(x,y,a)?0:1);
+    const t=l[0],o=-l[1];if(o>10&&t<.27&&a<130)k-=.10*sm(.262,.255,t)*sm(.225,.262,t);k=Math.min(1.05,k*(1+clamp(kontur(x,y,z)*.021,-.13,.07)));
     return[k,k,k];});
   out.shortsW=(x,y,z)=>{const t=th2.loc(x,y,Math.abs(z)-ZL)[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t));return sm(-.10+k,.30+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z));};out.shortsF=(x,y,z)=>shorts(x,y,z+ZL);out.saum=saum;out.jerseyW=(x,y,z)=>{const e=saum(x,y,z);return e>200?0:out.shortsW(x,y,z)*(1-sm(60,160,e));};
   out.legF=legF;out.legLoc=(k,x,y,z)=>(k?shk:th2).loc(x,y,z);
