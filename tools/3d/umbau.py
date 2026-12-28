@@ -177,13 +177,12 @@ R("  const wrist=foA;","""  const hU=foA.u,hN=(()=>{const n=[.6,.8,0];return nrm
   const ulna=sphere(hP(.915,122,14.3),10.4),styl=cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5);   // Ellenköpfchen außen, Griffelfortsatz der Speiche oben
   const wrist=(x,y,z)=>{const d=foA(x,y,z);return d>40?d:smin(smin(d,styl(x,y,z),9),ulna(x,y,z),12);};
   const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],k=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1);return[(x-a[0]-dx*k)**2+(y-a[1]-dy*k)**2,k];};
-  const sO=fing.map((f,i)=>{const o=[10,4,-2,-8][i],p=add(hP(.78,90,0),mul(hN,o*.75)),q=add(hP(1.02,90,0),mul(hN,o)),e=W(...f[0]),N=9;return Array.from({length:N+1},(_,j)=>{const t=j/N,u=1-t;return add(add(mul(p,u*u),mul(q,2*u*t)),mul(e,t*t));});}),sU=[5.5,-3.5].map(o=>[add(hP(.78,90,0),mul(hN,o)),add(hP(1,90,0),mul(hN,o*1.1))]);
+  const sO=fing.map((f,i)=>{const o=[10,4,-2,-8][i],p=add(hP(.78,90,0),mul(hN,o*.75)),q=add(hP(1.02,90,0),mul(hN,o)),e=W(...f[0]),N=9;return Array.from({length:N+1},(_,j)=>{const t=j/N,u=1-t;return add(add(mul(p,u*u),mul(q,2*u*t)),mul(e,t*t));});});
   const sD=[[hP(.90,48,21),W(-44,21,-9),W(-14,12,-27)]].map(P=>[cone(P[0],P[1],.1,.1),cone(P[1],P[2],.1,.1)]);
-  /* Sehnen: Streckerzüge laufen über das Handgelenk zu den Grundgelenken, Daumenstrecker oben, zwei Beugesehnen innen */
+  /* Sehnen: Streckerzüge nur auf dem Handrücken, vom Handgelenk zu den Grundgelenken, Daumenstrecker oben */
   const sehne=(x,y,z)=>{let r=0;const dz=z-ZH;if(dz>4){let v=0;for(const P of sO)for(let i=1;i<P.length;i++){const a=seg(x,y,P[i-1],P[i]);if(a[0]<90){const t=(i-1+a[1])/(P.length-1);v=Math.max(v,.62*sm(.03,.3,t)*sm(1,.86,t)*Math.exp(-a[0]/(14+7*t)));}}r+=v*sm(4,12,dz);}
-    else if(dz<-6){let v=0;for(const[p,q]of sU){const a=seg(x,y,p,q);v=Math.max(v,.5*sm(0,.45,a[1])*sm(1,.7,a[1])*Math.exp(-a[0]/12));}r+=v*sm(-6,-13,dz);}
     for(const[a,b]of sD){const m=Math.max(0,Math.min(a(x,y,z),b(x,y,z)));r+=.75*Math.exp(-m*m/36);}return r;};""")
-R("smin(w0,fillT(x,y,z),18),42);return d;};","smin(w0,fillT(x,y,z),14),24);return d>8?d:d-sehne(x,y,z)*sm(.80,.86,t);};")
+R("smin(w0,fillT(x,y,z),18),42);return d;};","smin(w0,fillT(x,y,z),14),24);return d>8||t<1?d:d-sehne(x,y,z)*sm(1,1.09,t);};")
 # --- Finger einzeln: schlanker zwischen den Gelenken, eigene Spalten bis zur Schwimmhaut
 R("ra=t=>r*(1.12-.05*sm(0,.4,t)-.17*sm(.5,1,t))","ra=t=>r*(1.04-.17*sm(.05,.27,t)+.05*Math.exp(-(((t-.47)/.09)**2))-.03*sm(.5,.7,t)+.03*Math.exp(-(((t-.78)/.07)**2))-.05*sm(.85,1,t))")
 R("f=smin(f,g(x,y,z),5.5)","f=smin(f,g(x,y,z),1.4)")
@@ -203,6 +202,25 @@ R("if(i===0){e[0]-=4;e[1]-=2.6;e[2]-=1.6;}","if(i===0){e[0]-=5;e[1]-=.6;e[2]-=1.
 R("cone(W(-8,8.5,-21),W(6,10,18),9.5,9)","cone(W(-8,8.5,-21),W(1,6.6,17),9.5,8.6)")
 R("cone(W(-32,16.5,-16),W(-8,13.5,14),10,10)","cone(W(-32,16.5,-16),W(-10,10.5,14),10,9.6)")
 R("cone(W(-42,19,4),W(-14,12,14),13,11)","cone(W(-42,16.5,4),W(-15,9.5,14),12.5,10.5)")
+# --- Ellenbogen schmal mit kleinem Olecranon statt runder Kugel
+R("[.84,.0212],[1,.0185]]","[.84,.0208],[1,.0172]]");R("[.84,.0202],[1,.0188]]","[.84,.0198],[1,.0166]]");R("[.82,.0197],[1,.0195]]","[.82,.0190],[1,.0174]]")
+R("scale([[-.04,.0175],[.08,.0182],[.22,.0194]","scale([[-.04,.0165],[.08,.0178],[.22,.0194]")
+R("scale([[-.04,.0175],[.08,.0188],[.22,.0192]","scale([[-.04,.0150],[.08,.0168],[.22,.0184]")
+R("scale([[-.04,.018],[.08,.0203],[.22,.0220]","scale([[-.04,.0165],[.08,.0186],[.22,.0212]")
+R("olec=sphere([el[0]-1,el[1]-2,el[2]],24);","oR=nrm(add(nrm(sub(el,sh)),nrm(sub(el,wr)))),olec=cone(add(el,add(mul(oR,20),mul(nrm(sub(sh,el)),7))),add(el,add(mul(oR,17),mul(nrm(sub(wr,el)),30))),10.5,8);")
+R("d=smin(upA(x,y,a),foA(x,y,a),34);d=smin(d,olec(x,y,a),26)","d=smin(upA(x,y,a),foA(x,y,a),20);d=smin(d,olec(x,y,a),15)")
+# --- Knie schmaler: Kniescheibe kleiner, Gelenkköpfe enger zusammen
+R("[.72,.0340],[.85,.0292],[.95,.0255],[1,.0245]]","[.72,.0332],[.85,.0272],[.95,.0226],[1,.0212]]")
+R("scale([[0,.0225],[.08,.0232],[.2,.0258],[.32,.0268]","scale([[0,.0190],[.08,.0203],[.2,.0244],[.32,.0264]")
+R("onK(27,1,0),patella=ori(pC,13.5,29,26)","onK(26,1,0),patella=ori(pC,12.5,25,20.5)")
+R("add(pC,mul(tu,-17)),19,11)","add(pC,mul(tu,-17)),16,10)")
+R("onT(.95,22,-21),30,17)","onT(.94,21,-18),28,14)");R("onT(.94,24,20),38,17)","onT(.93,23,17),36,14)")
+R("[sphere(onK(10,-4,-19),23),sphere(onK(10,-4,19),22.5),sphere(onS(30,6,-17),21.5),sphere(onS(30,6,17),21)]","[sphere(onK(10,-4,-17),21),sphere(onK(10,-4,17),20.5),sphere(onS(30,6,-15.5),20),sphere(onS(30,6,15.5),19.5)]")
+R("d=smin(d,q(x,y,z),20);d=smin(d,vmo(x,y,z),24);d=smin(d,vl(x,y,z),26)","d=smin(d,q(x,y,z),15);d=smin(d,vmo(x,y,z),22);d=smin(d,vl(x,y,z),24)")
+R("ori(onK(54,2,-38),17,34,13),ori(onK(54,2,38),17,34,13)","ori(onK(53,2,-34),16,32,12),ori(onK(53,2,34),16,32,12)")
+R("[.88,.0315],[.95,.0245],[1,.0200]]","[.88,.0305],[.95,.0226],[1,.0168]]")   # Knie seitlich gerundet, nur die Kniescheibe steht vor
+R("scale([[0,.017],[.08,.0195],[.17,.0195]","scale([[0,.0142],[.08,.0180],[.17,.0190]")
+R("[sphere(onK(10,-4,-17),21),sphere(onK(10,-4,17),20.5)","[sphere(onK(6,-4,-17),20),sphere(onK(6,-4,17),19.5)")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
