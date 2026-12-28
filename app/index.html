@@ -69,6 +69,16 @@ h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font
 .dial svg{width:100%;height:100%;display:block}
 .dial:focus-visible{outline:2px solid var(--frame);outline-offset:2px}
 .canvas svg.crank-hover{cursor:grab}
+/* 3D-Ansicht */
+.toolbar #v3Btn:disabled{opacity:.45;cursor:not-allowed}@media (max-width:900px){.stage .canvas.v3{aspect-ratio:1/1.05}}
+.canvas .v3c{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:grab;outline-offset:-2px}.canvas .v3c:active{cursor:grabbing}
+.canvas.v3 .v3c{display:block}.canvas.v3>#svg{visibility:hidden}
+.v3Bar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:none!important;z-index:2;max-width:100%;flex-wrap:nowrap!important;gap:2px!important;padding:3px;border-radius:20px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,48,78,.1),inset 0 1px 0 rgba(255,255,255,.9)}.canvas.v3 .v3Bar{display:inline-flex!important}
+.canvas .v3Bar.btGroup button{border:0;background:transparent;border-radius:17px;padding:7px 11px;font-size:13.5px;white-space:nowrap}.canvas .v3Bar.btGroup button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,48,78,.14)}
+.v3Msg{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;font-size:13px;color:var(--ink);background:rgba(255,255,255,.72);border-radius:14px;padding:5px 12px;pointer-events:none;white-space:nowrap}.v3Msg:empty,.canvas:not(.v3) .v3Msg{display:none}
+.v3w{position:absolute;left:0;top:0;z-index:1;font:600 15px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--dim);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none;white-space:nowrap}.v3w[hidden],.canvas:not(.v3) .v3w{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v3Msg{background:rgba(28,40,50,.78)}:root:not([data-theme="light"]) .v3Bar{background:rgba(28,40,50,.55);box-shadow:none}:root:not([data-theme="light"]) .canvas .v3Bar.btGroup button[aria-pressed="true"]{background:rgba(255,255,255,.18)}:root:not([data-theme="light"]) .v3w{text-shadow:0 0 3px #000,0 0 5px #000}}
+:root[data-theme="dark"] .v3Msg{background:rgba(28,40,50,.78)}:root[data-theme="dark"] .v3Bar{background:rgba(28,40,50,.55);box-shadow:none}:root[data-theme="dark"] .canvas .v3Bar.btGroup button[aria-pressed="true"]{background:rgba(255,255,255,.18)}:root[data-theme="dark"] .v3w{text-shadow:0 0 3px #000,0 0 5px #000}
 .play{width:38px;height:38px;border-radius:50%;border:0;background:var(--frame);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
 .play svg{width:16px;height:16px;fill:currentColor}
 .legend{display:flex;gap:18px;color:var(--muted);font-size:13px;flex-wrap:wrap}
@@ -686,7 +696,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=229"></script>
+<script src="wimove-texte.js?v=230"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -736,6 +746,8 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
     </div>
     <div class="canvas">
       <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seitenansicht von Fahrrad und Person"></svg>
+      <div class="v3Msg" id="v3Msg" role="status"></div>
+      <div class="btGroup v3Bar" id="v3Bar" role="group" aria-label="Blickrichtung"><button type="button" data-v3="seite">Seite</button><button type="button" data-v3="schraeg">Schräg</button><button type="button" data-v3="vorne">Vorne</button><button type="button" data-v3="hinten">Hinten</button><button type="button" data-v3="oben">Oben</button></div>
     </div>
     <div id="vidStage" hidden>
       <div class="vList" id="vList" hidden></div>
@@ -776,6 +788,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <span id="crankV" style="min-width:3em"></span></span>
       <button class="btn ghost small crBtn" id="crank3" title="Kurbel auf 3 Uhr stellen"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L20.2 12" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M17.60 12h5.2" stroke-width="2.8"/></svg>3 Uhr</button>
       <button class="btn ghost small crBtn" id="crank6" title="Kurbel auf 6 Uhr stellen"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" stroke-dasharray="2 1.6"/><path d="M12 12L12 20.2" stroke-width="2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M9.40 20.2h5.2" stroke-width="2.8"/></svg>6 Uhr</button>
+      <button class="btn ghost small crBtn" id="v3Btn" aria-pressed="false" title="Zwischen 2D- und 3D-Ansicht wechseln"><svg class="crB" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" stroke-linejoin="round"/></svg><span>3D</span></button>
       <span style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><span class="note" id="loadNoteT" style="margin:0"></span><span class="bikeTag"><p class="kicker" id="brandBig"></p><h1 id="modelBig"></h1><div class="size-big" id="sizeBig"></div></span></span>
     </div>
     <div class="legend" id="legend"></div>
@@ -4080,7 +4093,42 @@ const TAB_OPT=[["befund","Befund"],["setup","Bike Set Up"],["person","Person"],[
 /* Tabs je Radart in WiFitPro/WiFitBasic ausblenden (Admin „Felder je Tab“) */
 function tabsApply(){ let cur=false; document.querySelectorAll(".tab[data-tab]").forEach(b=>{ const t=b.dataset.tab, o=fldOv("tab",t), h=t!=="admin"&&(S.basic&&b.classList.contains("basicOff")?!(o&&o.showB):fldHid(o)); b.classList.toggle("fldHide",h); if(h&&b.getAttribute("aria-selected")==="true") cur=true; });
   if(cur){ const nx=[...document.querySelectorAll(".tab[data-tab]")].find(t=>getComputedStyle(t).display!=="none"); if(nx) showTab(nx.dataset.tab); } }
-function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
+/* ---------- 3D-Ansicht: dieselben Werte wie die 2D-Zeichnung, das Modul wimove-3d.js wird erst beim ersten Öffnen geladen ---------- */
+const V3={on:false,laed:null,crank:null,
+  geht:()=>S.bar==="drop"&&(btype()==="road"||btype()==="gravel"),
+  daten(){ const {c,B,g,R}=cur, a=p=>[r1(p.x),r1(p.y)], G={};
+    for(const k of ["htTop","htBot","crown","fAxle","rAxle","stTop","ttRear","ttFront","dtFront","ssTop","steererTop","barC","grip","seat","postTop"]) G[k]=a(g[k]);
+    G.dtF=G.dtFront; G.R=r1(g.R); G.rimR=r1(g.rimR); G.ground=r1(g.ground);
+    const sH=Math.max(24,Math.min(c.stemHeight||28.5,46)), S0=Math.max(9.5,capOf(c)+(c.spacer||0)+(c.stemHeight||28.5)/2-sH/2);
+    const rad={g:G,crank:c.crank,spacer:r1(S0-15.5),stemH:r1(sH)};
+    let F=null, oben=Math.max(g.grip.y+60,g.seat.y+40);
+    if(showRider()&&HEADMAP){ const k=B.height/1825, n=p=>[r1(p.x/k),r1(p.y/k)], hip=hipOf(g,c,B);
+      const bein=(b,d)=>{ const L=[]; for(let cd=0;cd<360;cd+=5){ const l=legAt(g,c,b,hip,cd+d); L.push([...n(l.kneeDraw),...n(l.ankle),Math.round(Math.atan2(l.f.y,l.f.x)*1e4)/1e4,...n(l.pedal),...n(l.knee)]); } return L; };
+      const HV=HEADVEC[isFem()?"w":"m"], e=HEADMAP(...HV.ear), q=HEADMAP(...HV.nose), w=Math.atan2(q.y-e.y,q.x-e.x)+.18, co=Math.cos(w), si=Math.sin(w);
+      F={h:1825,k:Math.round(k*1e5)/1e5,fem:isFem(),F:r1(B.foot/k),x0:r1(c.cleat/100*B.foot/k),A:r1(B.ankleH/k),seat:a(g.seat),g:{},
+        hip:n(hip),sh:n(R.sh),sh0:n(R.sh0),chest:n(R.chest),elbow:n(R.elbow),hand:n(R.hand),head:[r1(e.x/k+9.18*co-6.73*si),r1(e.y/k+9.18*si+6.73*co),Math.round(w*1e4)/1e4],
+        legs:bein(B,0),far:bein({...B,foot:(B.L&&B.L.foot)||B.foot},180)};
+      oben=Math.max(oben,R.head.y+R.hr*1.45); }
+    const x0=g.rAxle.x-g.R, x1=g.fAxle.x+g.R, un=g.ground-150;
+    return {F,R:rad,M:{x:(x0+x1)/2,y:(un+oben)/2,w:x1-x0+110,h:oben-un+40,boden:r1(g.ground)}}; },
+  farben(){ const o={frame:frameHex()}, c0=clothOf(); for(const [k] of CLOTH) o[k]=c0[k]||clothDef(k); return o; },
+  winkel(){ const J=cur.J, f=v=>isFinite(v)?Math.round(v)+"°":""; return [f(J.elbow),f(J.shoulder),f(J.hip),f(J.knee),f(J.ankle)]; },
+  zeigen(voll){ if(!this.on||!window.WM3D) return; if(voll){ WM3D.farben(this.farben()); WM3D.daten(this.daten()); } this.crank=S.crank; WM3D.kurbel(S.crank); WM3D.winkel(!!S.show.angles&&showRider(),this.winkel()); },
+  knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
+    b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker"; },
+  aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=230"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+    try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
+      if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
+    catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
+};
+function toastV3(t){ const b=document.getElementById("loadNoteT"); if(b){ b.textContent=t; setTimeout(()=>{ if(b.textContent===t) b.textContent=""; },7000); } }
+{ const b=document.getElementById("v3Btn"), bar=document.getElementById("v3Bar"); b.onclick=()=>{ if(V3.on){ V3.aus(); render(); } else V3.an(); };
+  bar.onclick=e=>{ const k=e.target.closest("[data-v3]"); if(k&&window.WM3D) WM3D.ansicht(k.dataset.v3); };
+  document.querySelector(".canvas").addEventListener("v3sicht",e=>bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v3===e.detail))); }
+function render(full=true){
+  if(!full&&V3.on&&window.WM3D&&V3.crank!==S.crank&&V3.geht()){ cur=calc(); document.getElementById("crankV").textContent=S.crank+"°"; updateDial(); renderSummary(); updateCurrentAngles(); V3.zeigen(false); return; }   /* 3D: beim Treten nur die Kurbel weiterdrehen */
+  try{ renderXF(); tabsApply(); }catch(e){}
   if(S.tab==="bike"&&sizeFitCache.key&&sizeFitCache.key!==sizeFitKey()) updateSizeFit();   // Empfehlung nach Änderungen an Person oder Bauteilen aktualisieren
   cur=calc(); const {c,B,g,R,J}=cur;
   const cgs=cmpGhosts(c);
@@ -4116,6 +4164,7 @@ function render(full=true){ try{ renderXF(); tabsApply(); }catch(e){}
   renderSummary();
   if(full){ renderFit(); }
   else updateCurrentAngles();
+  V3.knopf(); try{ V3.zeigen(true); }catch(e){ console.error("3D",e); }
 }
 /* Knielot in 3-Uhr-Stellung: senkrechte Linie durch den Drehpunkt des Knies, Vergleich mit der Pedalachse */
 function kopsText(k){ return Math.abs(k.dx)<=5?"Lot geht durch die Pedalachse":`Knie ${Math.abs(Math.round(k.dx))} mm ${k.dx>0?"vor":"hinter"} der Pedalachse`; }
@@ -10126,7 +10175,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=229">
-<script src="wimove-ui.js?v=229"></script>
+<link rel="stylesheet" href="wimove-design.css?v=230">
+<script src="wimove-ui.js?v=230"></script>
 </body>
 </html>
