@@ -40,7 +40,7 @@ let rad=null,fig=null;
 /* Trikotsaum: glatt geschnittene Kante mit feiner Saumlinie, darunter ein schmaler Schatten auf der Hose */
 const NAHT=`{float az=abs(vOP.z),k=1.;
 #define LI(d,w) (1.-smoothstep((w)*.5,(w)*.5+1.1,abs(d)))
-k-=.34*(1.-smoothstep(1.2,2.6,vSaum))+.24*LI(vNaht.x,1.1)+.18*(1.-smoothstep(1.,2.4,vNaht.y))+step(12.,vNaht.x)*.5*(1.-smoothstep(1.,1.9,az));
+k-=.34*(1.-smoothstep(1.2,2.6,vSaum))+.17*(1.-smoothstep(26.,28.,vSaum))+.22*LI(vSaum-28.,1.3)+.24*LI(vNaht.x,1.1)+.18*(1.-smoothstep(1.,2.4,vNaht.y))+step(12.,vNaht.x)*.5*(1.-smoothstep(1.,1.9,az));
 if(vNaht.x<-12.&&vNaht.z<3.)k-=step(az,128.5)*(.44*LI(vNaht.z,1.4)+.12*(1.-smoothstep(0.,9.,-vNaht.z))*step(vNaht.z,0.))+step(vNaht.z,0.)*.22*(LI(az-46.,1.)+LI(az-127.,1.));
 diffuseColor.rgb*=max(k,.25);}`;
 for(const[m,schnitt,ton]of[[mat.jersey,'if(vSaum<0.)discard;',NAHT],[mat.shorts,'','diffuseColor.rgb*=1.-.38*smoothstep(-7.,-.5,vSaum);']]){const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o.call(m,s,r);const nj=m===mat.jersey;s.vertexShader='attribute float saum;varying float vSaum;'+(nj?'attribute vec3 naht;varying vec3 vNaht;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSaum=saum;'+(nj?'vNaht=naht;':''));s.fragmentShader='varying float vSaum;'+(nj?'varying vec3 vNaht;':'')+'\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+schnitt).replace('#include <color_fragment>','#include <color_fragment>\n'+ton);};m.customProgramCacheKey=()=>'saum'+ton;}
