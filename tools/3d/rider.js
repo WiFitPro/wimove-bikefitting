@@ -44,13 +44,13 @@ export function buildRider(D){
   const L=(x,y)=>{const a=x-E[0],b=y-E[1];return[a*cp+b*sp,-a*sp+b*cp];}, M=(x,y,z)=>[E[0]+x*cp-y*sp,E[1]+x*sp+y*cp,z]; out.toWorld=M;
   const neckA=M(4,-52,0), neck=limb([chest[0]-8,chest[1]-6,0],neckA,[1,-.4,0],[[-.3,60],[0,57],[.4,50],[.8,48],[1.15,48]],[[-.3,66],[0,64],[.4,62],[.8,67],[1.15,74]],[[-.3,74],[0,68],[.4,60],[.8,58],[1.15,58]]);
   /* ---------- Trikot ---------- */
-  const KH=fem?.2:.27;/* Kragenhöhe am Hals */
+  const KH=fem?.1:.17;/* Kragenhöhe am Hals */
   const armpit=[sh[0]-40,sh[1]-62,150];
   const pocket=(x,y,z)=>{const l=torso.loc(x,y,z),t=l[0],o=-l[1];if(o<10)return 0;const a=Math.abs(z);
     const top=.262, inT=(1-sm(top-.012,top+.008,t))*sm(.05,.235,t), side=1-sm(122,130,a), seam=1-.6*Math.exp(-(((a-46)/3.5)**2));
     return 3.8*inT*side*seam;};
   const inArm=(x,y,a)=>{const s=upA.loc(x,y,a);return s[0]>.35&&upA(x,y,a)<trunk(x,y,a)+6;};
-  const gs=(v,m,w)=>Math.exp(-(((v-m)/w)**2)),krG=q=>220*sm(10,80,q)+3*Math.max(0,q-60);/* Kragenschnitt nur am Hals */
+  const gs=(v,m,w)=>Math.exp(-(((v-m)/w)**2)),krG=q=>300*sm(-16,115,q)+3*Math.max(0,q-90);/* Kragenschnitt nur am Hals */
   const kontur=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],o=l[1];if(t<.1||t>1.05)return 0;const nb=Math.max(1-sm(.08,.32,upA.loc(x,y,a)[0]),sm(12,60,upA(x,y,a)));const r=sm(6,-34,o),v=sm(6,40,o);let h=0;
     if(r>0){const m=a-(58+70*(.80-t));/* Schulterblatt: innen steile, außen weiche Kante */
       h+=r*(9*gs(t,.78,.095)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
@@ -60,7 +60,7 @@ export function buildRider(D){
   /* Seitennaht und Kragenkante als Abstände, dazu die Höhe am Rumpf (0 = Taschenoberkante) */
   const krag=(x,y,z)=>{const n=neck.loc(x,y,z);return krG(neck(x,y,z))-((n[0]-KH)*neck.L+n[1]*.22);};
   out.naht=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),s0=l[1]+4;return[s0,a>105?60:Math.min(60,krag(x,y,z)),(l[0]-.262)*torso.L];};
-  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;const kr=a<105?krag(x,y,z):99;if(kr<130){const w=sm(130,0,kr)*sm(104,66,a),q=smin(hals(x,y,z),body(x,y,z)+7,8)-1.8;return(b-5-kontur(x,y,z))*(1-w)+q*w;}return b-5-kontur(x,y,z)-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
+  const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;const kr=a<105?krag(x,y,z):99;if(kr<130){const rv=sm(-45,25,torso.loc(x,y,z)[1]),w=sm(130-50*rv,0,kr)*sm(104,66,a),q=smin(hals(x,y,z),body(x,y,z)+7*(1-rv),8+26*rv*sm(6,60,kr))-1.8-2*rv*sm(6,60,kr);return(b-5-kontur(x,y,z))*(1-w)+q*w;}return b-5-kontur(x,y,z)-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
   const sleeveEnd=.79, bandS=s=>s>sleeveEnd-.085?-1.6:0;
   const jerCut=(x,y,z)=>{const a=Math.abs(z);if(inArm(x,y,a)||foA(x,y,a)<30&&a>150&&x>el[0]-60)return (upA.loc(x,y,a)[0]-sleeveEnd)*upA.L;
     const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-KH)*neck.L+n[1]*.22-24-krG(neck(x,y,z))-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
@@ -118,6 +118,7 @@ export function buildRider(D){
       d=smax(d,k0*(k0-1)/Math.hypot(u/78,w/72)-(-22-Y>0?(-22-Y)**2*.05:0)-.9*Math.max(0,Y-33)-1.6*Math.max(0,17-a+Math.max(0,8-Y)*.12)*(Y<16?1:0),7);}
     let e=earA(X,Y,a);e=smax(e,-earB(X,Y,a),5);e=smin(e,lobe(X,Y,a),6);d=smin(d,earR(X,Y,a),14);return smin(d,e,8);};
   const headF=(x,y,z)=>{const a=Math.abs(z),q=L(x,y);let n=neck(x,y,z);n=smin(n,scm(x,y,a)-1.5,11);n=smin(n,trap(x,y,a)+2,40);return smin(face(q[0],q[1],a),n,24);};
+  out.headF=headF;
   const headS=(x,y,z)=>Math.max(headF(x,y,z),(.96-torso.loc(x,y,z)[0])*torso.L);
   const lip=hex('#c98078'),one=[1,1,1];
   out.skinHead=mesh(headS,[Math.min(E[0]-140,chest[0]-80),Math.min(E[1]-150,chest[1]-90),-95],[E[0]+160,E[1]+132,95],2.4,(x,y,z)=>{const q=L(x,y),a=Math.abs(z);let r=.45*Math.exp(-((Math.hypot(q[0]-92,q[1]+20,a-40)/26)**2))+.5*Math.exp(-((Math.hypot(q[0]-137,q[1]+33,a)/12)**2))+.45*Math.exp(-((Math.hypot(q[0],q[1],a-80)/24)**2));

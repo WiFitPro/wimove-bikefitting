@@ -77,7 +77,8 @@ function buildFig(D){const legs=[],k=D.k,FU=22.5/k,X0=D.x0,ZL=99/k,r=buildRider(
     for(const s of[1,-1])tb([[120.5,4,6*s],[119,-2,8.2*s],[118,-9,10.8*s],[117,-15,13*s]],2,rbM);
     for(const s of[1,-1]){
       const flat=(pts,w,mt=mat.strap)=>{const o=tb(pts,1,mt);const p=o.geometry.attributes.position,n=o.geometry.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*w,p.getY(i)+n.getY(i)*w*.5,p.getZ(i)+n.getZ(i)*.4);};
-      flat([[58,46,74*s],[46,12,73*s],[29,-24,71*s],[18,-44,66*s]],5,hsM);flat([[-34,44,74*s],[-20,8,77*s],[2,-28,73*s],[18,-44,66*s]],5,hsM);flat([[18,-44,66*s],[27,-66,58.5*s],[45,-86,47*s],[57,-95,28*s],[61,-97,10*s],[61.5,-97,0]],5,hsM);
+      flat([[58,46,74*s],[46,12,73*s],[29,-24,71*s],[18,-44,66*s]],5,hsM);flat([[-34,44,74*s],[-20,8,77*s],[2,-28,73*s],[18,-44,66*s]],5,hsM);{/* Kinnriemen: läuft vom Schloss gerade nach unten und liegt am Kieferwinkel und unter dem Kinnansatz an der Haut an */
+        const c=[20,-34],d=[.2,-.98],pt=f=>{const cs=Math.cos(f),sn=Math.sin(f),at=q=>[c[0]+d[0]*q*sn,c[1]+d[1]*q*sn,q*cs];let q=95;while(q>25&&r.headF(...r.toWorld(...at(q)))>2.4)q-=.6;const p=at(q);return[p[0],p[1],p[2]*s];},P=[[18,-44,66*s]];for(let i=0;i<=9;i++)P.push(pt((.3+.7*i/9)*Math.PI/2));flat(P,5,hsM);}
       {const o=new T.Mesh(new T.BoxGeometry(13,9,5),hsM);o.position.set(18,-46,66.5*s);o.rotation.z=-1;hd.add(o);}}
     /* Kopfring mit Drehrad */
     {const P=[];for(let i=0;i<=24;i++){const t=(i/24*2-1)*1.75,c=Math.cos(t);P.push([16-97*c,9+30*Math.pow(1-Math.max(0,c),1.6),Math.sin(t)*75]);}const o=tb(P,1,hrM),p=o.geometry.attributes.position,n=o.geometry.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*.8,p.getY(i)+n.getY(i)*4.5,p.getZ(i)+n.getZ(i)*.8);
