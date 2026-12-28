@@ -27,9 +27,9 @@ export function buildRider(D){
   const olec=sphere([el[0]-1,el[1]-2,el[2]],24);   // Ellenbogen flach gerundet
   const arm=(x,y,z)=>{const a=Math.abs(z);let d=smin(upA(x,y,a),foA(x,y,a),34);d=smin(d,olec(x,y,a),26);return d;};
   /* Gesäß: hinten eine einzige gleichmäßige Rundung (Ellipse im Querschnitt), gilt für Trikot und Hose */
-  const rX=table([[600,-262],[690,-262],[705,-267],[720,-276],[740,-285],[760,-290.5],[780,-291.5],[800,-288.5],[820,-282],[840,-273.5],[860,-262.5],[880,-249.5],[900,-238],[960,-216]]);
-  const rump=(x0,y0,z)=>{const x=x0-dX,y=y0-dY,a=Math.abs(z),u=Math.min(a,150)/178,q=Math.sqrt(1-u*u),g=165/178*u/q,cl=21*sm(862,752,y),e0=Math.exp(-((a/29)**2)),bk=5*sm(850,770,y)*Math.exp(-(((a-66)/36)**2));return(rX(clamp(y,600,960))+165*(1-q)+cl*e0-bk+Math.max(0,a-150)*g-60*sm(885,960,y)-x)/Math.hypot(1,g);};
-  const trunk=(x,y,z)=>{const a=Math.abs(z);let d=torso(x,y,z);d=smin(d,glute(x,y,Math.sqrt(z*z+62*62)-20),70);d=smin(d,hipS(x,y,a),52);if(y-dY<990&&y-dY>800&&x-dX<-60)d=smax(d,rump(x,y,z)-40*sm(870,820,y-dY),24);{const rx=x-hip[0],ry=y-hip[1];d+=.7*Math.exp(-((z/18)**2))*sm(-20,-75,rx*.85+ry*.5);}d=smin(d,trap(x,y,a),46);d=smin(d,lat(x,y,a),60);d=smin(d,pec(x,y,a),72);if(fem)d=smin(d,bust(x,y,a),46);
+  const rX=table([[600,-262],[690,-262],[705,-267],[720,-276],[740,-285],[760,-290.5],[780,-291.5],[800,-288.5],[820,-282],[840,-273.5],[860,-262.5],[880,-250],[900,-238],[920,-224.5],[940,-210],[960,-193],[985,-168],[1010,-141]]);
+  const rump=(x0,y0,z)=>{const x=x0-dX,y=y0-dY,a=Math.abs(z),u=Math.min(a,150)/178,q=Math.sqrt(1-u*u),g=165/178*u/q,cl=10*sm(862,752,y),e0=Math.exp(-((a/29)**2)),bk=5*sm(850,770,y)*Math.exp(-(((a-66)/36)**2));return(rX(clamp(y,600,1010))+165*(1-q)+cl*e0-bk+Math.max(0,a-150)*g-60*sm(935,1012,y)-x)/Math.hypot(1,g);};
+  const trunk=(x,y,z)=>{const a=Math.abs(z);let d=torso(x,y,z);d=smin(d,glute(x,y,Math.sqrt(z*z+62*62)-20),70);d=smin(d,hipS(x,y,a),52);if(y-dY<1012&&y-dY>800&&x-dX<-60)d=smax(d,rump(x,y,z)-40*sm(870,820,y-dY),24);{const rx=x-hip[0],ry=y-hip[1];d+=.7*Math.exp(-((z/18)**2))*sm(-20,-75,rx*.85+ry*.5);}d=smin(d,trap(x,y,a),46);d=smin(d,lat(x,y,a),60);d=smin(d,pec(x,y,a),72);if(fem)d=smin(d,bust(x,y,a),46);
     const o=torso.loc(x,y,z);d+=.9*Math.exp(-((z/20)**2))*sm(.1,.3,o[0])*(1-sm(.85,1,o[0]))*(o[1]<0?1:0.35);  // Wirbelsäulenrinne, Brustmitte
     return d;};
   const body=(x,y,z)=>{const a=Math.abs(z);let d=trunk(x,y,z);d=smin(d,delt(x,y,a),42);return smin(d,arm(x,y,z),30);};
@@ -39,8 +39,8 @@ export function buildRider(D){
   /* ---------- Trikot ---------- */
   const armpit=[sh[0]-40,sh[1]-62,150];
   const pocket=(x,y,z)=>{const l=torso.loc(x,y,z),t=l[0],o=-l[1];if(o<10)return 0;const a=Math.abs(z);
-    const top=.262, inT=(1-sm(top-.012,top+.008,t))*sm(.035,.075,t), side=1-sm(122,130,a), seam=1-.6*Math.exp(-(((a-46)/3.5)**2));
-    return 5.5*inT*side*seam;};
+    const top=.262, inT=(1-sm(top-.012,top+.008,t))*sm(.05,.235,t), side=1-sm(122,130,a), seam=1-.6*Math.exp(-(((a-46)/3.5)**2));
+    return 3.8*inT*side*seam;};
   const inArm=(x,y,a)=>{const s=upA.loc(x,y,a);return s[0]>.35&&upA(x,y,a)<trunk(x,y,a)+6;};
   const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;return b-5-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
   const sleeveEnd=.79, bandS=s=>s>sleeveEnd-.085?-1.6:0;
@@ -169,7 +169,7 @@ export function buildRider(D){
   const shorts=(x,y,z,flach)=>{const a=Math.abs(z),l=th2.loc(x,y,a-ZL),t=l[0],c1=(t-HE)*th2.L,tl=torso.loc(x,y,z),fr=.11*sm(-45,75,tl[1]),c2=(tl[0]-.3-fr)*torso.L;
     const as=a+(Math.sqrt(a*a+40*40)-7.5-a)*(1-sm(.12,.34,t))*(1-sm(70,125,a));/* hinten weich über die Mitte gespannt, keine Kerbe */
     const leg=c1>40?c1:smax(legF(x,y,as-ZL)-2.6-1.1*sm(HE-.092,HE-.062,t),c1,12);const tr=flach?trunk(x,y,z)-1.6:c2>40?c2:smax(trunk(x,y,z)-1.6+(6+fr*110)*sm(.14+fr*.95,.24+fr*.62,tl[0]),c2,3);
-    let d=smin(tr,leg,62);if(x-dX<-60&&y-dY<990)d=smax(d,rump(x,y,z)-1.6,24);if(t<.5)d=smax(d,-satS(x,y,a),15);return d;};
+    let d=smin(tr,leg,62);if(x-dX<-60&&y-dY<1012)d=smax(d,rump(x,y,z)-1.6,24);if(t<.5)d=smax(d,-satS(x,y,a),15);return d;};
   out.shorts=mesh(shorts,[Math.min(hip[0]-146,on(h0,K,.85)[0]-90),Math.min(hip[1]-150,on(h0,K,.85)[1]-100),-ZL-87],[Math.max(hip[0]+210,on(h0,K,.85)[0]+100),Math.max(hip[1]+234,on(h0,K,.85)[1]+100),ZL+87],5.2,(x,y,z)=>{const a=Math.abs(z),l=th2.loc(x,y,a-ZL),t=l[0];let k=1-.3*sm(HE-.09,HE-.066,t);if(t>.12&&t<HE-.12&&l[2]>0)k-=.26*Math.exp(-(((l[1]-6)/5)**2));return[k,k,k];});
   out.jerseyF=jerseyG;
   out.jersey=mesh(jerseyG,[...bJ[0],-zJ],[...bJ[1],zJ],4.6,(x,y,z)=>{const c=jerCut(x,y,z);const a=Math.abs(z),l=torso.loc(x,y,z);const e=-c,am=l[0]>.5||a>200||x>hip[0]+260?1:0;let k=1-.26*(1-sm(10,18,e))*am; // Bünde
