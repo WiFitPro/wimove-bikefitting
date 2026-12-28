@@ -147,12 +147,12 @@ function pose(){
     if(cdRad!==null){let d=cd-cdRad;d-=360*Math.round(d/360);const w=d*Math.PI/180*2.6;for(const g of[rad.spin.f,rad.spin.r,rad.cs])g.rotation.z-=w;}cdRad=cd;}
 }
 /* ---------- Anzeige ---------- */
-let R=null,S,cam,O,cv,gm,key,box,sagen=()=>{},dirty=0,an=false,laeuft=false,fly=null,sicht='schraeg',M0=null;
+let R=null,rim,fill,S,cam,O,cv,gm,key,box,sagen=()=>{},dirty=0,an=false,laeuft=false,fly=null,sicht='schraeg',M0=null;
 function init(ziel,meld){box=ziel;sagen=meld||sagen;cv=document.createElement('canvas');cv.className='v3c';cv.setAttribute('aria-label','3D-Ansicht von Fahrer und Rad, mit Maus oder Finger drehbar');box.prepend(cv);
   R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
   S=new T.Scene();cam=new T.PerspectiveCamera(26,1,50,20000);const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.45;
-  key=new T.DirectionalLight(0xfff4e6,2.2);key.position.set(700,2600,1900);key.target.position.set(100,450,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1050,right:1050,top:1150,bottom:-900,near:500,far:5000});key.shadow.bias=-.0006;key.shadow.normalBias=3;key.shadow.radius=5;S.add(key,key.target);
-  const rim=new T.DirectionalLight(0xbfe4ff,1.5);rim.position.set(-1800,1500,-1700);S.add(rim);const fill=new T.DirectionalLight(0xffffff,.5);fill.position.set(1500,700,1500);S.add(fill);
+  key=new T.DirectionalLight(0xfff4e6,2.2);key.position.set(700,2600,1900);key.target.position.set(100,450,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1150,right:1150,top:1250,bottom:-1150,near:500,far:5000});key.shadow.bias=-.0006;key.shadow.normalBias=3;key.shadow.radius=5;S.add(key,key.target);
+  rim=new T.DirectionalLight(0xbfe4ff,1.5);rim.position.set(-1800,1500,-1700);S.add(rim);fill=new T.DirectionalLight(0xffffff,.5);fill.position.set(1500,700,1500);S.add(fill);
   gm=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.ShadowMaterial({opacity:.24}));gm.rotation.x=-Math.PI/2;gm.receiveShadow=true;S.add(gm);
   O=new OrbitControls(cam,cv);O.enableDamping=true;O.minDistance=400;O.maxDistance=8000;O.maxPolarAngle=1.62;O.addEventListener('change',()=>dirty=2);O.addEventListener('start',()=>{fly=null;sicht='';box.dispatchEvent(new CustomEvent('v3sicht',{detail:''}));});
   new ResizeObserver(()=>groesse()).observe(box);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();sagen('Die 3D-Ansicht wurde vom Gerät unterbrochen. Bitte zu 2D und zurück wechseln.');});}
@@ -162,7 +162,9 @@ const ansicht=(k,jetzt)=>{if(!VW[k]||!M0||!R)return;sicht=k;box.dispatchEvent(ne
 const groesse=()=>{if(!R||!an)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(sicht)ansicht(sicht,true);dirty=2;};
 let last=0;function loop(t){if(!an){laeuft=false;return;}requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
   if(fly){fly.t=Math.min(1,fly.t+dt/.7);const e=1-Math.pow(1-fly.t,3),a=new T.Spherical().setFromVector3(fly.p0.clone().sub(fly.t0)),b=new T.Spherical().setFromVector3(fly.p1.clone().sub(fly.t1));let d=b.theta-a.theta;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;O.target.lerpVectors(fly.t0,fly.t1,e);cam.position.setFromSpherical(new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+d*e)).add(O.target);if(fly.t>=1)fly=null;dirty=2;}
-  O.update();if(dirty>0){dirty--;R.render(S,cam);schilder();}}
+  O.update();if(dirty>0){dirty--;licht();R.render(S,cam);schilder();}}
+/* Licht wandert mit der Blickrichtung: kommt immer von vorn links oben, der Schatten fällt immer nach hinten */
+const licht=()=>{const w=Math.atan2(cam.position.x-O.target.x,cam.position.z-O.target.z),c=Math.cos(w),s=Math.sin(w),mx=M0?M0.x:100,um=(l,x,y,z)=>l.position.set(mx+x*c+z*s,y,z*c-x*s);um(key,-420,2600,1950);key.target.position.set(mx,450,0);um(rim,-1800,1500,-1700);um(fill,1500,700,1500);};
 /* Winkelwerte als Schilder an den Gelenken */
 let wT=[],wE=[];const schilder=()=>{if(!wE.length)wE=[1,2,3,4,5].map(()=>{const e=document.createElement('span');e.className='v3w';box.append(e);return e;});const v=new T.Vector3(),w=box.clientWidth,h=box.clientHeight;wE.forEach((e,i)=>{const o=winkel&&fig&&wT[i];e.hidden=!o;if(!o)return;if(e.textContent!==o)e.textContent=o;fig.J.pts[i+1].getWorldPosition(v).project(cam);e.style.transform=`translate(${((v.x+1)/2*w+12).toFixed(1)}px,${((1-v.y)/2*h-10).toFixed(1)}px)`;});};
 /* ---------- Rechnen im Hintergrund ---------- */
@@ -200,5 +202,5 @@ return{
   aus(){an=false;lauf++;clearTimeout(timer);if(feinF!==fKey||feinR!==rKey)stopp();},
   daten(D,sofort){soll=D;clearTimeout(timer);const los=()=>{if(W.length&&(W.some(w=>w.abbr)))stopp();baue();};const g=(D.F?JSON.stringify(D.F):'')===feinF&&JSON.stringify(D.R)===feinR&&rad;if(g){if(lauf)lauf++;sagen('');return;}timer=setTimeout(los,sofort||!rad?0:320);},
   kurbel(v){cd=v;pose();dirty=2;},farben(c){farben(c);dirty=2;},winkel(v,t){winkel=v;wT=t||[];if(fig&&!v)schilder();pose();dirty=2;},ansicht,
-  get bereit(){return!!rad&&feinR===rKey&&feinF===fKey;},get aktiv(){return an;},bild(){R.render(S,cam);return cv.toDataURL('image/png');},_:()=>({T,S,cam,O,R,fig,rad,wOk,W})};
+  get bereit(){return!!rad&&feinR===rKey&&feinF===fKey;},get aktiv(){return an;},bild(){licht();R.render(S,cam);return cv.toDataURL('image/png');},_:()=>({T,S,cam,O,R,fig,rad,wOk,W})};
 })();

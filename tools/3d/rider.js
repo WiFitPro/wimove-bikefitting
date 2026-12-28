@@ -45,7 +45,7 @@ export function buildRider(D){
   const cloth=(x,y,z)=>{const a=Math.abs(z);const b=smin(body(x,y,z),neck(x,y,z),34);if(b>40)return b-5;return b-5-4.5*(1-sm(.12,.3,torso.loc(x,y,z)[0]))-pocket(x,y,z);};
   const sleeveEnd=.79, bandS=s=>s>sleeveEnd-.085?-1.6:0;
   const jerCut=(x,y,z)=>{const a=Math.abs(z);if(inArm(x,y,a)||foA(x,y,a)<30&&a>150&&x>el[0]-60)return (upA.loc(x,y,a)[0]-sleeveEnd)*upA.L;
-    const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22)-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a))-220*sm(104,165,a);};/* weit außen nie vom Kragen beschnitten, auch bei gestrecktem Arm */
+    const l=torso.loc(x,y,z),t=l[0],o=l[1];const n=neck.loc(x,y,z);return Math.max((.028+.055*sm(-118,-10,o)+.165*sm(-45,75,o)-t)*torso.L,(n[0]-.3)*neck.L+n[1]*.22-220*sm(104,165,a))-60*sm(.05,.3,upA.loc(x,y,a)[0])*sm(25,0,upA(x,y,a));};
   const jersey=(x,y,z)=>{const c=jerCut(x,y,z);if(c>60)return c;const g=c>-17?-1.6*sm(-17,-9,c):0;return smax(-g+cloth(x,y,z),c,15);};
   out.jerseyF=jersey;out.torso=torso;out.hip=hip;
   const bx=(P,m)=>[[0,1].map(i=>Math.min(...P.map(p=>p[i]))-m),[0,1].map(i=>Math.max(...P.map(p=>p[i]))+m)],on=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],sE=on(sh,el,.82),zJ=Math.max(el[2],sh[2]+30)+83,bJ=bx([[hip[0]-70,hip[1]-46],[chest[0]+70,chest[1]+50],[sh[0]+84,sh[1]+40],[hip[0]+120,hip[1]+60],[sE[0]+8,sE[1]]],74);
