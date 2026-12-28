@@ -16,7 +16,7 @@ export function buildRider(D){
     TB=scale([[-0.13,.020],[-.04,.040],[.04,.054],[.13,.0605],[.25,.0625],[.42,.064],[.6,.0645],[.74,.0635],[.86,.057],[.96,.045],[1.05,.028]],h*GF),
     TW=scale([[-0.13,.040],[-.04,.068],[.05,.0815],[.15,.0835],[.28,.0772],[.42,.0765],[.56,.084],[.7,.0925],[.8,.0935],[.9,.084],[.98,.062],[1.05,.034]].map(([t,v])=>[t,fem?v*(1-.09*sm(.25,.75,t)-.05*Math.exp(-(((t-.3)/.14)**2))):v]),h);
   const torso=limb(hip,chest,fwd,TF,TB,TW,2.25);
-  const glute=ell([hip[0]-28,hip[1]-14,66],[fem?98:94,88,80]);
+  const glute=ell([hip[0]-28,hip[1]-14,66],[fem?92:88,86,80]);
   const hipS=ell([hip[0]+8,hip[1]+4,98],[70,82,60]);
   /* Bizeps (vorn) und Trizeps (hinten) stecken als weiche Wölbung in der Armkontur, keine aufgesetzten Teile */
   const upA=limb(sh,el,[1,.4,0],scale([[-.1,.022],[.05,.0262],[.2,.0264],[.36,.0274],[.52,.0277],[.68,.0254],[.84,.0212],[1,.0185]],h*GF*(fem?.95:1)),scale([[-.1,.022],[.05,.026],[.2,.0264],[.34,.0268],[.5,.0256],[.66,.0230],[.84,.0202],[1,.0188]],h*GF*(fem?.95:1)),scale([[-.1,.022],[.08,.0255],[.24,.0248],[.4,.0236],[.6,.0214],[.82,.0197],[1,.0195]],h*GF*(fem?.95:1)));
@@ -34,8 +34,8 @@ export function buildRider(D){
   const olec=sphere([el[0]-1,el[1]-2,el[2]],24);   // Ellenbogen flach gerundet
   const arm=(x,y,z)=>{const a=Math.abs(z);let d=smin(upA(x,y,a),foA(x,y,a),34);d=smin(d,olec(x,y,a),26);return d>26?d:d-armR(x,y,a)*sm(26,9,d);};
   /* Gesäß: hinten eine einzige gleichmäßige Rundung (Ellipse im Querschnitt), gilt für Trikot und Hose */
-  const rX=table([[600,-262],[690,-262],[705,-267],[720,-276],[740,-285],[760,-290.5],[780,-291.5],[800,-288.5],[820,-282],[840,-273.5],[860,-262.5],[880,-250],[900,-238],[920,-224.5],[940,-210],[960,-193],[985,-168],[1010,-141]]);
-  const rump=(x0,y0,z)=>{const x=x0-dX,y=y0-dY,a=Math.abs(z),u=Math.min(a,150)/170,q=Math.sqrt(1-u*u),g=165/170*u/q,cl=10*sm(862,752,y),e0=Math.exp(-((a/29)**2)),bk=(fem?19:17)*sm(900,785,y)*(1-.45*sm(752,716,y))*Math.exp(-(((a-68)/43)**2));return(rX(clamp(y,600,1010))+165*(1-q)+cl*e0-bk+Math.max(0,a-150)*g-60*sm(935,1012,y)-110*sm(-128,-62,x)-x)/Math.hypot(1,g);};
+  const rX=table([[600,-205],[660,-228],[690,-243],[705,-252],[720,-261.5],[740,-273.5],[760,-282.5],[780,-287],[800,-286.5],[820,-281.5],[840,-273.5],[860,-262.5],[880,-250],[900,-238],[920,-224.5],[940,-210],[960,-193],[985,-168],[1010,-141]]);
+  const rump=(x0,y0,z)=>{const x=x0-dX,y=y0-dY,a=Math.abs(z),u=Math.min(a,150)/170,q=Math.sqrt(1-u*u),g=165/170*u/q,cl=10*sm(862,752,y),e0=Math.exp(-((a/29)**2)),bk=(fem?12:10)*sm(900,790,y)*(1-.7*sm(765,712,y))*Math.exp(-(((a-68)/43)**2));return(rX(clamp(y,600,1010))+165*(1-q)+cl*e0-bk+Math.max(0,a-150)*g-60*sm(935,1012,y)-110*sm(-128,-62,x)-x)/Math.hypot(1,g);};
   const trunk=(x,y,z)=>{const a=Math.abs(z);let d=torso(x,y,z);d=smin(d,glute(x,y,Math.sqrt(z*z+62*62)-20),70);d=smin(d,hipS(x,y,a),52);if(y-dY<1012&&y-dY>800&&x-dX<-60)d=smax(d,rump(x,y,z)-40*sm(870,820,y-dY),24);{const rx=x-hip[0],ry=y-hip[1];d+=.7*Math.exp(-((z/18)**2))*sm(-20,-75,rx*.85+ry*.5);}d=smin(d,trap(x,y,a),46);d=smin(d,lat(x,y,a),60);d=smin(d,pec(x,y,a),72);if(fem)d=smin(d,bust(x,y,a),64);
     const o=torso.loc(x,y,z);d+=.9*Math.exp(-((z/20)**2))*sm(.1,.3,o[0])*(1-sm(.85,1,o[0]))*(o[1]<0?1:0.35);  // Wirbelsäulenrinne, Brustmitte
     return d;};
@@ -175,7 +175,7 @@ export function buildRider(D){
   out.helmet=mesh(helm,[-128,-8,-99],[168,178,99],1.6,(X,Y,z)=>{const a=Math.abs(z),o=ho(X,Y,a),h=hi(X,Y,a);const k=(1-.7*sm(-1.5,-9.5,o))*(1-.6*sm(5,.6,h));return[k,k,k];},'helm');
   /* ---------- Bein (Pose bei 90° als Bindepose) ---------- */
   const l0=D.legs[18],K=[l0[0],l0[1],0],An=[l0[2],l0[3],0],h0=[HV[0],HV[1],0]; out.bind={hip:h0,knee:K,ank:An};
-  const th2=limb(h0,K,[.6,.8,0],scale([[-.16,.010],[0,.029],[.16,.0425],[.34,.0488],[.52,.0478],[.68,.0440],[.8,.0378],[.88,.0315],[.95,.0245],[1,.0200]],h*GF),scale([[-.16,.012],[0,.034],[.14,.0465],[.3,.0452],[.48,.0418],[.66,.0352],[.8,.0282],[.92,.0232],[1,.0222]],h*GF),scale([[-.16,.008],[0,.028],[.18,.0385],[.36,.0405],[.55,.0385],[.72,.0340],[.85,.0292],[.95,.0255],[1,.0245]],h*GF));
+  const th2=limb(h0,K,[.6,.8,0],scale([[-.16,.010],[0,.029],[.16,.0425],[.34,.0488],[.52,.0478],[.68,.0440],[.8,.0378],[.88,.0315],[.95,.0245],[1,.0200]],h*GF),scale([[-.16,.018],[0,.046],[.14,.0575],[.3,.0545],[.48,.0475],[.66,.0372],[.8,.0282],[.92,.0232],[1,.0222]],h*GF),scale([[-.16,.008],[0,.028],[.18,.0385],[.36,.0405],[.55,.0385],[.72,.0340],[.85,.0292],[.95,.0255],[1,.0245]],h*GF));
   const sk=1.16*h*GF,shk=limb(K,An,[1,-.1,0],scale([[0,.017],[.08,.0195],[.17,.0195],[.3,.018],[.5,.0158],[.7,.0132],[.88,.0112],[1.05,.0095]],sk),scale([[0,.017],[.08,.0215],[.18,.0295],[.31,.0342],[.46,.0296],[.6,.0195],[.72,.0142],[.86,.0125],[1.05,.0115]],sk),scale([[0,.0225],[.08,.0232],[.2,.0258],[.32,.0268],[.46,.0235],[.6,.0178],[.75,.0138],[.88,.0130],[1.05,.0098]],sk));
   const bis=nrm(sub(mul(sub(K,h0),1/len(sub(K,h0))),mul(sub(An,K),1/len(sub(An,K))))), pat=add(K,mul(bis,23)), tu=nrm(sub(K,h0)),su=nrm(sub(An,K)),tn=th2.n;
   /* Knie: Kniescheibe mit Sehnen, Femur- und Schienbeinköpfe, seitliche Gruben; Quadrizeps mit Vastus medialis (Tropfen) und lateralis bis an die Kniescheibe */
@@ -202,7 +202,7 @@ export function buildRider(D){
   const SX=D.seat[0],SY=D.seat[1],satW=x=>{const t=(x-SX+116)/246;return t<.12?50+t*166:t<.35?70-(t-.12)*35:t<.6?62-(t-.35)*164:21-(t-.6)*20;};
   const satS=(x0,y0,a0)=>{const x=x0*kS,y=y0*kS,a=a0*kS;return smax(smax(a-satW(Math.max(x,SX-100))+9,y-(SY-10),16),x-SX-130,9)/kS;};
   const falte=table([[0,6],[15,2],[40,-6],[70,-15],[100,-16],[122,-15],[145,0],[165,36],[180,70]]);
-  const poR=(x,y,z)=>{const a=Math.abs(z),X=x-hip[0],h=sm(-14,-64,X);let r=0;if(h>0&&y<hip[1]+140){const v=y-(SY/kS+falte(Math.min(a,180))),k=1-.55*sm(138,176,a);r+=h*k*(4*Math.exp(-(((v-34)/30)**2))*sm(4,40,a)-4*sm(60,95,a)*Math.exp(-(((v+6)/13)**2)));}
+  const poR=(x,y,z)=>{const a=Math.abs(z),X=x-hip[0],h=sm(-14,-64,X);let r=0;if(h>0&&y<hip[1]+140){const v=y-(SY/kS+falte(Math.min(a,180))),k=1-.55*sm(138,176,a);r+=h*k*(4*Math.exp(-(((v-34)/30)**2))*sm(4,40,a)-1.2*sm(60,95,a)*Math.exp(-(((v+6)/18)**2)));}
     r-=4.5*Math.exp(-(((X+26)/30)**2)-(((y-hip[1]-8)/36)**2))*sm(118,150,a);return r*(fem?.8:1);};
   const shorts=(x,y,z,flach)=>{const a=Math.abs(z),l=th2.loc(x,y,a-ZL),t=l[0],c1=(t-HE)*th2.L,tl=torso.loc(x,y,z),fr=.11*sm(-45,75,tl[1]),c2=(tl[0]-.3-fr)*torso.L;
     const as=a+(Math.sqrt(a*a+40*40)-7.5-a)*(1-sm(.12,.34,t))*(1-sm(70,125,a));/* hinten weich über die Mitte gespannt, keine Kerbe */
