@@ -199,7 +199,7 @@ const einbau=(was,D,erg)=>{let n=0;hook.fn=()=>erg[was+(n++)]||LEER();try{
   else{const b=buildBike(D);if(rad)weg(rad.group);rad=b;cdRad=null;S.add(b.group);farben();}}finally{hook.fn=null;}};
 async function baue(){const id=++lauf,D=soll;if(!D||!an)return;const kf=D.F?JSON.stringify(D.F):'',kr=JSON.stringify(D.R),auf=[];letzt={R:D.R};
   M0=D.M;gm.position.y=D.M.boden;if(!D.F&&fig){weg(fig.group);fig=null;fKey=feinF='';}
-  const stufe=async q=>{const j=[];if(D.F&&(q>1?fKey!==kf:feinF!==kf))j.push({was:'f',D:D.F,fest:'|'+!!D.F.fem+Math.round(D.F.F*2)});if(q>1?rKey!==kr:feinR!==kr)j.push({was:'r',D:D.R,fest:''});if(!j.length)return true;
+  const stufe=async q=>{const j=[];if(D.F&&(q>1?fKey!==kf:feinF!==kf))j.push({was:'f',D:D.F,fest:'|'+!!D.F.fem+Math.round(D.F.F*2)+(D.F.fem?JSON.stringify([D.F.head,D.F.chest,D.F.hip]):'')});if(q>1?rKey!==kr:feinR!==kr)j.push({was:'r',D:D.R,fest:''});if(!j.length)return true;
     const e=await netze(j,q,id);if(!e||id!==lauf)return false;for(const a of j){einbau(a.was,a.D,e);if(a.was==='f'){fKey=kf;if(q<=1)feinF=kf;}else{rKey=kr;if(q<=1)feinR=kr;}}pose();dirty=3;return true;};
   try{const erst=!rad;if(feinF!==kf||feinR!==kr)sagen(erst?'3D-Ansicht wird aufgebaut …':'3D-Ansicht wird angepasst …');
     if(!(await stufe(2.3)))return;if(erst){groesse();ansicht(sicht||'schraeg',true);}else if(sicht)ansicht(sicht,true);sagen('3D-Ansicht wird verfeinert …');if(!(await stufe(1)))return;sagen('');}

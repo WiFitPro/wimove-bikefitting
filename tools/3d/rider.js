@@ -124,11 +124,22 @@ export function buildRider(D){
   out.skinHead=mesh(headS,[Math.min(E[0]-140,chest[0]-80),Math.min(E[1]-150,chest[1]-90),-95],[E[0]+160,E[1]+132,95],2.4,(x,y,z)=>{const q=L(x,y),a=Math.abs(z);let r=.45*Math.exp(-((Math.hypot(q[0]-92,q[1]+20,a-40)/26)**2))+.5*Math.exp(-((Math.hypot(q[0]-137,q[1]+33,a)/12)**2))+.45*Math.exp(-((Math.hypot(q[0],q[1],a-80)/24)**2));
     let c=skinC(r);const k=q[0]>70?lipM(q[1],a):0;c=mix(c,[.90,.66,.64],k*.7);c=mix(c,[.55,.33,.32],q[0]>70?.75*G1(q[1]-MY(a),1.6)*(1-sm(22,27,a)):0);
     const st=sm(-20,-62,q[1])*sm(30,60,q[0])*(1-k);c=mix(c,[.86,.83,.82],st*.45);return c;});   // leichter Bartschatten
-  const hairQ=(X,Y,z)=>{const a=Math.abs(z);let d=cr(X,Y,a)-5+3.5*sm(55,75,Y)-1.2*Math.sin(z*.55+Y*.12)*Math.sin(X*.18+Y*.32);return smin(d,ell([-44,-2,0],[30,40,50])(X,Y,a)-1,14);};out.hairQ=hairQ;
-  const tail=(()=>{const P=[[-70,22,0,17],[-92,20,0,21],[-112,4,0,27],[-124,-24,0,28],[-128,-58,2,23],[-120,-92,4,13],[-112,-112,5,4]],c=P.slice(1).map((p,i)=>cone(P[i],p,P[i][3],p[3]));return(X,Y,z)=>{let d=1e9;for(const q of c)d=smin(d,q(X,Y,z*.92),14);return d-1.3*Math.sin(z*.7+Y*.06)*Math.sin(X*.3-Y*.05);};})();
+  const hairQ=(X,Y,z)=>{const a=Math.abs(z);let d=cr(X,Y,a)-5+3.5*sm(55,75,Y)-.8*straehn(X,Y,z);return smin(d,ell([-44,-2,0],[30,40,50])(X,Y,a)-1,14);};out.hairQ=hairQ;
+  const G2=(P,q)=>P.reduce((b,p,i)=>{if(!i)return b;const a=P[i-1],dx=p[0]-a[0],dy=p[1]-a[1],l=dx*dx+dy*dy,k=clamp(((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l,0,1),X=a[0]+dx*k,Y=a[1]+dy*k,z=q[2],D=(q[0]-X)**2+(q[1]-Y)**2+z*z;return D<b.D?{D,s:(i-1+k)/(P.length-1),n:((q[0]-X)*-dy+(q[1]-Y)*dx)/Math.sqrt(l),z}:b;},{D:1e18});
+  /* Mittellinie: vom Haargummi weg, fällt mit der Schwerkraft, wird vom Rücken abgestützt */
+  const zR=table([[0,9.5],[.04,9],[.1,15],[.22,21.5],[.4,23.5],[.6,21],[.78,15.5],[.92,8.5],[1,3]]),zP=fem?(()=>{const N=24,st=7.6,P=[];let p=M(-80,25,0),v=M(-100,31,0);v=[v[0]-p[0],v[1]-p[1]];let l=Math.hypot(...v);v=[v[0]/l,v[1]/l];
+    for(let i=0;i<=N;i++){P.push([p[0],p[1]]);const g=.20;v=[v[0]*(1-g),v[1]*(1-g)-g*1.05];l=Math.hypot(...v);v=[v[0]/l,v[1]/l];let q=[p[0]+v[0]*st,p[1]+v[1]*st];const r=zR((i+1)/N)*.86+11;
+      for(let k=0;k<6;k++){const f=trunk(q[0],q[1],0);if(f>=r)break;const e=1,gx=trunk(q[0]+e,q[1],0)-f,gy=trunk(q[0],q[1]+e,0)-f,gl=Math.hypot(gx,gy)||1;q=[q[0]+gx/gl*(r-f)*.8,q[1]+gy/gl*(r-f)*.8];}
+      l=Math.hypot(q[0]-p[0],q[1]-p[1]);v=[(q[0]-p[0])/l,(q[1]-p[1])/l];p=[p[0]+v[0]*st,p[1]+v[1]*st];}
+    for(let k=0;k<14;k++)for(let i=1;i<N;i++){const c=.5;P[i]=[P[i][0]*(1-c)+(P[i-1][0]+P[i+1][0])*c/2,P[i][1]*(1-c)+(P[i-1][1]+P[i+1][1])*c/2];}
+    return P.map(q=>L(q[0],q[1]));})():null;
+  const zopf=(X,Y,z)=>{const g=G2(zP,[X,Y,z*.9]),r=zR(g.s),d=Math.sqrt(g.D);if(d>r+12)return{d:d-r-4,k:1,s:g.s};const w=Math.atan2(g.z,g.n),f=.62*Math.cos(9*w+2.2*Math.sin(g.s*5+1))+.38*Math.cos(16*w-3.1*g.s*3+.7),a=sm(.05,.16,g.s)*(1.2+.5*sm(.75,1,g.s));return{d:d-r-a*f,k:g.s<.045&&g.s>.0?.16:.86+.24*f*sm(.05,.14,g.s)-.10*sm(.8,1,g.s),s:g.s};};
+  /* Kopfhaar: beim Zopf nach hinten gekämmt, sonst nach unten fallend */
+  const straehn=(X,Y,z)=>{const w=fem?Math.atan2(z,Y-6+.12*(X+84)):Math.atan2(z,X+14)*1.4,l=fem?X*.02:Y*.03;return .6*Math.cos(23*w+1.6*Math.sin(l*2))+.4*Math.cos(41*w-2.3*l);};
   const hairS=(X,Y,z)=>{const a=Math.abs(z);const d=hairQ(X,Y,z);
-    const cut=Math.max(-38+ (X+40)*-.05-Y, X-(Y>12?46+(Y-12)*.4+Math.max(0,Y-42)*1.8:20-(12-Y)*.95), -9), er=earA(X,Y,a)-6;const r=smax(Math.max(d,-er),cut,5);return fem?Math.min(r,Math.max(tail(X,Y,z),X+66)):r;};
-  out.hair=mesh(hairS,[fem?-165:-90,fem?-124:-80,-92],[112,132,92],3.4,(x,y,z)=>{const q=[x,y];const k=.78+.3*Math.sin(z*.55+q[1]*.12)*Math.sin(q[0]*.18+q[1]*.32);return[k,k,k];},'haar'+fem);
+    const cut=Math.max(-38+ (X+40)*-.05-Y, X-(Y>12?46+(Y-12)*.4+Math.max(0,Y-42)*1.8:20-(12-Y)*.95), -9), er=earA(X,Y,a)-6;const r=smax(Math.max(d,-er),cut,5);return fem?Math.min(r,X>-60?1e3:zopf(X,Y,z).d):r;};
+  const zb=fem?[Math.min(...zP.map(p=>p[0]))-26,Math.min(...zP.map(p=>p[1]))-26,Math.max(...zP.map(p=>p[1]))+26]:null;
+  out.hair=mesh(hairS,[fem?Math.min(-90,zb[0]):-90,fem?Math.min(-80,zb[1]):-80,-92],[112,Math.max(132,fem?zb[2]:0),92],fem?2.3:2.6,(X,Y,z)=>{const q=fem&&X<-60?zopf(X,Y,z):null;const k=q&&q.d<hairQ(X,Y,z)?q.k:.88+.2*straehn(X,Y,z);return[k,k,k];},'haar'+fem);
   /* ---------- Helm ---------- */
   /* Aufbau nach den vier Vorlagenfotos (Rippen, Querstege, Durchbrüche, Heckfenster mit Y-Strebe), Umrisse in Bildkoordinaten der Seitenansicht; ohne Schriftzug */
   const mX=p=>153-(p-30)*.40,mY=p=>152-(p-20)*.34,lut=(T0,x0,x1,n=360)=>{const f=table(T0),A=new Float32Array(n+1);for(let i=0;i<=n;i++)A[i]=f(x0+(x1-x0)*i/n);return x=>{const q=clamp((x-x0)/(x1-x0),0,1)*n,i=Math.min(n-1,q|0),k=q-i;return A[i]+(A[i+1]-A[i])*k;};};
