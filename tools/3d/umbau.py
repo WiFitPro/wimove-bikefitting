@@ -221,6 +221,8 @@ R("ori(onK(54,2,-38),17,34,13),ori(onK(54,2,38),17,34,13)","ori(onK(53,2,-34),16
 R("[.88,.0315],[.95,.0245],[1,.0200]]","[.88,.0305],[.95,.0226],[1,.0168]]")   # Knie seitlich gerundet, nur die Kniescheibe steht vor
 R("scale([[0,.017],[.08,.0195],[.17,.0195]","scale([[0,.0142],[.08,.0180],[.17,.0190]")
 R("[sphere(onK(10,-4,-17),21),sphere(onK(10,-4,17),20.5)","[sphere(onK(6,-4,-17),20),sphere(onK(6,-4,17),19.5)")
+# --- Kinn: runder Vorsprung unter der Lippenfurche, Unterkiefer läuft erst flach und steigt dann zum Kieferwinkel an
+R("d=smax(d,((fem?-111:-109)+(95-X)*.5-Y)*.88,16);","const kK=X<78?(X>28?(78-X)**2*.0036:9+(28-X)*.36):0;d-=(fem?3.4:5)*Math.exp(-(((Y+93)/11)**2)-((a/19)**2))*sm(70,92,X);d=smax(d,((fem?-111.5:-110.5)+(95-X)*.31+kK+2.2*(1-sm(8,26,a))*sm(86,66,X)-Y)*.92,13);")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")

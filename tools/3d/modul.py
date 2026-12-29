@@ -39,6 +39,8 @@ B=R(B,"[[90.5,11,15,66.5,4],[84,13.4,13.5,71.3,5],[79,14.8,12,73.2,4.6]]","[[90.
 B=R(B,"[[78.4,15,12,73.4,4.4],[46,23.4,11,76.4,4.2],[34,25.6,10.4,78,4],[24,25.6,8.6,78.4,3.9],[16.5,24.6,7.2,77,3.6],[11,23,6.2,73,3.2],[5,21,5.4,70.5,3],[-6,17,5,69.5,2.8],[-13,9,4.6,69,2.6],[-15,0,3,68.6,2.2]]","[[78.4,15.2,12,73.4,4.4],[46,15.6,11,76.4,4.2],[34,15.6,10.4,78,4],[24,15.4,8.6,78.4,3.9],[16.5,15,7.2,77,3.6],[11,14.4,6.2,73,3.2],[5,13.2,5.4,70.5,3],[-6,9.5,5,69.5,2.8],[-13,2.5,4.6,69,2.6],[-15,-6,3,68.6,2.2]]")
 B=R(B,"[[73,16.1,7.2,75.9,.9],[48,23.4,7,78.7,.9]]","[[73,15.5,7.2,75.9,.9],[48,15.6,7,78.7,.9]]")
 B=R(B,"16.1+7.3*k","15.5+.1*k")
+# Kein Schlagschatten von Rumpf und Armen auf der Hose: die Kante sah aus wie eine Beule
+B=R(B,"const o=new T.SkinnedMesh(g,mt);o.castShadow=o.receiveShadow=true;","const o=new T.SkinnedMesh(g,mt);o.castShadow=true;o.receiveShadow=mt!==mat.shorts;")
 assert "hipV" in B
 head=r"""import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
