@@ -41,6 +41,10 @@ B=R(B,"[[73,16.1,7.2,75.9,.9],[48,23.4,7,78.7,.9]]","[[73,15.5,7.2,75.9,.9],[48,
 B=R(B,"16.1+7.3*k","15.5+.1*k")
 # Kein Schlagschatten von Rumpf und Armen auf der Hose: die Kante sah aus wie eine Beule
 B=R(B,"const o=new T.SkinnedMesh(g,mt);o.castShadow=o.receiveShadow=true;","const o=new T.SkinnedMesh(g,mt);o.castShadow=true;o.receiveShadow=mt!==mat.shorts;")
+# Hose: Bein anheben = fünf Drehstufen um das Hüftgelenk (nichts sackt ein), Bein strecken = eigener weicherer Verlauf (Knochen 11/12, Gewicht minus Becken)
+B=R(B,"si[i*4]=0;si[i*4+1]=p.getZ(i)>0?1:2;sw[i*4]=1-w;sw[i*4+1]=w;","{const u=w*5,j=Math.min(4,Math.floor(u)),e=p.getZ(i)>0?0:5;si[i*4]=j?e+j:0;si[i*4+1]=e+j+1;sw[i*4]=1-(u-j);sw[i*4+1]=u-j;const v=mt===mat.shorts?r.shortsD(p.getX(i),p.getY(i),p.getZ(i)):w;si[i*4+2]=e?12:11;sw[i*4+2]=v;si[i*4+3]=0;sw[i*4+3]=-v;}")
+B=R(B,"B=B||[0,1,2].map(","B=B||[0,1,2,3,4,5,6,7,8,9,10,11,12].map(")
+B=R(B,"legs[0].hB=B[1];legs[1].hB=B[2];","legs[0].hB=[...B.slice(1,6),B[11]];legs[1].hB=[...B.slice(6,11),B[12]];")
 assert "hipV" in B
 head=r"""import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
@@ -66,7 +70,7 @@ const at=(A,cd)=>{const f=((cd%360)+360)%360/5,i=Math.floor(f),k=f-i,a=A[i%72],b
 let cd=90,cdRad=null,winkel=false;
 function pose(){
   if(fig){const{legs,HV:h,FU,X0,ZL,J,D}=fig,q=[at(D.legs,cd),at(D.far,cd)];
-    legs.forEach((l,i)=>{const p=q[i],tA=Math.atan2(p[1]-h[1],p[0]-h[0]),sA=Math.atan2(p[3]-p[1],p[2]-p[0]);l.bT.rotation.z=tA-l.T0;l.bT.position.set(p[0]-l.L*Math.cos(tA),p[1]-l.L*Math.sin(tA),0);l.hB.rotation.z=l.bT.rotation.z;l.hB.position.copy(l.bT.position);l.bS.rotation.z=(sA-l.S0)-(tA-l.T0);
+    legs.forEach((l,i)=>{const p=q[i],tA=Math.atan2(p[1]-h[1],p[0]-h[0]),sA=Math.atan2(p[3]-p[1],p[2]-p[0]);l.bT.rotation.z=tA-l.T0;l.bT.position.set(p[0]-l.L*Math.cos(tA),p[1]-l.L*Math.sin(tA),0);{const rz=l.bT.rotation.z;l.hB.forEach((q,j)=>{const f=j===5?(rz<0?1:0):(rz>0?(j+1)/5:0);q.rotation.z=rz*f;q.position.set(h[0]+(l.bT.position.x-h[0])*f,h[1]+(l.bT.position.y-h[1])*f,0);});}l.bS.rotation.z=(sA-l.S0)-(tA-l.T0);
       const f=p[4],c=Math.cos(f),s=Math.sin(f);l.foot.position.set(p[5]-s*FU-c*X0,p[6]+c*FU-s*X0,0);l.foot.rotation.z=f;l.bF.position.copy(l.foot.position);l.bF.rotation.z=f;});
     J.visible=winkel;
     if(winkel){const p=q[0],P=[J.fix.wr,J.fix.el,J.fix.sh,[...D.hip,ZL],[p[7],p[8],ZL],[p[2],p[3],ZL]].map(v=>new T.Vector3(...v));P.forEach((v,i)=>J.pts[i].position.copy(v));for(let i=0;i<5;i++){const a=P[i],d=P[i+1].clone().sub(a),o=J.ln[i];o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,d.length(),1);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());}}}
@@ -143,6 +147,6 @@ const NAHT=`{float az=abs(vOP.z),k=1.;
 k-=.34*(1.-smoothstep(1.2,2.6,vSaum))+.17*(1.-smoothstep(26.,28.,vSaum))+.22*LI(vSaum-28.,1.3)+.24*LI(vNaht.x,1.1)*(1.-smoothstep(225.,250.,vNaht.z))+.18*(1.-smoothstep(1.,2.4,vNaht.y))+step(12.,vNaht.x)*.5*(1.-smoothstep(1.,1.9,az));
 if(vNaht.x<-12.&&vNaht.z<3.)k-=step(az,128.5)*(.44*LI(vNaht.z,1.4)+.12*(1.-smoothstep(0.,9.,-vNaht.z))*step(vNaht.z,0.))+step(vNaht.z,0.)*.22*(LI(az-46.,1.)+LI(az-127.,1.));
 diffuseColor.rgb*=max(k,.25);}`;
-for(const[m,schnitt,ton]of[[mat.jersey,'if(vSaum<0.||vNaht.y<0.)discard;',NAHT],[mat.shorts,'','diffuseColor.rgb*=1.-.38*smoothstep(-7.,-.5,vSaum);']]){const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o.call(m,s,r);const nj=m===mat.jersey;s.vertexShader='attribute float saum;varying float vSaum;'+(nj?'attribute vec3 naht;varying vec3 vNaht;':'')+'\\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvSaum=saum;'+(nj?'vNaht=naht;':''));s.fragmentShader='varying float vSaum;'+(nj?'varying vec3 vNaht;':'')+'\\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\\n'+schnitt).replace('#include <color_fragment>','#include <color_fragment>\\n'+ton);};m.customProgramCacheKey=()=>'saum'+ton;}
+for(const[m,schnitt,ton]of[[mat.jersey,'if(vSaum<0.||vNaht.y<0.)discard;',NAHT],[mat.shorts,'','']]){const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o.call(m,s,r);const nj=m===mat.jersey;s.vertexShader='attribute float saum;varying float vSaum;'+(nj?'attribute vec3 naht;varying vec3 vNaht;':'')+'\\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvSaum=saum;'+(nj?'vNaht=naht;':''));s.fragmentShader='varying float vSaum;'+(nj?'varying vec3 vNaht;':'')+'\\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\\n'+schnitt).replace('#include <color_fragment>','#include <color_fragment>\\n'+ton);};m.customProgramCacheKey=()=>'saum'+ton;}
 """
 open('main3d.js','w').write(head+A+mid+B+tail)

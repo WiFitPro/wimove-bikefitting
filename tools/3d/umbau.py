@@ -222,12 +222,22 @@ R("[.88,.0315],[.95,.0245],[1,.0200]]","[.88,.0305],[.95,.0226],[1,.0168]]")   #
 R("scale([[0,.017],[.08,.0195],[.17,.0195]","scale([[0,.0142],[.08,.0180],[.17,.0190]")
 R("[sphere(onK(10,-4,-17),21),sphere(onK(10,-4,17),20.5)","[sphere(onK(6,-4,-17),20),sphere(onK(6,-4,17),19.5)")
 # --- Kinn: runder Vorsprung unter der Lippenfurche, Unterkiefer läuft erst flach und steigt dann zum Kieferwinkel an
-R("d=smax(d,((fem?-111:-109)+(95-X)*.5-Y)*.88,16);","const kK=X<78?(X>28?(78-X)**2*.0036:9+(28-X)*.36):0;d-=(fem?3.4:5)*Math.exp(-(((Y+93)/11)**2)-((a/19)**2))*sm(70,92,X);d=smax(d,((fem?-111.5:-110.5)+(95-X)*.31+kK+2.2*(1-sm(8,26,a))*sm(86,66,X)-Y)*.92,13);")
+R("d=smax(d,((fem?-111:-109)+(95-X)*.5-Y)*.88,16);","const kK=X<78?(X>28?(78-X)**2*.0036:9+(28-X)*.36):0;d-=(fem?3.4:2.4)*Math.exp(-(((Y+93)/11)**2)-((a/19)**2))*sm(70,92,X);d=smax(d,((fem?-111.5:-110.5)+(95-X)*.31+kK+2.2*(1-sm(8,26,a))*sm(86,66,X)-Y)*.92,13);")
 # --- Oberschenkel außen in einem durchgehenden Bogen, Unterseite des Kinns quer gerundet statt eben
 R("vl=cone(onT(.56,26,28),onT(.93,23,17),36,14)","vl=cone(onT(.46,24,20),onT(.93,23,17),32,14)")
 R("[4.2,30,[[.5,66]]]","[2,34,[[.42,66]]]")
 R("[.18,.0385],[.36,.0405],[.55,.0385],[.72,.0332]","[.18,.0392],[.36,.0400],[.55,.0370],[.72,.0320]")
 R("+2.2*(1-sm(8,26,a))*sm(86,66,X)-Y)*.92,13);","-3.5+a*a*(.0085+.004*sm(80,50,X))-Y)*(.92-.10*sm(10,45,a)),17);")
+# --- Oberschenkel vorn: ein flacher langer Bogen (Rectus femoris), keine dunkle Furche mehr
+R("[[3.4,24,[[.32,0],[.7,0]]],[-3.6,11,[[.26,42],[.55,38],[.84,28]]],[-3.4,11,[[.46,-36],[.7,-34],[.86,-26]]]","[[1.4,30,[[.40,0],[.7,0]]],[-1.0,20,[[.50,42],[.66,36],[.86,28]]],[-1.4,18,[[.52,-36],[.7,-34],[.86,-26]]]")
+R("[-4.2,12,[[.24,104],[.55,106],[.9,116]]]","[-1.6,22,[[.40,104],[.6,106],[.9,116]]]")
+R("[0,.029],[.16,.0425],[.34,.0488],[.52,.0478],[.68,.0440]","[0,.0300],[.16,.0400],[.34,.0448],[.52,.0444],[.68,.0400]")
+R("[.8,.0378],[.88,.0305]","[.8,.0350],[.88,.0301]")
+R("if(t>.12&&t<HE-.12&&l[2]>0)k-=.26*Math.exp(-(((l[1]-6)/5)**2));","")   # keine Seitennaht auf der Hose
+R("out.shortsW=(x,y,z)=>{const t=th2.loc(x,y,Math.abs(z)-ZL)[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t));return sm(-.10+k,.30+k*1.1,t)*","out.shortsW=(x,y,z)=>{const l=th2.loc(x,y,Math.abs(z)-ZL),t=l[0],k=.34*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t))*sm(76,146,l[1]);return sm(-.12+k,.22+k*1.1,t)*")   # Hose bewegt sich an der Leiste weicher mit, keine Beule auf der Oberkante
+R("return e>200?0:out.shortsW(x,y,z)*(1-sm(60,160,e));","if(e>200)return 0;const t=th2.loc(x,y,Math.abs(z)-ZL)[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t));return sm(-.10+k,.30+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z))*(1-sm(60,160,e));")   # Trikotbund bewegt sich eigenständig
+R("qten=cone(onT(.74,57,3)","qten=cone(onT(.72,47,3)")
+R("  out.legF=legF;","  out.shortsD=(x,y,z)=>{const l=th2.loc(x,y,Math.abs(z)-ZL),t=l[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t))*(.30+.70*sm(64,122,l[1]));return sm(-.12+k,.26+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z));};\n  out.legF=legF;")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
