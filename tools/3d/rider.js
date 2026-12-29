@@ -13,7 +13,7 @@ export function buildRider(D){
   const fwd=[0.707,-0.707,0];                                   // Bauchseite
   /* ---------- Rumpf ---------- */
   const TF=scale([[-0.13,.012],[-.04,.031],[.08,.040],[.2,.040],[.33,.042],[.5,.047],[.65,.054],[.76,.057],[.87,.049],[.96,.036],[1.05,.018]],h*GF),
-    TB=scale([[-0.13,.020],[-.04,.040],[.04,.054],[.13,.0605],[.25,.0625],[.42,.064],[.6,.0645],[.74,.0635],[.86,.057],[.96,.045],[1.05,.028]],h*GF),
+    TB=scale([[-0.13,.020],[-.04,.040],[.04,.054],[.13,.0605],[.25,.0622],[.36,.0640],[.47,.0661],[.58,.0671],[.68,.0664],[.77,.0631],[.86,.0570],[.96,.0458],[1.05,.028]],h*GF),
     TW=scale([[-0.13,.040],[-.04,.068],[.05,.0815],[.15,.0835],[.28,.0772],[.42,.0765],[.56,.084],[.7,.0925],[.8,.0935],[.9,.084],[.98,.062],[1.05,.034]].map(([t,v])=>[t,fem?v*(1-.09*sm(.25,.75,t)-.05*Math.exp(-(((t-.3)/.14)**2))):v]),h);
   const torso=limb(hip,chest,fwd,TF,TB,TW,2.25);
   const glute=ell([hip[0]-28,hip[1]-14,66],[fem?92:88,86,80]);
@@ -53,7 +53,7 @@ export function buildRider(D){
   const gs=(v,m,w)=>Math.exp(-(((v-m)/w)**2)),krG=q=>300*sm(-16,115,q)+3*Math.max(0,q-90);/* Kragenschnitt nur am Hals */
   const kontur=(x,y,z)=>{const a=Math.abs(z),l=torso.loc(x,y,z),t=l[0],o=l[1];if(t<.1||t>1.05)return 0;const nb=Math.max(1-sm(.08,.32,upA.loc(x,y,a)[0]),sm(12,60,upA(x,y,a)));const r=sm(6,-34,o),v=sm(6,40,o);let h=0;
     if(r>0){const m=a-(58+70*(.80-t));/* Schulterblatt: innen steile, außen weiche Kante */
-      h+=r*(9*gs(t,.78,.095)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
+      h+=r*(5.5*gs(t,.72,.16)*(m<0?gs(m,0,17):gs(m,0,40))-5.5*gs(a,0,14)*sm(.24,.4,t)*(1-sm(.86,.97,t))+3.4*gs(a,34,17)*sm(.24,.36,t)*(1-sm(.55,.72,t))+5*gs(a,112-60*(.62-t),24)*gs(t,.58,.13));}
     if(v>0)h+=v*(fem?0:1)*(5*gs(t,.76,.075)*gs(a,62,36)-3.6*gs(t,.645,.04)*gs(a,60,46)-1.6*gs(a,0,12)*sm(.4,.55,t)*(1-sm(.8,.9,t))+1.8*gs(t,.42,.12)*gs(a,0,60));
     return h*.75*nb*sm(.1,.2,t)*sm(1.05,.98,t);};
   const hals=(x,y,z)=>{const a=Math.abs(z);return smin(smin(neck(x,y,z),scm(x,y,a)-1.5,11),trap(x,y,a)+2,40);};/* Haut am Hals: daran liegt der Kragen an */
@@ -225,6 +225,7 @@ export function buildRider(D){
     return[k,k,k];});
   out.shortsW=(x,y,z)=>{const l=th2.loc(x,y,Math.abs(z)-ZL),t=l[0],k=.34*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t))*sm(76,146,l[1]);return sm(-.12+k,.22+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z));};out.shortsF=(x,y,z)=>shorts(x,y,z+ZL);out.saum=saum;out.jerseyW=(x,y,z)=>{const e=saum(x,y,z);if(e>200)return 0;const t=th2.loc(x,y,Math.abs(z)-ZL)[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t));return sm(-.10+k,.30+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z))*(1-sm(60,160,e));};
   out.shortsD=(x,y,z)=>{const l=th2.loc(x,y,Math.abs(z)-ZL),t=l[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t))*(.30+.70*sm(64,122,l[1]));return sm(-.12+k,.26+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z));};
+  out.aermel={A:upA,e:sleeveEnd};
   out.legF=legF;out.legLoc=(k,x,y,z)=>(k?shk:th2).loc(x,y,z);
   /* Knöchel und Fersenansatz im Schuhkoordinatensystem: füllt die Schaftöffnung und geht weich in den Unterschenkel über */
   const fC=Math.cos(l0[4]),fS=Math.sin(l0[4]),footL=(x,y)=>{const a=x-l0[5],b=y-l0[6];return[a*fC+b*fS+D.x0,-a*fS+b*fC-22.5/kS];};out.footL=footL;

@@ -246,6 +246,10 @@ R("[[1.4,30,[[.40,0],[.7,0]]],[-1.0,20,[[.50,42],[.66,36],[.86,28]]],[-1.4,18,[[
 R("[-1.6,22,[[.40,104],[.6,106],[.9,116]]]","[-4.2,19,[[.32,106],[.6,108],[.9,116]]]")
 R("cone(W(-54,3,10),W(-40,-7,19),11,10.5)];","cone(W(-54,3,10),W(-40,-7,19),11,10.5),cone(W(-30,16.5,2),W(3,8.2,21),11.5,9.6),cone(W(-26,15.5,-6),W(-2,8.5,8),11,9.5)];")   # Mulde hinter dem Zeigefingergrundgelenk gefüllt
 R("legR(x,y,a-ZL):0))*.024,-.12,.05)","legR(x,y,a-ZL)*1.9:0))*.024,-.15,.075)")   # Muskelzüge auf der Hose etwas deutlicher
+# --- Brustkyphose als ein fließender Bogen vom Trikotbund bis zum Nacken, Schulterblätter länger und flacher
+R("[.25,.0625],[.42,.064],[.6,.0645],[.74,.0635],[.86,.057],[.96,.045]","[.25,.0622],[.36,.0640],[.47,.0661],[.58,.0671],[.68,.0664],[.77,.0631],[.86,.0570],[.96,.0458]")
+R("h+=r*(9*gs(t,.78,.095)*","h+=r*(5.5*gs(t,.72,.16)*")
+R("  out.legF=legF;","  out.aermel={A:upA,e:sleeveEnd};\n  out.legF=legF;")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")

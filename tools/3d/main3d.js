@@ -50,7 +50,11 @@ function buildFig(D){const legs=[],k=D.k,FU=22.5/k,X0=D.x0,ZL=99/k,r=buildRider(
   {const t=r.torso,put=(d,W,tc)=>{const l=logoTex(d),nu=40,nv=14,P=[],U=[],I=[],H=W*l.ar;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const z=(i/nu-.5)*W,q=t.L*tc+(j/nv-.5)*H,at=o=>[r.hip[0]+t.u[0]*q-t.n[0]*o,r.hip[1]+t.u[1]*q-t.n[1]*o,z];let lo=20,hi=220;for(let k=0;k<24;k++){const c=(lo+hi)/2;r.jerseyF(...at(c))<0?lo=c:hi=c;}P.push(...at(lo+.9));U.push(i/nu,j/nv);}
       for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i;I.push(a,a+1,a+nu+1,a+1,a+nu+2,a+nu+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
       const o=mk(g,dcl(l.t,'jersey'));o.castShadow=false;};
-    put(WMMARK,34,.195);put(WMLOGO,66,.135);}
+    put(WMMARK,34,.195);put(WMLOGO,66,.135);
+    const netz=(d,nu,nv,W,pt)=>{const l=logoTex(d),H=W*l.ar,P=[],U=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const at=pt((i/nu-.5)*W,(j/nv-.5)*H);let lo=12,hi=at.max;for(let c=0;c<24;c++){const m=(lo+hi)/2;r.jerseyF(...at(m))<0?lo=m:hi=m;}P.push(...at(lo+.9));U.push(i/nu,j/nv);}
+      for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i;I.push(a,a+1,a+nu+1,a+1,a+nu+2,a+nu+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();mk(g,dcl(l.t,'jersey')).castShadow=false;};
+    const brust=(d,W,tc)=>netz(d,60,14,W,(s,v)=>{const q=t.L*tc+v,f=o=>[r.hip[0]+t.u[0]*q+t.n[0]*o,r.hip[1]+t.u[1]*q+t.n[1]*o,-s];f.max=230;return f;});{const h=D.fem?.025:.065;brust(WMMARK,54,.852+h);brust(WMLOGO,134,.775+h);}
+    const{A,e}=r.aermel,sh=r.pts.sh;for(const S of[1,-1])netz(WMLOGO,40,8,50,(s,v)=>{const q=e*A.L-14.5-v,w=s/46+.12,f=o=>[0,1,2].map(i=>(sh[i]+A.u[i]*q+A.n[i]*Math.sin(w)*o*S+(i===2?Math.cos(w)*o:0))*(i===2?S:1));f.max=90;return f;});}
   /* Brille, Riemen */
   hd.position.set(r.head.E[0],r.head.E[1],0);hd.rotation.z=r.head.ph;rider.add(hd);
   /* Sonnenbrille nach den drei Vorlagenfotos: hohe Einscheibe im Vollrahmen, orange verspiegelt, kantige Bügel; ohne Logo und Schriftzug */

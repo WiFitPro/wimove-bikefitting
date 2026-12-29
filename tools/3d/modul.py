@@ -45,6 +45,12 @@ B=R(B,"const o=new T.SkinnedMesh(g,mt);o.castShadow=o.receiveShadow=true;","cons
 B=R(B,"si[i*4]=0;si[i*4+1]=p.getZ(i)>0?1:2;sw[i*4]=1-w;sw[i*4+1]=w;","{const u=w*5,j=Math.min(4,Math.floor(u)),e=p.getZ(i)>0?0:5;si[i*4]=j?e+j:0;si[i*4+1]=e+j+1;sw[i*4]=1-(u-j);sw[i*4+1]=u-j;const v=mt===mat.shorts?r.shortsD(p.getX(i),p.getY(i),p.getZ(i)):w;si[i*4+2]=e?12:11;sw[i*4+2]=v;si[i*4+3]=0;sw[i*4+3]=-v;}")
 B=R(B,"B=B||[0,1,2].map(","B=B||[0,1,2,3,4,5,6,7,8,9,10,11,12].map(")
 B=R(B,"legs[0].hB=B[1];legs[1].hB=B[2];","legs[0].hB=[...B.slice(1,6),B[11]];legs[1].hB=[...B.slice(6,11),B[12]];")
+# Brust: Zeichen über Schriftzug, Ärmelbund: Schriftzug rundum außen
+B=R(B,"put(WMMARK,34,.195);put(WMLOGO,66,.135);","""put(WMMARK,34,.195);put(WMLOGO,66,.135);
+    const netz=(d,nu,nv,W,pt)=>{const l=logoTex(d),H=W*l.ar,P=[],U=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const at=pt((i/nu-.5)*W,(j/nv-.5)*H);let lo=12,hi=at.max;for(let c=0;c<24;c++){const m=(lo+hi)/2;r.jerseyF(...at(m))<0?lo=m:hi=m;}P.push(...at(lo+.9));U.push(i/nu,j/nv);}
+      for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i;I.push(a,a+1,a+nu+1,a+1,a+nu+2,a+nu+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();mk(g,dcl(l.t,'jersey')).castShadow=false;};
+    const brust=(d,W,tc)=>netz(d,60,14,W,(s,v)=>{const q=t.L*tc+v,f=o=>[r.hip[0]+t.u[0]*q+t.n[0]*o,r.hip[1]+t.u[1]*q+t.n[1]*o,-s];f.max=230;return f;});{const h=D.fem?.025:.065;brust(WMMARK,54,.852+h);brust(WMLOGO,134,.775+h);}
+    const{A,e}=r.aermel,sh=r.pts.sh;for(const S of[1,-1])netz(WMLOGO,40,8,50,(s,v)=>{const q=e*A.L-14.5-v,w=s/46+.12,f=o=>[0,1,2].map(i=>(sh[i]+A.u[i]*q+A.n[i]*Math.sin(w)*o*S+(i===2?Math.cos(w)*o:0))*(i===2?S:1));f.max=90;return f;});""")
 assert "hipV" in B
 head=r"""import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
