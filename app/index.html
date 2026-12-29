@@ -697,7 +697,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=259"></script>
+<script src="wimove-texte.js?v=260"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -3209,6 +3209,9 @@ function armSVG(R,B,g){
       +softL([d(0.22,-0.02),d(0.35,-0.004),d(0.41,0.012)],"#fff",0.0035*h,.16)+softL([d(0.12,0.017),d(0.33,0.019),d(0.6,0.013)],"#fff",0.0085*h,.2),0.0021*h);
     { const hi=add(R.sh,{x:0.002*h,y:0.014*h}), lo=add(R.sh,{x:-0.012*h,y:-0.014*h}), g=(c,rx,ry,col,op,n)=>{ const i="dl"+(++VOL_N); return `<radialGradient id="${i}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${r1(c.x)}" cy="${r1(-c.y)}" rx="${r1(rx*h)}" ry="${r1(ry*h)}" fill="url(#${i})"/>`; };
       s+=g(hi,0.03,0.022,"#fff",.22)+g(lo,0.022,0.02,K,.1); } }   // Schulterkappe: Licht oben, weicher Schatten zur Achsel
+  if(!VOL_FAR){ /* wimove-Schriftzug außen auf dem Ärmelbund, quer zum Arm */
+    const u=unit(sub(R.elbow,R.sh)), cb=add(R.sh,mul(sub(R.elbow,R.sh),0.745)), c=mul(add(cb,cuffEnd),0.5), k=0.029*h/1000.0, w0=Math.atan2(-u.x,-u.y)*180/Math.PI;
+    s+=`<path transform="translate(${r1(c.x)} ${r1(-c.y)}) rotate(${r1(w0)}) scale(${k.toFixed(4)}) translate(-500.1 -97.3)" d="${WMLOGO}" fill="${logoCol("jersey")}" fill-rule="evenodd" opacity=".95"/>`; }
   { /* Oberkante des Oberarms (zum Rumpf hin) wieder als feine Konturlinie */
     const a=R.sh, b=cuffEnd, ra=0.036*h*UA, rb=0.0245*h*UA, L=len(sub(b,a)), u=unit(sub(b,a)); let nn={x:-u.y,y:u.x}, bf=0.002*h; if(nn.x>0){ nn=mul(nn,-1); bf=0.001*h; }
     const tm=0.45, m=add(a,mul(u,tm*L)), rm=ra+(rb-ra)*tm, A1=add(add(a,mul(u,0.06*L)),mul(nn,ra*0.99)), C=add(m,mul(nn,rm+2*bf)), B1=add(b,mul(nn,rb));
@@ -4119,7 +4122,7 @@ const V3={on:false,laed:null,crank:null,
   knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
     b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker"; },
   aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
-  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=259"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=260"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
     try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
       if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
     catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
@@ -10177,7 +10180,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=259">
-<script src="wimove-ui.js?v=259"></script>
+<link rel="stylesheet" href="wimove-design.css?v=260">
+<script src="wimove-ui.js?v=260"></script>
 </body>
 </html>
