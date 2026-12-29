@@ -238,6 +238,14 @@ R("out.shortsW=(x,y,z)=>{const t=th2.loc(x,y,Math.abs(z)-ZL)[0],k=.24*sm(.08,.26
 R("return e>200?0:out.shortsW(x,y,z)*(1-sm(60,160,e));","if(e>200)return 0;const t=th2.loc(x,y,Math.abs(z)-ZL)[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t));return sm(-.10+k,.30+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z))*(1-sm(60,160,e));")   # Trikotbund bewegt sich eigenständig
 R("qten=cone(onT(.74,57,3)","qten=cone(onT(.72,47,3)")
 R("  out.legF=legF;","  out.shortsD=(x,y,z)=>{const l=th2.loc(x,y,Math.abs(z)-ZL),t=l[0],k=.24*sm(.08,.26,torso.loc(x,y,z)[0])*(1-sm(.4,.62,t))*(.30+.70*sm(64,122,l[1]));return sm(-.12+k,.26+k*1.1,t)*sm(0,14+56*(1-sm(.1,.34,t)),Math.abs(z));};\n  out.legF=legF;")
+# --- Oberschenkel muskulöser: langer Quadrizepsbogen, kräftigere Rückseite, weiche Trennung der Muskelzüge
+R("[.16,.0400],[.34,.0448],[.52,.0444],[.68,.0400],[.8,.0350]","[.16,.0412],[.34,.0474],[.52,.0476],[.68,.0426],[.8,.0362]")
+R("[.14,.0575],[.3,.0545],[.48,.0475],[.66,.0372]","[.14,.0580],[.3,.0562],[.48,.0506],[.66,.0400]")
+R("[.18,.0392],[.36,.0400],[.55,.0370],[.72,.0320]","[.18,.0396],[.36,.0412],[.55,.0390],[.72,.0334]")
+R("[[1.4,30,[[.40,0],[.7,0]]],[-1.0,20,[[.50,42],[.66,36],[.86,28]]],[-1.4,18,[[.52,-36],[.7,-34],[.86,-26]]],[2,34,[[.42,66]]]","[[2.4,26,[[.36,2],[.72,0]]],[-4.2,17,[[.34,46],[.60,38],[.86,28]]],[-3.8,16,[[.46,-38],[.7,-34],[.86,-26]]],[3.4,30,[[.40,76],[.62,68]]]")
+R("[-1.6,22,[[.40,104],[.6,106],[.9,116]]]","[-4.2,19,[[.32,106],[.6,108],[.9,116]]]")
+R("cone(W(-54,3,10),W(-40,-7,19),11,10.5)];","cone(W(-54,3,10),W(-40,-7,19),11,10.5),cone(W(-30,16.5,2),W(3,8.2,21),11.5,9.6),cone(W(-26,15.5,-6),W(-2,8.5,8),11,9.5)];")   # Mulde hinter dem Zeigefingergrundgelenk gefüllt
+R("legR(x,y,a-ZL):0))*.024,-.12,.05)","legR(x,y,a-ZL)*1.9:0))*.024,-.15,.075)")   # Muskelzüge auf der Hose etwas deutlicher
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")

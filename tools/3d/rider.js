@@ -85,7 +85,7 @@ export function buildRider(D){
     for(let i=0;i<N;i++)S.push(cone(pt(i/N),pt((i+1)/N),ra(i/N),ra((i+1)/N)));
     return(x,y,z)=>{let d=1e9;for(const q of S)d=Math.min(d,q(x,y,z));return d;};});
   const meta=fing.map((f,i)=>{const e=W(...f[0]);if(i===0){e[0]-=5;e[1]-=.6;e[2]-=1.2;}return cone(W(...mcR[i]),e,10.8,f[4]*[1.0,1.06,1.08,1.12][i]);});
-  const pads=[ell(W(-33,14.5,-11),[28,12,14]),ell(W(-46,9.5,13),[24,11.5,13]),cone(W(-42,16.5,4),W(-15,9.5,14),12.5,10.5),cone(W(-58,7,8),W(-35,-9.5,22),11.5,10.8),cone(W(-54,3,10),W(-40,-7,19),11,10.5)];
+  const pads=[ell(W(-33,14.5,-11),[28,12,14]),ell(W(-46,9.5,13),[24,11.5,13]),cone(W(-42,16.5,4),W(-15,9.5,14),12.5,10.5),cone(W(-58,7,8),W(-35,-9.5,22),11.5,10.8),cone(W(-54,3,10),W(-40,-7,19),11,10.5),cone(W(-30,16.5,2),W(3,8.2,21),11.5,9.6),cone(W(-26,15.5,-6),W(-2,8.5,8),11,9.5)];
   const th=[cone(W(-44,14.5,-11),W(-20,11.5,-26),11,10),cone(W(-20,11.5,-26),W(7,-1.5,-26.5),10,9.3),cone(W(7,-1.5,-26.5),W(32,-15,-21.5),9.6,7.8)],web=((a,b,c)=>(x,y,z)=>smin(smin(a(x,y,z),b(x,y,z),12),c(x,y,z),12))(cone(W(-40,18.5,-4),W(-12,13.5,-3),10.5,10.5),cone(W(-8,8.5,-21),W(1,6.6,17),9.5,8.6),cone(W(-32,16.5,-16),W(-10,10.5,14),10,9.6))   /* erste Zwischenfingerfalte: weich gespannt statt eingebuchtet */;
   const fillT=cone(W(-60,18,-3),W(-34,14.5,-12),11.5,11.5);   // Handgelenk läuft ohne Delle in den Daumenballen
   const hU=foA.u,hN=(()=>{const n=[.6,.8,0];return nrm(sub(n,mul(hU,dot(n,hU))));})(),hP=(t,g,r)=>{const a=g*Math.PI/180;return add(add(add(el,mul(hU,t*foA.L)),mul(hN,Math.cos(a)*r)),[0,0,Math.sin(a)*r]);};
@@ -185,7 +185,7 @@ export function buildRider(D){
   out.helmet=mesh(helm,[-128,-8,-99],[168,178,99],1.6,(X,Y,z)=>{const a=Math.abs(z),o=ho(X,Y,a),h=hi(X,Y,a);const k=(1-.7*sm(-1.5,-9.5,o))*(1-.6*sm(5,.6,h));return[k,k,k];},'helm');
   /* ---------- Bein (Pose bei 90° als Bindepose) ---------- */
   const l0=D.legs[18],K=[l0[0],l0[1],0],An=[l0[2],l0[3],0],h0=[HV[0],HV[1],0]; out.bind={hip:h0,knee:K,ank:An};
-  const th2=limb(h0,K,[.6,.8,0],scale([[-.16,.010],[0,.0300],[.16,.0400],[.34,.0448],[.52,.0444],[.68,.0400],[.8,.0350],[.88,.0301],[.95,.0226],[1,.0168]],h*GF),scale([[-.16,.018],[0,.046],[.14,.0575],[.3,.0545],[.48,.0475],[.66,.0372],[.8,.0282],[.92,.0232],[1,.0222]],h*GF),scale([[-.16,.008],[0,.028],[.18,.0392],[.36,.0400],[.55,.0370],[.72,.0320],[.85,.0272],[.95,.0226],[1,.0212]],h*GF));
+  const th2=limb(h0,K,[.6,.8,0],scale([[-.16,.010],[0,.0300],[.16,.0412],[.34,.0474],[.52,.0476],[.68,.0426],[.8,.0362],[.88,.0301],[.95,.0226],[1,.0168]],h*GF),scale([[-.16,.018],[0,.046],[.14,.0580],[.3,.0562],[.48,.0506],[.66,.0400],[.8,.0282],[.92,.0232],[1,.0222]],h*GF),scale([[-.16,.008],[0,.028],[.18,.0396],[.36,.0412],[.55,.0390],[.72,.0334],[.85,.0272],[.95,.0226],[1,.0212]],h*GF));
   const sk=1.16*h*GF,shk=limb(K,An,[1,-.1,0],scale([[0,.0142],[.08,.0180],[.17,.0190],[.3,.018],[.5,.0158],[.7,.0132],[.88,.0112],[1.05,.0095]],sk),scale([[0,.017],[.08,.0215],[.18,.0295],[.31,.0342],[.46,.0296],[.6,.0195],[.72,.0142],[.86,.0125],[1.05,.0115]],sk),scale([[0,.0190],[.08,.0203],[.2,.0244],[.32,.0264],[.46,.0235],[.6,.0178],[.75,.0138],[.88,.0130],[1.05,.0098]],sk));
   const bis=nrm(sub(mul(sub(K,h0),1/len(sub(K,h0))),mul(sub(An,K),1/len(sub(An,K))))), pat=add(K,mul(bis,23)), tu=nrm(sub(K,h0)),su=nrm(sub(An,K)),tn=th2.n;
   /* Knie: Kniescheibe mit Sehnen, Femur- und Schienbeinköpfe, seitliche Gruben; Quadrizeps mit Vastus medialis (Tropfen) und lateralis bis an die Kniescheibe */
@@ -196,7 +196,7 @@ export function buildRider(D){
   const cond=[sphere(onK(6,-4,-17),20),sphere(onK(6,-4,17),19.5),sphere(onS(30,6,-15.5),20),sphere(onS(30,6,15.5),19.5)];
   const pits=[ori(onK(53,2,-34),16,32,12),ori(onK(53,2,34),16,32,12)],
     gm=ell(add(add(K,mul(su,122)),add(mul(shk.n,-34),[0,0,-19])),[30,68,27]),gl=ell(add(add(K,mul(su,112)),add(mul(shk.n,-32),[0,0,19])),[28,60,25]),malM=sphere(add(An,[2,4,-29]),11),malL=sphere(add(An,[-4,-3,29]),11);
-  const rT=relief(th2.L,76,[[1.4,30,[[.40,0],[.7,0]]],[-1.0,20,[[.50,42],[.66,36],[.86,28]]],[-1.4,18,[[.52,-36],[.7,-34],[.86,-26]]],[2,34,[[.42,66]]],[3.6,20,[[.84,-46]]],[-1.6,22,[[.40,104],[.6,106],[.9,116]]],[3,20,[[.42,142],[.66,142]]],[-3,10,[[.5,180],[.92,180]]],[-2.8,14,[[.14,-46],[.5,-80],[.92,-112]]]]),
+  const rT=relief(th2.L,76,[[2.4,26,[[.36,2],[.72,0]]],[-4.2,17,[[.34,46],[.60,38],[.86,28]]],[-3.8,16,[[.46,-38],[.7,-34],[.86,-26]]],[3.4,30,[[.40,76],[.62,68]]],[3.6,20,[[.84,-46]]],[-4.2,19,[[.32,106],[.6,108],[.9,116]]],[3,20,[[.42,142],[.66,142]]],[-3,10,[[.5,180],[.92,180]]],[-2.8,14,[[.14,-46],[.5,-80],[.92,-112]]]]),
     rS=relief(shk.L,46,[[2,18,[[.1,34],[.3,30],[.5,24]]],[-2.6,7,[[.08,58],[.35,54],[.62,44]]],[-2.8,8,[[.12,94],[.4,98],[.68,104]]],[-4,9,[[.36,106],[.45,128],[.47,152],[.4,176]]],[-4.4,9,[[.41,184],[.52,208],[.52,232],[.42,256]]],[-3.8,8,[[.08,180],[.4,180]]],[3.6,20,[[.27,146]]],[4.2,22,[[.29,-146]]],[2,14,[[.58,122],[.62,-122]]]]);
   const legR=(x,y,z)=>{const t=th2.loc(x,y,z),q=shk.loc(x,y,z);return isTh(x,y,z)?rT(t)*sm(.99,.88,t[0])*sm(.02,.16,t[0]):rS(q)*sm(.02,.12,q[0]);};
   const legF=(x,y,z)=>{const d=legF0(x,y,z);return d>26?d:d-legR(x,y,z)*sm(26,9,d);};
@@ -218,7 +218,7 @@ export function buildRider(D){
     const as=a+(Math.sqrt(a*a+40*40)-7.5-a)*(1-sm(.12,.34,t))*(1-sm(70,125,a));/* hinten weich über die Mitte gespannt, keine Kerbe */
     const leg=c1>40?c1:smax(legF(x,y,as-ZL)-2.6-1.1*sm(HE-.092,HE-.062,t),c1,12);const tr=flach?trunk(x,y,z)-1.6:c2>40?c2:smax(trunk(x,y,z)-1.6+(6+fr*110)*sm(.14+fr*.95,.24+fr*.62,tl[0]),c2,3);
     let d=smin(tr,leg,62);if(x-dX<-60&&y-dY<1012)d=smax(d,rump(x,y,z)-1.6,24);if(d<40&&t<.4){d-=poR(x,y,z)*sm(38,14,d)*sm(.4,.3,t);d=smax(d,(SY/kS+falte(Math.min(a,180))-y)*.8-70*sm(58,112,a)-90*sm(SX-92,SX-40,x*kS),18);}if(t<.5)d=smax(d,-satS(x,y,a),9);return d;};
-  out.shorts=mesh(shorts,[Math.min(hip[0]-146,on(h0,K,.85)[0]-90),Math.min(hip[1]-150,on(h0,K,.85)[1]-100),-ZL-87],[Math.max(hip[0]+210,on(h0,K,.85)[0]+100),Math.max(hip[1]+234,on(h0,K,.85)[1]+100),ZL+87],5.2,(x,y,z)=>{const a=Math.abs(z),l=th2.loc(x,y,a-ZL),t=l[0];let k=1-.3*sm(HE-.09,HE-.066,t);k*=1+clamp((poR(x,y,z)+(t>.1?legR(x,y,a-ZL):0))*.024,-.12,.05);return[k,k,k];});
+  out.shorts=mesh(shorts,[Math.min(hip[0]-146,on(h0,K,.85)[0]-90),Math.min(hip[1]-150,on(h0,K,.85)[1]-100),-ZL-87],[Math.max(hip[0]+210,on(h0,K,.85)[0]+100),Math.max(hip[1]+234,on(h0,K,.85)[1]+100),ZL+87],5.2,(x,y,z)=>{const a=Math.abs(z),l=th2.loc(x,y,a-ZL),t=l[0];let k=1-.3*sm(HE-.09,HE-.066,t);k*=1+clamp((poR(x,y,z)+(t>.1?legR(x,y,a-ZL)*1.9:0))*.024,-.15,.075);return[k,k,k];});
   out.jerseyF=jerseyG;
   out.jersey=mesh(jerseyG,[...bJ[0],-zJ],[...bJ[1],zJ],4.6,(x,y,z)=>{const c=jerCut(x,y,z);const a=Math.abs(z),l=torso.loc(x,y,z);const e=-c,am=l[0]>.5||a>200||x>hip[0]+345?1:0;let k=1-.26*(1-sm(10,18,e))*am; // Bünde
     const t=l[0],o=-l[1];if(o>10&&t<.27&&a<130)k-=.10*sm(10,46,o)*sm(130,118,a)*sm(.262,.255,t)*sm(.225,.262,t);k=Math.min(1.05,k*(1+clamp(kontur(x,y,z)*.021,-.13,.07)));
