@@ -287,7 +287,7 @@ R("let r=0;const dz=z-ZH;if(dz>4){","let r=0;const dz=z-ZH;if(MT){const dy=y-hd[
 R("r=f[4],N=14,","r=f[4],N=MT?30:14,")
 R("clamp(t+k*.034,0,1)","clamp(t+k*(MT?.042:.034),0,1)")
 # Finger am Flatbar: kräftige Mittel- und Endgelenke, schlankere Glieder dazwischen, Schatten in den Zwischenräumen
-R("ra=t=>r*(","ra=t=>MT?r*(1.02-.13*Math.exp(-(((t-.27)/.12)**2))+.065*Math.exp(-(((t-.48)/.075)**2))-.09*Math.exp(-(((t-.63)/.07)**2))+.03*Math.exp(-(((t-.77)/.05)**2))-.05*sm(.84,1,t)):r*(")
+R("ra=t=>r*(","ra=t=>MT?r*(1.01-.095*Math.exp(-(((t-.27)/.13)**2))-.015*Math.exp(-(((t-.48)/.08)**2))-.07*Math.exp(-(((t-.63)/.08)**2))+.03*Math.exp(-(((t-.77)/.05)**2))-.05*sm(.84,1,t)):r*(")
 R("Math.hypot(x-q[0],y-q[1],z-q[2])/12)**2)));return skinC(r);","Math.hypot(x-q[0],y-q[1],z-q[2])/12)**2)));if(MT){let a=1e9,b=1e9;for(const f of fg){const d=f(x,y,z);if(d<a){b=a;a=d;}else if(d<b)b=d;}const s=1-.34*sm(9,1.5,b)*sm(6,2,a);let g=0;/* Hautfalten über den Mittelgelenken */for(const f of fing){const j=W(...f[1]),p=W(...f[0]),n=nrm(sub(j,p)),v=sub([x,y,z],j),l=dot(v,n);if(Math.abs(v[2])<8&&Math.hypot(...v)<14&&v[0]+v[1]>4)for(const o of[-4.2,-1,2.2])g=Math.max(g,Math.exp(-(((l-o)/.75)**2))*sm(8,4,Math.abs(v[2])));}return skinC(r+.5*g).map(q=>q*s*(1-.07*g));}return skinC(r);")
 W()
 R,W,_=mk('bike.js')
