@@ -697,7 +697,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=261"></script>
+<script src="wimove-texte.js?v=262"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -825,7 +825,6 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
         <label class="f" for="sugCmp">Idealposition vergleichen mit</label>
         <select id="sugCmp"><option value="none">Kein Vergleich</option><option value="now">Aktuelle Einstellung</option><option value="ist">Ist-Position</option><option value="opt">Optimierte Position</option></select>
         <div id="sugTable" style="margin-top:10px"></div>
-        <div id="sugPartsT" style="margin-top:14px"></div>
         <p class="note" id="kopsNote"></p>
         <p class="note" id="sugParts"></p>
         <label class="toggle" style="margin-top:10px;white-space:normal;align-items:flex-start"><input type="checkbox" id="autoBack" style="margin-top:3px"> Rückenwinkel aus Griffposition ermitteln (Ellbogen-Ziel)</label>
@@ -4027,7 +4026,7 @@ function renderSug(){
   for(const [id,k] of [["tKnee","knee"],["tKops","kops"],["tBack","back"],["tShoulder","shoulder"],["tElbow","elbow"]]){ const el=$(id); if(document.activeElement!==el) el.value=isFinite(T[k])?T[k]:(k==="back"?styleBack():""); }
   $("tBack").placeholder=`${styleBack()} (Fahrstil)`;
   /* Vorschlag erst, wenn alle Körpermaße eingetragen sind */
-  const ready=personReady(); for(const el of [$("sugApply"),$("sugCmp"),document.querySelector('label[for="sugCmp"]'),$("sugParts"),$("sugPartsT"),$("autoBack")&&$("autoBack").closest("label")]) if(el) el.classList.toggle("notReady",!ready);
+  const ready=personReady(); for(const el of [$("sugApply"),$("sugCmp"),document.querySelector('label[for="sugCmp"]'),$("sugParts"),$("autoBack")&&$("autoBack").closest("label")]) if(el) el.classList.toggle("notReady",!ready);
   if(!ready){ $("sugNote").textContent=""; $("sugTable").innerHTML=`<div class="riderHint" style="margin:6px 0;max-width:none">Der Vorschlag erscheint, sobald alle Körpermaße eingetragen sind.<button type="button" class="btn small" onclick="document.querySelector('[data-tab=person]').click()">Zu den Messwerten</button></div>`; return; }
   const r=suggest(), mode=$("sugCmp").value, CA=crankAdvice(), BW=barWidthIdeal();
   const A={sx:r.sb,sy:r.sy,gx:r.grip.x,gy:r.grip.y,...r.ev,bw:BW,crank:CA?CA.L:NaN,ext:r.parts.extAngle,extLen:r.parts.extLen,gap:r.parts.padGap,fore:r.forearm};
@@ -4040,7 +4039,7 @@ function renderSug(){
   const sh=p=>Math.hypot(p.sx,p.sy), drop=p=>p.sy-p.gy, dist=p=>Math.hypot(p.sy-p.gy,p.sx+p.gx);
   const rows=fldRows("sug",[["Sattel X (hinter Tretlager)",p=>p.sx,"mm","sx"],["Sattel Y (über Tretlager)",p=>p.sy,"mm","sy"],["Sattelhöhe",sh,"mm","sh"],[gripLbl()+" X (vor Tretlager)",p=>p.gx,"mm","gx"],[gripLbl()+" Y (über Tretlager)",p=>p.gy,"mm","gy"],
     ["Sattelüberhöhung",drop,"mm","drop"],["Abstand Sattel–"+gripLbl(),dist,"mm","dist"],
-    ["Knie gestreckt",p=>p.kneeMax,"°","knee"],["Knielot (3 Uhr)",p=>p.kops,"mm","kops"],["Hüfte geschlossen",p=>p.hipMin,"°","hip"],["Rücken",p=>p.back,"°","back"],["Schulter",p=>p.shoulder,"°","shoulder"],["Ellbogen",p=>p.elbow,"°","elbow"]],r=>r[3],0);   /* Admin „Felder je Tab“ → Sitzposition: Zeilen je Radart ein-/ausblenden */
+    ["Knie gestreckt",p=>p.kneeMax,"°","knee"],["Knielot (3 Uhr, mm)",p=>p.kops,"mm","kops"],["Hüfte geschlossen",p=>p.hipMin,"°","hip"],["Rücken",p=>p.back,"°","back"],["Schulter",p=>p.shoulder,"°","shoulder"],["Ellbogen",p=>p.elbow,"°","elbow"]],r=>r[3],0);   /* Admin „Felder je Tab“ → Sitzposition: Zeilen je Radart ein-/ausblenden */
   /* Bauteile in eigener Tabelle darunter (gleiche Spalten) */
   const partRows=fldRows("sugp",[["Lenkerbreite"+(btype()==="mtb"?" (nach Körpergröße)":" (nach Schulterbreite)"),p=>p.bw,"mm","bw"],["Kurbellänge",p=>p.crank,"mm1","crank"],["Vorbaulänge",p=>p.stemLen,"mm","stemLen"],["Vorbauwinkel",p=>p.stemAngle,"°","stemAngle"],
     ...(S.bar==="aero"?[["Spacer unter den Armpads",p=>p.padStack,"mm","padStack"],["Versatz der Armschalen",p=>p.padReach,"mms","padReach"],["Extensions-Winkel",p=>p.ext,"°","ext"],["Extensions-Länge ab Armpad",p=>p.extLen,"mm","extLen"],["Abstand der Armschalen (nach Schulterbreite)",p=>p.gap,"mm","gap"]]:[["Spacer",p=>p.spacer,"mm","spacer"]])],r=>r[3],0);
@@ -4049,21 +4048,27 @@ function renderSug(){
   /* Hinweis, wenn die Zielwinkel nicht alle zugleich erreichbar sind */
   let idealMiss=""; if(I&&!RI.exact&&RI.J){ const J=RI.J, d=[["Rücken",J.back,r.backTarget],["Schulter",J.shoulder,Tg.shoulder],["Ellbogen",J.elbow,Tg.elbow]].filter(([,a,b])=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)>=1.5);
     if(d.length) idealMiss=`<p class="note" id="idealMiss">Die Zielwinkel passen bei diesen Körpermaßen nicht alle zusammen. Die Idealposition kommt ihnen am nächsten: ${d.map(([n,a,b])=>`${n} ${Math.round(a)}° statt ${Math.round(b)}°`).join(", ")}.</p>`; }
-  let h=`<table class="t" style="table-layout:fixed"><colgroup><col>${I?'<col style="width:64px">':""}<col style="width:84px">${Bv?'<col style="width:72px"><col style="width:52px">':""}</colgroup><tr><th></th>${I?`<th style="white-space:nowrap">Ideal${infoH("Zielposition nur aus Messwerten und Fahrstil: Sattel und Griffpunkt so, dass Kniestreckung, Knielot, Rücken-, Schulter- und Ellbogenwinkel genau die Zielwerte treffen. Für jedes Rad gleich. Der Sattel richtet sich nach Kurbel, Pedalen, Schuh und Cleatposition wie gewählt; der Griffpunkt ergibt sich aus der Sattelposition und den Zielwinkeln für Rücken, Schulter und Ellbogen.")}</th>`:""}<th style="white-space:nowrap">Vorschlag${infoH(sugInfoBase()).replace('class="infoBtn"','class="infoBtn" id="sugInfo"')}</th>${Bv?`<th>${lbl}</th><th style="white-space:nowrap">Δ${infoH(I?"Unterschied zwischen Idealposition und "+lbl+" (Ideal minus "+lbl+"): so viel müsste sich ändern, um die Idealposition zu erreichen. Ohne Idealwert (z. B. Hüfte) wird der Vorschlag verglichen.":"Unterschied Vorschlag minus "+lbl+".")}</th>`:""}</tr>`;
-  const hHead=h.replace(/<button type="button" class="infoBtn"[^>]*>i<\/button>/g,"");   // i-Buttons nur in der ersten Tabelle (Sitzposition), bei Winkel/Bauteile nicht wiederholen
+  /* Eine Tabelle mit Gruppen: Sattel, Griff, Komponenten, Winkel – Spaltenkopf nur einmal oben (Stil .sgT in wimove-design.css) */
+  const nCol=2+(I?1:0)+(Bv?2:0);
+  const sgHead=`<thead><tr><th></th>${I?`<th class="sgI">Ideal${infoH("Zielposition nur aus Messwerten und Fahrstil: Sattel und Griffpunkt so, dass Kniestreckung, Knielot, Rücken-, Schulter- und Ellbogenwinkel genau die Zielwerte treffen. Für jedes Rad gleich. Der Sattel richtet sich nach Kurbel, Pedalen, Schuh und Cleatposition wie gewählt; der Griffpunkt ergibt sich aus der Sattelposition und den Zielwinkeln für Rücken, Schulter und Ellbogen.")}</th>`:""}<th class="sgV">Vorschlag${infoH(sugInfoBase()).replace('class="infoBtn"','class="infoBtn" id="sugInfo"')}</th>${Bv?`<th>${lbl}</th><th class="sgD">Δ${infoH(I?"Unterschied zwischen Idealposition und "+lbl+" (Ideal minus "+lbl+"): so viel müsste sich ändern, um die Idealposition zu erreichen. Ohne Idealwert (z. B. Hüfte) wird der Vorschlag verglichen.":"Unterschied Vorschlag minus "+lbl+".")}</th>`:""}</tr></thead>`;
   const sugNo=!S.sel||!S.sel.b||S.sel.b==="Standard"||!(S.compSel&&S.compSel.bar)||(S.bar!=="aero"&&!(S.compSel&&S.compSel.lever));   // Vorschlag erst mit Rad, Lenker und Schaltgriffen
   const fmt=(v,u)=>!isFinite(v)?"–":u==="mm1"?String(Math.round(v*10)/10).replace(".",","):u==="mms"?(Math.round(v)>0?"+":"")+Math.round(v):Math.round(v)+(u==="°"?"°":"");
-  const tblRows=(RR,A,Bv,I)=>{ let h=""; for(const [n,f,u,rk] of RR){ const av=f(A), b=Bv?f(Bv):NaN, iv=I?f(I):NaN, a=isFinite(iv)?iv:av; if(!isFinite(av)&&!isFinite(b)&&!isFinite(iv)) continue;
-    h+=`<tr><td>${n}</td>${I?`<td class="r">${fmt(iv,u)}</td>`:""}<td>${sugNo?"–":(rk==="crank"&&isFinite(av)?infoH("Vorschlag: Kurbellänge nach Schrittlänge berechnet (Grundwert + Faktor × Schrittlänge, auf 2,5 mm gerundet). Ideal und Aktuell zeigen die eingestellte Kurbel.").replace('class="infoBtn"','class="infoBtn infoL"'):"")+fmt(av,u)}</td>${Bv?`<td>${fmt(b,u)}</td><td>${isFinite(a)&&isFinite(b)?(u==="mm1"?(a-b>0?"+":a-b<0?"−":"±")+String(Math.abs(Math.round((a-b)*10)/10)).replace(".",","):sgn(a-b)):"–"}</td>`:""}</tr>`; } return h; };
+  const sgLbl=(n,i)=>{ const m=/^(.*\S)\s*\(([^()]*)\)\s*$/.exec(n); return m?`<span class="sgN">${m[1]}${i||""}</span> <span class="sgS">${m[2]}</span>`:`<span class="sgN">${n}${i||""}</span>`; };   // Zusatz in Klammern klein dahinter
+  const sgGroup=(title,unit,RR,A,Bv,I,foot)=>{ let h=""; for(const [n,f,u,rk] of RR){ const av=f(A), b=Bv?f(Bv):NaN, iv=I?f(I):NaN, a=isFinite(iv)?iv:sugNo?NaN:av; if(!isFinite(av)&&!isFinite(b)&&!isFinite(iv)) continue;   // Vergleich mit der Idealposition (falls vorhanden)
+      const d=a-b, zero=u==="mm1"?Math.abs(Math.round(d*10))<1:Math.round(d)===0;
+      h+=`<tr><td>${sgLbl(n,rk==="crank"&&isFinite(av)&&!sugNo?infoH("Vorschlag: Kurbellänge nach Schrittlänge berechnet (Grundwert + Faktor × Schrittlänge, auf 2,5 mm gerundet). Ideal und Aktuell zeigen die eingestellte Kurbel."):"")}</td>${I?`<td class="sgI">${fmt(iv,u)}</td>`:""}<td class="sgV">${sugNo?"–":fmt(av,u)}</td>${Bv?`<td>${fmt(b,u)}</td><td class="sgD${isFinite(d)&&!zero?" on":""}">${isFinite(d)?(zero?"0":u==="mm1"?(d>0?"+":"−")+String(Math.abs(Math.round(d*10)/10)).replace(".",","):sgn(d)):"–"}</td>`:""}</tr>`; }
+    return h?`<tbody><tr class="sgH"><th colspan="${nCol}">${title}${unit?`<span>${unit}</span>`:""}</th></tr>${h}${foot?`<tr class="sgF"><td colspan="${nCol}">${foot}</td></tr>`:""}</tbody>`:""; };
+  let hParts="";
   { const P=r.parts||{}, A2={...A,stemLen:P.stemLen,stemAngle:P.stemAngle,spacer:P.spacer,padStack:P.padStack,padReach:P.padReach};
     let B2=null; if(Bv){ const U=FIT.setup||{}, src=mode==="now"?S.comp:mode==="ist"?(U.ci||{}):{...(U.ci||{}),...Object.fromEntries(Object.entries(U.co||{}).filter(([,v])=>v!==""&&v!=null))}, nm=v=>v===""||v==null?NaN:+String(v).replace(",",".");
       B2={...Bv}; for(const k of ["stemLen","stemAngle","spacer","padStack","padReach"]) B2[k]=nm(src[k]); if(mode!=="now"){ for(const k of ["barWidth","crank"]) if(!isFinite(B2[k==="barWidth"?"bw":k])) B2[k==="barWidth"?"bw":k]=nm(src[k]); } }
-    $("sugPartsT").innerHTML=`<h3 style="margin:0 0 4px">Bauteile</h3>`+hHead.replace(/ id="sugInfo"/,"")+tblRows(partRows,A2,B2,I)+"</table>"; }
-  for(const [n,f,u,rk] of rows.filter(x=>x[2]!=="°"&&x[3]!=="kops")){ const av=f(A), b=Bv?f(Bv):NaN, iv=I?f(I):NaN, a=isFinite(iv)?iv:av;   // Winkel stehen in eigener Tabelle darunter   // Vergleich mit der Idealposition (falls vorhanden)
-    h+=`<tr><td>${n}</td>${I?`<td class="r">${fmt(iv,u)}</td>`:""}<td>${sugNo?"–":(rk==="crank"&&isFinite(av)?infoH("Vorschlag: Kurbellänge nach Schrittlänge berechnet (Grundwert + Faktor × Schrittlänge, auf 2,5 mm gerundet). Ideal und Aktuell zeigen die eingestellte Kurbel.").replace('class="infoBtn"','class="infoBtn infoL"'):"")+fmt(av,u)}</td>${Bv?`<td>${fmt(b,u)}</td><td>${isFinite(a)&&isFinite(b)?(u==="mm1"?(a-b>0?"+":a-b<0?"−":"±")+String(Math.abs(Math.round((a-b)*10)/10)).replace(".",","):sgn(a-b)):"–"}</td>`:""}</tr>`; }
+    hParts=sgGroup("Komponenten","mm",partRows,A2,B2,I); }
   let idealNote=""; if(I){ const dx=r.grip.x-I.gx, dy=r.grip.y-I.gy, d=Math.hypot(dx,dy);
-    idealNote=`<p class="note" id="idealNote">${gripLbl()} im Vorschlag weicht ${d<3?"praktisch nicht":`um ${Math.round(d)} mm`} von der Idealposition ab${d<3?"":` (${Math.abs(dx)<1?"":`${Math.round(Math.abs(dx))} mm ${dx>0?"weiter vorn":"weiter hinten"}`}${Math.abs(dx)>=1&&Math.abs(dy)>=1?", ":""}${Math.abs(dy)<1?"":`${Math.round(Math.abs(dy))} mm ${dy>0?"höher":"tiefer"}`})`}.</p>`+(r.frameHint?`<p class="warn" id="frameHint">⚠ ${r.frameHint}.</p>`:""); }
-  $("sugTable").innerHTML=(sugNo?`<p class="warn" id="sugNoBike">Für den Vorschlag fehlt noch: ${[(!S.sel||!S.sel.b||S.sel.b==="Standard")?"ein Rad (Tab „Rad“, aktuell ist das Standardrad eingestellt)":"",!(S.compSel&&S.compSel.bar)?"der Lenker (Tab „Komponenten“)":"",(S.bar!=="aero"&&!(S.compSel&&S.compSel.lever))?"die Schalt-/Bremsgriffe (Tab „Komponenten“)":""].filter(Boolean).join(", ")}.</p>`:"")   /* genau sagen, was fehlt */+h+"</table>"+(sugNo?"":idealNote)+(()=>{ const RW=rows.filter(x=>x[2]==="°"||x[3]==="kops"); return RW.length?`<h3 style="margin:14px 0 4px">Winkel</h3>`+hHead.replace(/ id="sugInfo"/,"")+tblRows(RW,A,Bv,I)+"</table>":""; })()+idealMiss+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
+    idealNote=`<span id="idealNote">${gripLbl()} im Vorschlag weicht ${d<3?"praktisch nicht":`um ${Math.round(d)} mm`} von der Idealposition ab${d<3?"":` (${Math.abs(dx)<1?"":`${Math.round(Math.abs(dx))} mm ${dx>0?"weiter vorn":"weiter hinten"}`}${Math.abs(dx)>=1&&Math.abs(dy)>=1?", ":""}${Math.abs(dy)<1?"":`${Math.round(Math.abs(dy))} mm ${dy>0?"höher":"tiefer"}`})`}.</span>`+(r.frameHint?`<p class="warn" id="frameHint">⚠ ${r.frameHint}.</p>`:""); }
+  $("sugTable").innerHTML=(sugNo?`<p class="warn" id="sugNoBike">Für den Vorschlag fehlt noch: ${[(!S.sel||!S.sel.b||S.sel.b==="Standard")?"ein Rad (Tab „Rad“, aktuell ist das Standardrad eingestellt)":"",!(S.compSel&&S.compSel.bar)?"der Lenker (Tab „Komponenten“)":"",(S.bar!=="aero"&&!(S.compSel&&S.compSel.lever))?"die Schalt-/Bremsgriffe (Tab „Komponenten“)":""].filter(Boolean).join(", ")}.</p>`:"")   /* genau sagen, was fehlt */+`<table class="sgT${Bv?"":" sgNoCmp"}"><colgroup><col>${I?'<col class="cI">':""}<col class="cV">${Bv?'<col class="cA"><col class="cD">':""}</colgroup>${sgHead}`
+    +sgGroup("Sattel","mm",rows.filter(x=>["sx","sy","sh"].includes(x[3])),A,Bv,I)
+    +sgGroup(gripLbl(),"mm",rows.filter(x=>x[2]!=="°"&&!["sx","sy","sh","kops"].includes(x[3])),A,Bv,I,sugNo?"":idealNote)
+    +hParts+sgGroup("Winkel","",rows.filter(x=>x[2]==="°"||x[3]==="kops"),A,Bv,I)+"</table>"+idealMiss+(Bv||mode==="none"?"":`<p class="note">Für „${lbl}“ gibt es keine Werte im Blatt „Bike Set Up“.</p>`);
   const P2=r.parts;
   { /* für welches Rad gilt der Vorschlag, und lässt sich der Sattelversatz mit diesem Sitzrohr umsetzen? */
     const cb=findBike(S.sel), gS=compute(vals,{...S.comp,...P2}), rs=gS.railShift;
@@ -4122,7 +4127,7 @@ const V3={on:false,laed:null,crank:null,
   knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
     b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker"; },
   aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
-  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=261"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=262"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
     try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
       if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
     catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
@@ -10180,7 +10185,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=261">
-<script src="wimove-ui.js?v=261"></script>
+<link rel="stylesheet" href="wimove-design.css?v=262">
+<script src="wimove-ui.js?v=262"></script>
 </body>
 </html>
