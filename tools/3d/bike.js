@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {smin,smax,cone,ell,mesh,sm} from './sdf.js';
 const v=(p,z=0)=>new T.Vector3(p[0],p[1],z);
-export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */
+export function buildBike(D){const GV=!!D.gv,g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */
   const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,roughness:.5,metalness:.3,clearcoat:.35,clearcoatRoughness:.35}),cs1=new T.MeshStandardMaterial({color:0xaab1b7,roughness:.34,metalness:.95}),cs2=new T.MeshStandardMaterial({color:0x6f777e,roughness:.4,metalness:.95}),rimM=new T.MeshPhysicalMaterial({color:0x2a2f34,roughness:.45,metalness:.25,clearcoat:.4,side:T.DoubleSide}),chr=new T.MeshStandardMaterial({color:0xd5dade,roughness:.2,metalness:.95}),sil=new T.MeshStandardMaterial({color:0xc4cacf,roughness:.32,metalness:.9}),yel=new T.MeshStandardMaterial({color:0xd9a21b,roughness:.55}),led=new T.MeshBasicMaterial({color:0x35d07f}),blk=new T.MeshPhysicalMaterial({color:0x111417,roughness:.55,metalness:.1}),rub=new T.MeshStandardMaterial({color:0x15171a,roughness:.88,side:T.DoubleSide}),
     alu=new T.MeshStandardMaterial({color:0x8d959c,roughness:.36,metalness:.95}),dk=new T.MeshStandardMaterial({color:0x2b3036,roughness:.35,metalness:.8}),tape=new T.MeshStandardMaterial({color:0x1a1d21,roughness:.8}),carb=new T.MeshPhysicalMaterial({color:0x16191d,roughness:.42,metalness:.2,clearcoat:.5,side:T.DoubleSide});
   const cb=new T.MeshPhysicalMaterial({color:0x1d2024,roughness:.36,metalness:.25,clearcoat:.55,clearcoatRoughness:.22}),blk2=new T.MeshPhysicalMaterial({color:0x24282c,roughness:.42,metalness:.35,clearcoat:.3}),satin=new T.MeshStandardMaterial({color:0xccd1d5,roughness:.26,metalness:.92}),champ=new T.MeshStandardMaterial({color:0xc2c3bd,roughness:.33,metalness:.92}),champ2=new T.MeshStandardMaterial({color:0x8f918d,roughness:.4,metalness:.92});
@@ -35,8 +35,8 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
   const stay=(a,b,Zt,r0,r1)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],zc=s=>{if(s<=0)return Zt[0][1];for(let i=1;i<Zt.length;i++)if(s<=Zt[i][0]){const p=Zt[Math.max(0,i-2)],q=Zt[i-1],r=Zt[i],w=Zt[Math.min(Zt.length-1,i+1)],h=r[0]-q[0],u=(s-q[0])/h,m0=(r[1]-p[1])/(r[0]-p[0])*h,m1=(w[1]-q[1])/(w[0]-q[0])*h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*q[1]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*r[1]+(u3-u2)*m1;}return Zt[Zt.length-1][1];};
     return(x,y,A)=>{const s0=(x-a[0])*d[0]+(y-a[1])*d[1],o=-(x-a[0])*d[1]+(y-a[1])*d[0],s=Math.max(0,Math.min(L,s0)),t=s/L,e=s0-s;return el2(Math.hypot(o,e),A-zc(s),r0[0]+(r1[0]-r0[0])*t,r0[1]+(r1[1]-r0[1])*t);};};
   const su=(()=>{const a=g.stTop,l=Math.hypot(...a);return[a[0]/l,a[1]/l];})(),stS=(x,y)=>(x-g.stTop[0])*su[0]+(y-g.stTop[1])*su[1],stO=(x,y)=>(x-g.stTop[0])*su[1]-(y-g.stTop[1])*su[0];
-  {const htL=Math.hypot(g.htTop[0]-g.htBot[0],g.htTop[1]-g.htBot[1])+9,ht=(x,y,z)=>{const s=hs(x,y)+htL-9,t=Math.max(0,Math.min(1,s/htL)),k=.12*Math.max(0,-s);return Math.max(el2(ho(x,y),z,24+4.5*t-k,20+3*t-k),s-htL);},tt=etu(g.ttFront,g.ttRear,[19,16],[15,13],12),dt=etu(g.dtF,bb,[23,18],[31,26],12);
-    const Lh=Math.hypot(g.htTop[0]-g.htBot[0],g.htTop[1]-g.htBot[1]),st=etu([g.stTop[0]+su[0]*9,g.stTop[1]+su[1]*9],bb,[19,13],[27,17]),
+  {const htL=Math.hypot(g.htTop[0]-g.htBot[0],g.htTop[1]-g.htBot[1])+9,ht=(x,y,z)=>{const s=hs(x,y)+htL-9,t=Math.max(0,Math.min(1,s/htL)),k=.12*Math.max(0,-s);return Math.max(el2(ho(x,y),z,24+4.5*t-k,20+3*t-k),s-htL);},tt=etu(g.ttFront,g.ttRear,GV?[15.5,15]:[19,16],GV?[13.2,12.6]:[15,13],12),dt=etu(g.dtF,bb,GV?[19,17.5]:[23,18],GV?[21,21]:[31,26],12);
+    const Lh=Math.hypot(g.htTop[0]-g.htBot[0],g.htTop[1]-g.htBot[1]),st=etu([g.stTop[0]+su[0]*9,g.stTop[1]+su[1]*9],bb,GV?[14.6,14.6]:[19,13],GV?[16.5,17]:[27,17]),
       sL=Math.hypot(g.ssTop[0]-g.rAxle[0],g.ssTop[1]-g.rAxle[1])/468,cL=Math.hypot(g.rAxle[0]-14,g.rAxle[1]-1)/421,ss=stay(g.ssTop,g.rAxle,[[0,5],[34,13],[111,33],[340*sL,56],[468*sL,66]],[11,6.5],[8,6]),cs=stay([14,1],g.rAxle,[[0,18],[106*cL,34],[320*cL,58],[422*cL,66]],[15,9],[10,7]);
     const mxX=Math.max(g.htTop[0],g.htBot[0]),bF=[[108,Math.min(118*g.dtF[1]/g.dtF[0]-60,g.htBot[1]-40),-32],[mxX+38,g.htTop[1]+30,32]];
     const body=(x,y,z)=>{const h0=ht(x,y,z),q0=smin(smin(h0,tt(x,y,z),24),dt(x,y,z),30),s=hs(x,y),o=ho(x,y),mx=sm(-27,-7,o)*sm(12,0,s),q=q0+(h0-q0)*mx;/* von vorn nur das Steuerrohr selbst, Rohranschlüsse liegen dahinter */return q;};
@@ -51,7 +51,7 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
       /* Deckfläche am oberen Sitzrohrende, passend zum Querschnitt */
       const V=[],I=[],n=96,at=(r,a)=>{const q=r*Math.cos(a);return[g.stTop[0]-su[0]*.4+su[1]*q,g.stTop[1]-su[1]*.4-su[0]*q,r*Math.sin(a)];};V.push(...at(0,0));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let r=8;while(r<34&&rear(...at(r,a))<0)r+=.4;V.push(...at(r-.2,a));I.push(0,1+(i+1)%n,1+i);}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(V,3));G.setIndex(I);G.computeVertexNormals();const fm=fcl();fm.side=T.DoubleSide;M(G,fm);}
     /* Klemmschraube hinten, Dichtring um die Stütze */
-    {drill(rearMat,rear,[[[g.stTop[0]-su[0]*17-su[1]*14.6,g.stTop[1]-su[1]*17+su[0]*14.6,0],[-su[1],su[0],0]]],4.8);const P=(h,o)=>[g.stTop[0]+su[0]*h+su[1]*o,g.stTop[1]+su[1]*h-su[0]*o];tube([v([...P(-17,-12)]),v([...P(-17,-18.6)])],3.7,alu);tube([v([...P(-17,-17)]),v([...P(-17,-18.8)])],2,blk);tube([v([...P(-2,0)]),v([...P(1.6,0)])],t=>[18.3-.8*t,12.3-.7*t],blk2);}
+    {drill(rearMat,rear,[[[g.stTop[0]-su[0]*17-su[1]*14.6,g.stTop[1]-su[1]*17+su[0]*14.6,0],[-su[1],su[0],0]]],4.8);const P=(h,o)=>[g.stTop[0]+su[0]*h+su[1]*o,g.stTop[1]+su[1]*h-su[0]*o];tube([v([...P(-17,-12)]),v([...P(-17,-18.6)])],3.7,alu);tube([v([...P(-17,-17)]),v([...P(-17,-18.8)])],2,blk);tube([v([...P(-2,0)]),v([...P(1.6,0)])],t=>GV?[16.2-.8*t,16.2-.8*t]:[18.3-.8*t,12.3-.7*t],blk2);}
     /* Steuersatzkappe in Rahmenform, dazu eine schmale dunkle Fuge */
     for(const[ins,mat,cut]of[[0,blk2,.35],[1.1,blk,-3]]){const m=mesh((x,y,z)=>smax(body(x,y,z)+ins,-(hs(x,y)+Lh)-8.6+ins,2),[g.htTop[0]-104,g.htTop[1]-50,-27],[g.htTop[0]+36,g.htTop[1]+32,27],1.3,()=>[1,1,1]),G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(m.pos,3));G.setAttribute('normal',new T.BufferAttribute(m.nor,3));G.setIndex(new T.BufferAttribute(m.idx,1));
       const mt=mat.clone();mt.clippingPlanes=[new T.Plane(new T.Vector3(pn[0],pn[1],0),-pc-cut)];M(G,mt);}
@@ -62,7 +62,7 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
       return Math.max(smin(leg,cr,20),-6-hs(x,y));},[Math.min(g.htBot[0],g.fAxle[0])-40,g.fAxle[1]-32,-68],[Math.max(g.htBot[0],g.fAxle[0])+28,g.htBot[1]+20,68],2.2,1);}
   const cyl=(r,h,m,x,y,z,par=B,r2=r)=>{const o=M(new T.CylinderGeometry(r2,r,h,40),m,par);o.rotation.x=Math.PI/2;o.position.set(x,y,z);return o;};
   cyl(20,81.5,blk2,0,0,0);
-  tube([v([g.stTop[0]+3,g.stTop[1]-12]),v([g.stTop[0]+(g.postTop[0]-g.stTop[0])*(g.seat[1]-54-g.stTop[1])/(g.postTop[1]-g.stTop[1]),g.seat[1]-54])],lin([17,11],[16,11]),carb);
+  tube([v([g.stTop[0]+3,g.stTop[1]-12]),v([g.stTop[0]+(g.postTop[0]-g.stTop[0])*(g.seat[1]-54-g.stTop[1])/(g.postTop[1]-g.stTop[1]),g.seat[1]-54])],GV?13.6:lin([17,11],[16,11]),carb);
   /* Profilteil in Radebene, Mitte bei z */
   const ex=(p,d,m,z,par=B,bv=1.6,smooth=true,holes=[])=>{const v2=a=>a.map(q=>new T.Vector2(q[0],q[1]));const s=smooth?new T.Shape(new T.CatmullRomCurve3(p.map(q=>new T.Vector3(q[0],q[1],0)),true,'centripetal').getPoints(p.length*8).slice(0,-1).map(q=>new T.Vector2(q.x,q.y))):new T.Shape(v2(p));for(const h of holes){const c=new T.Path();if(Array.isArray(h[0]))c.setFromPoints(new T.CatmullRomCurve3(h.map(q=>new T.Vector3(q[0],q[1],0)),true,'centripetal',.5).getPoints(h.length*6).slice(0,-1).map(q=>new T.Vector2(q.x,q.y)));else c.absarc(h[0],h[1],h[2],0,Math.PI*2,true);s.holes.push(c);}const o=M(new T.ExtrudeGeometry(s,{depth:Math.max(.1,d-2*bv),bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:bv>5?10:3,curveSegments:18}),m,par);o.position.z=z-d/2+bv;return o;};
   const off=(p,o,k=1,r=0)=>p.map(q=>[o[0]+(q[0]*Math.cos(r)-q[1]*Math.sin(r))*k,o[1]+(q[0]*Math.sin(r)+q[1]*Math.cos(r))*k]);
@@ -94,7 +94,7 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
     for(const o of[-6.3,6.3]){const p=[A[0]-d[0]*11.5+n[0]*o,A[1]-d[1]*11.5+n[1]*o];cyl(3.6,23,sil,p[0],p[1],0);cyl(1.9,23.4,rub,p[0],p[1],0);}}
   /* Flaschenhalter-Aufnahmen: je zwei Gewinde im Abstand von 64 mm, oben auf dem Unterrohr und vorn am Sitzrohr */
   {const d=g.dtF,L=Math.hypot(...d),nD=[-d[1]/L,d[0]/L],uD=[d[0]/L,d[1]/L],Ls=Math.hypot(...g.stTop),nS=[su[1],-su[0]],boss=(u,n,k,r)=>{const P=h=>v([u[0]*k+n[0]*(r+h),u[1]*k+n[1]*(r+h)]);tube([P(-3),P(.9)],6.2,blk2);tube([P(-2),P(2.4)],4.6,sil);tube([P(1),P(2.6)],2.3,rub);};
-    for(const k of[232,296])boss(uD,nD,k,31-8*k/L);for(const k of[222,286])boss(su,nS,k,27-8*k/(Ls+9));}
+    for(const k of[232,296])boss(uD,nD,k,GV?21-2*k/L:31-8*k/L);for(const k of[222,286])boss(su,nS,k,GV?16.5-1.9*k/(Ls+9):27-8*k/(Ls+9));}
   const bc=g.barC,st=g.sti;    /* Lenkerband: beginnt auf dem flachen Oberlenker und geht im weiten Bogen in den Griffbereich */
   for(const s of[1,-1]){tube([v([bc[0]-2,bc[1]],143*s),v([bc[0]-2,bc[1]],149*s)],t=>{const w=wing(143+6*t);return[w[0]+.9,w[1]+.9];},rub);
     tube([v([bc[0]-2,bc[1]],147*s),v([bc[0]-2,bc[1]],160*s),v([bc[0]+0,bc[1]],174*s),v([bc[0]+7,bc[1]],189*s),v([bc[0]+20,bc[1]-1],200*s),v([bc[0]+37,bc[1]-2],204.5*s),v([st[0]-4,st[1]+2],205*s)],t=>{const q=(t*4.6)%1,e=sm(.02,.55,t),k=.9+1.1*q-(q>.92?(q-.92)*13:0);return[20.6+(15-20.6)*e+k-1*e,10.6+(15-10.6)*e+k-1*e];},tape,B,150,true);}
@@ -121,7 +121,7 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
     [lvG(chk([[866,1282],[806,1328],[714,1380],[696,1422],[664,1578],[672,1602],[714,1640],[732,1638],[790,1470],[840,1338]].map(hq),2),4.6,3.2,true,.95,1.6),'blk2'],
     [lvG(chk([[738,1092],[840,985],[925,893],[934,900],[928,935],[890,1040],[850,1058],[770,1088]].map(hq),2),15.6,4.5,false,1.2,2),'blk2']];
   const lnM=new T.MeshStandardMaterial({color:0x050607,roughness:.95,side:T.DoubleSide}),lvM=new T.MeshPhysicalMaterial({color:0x1b1e21,roughness:.38,metalness:.25,clearcoat:.55,clearcoatRoughness:.25}),hoodM=new T.MeshPhysicalMaterial({color:0x202327,roughness:.78,sheen:.25,sheenRoughness:.6,sheenColor:new T.Color(0x8a929a)});
-  for(const s of[1,-1]){const z=205*s;tube([v([bc[0]+36,bc[1]-2],204.4*s),v([st[0]-6,st[1]+2],z),v([st[0]+36,st[1]-16],z+2*s),v([st[0]+50,st[1]-58],z+5*s),v([st[0]+22,st[1]-104],z+9*s),v([st[0]-44,st[1]-124],z+12*s),v([st[0]-88,st[1]-122],z+12*s)],t=>{const q=(t<1/6?t*6:1+(t-1/6)*27)%1;return 14.9+1.25*q-(q>.93?(q-.93)*14:0);},tape,B,330);
+  for(const s of[1,-1]){const z=205*s;tube([v([bc[0]+36,bc[1]-2],204.4*s),v([st[0]-6,st[1]+2],z),v([st[0]+36,st[1]-16],z+2*s),v([st[0]+50,st[1]-58],z+(GV?9:5)*s),v([st[0]+22,st[1]-104],z+(GV?18:9)*s),v([st[0]-44,st[1]-124],z+(GV?26:12)*s),v([st[0]-88,st[1]-122],z+(GV?30:12)*s)],t=>{const q=(t<1/6?t*6:1+(t-1/6)*27)%1;return 14.9+1.25*q-(q>.93?(q-.93)*14:0);},tape,B,330);
     const at=p=>{const q=hq(p);return[st[0]+q[0],st[1]+q[1]];};
     for(const[gg,m]of[[HG,hoodM],[HL,lnM]]){const o=M(gg,m);o.position.set(st[0],st[1],z);}
     /* Seitenplatte unter der Gummikante */
@@ -134,8 +134,10 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
     cyl(1.3,1,led,...at([775,1400]),z-.6*s);}
   /* Laufräder */
   const wheel=c=>{const W=new T.Group();W.position.set(c[0],c[1],0);B.add(W);const lat=(pts,m)=>{const o=M(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),110),m,W);o.rotation.x=Math.PI/2;return o;};
-    const R=g.R,tR=Math.max(13.5,Math.min(26,(R-g.rimR)/2)),r=R-2*tR+1;const ty=[];for(let i=0;i<=20;i++){const a=-Math.PI*.62+i/20*Math.PI*1.24;ty.push([R-tR+tR*Math.cos(a),tR*Math.sin(a)]);}lat(ty,rub);
-    const dp=54;lat([[r+14,-9],[r+13,-12.5],[r-3,-13.5],[r-18,-14],[r-dp+10,-7],[r-dp,0],[r-dp+10,7],[r-18,14],[r-3,13.5],[r+13,12.5],[r+14,9]],rimM);
+    const R=g.R,tR=Math.max(13.5,Math.min(26,(R-g.rimR)/2)),r=R-2*tR+1;const ty=[];for(let i=0;i<=20;i++){const a=(-.5+i/20)*Math.PI*(GV?1.46:1.24);ty.push([R-tR+tR*Math.cos(a),tR*Math.sin(a)]);}lat(ty,rub);
+    if(GV){/* Profil: feine Stollen, Mitte flach, Schultern kräftiger */const kn=(n,al,a,b,h,ver,sk)=>{const G=new T.BoxGeometry(h,a,b),o=new T.InstancedMesh(G,rub,n*(al?2:1)),q1=new T.Quaternion(),mx=new T.Matrix4(),X=new T.Vector3(),Y1=new T.Vector3(),Z1=new T.Vector3();let k=0;for(const sg of al?[1,-1]:[1])for(let i=0;i<n;i++){const t=(i+ver)/n*Math.PI*2,c1=Math.cos(t),s1=Math.sin(t),rr=R-tR+(tR+h*.25)*Math.cos(al),e=Math.cos(al);X.set(c1*e,s1*e,Math.sin(al)*sg);Y1.set(-s1,c1,0);Z1.crossVectors(X,Y1);mx.makeBasis(X,Y1,Z1);q1.setFromRotationMatrix(mx);if(sk)q1.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),sk*sg));o.setMatrixAt(k++,new T.Matrix4().compose(new T.Vector3(c1*rr,s1*rr,(tR+h*.25)*Math.sin(al)*sg),q1,new T.Vector3(1,1,1)));}o.frustumCulled=false;o.receiveShadow=true;W.add(o);};
+      kn(300,0,4.6,5,1.5,0,.78);kn(300,.26,4.4,4.4,1.5,.5,.78);kn(300,.52,4.2,4.4,1.7,0,.5);kn(240,.80,5,5.2,2.6,.25,0);kn(240,1.05,4,5.4,2.2,.75,0);}
+    const dp=GV?33:54;lat(GV?[[r+10,-11],[r+9,-15],[r-2,-15.6],[r-14,-14.5],[r-dp+6,-7.5],[r-dp,0],[r-dp+6,7.5],[r-14,14.5],[r-2,15.6],[r+9,15],[r+10,11]]:[[r+14,-9],[r+13,-12.5],[r-3,-13.5],[r-18,-14],[r-dp+10,-7],[r-dp,0],[r-dp+10,7],[r-18,14],[r-3,13.5],[r+13,12.5],[r+14,9]],rimM);
     const sp=new T.CylinderGeometry(.9,.9,1,6),n=24,im=new T.InstancedMesh(sp,alu,n),q=new T.Quaternion(),Y=new T.Vector3(0,1,0);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,sd=i%2?1:-1,b=a+(i%4<2?.42:-.42),p1=new T.Vector3(Math.cos(b)*20,Math.sin(b)*20,sd*26),p2=new T.Vector3(Math.cos(a)*(r-dp+2),Math.sin(a)*(r-dp+2),0),d=p2.clone().sub(p1),l=d.length();q.setFromUnitVectors(Y,d.normalize());im.setMatrixAt(i,new T.Matrix4().compose(p1.add(p2).multiplyScalar(.5),q,new T.Vector3(1,l,1)));}im.castShadow=true;W.add(im);
     {const ng=new T.CylinderGeometry(1.9,1.9,11,8),ni=new T.InstancedMesh(ng,blk,n);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;q.setFromUnitVectors(Y,new T.Vector3(Math.cos(a),Math.sin(a),0));ni.setMatrixAt(i,new T.Matrix4().compose(new T.Vector3(Math.cos(a)*(r-dp-5),Math.sin(a)*(r-dp-5),0),q,new T.Vector3(1,1,1)));}W.add(ni);const a=2.2;tube([new T.Vector3(Math.cos(a)*(r-dp+4),Math.sin(a)*(r-dp+4),0),new T.Vector3(Math.cos(a)*(r-dp-26),Math.sin(a)*(r-dp-26),0)],2.6,blk,W);}
     cyl(17,58,dk,0,0,0,W);cyl(24,5,dk,0,0,26,W);cyl(24,5,dk,0,0,-26,W);cyl(8,118,alu,0,0,0,W);
@@ -149,8 +151,11 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
   /* Zahnrad mit echten Zahnlücken */
   const cog=(n,d,m,ri,par,z,holes=[])=>{const R=rT(n),s=new T.Shape();for(let i=0;i<n;i++)for(const[a,r]of[[-.5,R-3.2],[-.27,R-2.2],[-.12,R+3.1],[.12,R+3.1],[.27,R-2.2]]){const t=(i+a)/n*Math.PI*2,x=Math.cos(t)*r,y=Math.sin(t)*r;(i||a>-.5)?s.lineTo(x,y):s.moveTo(x,y);}const h=new T.Path();h.absarc(0,0,ri,0,Math.PI*2,true);s.holes.push(h);for(const q of holes){const c=new T.Path();c.absellipse(q[0],q[1],q[2],q[3],0,Math.PI*2,true,q[4]||0);s.holes.push(c);}const o=M(new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:26}),m,par);o.position.z=z;return o;};
   /* ---- Kurbelgarnitur: Kettenblatt aus einem Stück, Silberstege paarweise, Spider mit Kurbelarm verschmolzen ---- */
-  cog(50,2.4,satin,86,crank,44.6);cog(37,2.4,blk2,56,crank,38);
+  const ZR=GV?40:50;cog(ZR,2.4,satin,GV?70:86,crank,44.6);if(!GV)cog(37,2.4,blk2,56,crank,38);
   {const sec=(a0,a1,b0,b1,r0,r1,n=4)=>{const p=[];for(let i=0;i<=n;i++)p.push(pol(r0,a0+(a1-a0)*i/n));for(let i=n;i>=0;i--)p.push(pol(r1,b0+(b1-b0)*i/n));return p;};
+    if(GV){/* geschwungene Schlitze und Silberstege wie in 2D */const F=(r,a)=>pol(r,a-26*(r-48)/24),sl=(a0,a1,r0,r1,b0=a0,b1=a1)=>{const p=[];for(let i=0;i<=5;i++)p.push(F(r0+(r1-r0)*i/5,a0+(b0-a0)*i/5));for(let i=0;i<=3;i++)p.push(F(r1,b0+(b1-b0)*i/3));for(let i=5;i>=0;i--)p.push(F(r0+(r1-r0)*i/5,a1+(b1-a1)*i/5));return p;};
+      const ho=[],rg=[];for(let q=0;q<4;q++)for(const[o,w0,w1]of[[14,9,14],[38,8,14],[62,8,13]])ho.push(sl(q*90+o,q*90+o+w0,50,69,q*90+o-2,q*90+o-2+w1));for(let i=0;i<90;i++)rg.push(pol(74.5,i*4));ex(rg,4.2,blk2,48.2,crank,.8,false,[[0,0,44],...ho]);
+      for(let q=0;q<4;q++)ex(sl(q*90-9,q*90+3,46,72.5,q*90-3,q*90+6),2.4,satin,50.8,crank,.7,false);{const o=M(new T.TorusGeometry(74,.8,8,90),satin,crank);o.position.z=50;}}else{
     const H=[sec(108,116,106,112,55,66),sec(92,103,92,103,55,79),sec(80,88,72,88,57,79),sec(196,206,198,208,57,79),sec(210,217,212,220,57,79),sec(153,160,150,158,62,79)],all=[...H,...H.map(neg)];
     const ring=[];for(let i=0;i<72;i++)ring.push(pol(94,i*5));ex(ring,4.2,blk2,48.2,crank,.8,false,[[0,0,44],...all]);
     /* Silberstege */
@@ -158,7 +163,7 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
     for(const f of[1,-1]){const q=(x,y)=>[x*f,y*f];for(const[a,b,w]of[[q(-41,84),q(-32,41),2.6],[q(-63,67),q(-54,24),2.1],[q(50,79),q(6,47),2.9],[q(68,64),q(32,41),2.1]])ex(bar(a,b,w),2.6,satin,50.6,crank,.7,false);
       const p=[];for(let i=0;i<=22;i++)p.push(pol(97,(f>0?133:313)+i*4));for(let i=22;i>=0;i--)p.push(pol(i%22?87.5:92,(f>0?133:313)+i*4));ex(p,2.4,satin,50.2,crank,.6,false);
       const r2=[];for(let i=0;i<=22;i++)r2.push(pol(96.5,(f>0?46:226)+i*4));for(let i=22;i>=0;i--)r2.push(pol(95,(f>0?46:226)+i*4));ex(r2,1.6,satin,50.2,crank,.3,false);
-      for(const a of[128,40])cyl(2.6,2,dk,...pol(88,a+(f>0?0:180)),51.3,crank);}}
+      for(const a of[128,40])cyl(2.6,2,dk,...pol(88,a+(f>0?0:180)),51.3,crank);}}}
   {const pts=[[.1,10],[20,10],[38,8.6],[44.5,6],[47,2],[47,-6]].map(p=>new T.Vector2(p[0],p[1])),o=M(new T.LatheGeometry(pts.reverse(),72),blk2,crank);o.material.side=T.DoubleSide;o.rotation.x=Math.PI/2;o.position.z=49;cyl(1.4,1,led,-20,28,59,crank);for(const a of[0,1])tube(Array.from({length:19},(_,i)=>{const t=(a*180+22+i*7.6)*deg;return new T.Vector3(Math.cos(t)*41,Math.sin(t)*41,57.2);}),[.8,.8],blk,crank,36);}
   /* Arme: hohl gebauter Carbonarm mit breitem Ansatz, Gegenstück läuft in den Spider */
   for(const sg of[1,-1]){const m=p=>{const q=p.map(a=>[a[0]*sg,a[1]]);return sg<0?q.reverse():q;},z=66*sg;const e=[];for(let i=0;i<=12;i++){const t=(-90+i*15)*deg;e.push([C+Math.cos(t)*14.8,Math.sin(t)*14.8]);}
@@ -170,12 +175,12 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
     {const o=M(new T.TorusGeometry(8.2,2,12,40),satin,crank);o.position.set(C*sg,0,z+6.4*sg);}cyl(7,2,blk,C*sg,0,z+6.2*sg,crank);}
   cyl(14.5,112,dk,0,0,0,crank);
   /* ---- Kassette: gefräst, große Ritzel mit Langlöchern ---- */
-  const cs=new T.Group();cs.position.set(g.rAxle[0],g.rAxle[1],0);B.add(cs);const TC=[10,11,12,13,15,17,19,21,24,28,32,36],Zc=i=>56.5-i*3;
+  const cs=new T.Group();cs.position.set(g.rAxle[0],g.rAxle[1],0);B.add(cs);const TC=GV?[10,11,13,15,17,19,21,24,28,32,38,44]:[10,11,12,13,15,17,19,21,24,28,32,36],Zc=i=>56.5-i*3;
   TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7){const k=[0,0,0,0,0,0,0,9,10,12,14,16][i];for(let q=0;q<k;q++){const a=q/k*Math.PI*2+i*.21;h.push([Math.cos(a)*(R-8.4),Math.sin(a)*(R-8.4),2.3,R*Math.PI/k*.52,a]);}}cog(n,1.7,i%2?champ:champ2,Math.max(15,i?rT(TC[i-1])-(i>6?6:3):15),cs,Zc(i),h);});
   cyl(16.5,3,blk,0,0,59,cs);{const o=M(new T.TorusGeometry(14.5,1.6,10,40),blk2,cs);o.position.z=60.5;}cyl(9.5,3,rub,0,0,60,cs);
   /* ---- Kette: einzelne Glieder, laufen mit ---- */
-  const ra=g.rAxle,GI=7,Zd=Zc(GI)+.85,jo=[ra[0]+29,ra[1]-91],lo=[ra[0]-19,ra[1]-150],rj=rT(11),rl=rT(13);
-  const path=[];{const K=[{c:[0,0],r:rT(50),s:1},{c:lo,r:rl,s:1},{c:jo,r:rj,s:-1},{c:ra,r:rT(TC[GI]),s:1}];
+  const ra=g.rAxle,GI=GV?8:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150],rj=rT(11),rl=rT(13);
+  const path=[];{const K=[{c:[0,0],r:rT(ZR),s:1},{c:lo,r:rl,s:1},{c:jo,r:rj,s:-1},{c:ra,r:rT(TC[GI]),s:1}];
     const tg=K.map((a,i)=>{const b=K[(i+1)%4],D2=[b.c[0]-a.c[0],b.c[1]-a.c[1]],L=Math.hypot(...D2),th=Math.atan2(D2[1],D2[0])-Math.asin((a.s*a.r-b.s*b.r)/L);return[-Math.sin(th),Math.cos(th)];});
     K.forEach((k,i)=>{const n0=tg[(i+3)%4],n1=tg[i];let a0=Math.atan2(n0[1]*k.s,n0[0]*k.s),a1=Math.atan2(n1[1]*k.s,n1[0]*k.s);if(k.s>0)while(a1>a0)a1-=Math.PI*2;else while(a1<a0)a1+=Math.PI*2;const N=i?18:44;for(let q=0;q<=N;q++){const a=a0+(a1-a0)*q/N;path.push([k.c[0]+Math.cos(a)*k.r,k.c[1]+Math.sin(a)*k.r]);}});}
   let len=0;const cum=[0];for(let i=0;i<path.length;i++){const a=path[i],b=path[(i+1)%path.length];len+=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(len);}
@@ -186,7 +191,22 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
   const m4=new T.Matrix4(),qz=new T.Quaternion(),ax=new T.Vector3(0,0,1),one=new T.Vector3(1,1,1);
   const setChain=o=>{for(let i=0;i<NL;i++){const a=atS(i*pit+o),b=atS((i+1)*pit+o),z=zAt(a[0]);qz.setFromAxisAngle(ax,Math.atan2(b[1]-a[1],b[0]-a[0]));for(const k of i%2?chain.i:chain.o){m4.compose(new T.Vector3(a[0],a[1],k.userData.z+z-.5),qz,one);k.setMatrixAt(i>>1,m4);}m4.compose(new T.Vector3(a[0],a[1],45.6+z),qz,one);chain.pin.setMatrixAt(i,m4);}for(const k of[...chain.o,...chain.i,chain.pin])k.instanceMatrix.needsUpdate=true;};setChain(0);
   /* ---- Schaltwerk nach den Vorlagenfotos: Silberarm, Akku hinten, Parallelogramm, großer unterer Umlenker ---- */
-  {const P=(...a)=>a.map(q=>[ra[0]+q[0],ra[1]+q[1]]),p1=(x,y)=>[ra[0]+x,ra[1]+y];
+  {const Zp=Zd;if(GV){/* Direktmontage auf der Achse, Umrisse aus der 2D-Zeichnung (Bildpunkte, Achse bei 310/202) */
+    const q1=(x,y)=>[ra[0]+(x-310)*.5833,ra[1]-(y-202)*.5833],P=(...a)=>a.map(p=>q1(...p));
+    ex(P([284,190],[294,178],[310,173],[326,178],[336,190],[337,212],[331,234],[327,262],[331,282],[326,304],[322,342],[300,342],[287,320],[283,262],[281,215]),9.5,satin,73,B,2.6);
+    ex(P([294,222],[328,222],[321,266],[297,268]),1.6,blk,78.2,B,.5,false);cyl(12.4,3.4,blk2,...q1(310,202),78.6);{const o=M(new T.TorusGeometry(9.6,1.1,12,48),dk);o.position.set(...q1(310,202),80.2);}cyl(5.6,2,satin,...q1(310,202),80.2);cyl(3,2.4,rub,...q1(310,202),80.3);
+    ex(P([224,284],[238,256],[262,247],[290,252],[296,300],[300,352],[284,354],[250,343],[221,330]),22,blk2,68,B,4,false);ex(P([242,296],[258,294],[258,306],[242,308]),1.4,blk,79.2,B,.4,false);cyl(1.5,1.2,led,...q1(279,301),79.2);tube([v(q1(226,316),79),v(q1(292,322),79)],[.7,.7],dk);
+    ex(P([319,276],[334,274],[350,298],[348,343],[331,363],[303,354],[299,340],[319,336],[325,300]),23,cb,65,B,3.4,false);
+    ex(P([340,282],[372,290],[428,311],[437,324],[430,347],[402,355],[385,352],[388,331],[374,314],[348,309]),9,satin,65,B,2.6);ex(P([340,284],[428,312],[430,346],[402,352],[384,336],[350,312]),7,blk2,50,B,2);
+    ex(P([331,342],[412,358],[412,372],[331,357]),9,satin,64,B,2);
+    ex(P([428,318],[446,315],[472,325],[482,348],[476,372],[452,397],[436,403],[415,393],[415,374],[426,350]),30,cb,55,B,5);tube([v(q1(438,330),70.3),v(q1(456,352),70.6),v(q1(446,384),70.3)],[.7,.7],dk);
+    for(const p of[[340,292],[333,349],[432,327]])bolt(...q1(...p),p[0]>400?70.4:77.4,3.4);
+    /* Käfig mit Schutzbogen um die untere Rolle */
+    tube([v(q1(418,392),Zp-8),v(q1(418,392),62)],8.6,blk2);cyl(8,3,dk,...q1(418,392),70.6);cyl(4.4,3.6,sil,...q1(418,392),70.8);cyl(2.2,4,rub,...q1(418,392),70.8);
+    const ar=[];for(let i=0;i<=30;i++){const a=(-160+i*6.6)*deg;ar.push([lo[0]+Math.cos(a)*39,lo[1]+Math.sin(a)*39]);}for(let i=30;i>=0;i--){const a=(-160+i*6.6)*deg;ar.push([lo[0]+Math.cos(a)*31.5,lo[1]+Math.sin(a)*31.5]);}
+    for(const z of[Zp+9,Zp-9]){ex(P([402,382],[418,374],[434,380],[441,398],[424,440],[398,498],[382,524],[352,533],[330,522],[326,502],[348,470],[378,430]),3.4,cb,z,B,1.3);ex(ar,3.2,blk2,z,B,1,false);ex(P([284,540],[290,552],[336,528],[330,508]),3,blk2,z,B,1,false);}
+    ex(P([404,410],[420,414],[392,474],[378,480]),1.2,dk,Zp+11.2,B,.4,false);cyl(5.4,3,dk,...jo,Zp+10.6);cyl(2.8,3.6,sil,...jo,Zp+10.8);cyl(6.4,3,dk,...lo,Zp+11);bolt(...lo,Zp+12.4,3.6);
+  }else{const P=(...a)=>a.map(q=>[ra[0]+q[0],ra[1]+q[1]]),p1=(x,y)=>[ra[0]+x,ra[1]+y];
     ex(P([-18,-5],[-9.5,-9],[-8,-16],[-12,-23],[-26,-29],[-33,-37],[-38,-57],[-38,-70],[-47,-70],[-49,-56],[-44,-36],[-41,-24],[-28,-10]),10,satin,65,B,2.6);
     cyl(9.4,5,satin,...p1(-18,-15),70);cyl(6.6,2,blk,...p1(-18,-15),72.6);cyl(3,2.4,sil,...p1(-18,-15),72.8);ex(P([-24,-20],[-15,-26],[-30,-34],[-35,-44],[-39,-44],[-36,-28]),2,blk2,70.2,B,.6,false);
     ex(P([-80,-37],[-74,-32],[-55,-26.5],[-45,-32],[-48,-56],[-53,-72],[-77,-72],[-80,-66]),23,blk2,60,B,4,false);ex(P([-76,-42],[-62,-37],[-60,-66],[-75,-67]),2,blk,71.6,B,.6,false);tube([v(p1(-52,-30),71.8),v(p1(-57,-70),71.8)],[.8,.8],blk);
@@ -197,12 +217,12 @@ export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];
     ex(P([-21,-82],[6,-87],[9,-114],[-17,-114],[-21,-106]),20,blk2,53,B,3,false);
     ex(P([1,-49],[14,-50],[28,-61],[40,-80],[43,-93],[36,-108],[22,-106],[10,-101],[5,-84],[4,-66]),20,cb,58,B,4.6);cyl(1.5,1,led,...p1(29,-70),68.6);tube([v(p1(16,-58),68.4),v(p1(30,-80),68.6),v(p1(33,-100),68.2)],[.7,.7],dk);
     /* Käfig */
-    const Zp=Zd;for(const z of[Zp+8,Zp-8])ex(P([21,-101],[34,-101],[40,-104],[37,-113],[7,-164],[-7,-181],[-23,-182.5],[-65,-151],[-66,-146],[-61,-143],[-36,-143],[-24,-145],[-14,-142],[-6,-135],[4,-121]),3.2,cb,z,B,1.2,true,[[[-52,-152.5],[-27,-154],[-19,-161],[-8,-156],[-5,-160],[-12,-173],[-20,-175]].map(q=>[ra[0]+q[0],ra[1]+q[1]])]);
+    for(const z of[Zp+8,Zp-8])ex(P([21,-101],[34,-101],[40,-104],[37,-113],[7,-164],[-7,-181],[-23,-182.5],[-65,-151],[-66,-146],[-61,-143],[-36,-143],[-24,-145],[-14,-142],[-6,-135],[4,-121]),3.2,cb,z,B,1.2,true,[[[-52,-152.5],[-27,-154],[-19,-161],[-8,-156],[-5,-160],[-12,-173],[-20,-175]].map(q=>[ra[0]+q[0],ra[1]+q[1]])]);
     cyl(6,4,dk,...p1(27,-110),Zp+11);cyl(3,4.6,sil,...p1(27,-110),Zp+11.2);bolt(...lo,Zp+11,4);
-    /* Umlenkrollen */
+    }/* Umlenkrollen */
     for(const[c,n,rr]of[[jo,11,rj],[lo,13,rl]]){const w=new T.Group();w.position.set(c[0],c[1],0);B.add(w);const h=[];for(let q=0;q<5;q++){const a=q/5*Math.PI*2;h.push([Math.cos(a)*(rr*.56),Math.sin(a)*(rr*.56),rr*.15,rr*.25,a+.5]);}cog(n,2.6,blk,4,w,Zp-1.3,h);if(n===13){const o=M(new T.TorusGeometry(rr*.76,1.3,8,48),satin,w);o.position.z=Zp+1.4;for(let q=0;q<5;q++){const a=q/5*Math.PI*2+.63;tube([new T.Vector3(Math.cos(a)*6,Math.sin(a)*6,Zp+1.4),new T.Vector3(Math.cos(a+.35)*rr*.76,Math.sin(a+.35)*rr*.76,Zp+1.4)],[1.5,1],satin,w);}}cyl(6.5,8,dk,0,0,Zp,w);}}
   /* ---- Umwerfer: Akku-Motorblock, Gelenk, kantiger Käfig mit Silberfläche ---- */
-  {ex([[-70,172],[-62,178],[-45,187],[-18,187],[-4,172],[3,161],[-2,150],[-34,148],[-38,140],[-67,139],[-70,146]],27,blk2,36,B,4,false);ex([[-45,186],[-30,182],[-36,150],[-44,142],[-46,160]],2,blk,49.8,B,.6,false);ex([[-24,182],[-16,184],[-3,165],[-12,158],[-27,166]],2,cb,49.8,B,.7,false);cyl(1.5,1,led,-28,158,50.4);
+  if(!GV){ex([[-70,172],[-62,178],[-45,187],[-18,187],[-4,172],[3,161],[-2,150],[-34,148],[-38,140],[-67,139],[-70,146]],27,blk2,36,B,4,false);ex([[-45,186],[-30,182],[-36,150],[-44,142],[-46,160]],2,blk,49.8,B,.6,false);ex([[-24,182],[-16,184],[-3,165],[-12,158],[-27,166]],2,cb,49.8,B,.7,false);cyl(1.5,1,led,-28,158,50.4);
     ex([[-35,157],[6,158],[8,150],[-3,130],[-31,130]],16,blk,44,B,2.4,false,[[-10,146,4.5]]);bolt(-29,152,52.4,3.4);bolt(2,153,52.4,3.4);for(const x of[-28,-7]){const o=M(new T.CylinderGeometry(3.2,3.2,8,18),sil);o.position.set(x,133,51);}
     ex([[-31,130],[-2,130],[-2,125],[-31,125]],20,blk2,46,B,1.5,false);
     const cg=[[-31,127],[7,127],[9,122],[8,110],[-7,107.5],[-35,103.5],[-81,72],[-87,75],[-46,113]];ex(cg,3,cb,55,B,1,false);ex(cg.map(q=>[q[0],q[1]-(q[1]<80?0:0)]),2.6,blk2,39.6,B,.8,false);

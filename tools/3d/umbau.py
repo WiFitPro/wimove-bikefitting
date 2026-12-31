@@ -271,4 +271,52 @@ R("ty.push([R-15+15*Math.cos(a),15*Math.sin(a)]);}","ty.push([R-tR+tR*Math.cos(a
 R("const R=g.R,r=g.rimR;const ty=[];","const R=g.R,tR=Math.max(13.5,Math.min(26,(R-g.rimR)/2)),r=R-2*tR+1;const ty=[];")
 R("return{group:B,spin,crank,cs,ped,setChain,mats:{frame}};}","return{group:B,spin,crank,cs,ped,setChain,frames};}")
 t=_();u=t.replace("mesh(hoodF,[-12,-34,-23],[132,98,23],1.8,()=>[1,1,1])","mesh(hoodF,[-12,-34,-23],[132,98,23],1.8,()=>[1,1,1],'griff')").replace("[-35,-14,-36],[49,21,36],1.25,()=>[1,1,1])","[-35,-14,-36],[49,21,36],1.25,()=>[1,1,1],'pedal')").replace("[Math.max(...xs)+6,Math.max(...ys)+6,mx],h,()=>[1,1,1]);","[Math.max(...xs)+6,Math.max(...ys)+6,mx],h,()=>[1,1,1],'hebel'+w);");assert u.count("'griff'")==1 and u.count("'pedal'")==1 and u.count("'hebel'")==1;R(t,u)
+# ===== Gravel (D.gv): nach der 2D-Zeichnung – schlanke runde Rohre, breite Reifen mit Profil, flache Felge, Einfachantrieb, Schaltwerk in Direktmontage =====
+R("export function buildBike(D){const g={...D.g},","export function buildBike(D){const GV=!!D.gv,g={...D.g},")
+R("tt=etu(g.ttFront,g.ttRear,[19,16],[15,13],12),dt=etu(g.dtF,bb,[23,18],[31,26],12);","tt=etu(g.ttFront,g.ttRear,GV?[15.5,15]:[19,16],GV?[13.2,12.6]:[15,13],12),dt=etu(g.dtF,bb,GV?[19,17.5]:[23,18],GV?[21,21]:[31,26],12);")
+R("bb,[19,13],[27,17]),","bb,GV?[14.6,14.6]:[19,13],GV?[16.5,17]:[27,17]),")
+R("t=>[18.3-.8*t,12.3-.7*t],blk2)","t=>GV?[16.2-.8*t,16.2-.8*t]:[18.3-.8*t,12.3-.7*t],blk2)")
+R("lin([17,11],[16,11]),carb)","GV?13.6:lin([17,11],[16,11]),carb)")
+R("boss(uD,nD,k,31-8*k/L)","boss(uD,nD,k,GV?21-2*k/L:31-8*k/L)");R("boss(su,nS,k,27-8*k/(Ls+9))","boss(su,nS,k,GV?16.5-1.9*k/(Ls+9):27-8*k/(Ls+9))")
+# Lenker: Unterlenker leicht ausgestellt
+R("z+2*s),v([st[0]+50,st[1]-58],z+5*s),v([st[0]+22,st[1]-104],z+9*s),v([st[0]-44,st[1]-124],z+12*s),v([st[0]-88,st[1]-122],z+12*s)]","z+2*s),v([st[0]+50,st[1]-58],z+(GV?9:5)*s),v([st[0]+22,st[1]-104],z+(GV?18:9)*s),v([st[0]-44,st[1]-124],z+(GV?26:12)*s),v([st[0]-88,st[1]-122],z+(GV?30:12)*s)]")
+# Laufrad
+R("const a=-Math.PI*.62+i/20*Math.PI*1.24;","const a=(-.5+i/20)*Math.PI*(GV?1.46:1.24);")
+R("lat(ty,rub);\n    const dp=54;lat([[r+14,-9],[r+13,-12.5],[r-3,-13.5],[r-18,-14],[r-dp+10,-7],[r-dp,0],[r-dp+10,7],[r-18,14],[r-3,13.5],[r+13,12.5],[r+14,9]],rimM);",
+"""lat(ty,rub);
+    if(GV){/* Profil: feine Stollen, Mitte flach, Schultern kräftiger */const kn=(n,al,a,b,h,ver,sk)=>{const G=new T.BoxGeometry(h,a,b),o=new T.InstancedMesh(G,rub,n*(al?2:1)),q1=new T.Quaternion(),mx=new T.Matrix4(),X=new T.Vector3(),Y1=new T.Vector3(),Z1=new T.Vector3();let k=0;for(const sg of al?[1,-1]:[1])for(let i=0;i<n;i++){const t=(i+ver)/n*Math.PI*2,c1=Math.cos(t),s1=Math.sin(t),rr=R-tR+(tR+h*.25)*Math.cos(al),e=Math.cos(al);X.set(c1*e,s1*e,Math.sin(al)*sg);Y1.set(-s1,c1,0);Z1.crossVectors(X,Y1);mx.makeBasis(X,Y1,Z1);q1.setFromRotationMatrix(mx);if(sk)q1.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),sk*sg));o.setMatrixAt(k++,new T.Matrix4().compose(new T.Vector3(c1*rr,s1*rr,(tR+h*.25)*Math.sin(al)*sg),q1,new T.Vector3(1,1,1)));}o.frustumCulled=false;o.receiveShadow=true;W.add(o);};
+      kn(300,0,4.6,5,1.5,0,.78);kn(300,.26,4.4,4.4,1.5,.5,.78);kn(300,.52,4.2,4.4,1.7,0,.5);kn(240,.80,5,5.2,2.6,.25,0);kn(240,1.05,4,5.4,2.2,.75,0);}
+    const dp=GV?33:54;lat(GV?[[r+10,-11],[r+9,-15],[r-2,-15.6],[r-14,-14.5],[r-dp+6,-7.5],[r-dp,0],[r-dp+6,7.5],[r-14,14.5],[r-2,15.6],[r+9,15],[r+10,11]]:[[r+14,-9],[r+13,-12.5],[r-3,-13.5],[r-18,-14],[r-dp+10,-7],[r-dp,0],[r-dp+10,7],[r-18,14],[r-3,13.5],[r+13,12.5],[r+14,9]],rimM);""")
+# Kettenblatt
+R("  cog(50,2.4,satin,86,crank,44.6);cog(37,2.4,blk2,56,crank,38);\n  {const sec=","  const ZR=GV?40:50;cog(ZR,2.4,satin,GV?70:86,crank,44.6);if(!GV)cog(37,2.4,blk2,56,crank,38);\n  {const sec=")
+t=_();i=t.index("    const H=[sec(108,116");j=t.index("  {const pts=[[.1,10],[20,10]",i);b=t[i:j]
+assert b.count(",crank")==5,b.count(",crank")
+k=b.index("    const H=[");b2="    if(GV){/* geschwungene Schlitze und Silberstege wie in 2D */const F=(r,a)=>pol(r,a-26*(r-48)/24),sl=(a0,a1,r0,r1,b0=a0,b1=a1)=>{const p=[];for(let i=0;i<=5;i++)p.push(F(r0+(r1-r0)*i/5,a0+(b0-a0)*i/5));for(let i=0;i<=3;i++)p.push(F(r1,b0+(b1-b0)*i/3));for(let i=5;i>=0;i--)p.push(F(r0+(r1-r0)*i/5,a1+(b1-a1)*i/5));return p;};\n      const ho=[],rg=[];for(let q=0;q<4;q++)for(const[o,w0,w1]of[[14,9,14],[38,8,14],[62,8,13]])ho.push(sl(q*90+o,q*90+o+w0,50,69,q*90+o-2,q*90+o-2+w1));for(let i=0;i<90;i++)rg.push(pol(74.5,i*4));ex(rg,4.2,blk2,48.2,crank,.8,false,[[0,0,44],...ho]);\n      for(let q=0;q<4;q++)ex(sl(q*90-9,q*90+3,46,72.5,q*90-3,q*90+6),2.4,satin,50.8,crank,.7,false);{const o=M(new T.TorusGeometry(74,.8,8,90),satin,crank);o.position.z=50;}}else{\n"+b[k:]
+i=b2.rindex("}}");b2=b2[:i]+"}}}"+b2[i+2:]
+R(b,b2)
+# Kassette, Kette
+R("TC=[10,11,12,13,15,17,19,21,24,28,32,36]","TC=GV?[10,11,13,15,17,19,21,24,28,32,38,44]:[10,11,12,13,15,17,19,21,24,28,32,36]")
+R("GI=7,Zd=Zc(GI)+.85,jo=[ra[0]+29,ra[1]-91],lo=[ra[0]-19,ra[1]-150]","GI=GV?8:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150]")
+R("{c:[0,0],r:rT(50),s:1}","{c:[0,0],r:rT(ZR),s:1}")
+# Schaltwerk
+R("  {const P=(...a)=>a.map(q=>[ra[0]+q[0],ra[1]+q[1]]),p1=(x,y)=>[ra[0]+x,ra[1]+y];","""  {const Zp=Zd;if(GV){/* Direktmontage auf der Achse, Umrisse aus der 2D-Zeichnung (Bildpunkte, Achse bei 310/202) */
+    const q1=(x,y)=>[ra[0]+(x-310)*.5833,ra[1]-(y-202)*.5833],P=(...a)=>a.map(p=>q1(...p));
+    ex(P([284,190],[294,178],[310,173],[326,178],[336,190],[337,212],[331,234],[327,262],[331,282],[326,304],[322,342],[300,342],[287,320],[283,262],[281,215]),9.5,satin,73,B,2.6);
+    ex(P([294,222],[328,222],[321,266],[297,268]),1.6,blk,78.2,B,.5,false);cyl(12.4,3.4,blk2,...q1(310,202),78.6);{const o=M(new T.TorusGeometry(9.6,1.1,12,48),dk);o.position.set(...q1(310,202),80.2);}cyl(5.6,2,satin,...q1(310,202),80.2);cyl(3,2.4,rub,...q1(310,202),80.3);
+    ex(P([224,284],[238,256],[262,247],[290,252],[296,300],[300,352],[284,354],[250,343],[221,330]),22,blk2,68,B,4,false);ex(P([242,296],[258,294],[258,306],[242,308]),1.4,blk,79.2,B,.4,false);cyl(1.5,1.2,led,...q1(279,301),79.2);tube([v(q1(226,316),79),v(q1(292,322),79)],[.7,.7],dk);
+    ex(P([319,276],[334,274],[350,298],[348,343],[331,363],[303,354],[299,340],[319,336],[325,300]),23,cb,65,B,3.4,false);
+    ex(P([340,282],[372,290],[428,311],[437,324],[430,347],[402,355],[385,352],[388,331],[374,314],[348,309]),9,satin,65,B,2.6);ex(P([340,284],[428,312],[430,346],[402,352],[384,336],[350,312]),7,blk2,50,B,2);
+    ex(P([331,342],[412,358],[412,372],[331,357]),9,satin,64,B,2);
+    ex(P([428,318],[446,315],[472,325],[482,348],[476,372],[452,397],[436,403],[415,393],[415,374],[426,350]),30,cb,55,B,5);tube([v(q1(438,330),70.3),v(q1(456,352),70.6),v(q1(446,384),70.3)],[.7,.7],dk);
+    for(const p of[[340,292],[333,349],[432,327]])bolt(...q1(...p),p[0]>400?70.4:77.4,3.4);
+    /* Käfig mit Schutzbogen um die untere Rolle */
+    tube([v(q1(418,392),Zp-8),v(q1(418,392),62)],8.6,blk2);cyl(8,3,dk,...q1(418,392),70.6);cyl(4.4,3.6,sil,...q1(418,392),70.8);cyl(2.2,4,rub,...q1(418,392),70.8);
+    const ar=[];for(let i=0;i<=30;i++){const a=(-160+i*6.6)*deg;ar.push([lo[0]+Math.cos(a)*39,lo[1]+Math.sin(a)*39]);}for(let i=30;i>=0;i--){const a=(-160+i*6.6)*deg;ar.push([lo[0]+Math.cos(a)*31.5,lo[1]+Math.sin(a)*31.5]);}
+    for(const z of[Zp+9,Zp-9]){ex(P([402,382],[418,374],[434,380],[441,398],[424,440],[398,498],[382,524],[352,533],[330,522],[326,502],[348,470],[378,430]),3.4,cb,z,B,1.3);ex(ar,3.2,blk2,z,B,1,false);ex(P([284,540],[290,552],[336,528],[330,508]),3,blk2,z,B,1,false);}
+    ex(P([404,410],[420,414],[392,474],[378,480]),1.2,dk,Zp+11.2,B,.4,false);cyl(5.4,3,dk,...jo,Zp+10.6);cyl(2.8,3.6,sil,...jo,Zp+10.8);cyl(6.4,3,dk,...lo,Zp+11);bolt(...lo,Zp+12.4,3.6);
+  }else{const P=(...a)=>a.map(q=>[ra[0]+q[0],ra[1]+q[1]]),p1=(x,y)=>[ra[0]+x,ra[1]+y];""")
+R("    const Zp=Zd;for(const z of[Zp+8,Zp-8])","    for(const z of[Zp+8,Zp-8])")
+R("    /* Umlenkrollen */","    }/* Umlenkrollen */")
+# kein Umwerfer
+R("  /* ---- Umwerfer: Akku-Motorblock, Gelenk, kantiger Käfig mit Silberfläche ---- */\n  {ex(","  /* ---- Umwerfer: Akku-Motorblock, Gelenk, kantiger Käfig mit Silberfläche ---- */\n  if(!GV){ex(")
 W();print('ok')
