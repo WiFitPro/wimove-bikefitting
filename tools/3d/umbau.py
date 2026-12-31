@@ -306,8 +306,8 @@ k=b.index("    const H=[");b2="    if(GV){/* geschwungene Schlitze und Silberste
 i=b2.rindex("}}");b2=b2[:i]+"}}}"+b2[i+2:]
 R(b,b2)
 # Kassette, Kette
-R("TC=[10,11,12,13,15,17,19,21,24,28,32,36]","TC=GV?[10,11,13,15,17,19,21,24,28,32,38,44]:[10,11,12,13,15,17,19,21,24,28,32,36]")
-R("GI=7,Zd=Zc(GI)+.85,jo=[ra[0]+29,ra[1]-91],lo=[ra[0]-19,ra[1]-150]","GI=GV?8:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150],NJ=GV?13:11,NU=GV?15:13")
+R("TC=[10,11,12,13,15,17,19,21,24,28,32,36]","TC=GV?[10,11,12,13,15,17,19,21,24,28,32,38,46]:[10,11,12,13,15,17,19,21,24,28,32,36]")
+R("GI=7,Zd=Zc(GI)+.85,jo=[ra[0]+29,ra[1]-91],lo=[ra[0]-19,ra[1]-150]","GI=GV?9:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150],NJ=GV?13:11,NU=GV?15:13")
 R("rj=rT(11),rl=rT(13);","rj=rT(NJ),rl=rT(NU);")
 R("[[jo,11,rj],[lo,13,rl]]","[[jo,NJ,rj],[lo,NU,rl]]")
 R("if(n===13){","if(n===NU){")
@@ -364,4 +364,19 @@ R("  const ped=[1,-1].map(s=>{const p=new T.Group();B.add(p);M(pedG,cb,p);",""" 
     return{group:B,spin,crank,cs,ped:pd,setChain,frames};}
   const ped=[1,-1].map(s=>{const p=new T.Group();B.add(p);M(pedG,cb,p);""")
 R("  const pedG=(()=>{","  const pedG=GV?null:(()=>{")
+# Gravel-Kassette (13 Ritzel): die drei größten mit dunklem Fachwerkträger und hellem Zahnkranz, mittlere durchbrochen, offener Abschlussring
+R("Zc=i=>56.5-i*3;","Zc=i=>56.5-i*(GV?2.75:3);")
+R("  TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7)","""  if(GV){const cA=new T.MeshStandardMaterial({color:0x9aa0a5,roughness:.4,metalness:.85}),cB=new T.MeshStandardMaterial({color:0x6d7379,roughness:.42,metalness:.85}),cD=new T.MeshPhysicalMaterial({color:0x202327,roughness:.45,metalness:.35,clearcoat:.25});
+    const rund=p=>{for(let q=0;q<2;q++)p=p.flatMap((a,i)=>{const c=p[(i+1)%p.length];return[[a[0]*.82+c[0]*.18,a[1]*.82+c[1]*.18],[a[0]*.18+c[0]*.82,a[1]*.18+c[1]*.82]];});return p;};
+    TC.forEach((n,i)=>{const R=rT(n),rn=i?rT(TC[i-1]):0,z=Zc(i);
+      if(i>=10){const K=[0,0,0,0,0,0,0,0,0,0,18,20,24][i],ra1=R-6.6,ri1=rn-7,H=[],pt=(r,a)=>[r*Math.cos(a),r*Math.sin(a)],w=Math.PI/K,o1=ra1-3.4,i1=ri1+3.2;
+        cog(n,1.8,cA,ra1-.6,cs,z);
+        if(o1-i1>4)for(let q=0;q<K;q++){const a=(q+.5)*2*w+i*.13,e=2.1,f=q%2?[.93,.34]:[.34,.93],hw=(k,r)=>w*k-e/r*.5;H.push(rund([pt(o1,a-hw(f[0],o1)),pt(o1,a),pt(o1,a+hw(f[0],o1)),pt(i1,a+hw(f[1],i1)),pt(i1,a),pt(i1,a-hw(f[1],i1))]));}
+        const O=[];for(let q=0;q<96;q++)O.push(pt(ra1,q/96*Math.PI*2));ex(O,2.6,cD,z+.7,cs,.5,false,[[0,0,ri1],...H]);
+        const nv=K/2;for(let q=0;q<nv;q++){const c=pt(ra1-1.5,(q*2+(i%2?1:0)+.02)*2*w+w+i*.13-w);cyl(1.25,.9,cA,c[0],c[1],z+2.3,cs);}
+      }else{const h=[],k=[0,0,0,0,0,8,9,10,12,14][i];for(let q=0;q<k;q++){const a=q/k*Math.PI*2+i*.21;h.push([Math.cos(a)*(R-7.6),Math.sin(a)*(R-7.6),2,R*Math.PI/k*.5,a]);}
+        cog(n,1.7,i%2?cB:cA,Math.max(15,i?rn-(i>5?5.4:3):15),cs,z,h);if(i>0&&i<10){const o=M(new T.TorusGeometry(Math.max(17,rn-4),.9,8,60),cD,cs);o.position.z=z+1.9;}}});
+    {const o=M(new T.CylinderGeometry(17,17,3.4,48,1,true),blk2,cs);o.material=blk2.clone();o.material.side=T.DoubleSide;o.rotation.x=Math.PI/2;o.position.z=59.4;const q=M(new T.TorusGeometry(16.4,1.1,10,56),blk2,cs);q.position.z=61;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=M(new T.BoxGeometry(2.4,2.6,2.6),blk2,cs);b.position.set(Math.cos(a)*14.7,Math.sin(a)*14.7,59.6);b.rotation.z=a;}}
+  }else TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7)""")
+R("  cyl(16.5,3,blk,0,0,59,cs);{const o=","  if(!GV)cyl(16.5,3,blk,0,0,59,cs);if(!GV){const o=")
 W();print('ok')

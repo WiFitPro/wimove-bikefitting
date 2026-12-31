@@ -175,11 +175,22 @@ export function buildBike(D){const GV=!!D.gv,g={...D.g},B=new T.Group(),spin={},
     {const o=M(new T.TorusGeometry(8.2,2,12,40),satin,crank);o.position.set(C*sg,0,z+6.4*sg);}cyl(7,2,blk,C*sg,0,z+6.2*sg,crank);}
   cyl(14.5,112,dk,0,0,0,crank);
   /* ---- Kassette: gefräst, große Ritzel mit Langlöchern ---- */
-  const cs=new T.Group();cs.position.set(g.rAxle[0],g.rAxle[1],0);B.add(cs);const TC=GV?[10,11,13,15,17,19,21,24,28,32,38,44]:[10,11,12,13,15,17,19,21,24,28,32,36],Zc=i=>56.5-i*3;
-  TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7){const k=[0,0,0,0,0,0,0,9,10,12,14,16][i];for(let q=0;q<k;q++){const a=q/k*Math.PI*2+i*.21;h.push([Math.cos(a)*(R-8.4),Math.sin(a)*(R-8.4),2.3,R*Math.PI/k*.52,a]);}}cog(n,1.7,i%2?champ:champ2,Math.max(15,i?rT(TC[i-1])-(i>6?6:3):15),cs,Zc(i),h);});
-  cyl(16.5,3,blk,0,0,59,cs);{const o=M(new T.TorusGeometry(14.5,1.6,10,40),blk2,cs);o.position.z=60.5;}cyl(9.5,3,rub,0,0,60,cs);
+  const cs=new T.Group();cs.position.set(g.rAxle[0],g.rAxle[1],0);B.add(cs);const TC=GV?[10,11,12,13,15,17,19,21,24,28,32,38,46]:[10,11,12,13,15,17,19,21,24,28,32,36],Zc=i=>56.5-i*(GV?2.75:3);
+  if(GV){const cA=new T.MeshStandardMaterial({color:0x9aa0a5,roughness:.4,metalness:.85}),cB=new T.MeshStandardMaterial({color:0x6d7379,roughness:.42,metalness:.85}),cD=new T.MeshPhysicalMaterial({color:0x202327,roughness:.45,metalness:.35,clearcoat:.25});
+    const rund=p=>{for(let q=0;q<2;q++)p=p.flatMap((a,i)=>{const c=p[(i+1)%p.length];return[[a[0]*.82+c[0]*.18,a[1]*.82+c[1]*.18],[a[0]*.18+c[0]*.82,a[1]*.18+c[1]*.82]];});return p;};
+    TC.forEach((n,i)=>{const R=rT(n),rn=i?rT(TC[i-1]):0,z=Zc(i);
+      if(i>=10){const K=[0,0,0,0,0,0,0,0,0,0,18,20,24][i],ra1=R-6.6,ri1=rn-7,H=[],pt=(r,a)=>[r*Math.cos(a),r*Math.sin(a)],w=Math.PI/K,o1=ra1-3.4,i1=ri1+3.2;
+        cog(n,1.8,cA,ra1-.6,cs,z);
+        if(o1-i1>4)for(let q=0;q<K;q++){const a=(q+.5)*2*w+i*.13,e=2.1,f=q%2?[.93,.34]:[.34,.93],hw=(k,r)=>w*k-e/r*.5;H.push(rund([pt(o1,a-hw(f[0],o1)),pt(o1,a),pt(o1,a+hw(f[0],o1)),pt(i1,a+hw(f[1],i1)),pt(i1,a),pt(i1,a-hw(f[1],i1))]));}
+        const O=[];for(let q=0;q<96;q++)O.push(pt(ra1,q/96*Math.PI*2));ex(O,2.6,cD,z+.7,cs,.5,false,[[0,0,ri1],...H]);
+        const nv=K/2;for(let q=0;q<nv;q++){const c=pt(ra1-1.5,(q*2+(i%2?1:0)+.02)*2*w+w+i*.13-w);cyl(1.25,.9,cA,c[0],c[1],z+2.3,cs);}
+      }else{const h=[],k=[0,0,0,0,0,8,9,10,12,14][i];for(let q=0;q<k;q++){const a=q/k*Math.PI*2+i*.21;h.push([Math.cos(a)*(R-7.6),Math.sin(a)*(R-7.6),2,R*Math.PI/k*.5,a]);}
+        cog(n,1.7,i%2?cB:cA,Math.max(15,i?rn-(i>5?5.4:3):15),cs,z,h);if(i>0&&i<10){const o=M(new T.TorusGeometry(Math.max(17,rn-4),.9,8,60),cD,cs);o.position.z=z+1.9;}}});
+    {const o=M(new T.CylinderGeometry(17,17,3.4,48,1,true),blk2,cs);o.material=blk2.clone();o.material.side=T.DoubleSide;o.rotation.x=Math.PI/2;o.position.z=59.4;const q=M(new T.TorusGeometry(16.4,1.1,10,56),blk2,cs);q.position.z=61;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=M(new T.BoxGeometry(2.4,2.6,2.6),blk2,cs);b.position.set(Math.cos(a)*14.7,Math.sin(a)*14.7,59.6);b.rotation.z=a;}}
+  }else TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7){const k=[0,0,0,0,0,0,0,9,10,12,14,16][i];for(let q=0;q<k;q++){const a=q/k*Math.PI*2+i*.21;h.push([Math.cos(a)*(R-8.4),Math.sin(a)*(R-8.4),2.3,R*Math.PI/k*.52,a]);}}cog(n,1.7,i%2?champ:champ2,Math.max(15,i?rT(TC[i-1])-(i>6?6:3):15),cs,Zc(i),h);});
+  if(!GV)cyl(16.5,3,blk,0,0,59,cs);if(!GV){const o=M(new T.TorusGeometry(14.5,1.6,10,40),blk2,cs);o.position.z=60.5;}cyl(9.5,3,rub,0,0,60,cs);
   /* ---- Kette: einzelne Glieder, laufen mit ---- */
-  const ra=g.rAxle,GI=GV?8:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150],NJ=GV?13:11,NU=GV?15:13,rj=rT(NJ),rl=rT(NU);
+  const ra=g.rAxle,GI=GV?9:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150],NJ=GV?13:11,NU=GV?15:13,rj=rT(NJ),rl=rT(NU);
   const path=[];{const K=[{c:[0,0],r:rT(ZR),s:1},{c:lo,r:rl,s:1},{c:jo,r:rj,s:-1},{c:ra,r:rT(TC[GI]),s:1}];
     const tg=K.map((a,i)=>{const b=K[(i+1)%4],D2=[b.c[0]-a.c[0],b.c[1]-a.c[1]],L=Math.hypot(...D2),th=Math.atan2(D2[1],D2[0])-Math.asin((a.s*a.r-b.s*b.r)/L);return[-Math.sin(th),Math.cos(th)];});
     K.forEach((k,i)=>{const n0=tg[(i+3)%4],n1=tg[i];let a0=Math.atan2(n0[1]*k.s,n0[0]*k.s),a1=Math.atan2(n1[1]*k.s,n1[0]*k.s);if(k.s>0)while(a1>a0)a1-=Math.PI*2;else while(a1<a0)a1+=Math.PI*2;const N=i?18:44;for(let q=0;q<=N;q++){const a=a0+(a1-a0)*q/N;path.push([k.c[0]+Math.cos(a)*k.r,k.c[1]+Math.sin(a)*k.r]);}});}

@@ -697,7 +697,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=264"></script>
+<script src="wimove-texte.js?v=265"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -2365,8 +2365,18 @@ function bikeRear(g){   // hinter dem Rahmen: Kassette und Schaltwerk
   const a=g.rAxle, C=drv().cas; let s="";
   /* silberne Kassette: einzelne Ritzel mit Zähnen, nach außen kleiner werdend, mit Aussparungen im größten Kranz und Abschlussring */
   const L_=unit({x:-0.62,y:0.78}), nR=Math.round((C-20)/4.8), G1=gLin(add(a,mul(L_,C)),add(a,mul(L_,-C)),[[0,"#F4F6F8"],[.3,"#C6CDD2"],[.5,"#9BA4AB"],[.62,"#D3D9DD"],[1,"#7B848B"]]), G2=gLin(add(a,mul(L_,C)),add(a,mul(L_,-C)),[[0,"#D3D9DD"],[.35,"#A3ABB1"],[.58,"#C2C9CE"],[1,"#666F76"]]);
-  s+=G1[0]+G2[0]+circ(a,C+6,"#000",0,"#000",`opacity=".16"`);
-  for(let i=0;i<nR;i++){ const r=C+3.4-i*4.8, n=Math.max(11,Math.round(r*2*Math.PI/12.7)); s+=`<path d="${gearD(a,r-3.2,r,n,i*0.21)}" fill="${(i%2?G2:G1)[1]}" stroke="#4A5259" stroke-width=".8" stroke-linejoin="round"/>`; }
+  s+=G1[0]+G2[0]+(drv().x1?"":circ(a,C+6,"#000",0,"#000",`opacity=".16"`));
+  if(drv().x1){ /* Gravel/MTB: große Ritzel mit dunklem Fachwerkträger und hellem Zahnkranz, kleinere hell und durchbrochen */
+    const TC=btype()==="mtb"?[52,44,38,32,28,24,21,18,16,14,12,10]:[44,38,32,28,24,21,19,17,15,13,12,11,10], rT=z=>12.7/(2*Math.sin(Math.PI/z)), kf=(C+2)/rT(TC[0]), R=TC.map(z=>rT(z)*kf), ck=(r,rev)=>`M${r1(a.x-r)} ${r1(-a.y)}a${r1(r)} ${r1(r)} 0 1 ${rev?0:1} ${r1(2*r)} 0a${r1(r)} ${r1(r)} 0 1 ${rev?0:1} ${r1(-2*r)} 0Z`,
+      rp=pts=>{ let d=""; const n=pts.length; pts.forEach((p,i)=>{ const v=pts[(i+n-1)%n], w=pts[(i+1)%n]; d+=(i?" L":"M")+P(add(p,mul(sub(v,p),.2)))+" Q"+P(p)+" "+P(add(p,mul(sub(w,p),.2))); }); return d+" Z"; },
+      [gd,gu]=gLin(add(a,mul(L_,C)),add(a,mul(L_,-C)),[[0,"#59636B"],[.35,"#2B3035"],[.6,"#3A4147"],[1,"#171B1E"]]); s+=gd;
+    TC.forEach((z,i)=>{ const r=R[i], rn=R[i+1]||16, ph=i*.21, f=(i%2?G2:G1)[1];
+      if(i<3){ const K=[24,20,18][i], w=Math.PI/K, ro=r-6.2, ri=rn-4.5, o1=ro-3, i1=ri+3.4; let h="", nv="";
+        for(let q=0;q<K;q++){ const t=(q+.5)*2*w+i*.13, u=q%2?[.86,.28]:[.28,.86]; if(o1-i1>3) h+=rp([polar(a,o1,t-w*u[0]),polar(a,o1,t+w*u[0]),polar(a,i1,t+w*u[1]),polar(a,i1,t-w*u[1])]); if(q%2===i%2){ const c=polar(a,ro-1.5,q*2*w+i*.13); nv+=circ(c,1.3,"#1B1F23",.5,"#C6CDD2"); } }
+        s+=`<path d="${ck(ro+.6)} ${h} ${ck(ri,1)}" fill="${gu}" fill-rule="evenodd" stroke="#14171A" stroke-width=".7" stroke-linejoin="round"/>`+nv+`<path d="${gearD(a,r-2.6,r+2.6,z,ph)} ${ck(ro,1)}" fill="${f}" fill-rule="evenodd" stroke="#4A5259" stroke-width=".7" stroke-linejoin="round"/>`;
+      } else { const k=[0,0,0,14,12,10,9,8][i]||0; let h=""; for(let q=0;q<k;q++){ const t=q/k*2*Math.PI+ph, w=Math.PI/k*.56; h+=rp([polar(a,r-4.6,t-w),polar(a,r-4.6,t+w),polar(a,r-7.8,t+w*.9),polar(a,r-7.8,t-w*.9)]); }
+        s+=`<path d="${gearD(a,r-2.4,r+2.4,z,ph)} ${h} ${ck(Math.max(13,rn-4.4),1)}" fill="${f}" fill-rule="evenodd" stroke="#4A5259" stroke-width=".7" stroke-linejoin="round"/>`; } }); }
+  else for(let i=0;i<nR;i++){ const r=C+3.4-i*4.8, n=Math.max(11,Math.round(r*2*Math.PI/12.7)); s+=`<path d="${gearD(a,r-3.2,r,n,i*0.21)}" fill="${(i%2?G2:G1)[1]}" stroke="#4A5259" stroke-width=".8" stroke-linejoin="round"/>`; }
   s+=circ(a,17.5,BOL,1,"#3A4147")+circ(a,14.6,"#A9B1B7",2.6,"none",`stroke-dasharray="2.6 2.5"`)+circ(a,11,BOL,.8,"#23282D")+glossArc(a,16,105,170,1.8,.5);
   return s;
 }
@@ -4133,7 +4143,7 @@ const V3={on:false,laed:null,crank:null,
   knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
     b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker"; },
   aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
-  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=264"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=265"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
     try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
       if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
     catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
@@ -10191,7 +10201,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=264">
-<script src="wimove-ui.js?v=264"></script>
+<link rel="stylesheet" href="wimove-design.css?v=265">
+<script src="wimove-ui.js?v=265"></script>
 </body>
 </html>
