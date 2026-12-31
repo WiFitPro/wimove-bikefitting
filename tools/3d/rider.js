@@ -244,7 +244,15 @@ export function buildRider(D){
   const thr=t=>[table([[.655,0],[.69,14],[.73,21],[.78,19],[.86,3]])(t),table([[.655,-3],[.69,5],[.73,10],[.78,11],[.86,1]])(t)],inThr=(x,z)=>{const t=x/F;if(t<.657||t>.858)return 9;const[a,b]=thr(t);return Math.max(z-a,b-z);};   // Einsatz unter der Schnürung
   const shoe=(x,y,z)=>{let d=shoeO(x,y,z);if(x<.6*F)d=smin(d,ankR(x,y,z)-3.6+5*sm(80,58,y)+30*sm(62,34,y),26);/* Schaft liegt rundum am Knöchel an */d=smax(d,y-yc(x),3);if(y>38)d+=1.1*sm(1.5,-1.5,inThr(x,z));return d;};
   out.shoe=mesh((x,y,z)=>Math.max(shoe(x,y,z),3.2-y),[-34,-2,-62],[F+32,116,62],2.1,(x,y,z)=>{let k=1;const th=y>38?sm(.8,-.8,inThr(x,z)):0;if(th>0)return[1-.52*th,1-.46*th,1-.36*th];if(x<.45*F)k=1-.3*sm(yc(x)-5,yc(x)-.5,y);return[k,k*1.005,k*1.02];},'schuh'+Math.round(F*2));
-  out.sole=mesh((x,y,z)=>smax(shoeO(x,y,z,.9),y-(4.6+4*sm(.24*F,.17*F,x)),2),[-36,-4,-64],[F+34,14,64],2.4,WHITE,'sohle'+Math.round(F*2));
+  if(D.gs){const X0=D.x0,FU=Math.max(26,Math.min(36,D.fu||30)),LD=Math.max(9,Math.min(15,FU-15)),toeY=x=>x>.7*F?(x-.7*F)**2*.0011:0,rb=(x,y,z,c,h,r)=>{const a=Math.abs(x-c[0])-h[0]+r,b=Math.abs(y-c[1])-h[1]+r,e=Math.abs(z-c[2])-h[2]+r;return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(e,0))+Math.min(Math.max(a,b,e),0)-r;};
+    const hr=table([[-.1,11],[.1,10],[.3,5.5],[.5,6],[.66,9.5],[.84,12],[.96,17],[1.1,19]].map(([t,v])=>[t*F,v])),bo=table([[-.1,-6.5],[.16,-6.5],[.27,-1.5],[.45,-1.5],[.56,-8.5],[.84,-8.5],[.93,-6],[1.1,-5.5]].map(([t,v])=>[t*F,v]));
+    /* Stollen: Länge von/bis (Anteil der Schuhlänge), seitlich von/bis in mm */
+    const LG=[[.905,.965,5,25],[.80,.868,19,46],[.735,.775,25,52],[.565,.625,21,50],[.125,.185,7,40],[-.02,.075,5,40]].map(([a,b,z0,z1])=>[(a+b)/2*F,(b-a)/2*F,(z0+z1)/2,(z1-z0)/2]);
+    const fp=(x,z)=>shoeO(x,9+toeY(x),z);
+    const so=(x,y,z)=>{const yy=y-toeY(Math.min(x,1.02*F));let d=smax(shoeO(x,y,z,2.4),yy-hr(x),2.6);if(yy>12)return d;const f=fp(x,z);d=smin(d,smax(f+1.2,Math.max(yy-5,bo(x)-yy),2.6),2.5);const A=Math.abs(z+(x>.5*F?5:0)),tp=.16*(yy+4);
+      for(const[c,h,zc,zh]of LG){if(Math.abs(x-c)>h+8)continue;d=smin(d,smax(f+2.2-tp*.6,rb(x,yy,A,[c,-LD/2,zc],[h+tp,LD/2,zh+tp],1.8),1.6),2.2);}
+      return smax(d,-rb(x,yy,z+5,[X0,-16,0],[37,9.5,19.5],3),1.5);};
+    out.sole=mesh(so,[-38,-LD-3,-66],[F+36,26,66],2,(x,y,z)=>{const yy=y-toeY(x),k=yy<-8.7?.83:yy<0?.88:.90;return[k*.975,k,k*1.02];},'stollen'+Math.round(F*2));}else out.sole=mesh((x,y,z)=>smax(shoeO(x,y,z,.9),y-(4.6+4*sm(.24*F,.17*F,x)),2),[-36,-4,-64],[F+34,14,64],2.4,WHITE,'sohle'+Math.round(F*2));
   {const q=[1,3].flatMap(i=>fing[i].slice(0,4).map(p=>W(...p)));out.hand2=mesh(handB,[0,1,2].map(i=>Math.min(...q.map(p=>p[i]))-24),[0,1,2].map(i=>Math.max(...q.map(p=>p[i]))+24),1.5,handC);}
   out.soleY=(x,z)=>{for(let y=-6;y<16;y+=.25)if(shoeO(x,y,z,.9)<0)return y;return 6;};
   out.shoeTop=(x,z)=>{for(let y=112;y>4;y-=.5)if(shoe(x,y,z)<0){let a=y,b=y+.5;for(let i=0;i<5;i++){const m=(a+b)/2;if(shoe(x,m,z)<0)a=m;else b=m;}return a;}return null;};

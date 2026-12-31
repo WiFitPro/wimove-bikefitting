@@ -253,6 +253,17 @@ R("  out.legF=legF;","  out.aermel={A:upA,e:sleeveEnd};\n  out.legF=legF;")
 # --- Waden der Frau schlanker
 R("scale([[0,.017],[.08,.0215],[.18,.0295],[.31,.0342],[.46,.0296],[.6,.0195]","scale([[0,.017],[.08,fem?.0208:.0215],[.18,fem?.0270:.0295],[.31,fem?.0302:.0342],[.46,fem?.0264:.0296],[.6,fem?.0186:.0195]")
 R("[.2,.0244],[.32,.0264],[.46,.0235],[.6,.0178]","[.2,fem?.0230:.0244],[.32,fem?.0240:.0264],[.46,fem?.0217:.0235],[.6,fem?.0172:.0178]")
+# ===== Gravel-/MTB-Schuh (D.gs): Stollensohle mit Gummirand, Aussparung für die Zweiloch-Platte =====
+t=_();i=t.index("  out.sole=mesh(");j=t.index("\n",i);old=t[i:j]
+R(old,"""  if(D.gs){const X0=D.x0,FU=Math.max(26,Math.min(36,D.fu||30)),LD=Math.max(9,Math.min(15,FU-15)),toeY=x=>x>.7*F?(x-.7*F)**2*.0011:0,rb=(x,y,z,c,h,r)=>{const a=Math.abs(x-c[0])-h[0]+r,b=Math.abs(y-c[1])-h[1]+r,e=Math.abs(z-c[2])-h[2]+r;return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(e,0))+Math.min(Math.max(a,b,e),0)-r;};
+    const hr=table([[-.1,11],[.1,10],[.3,5.5],[.5,6],[.66,9.5],[.84,12],[.96,17],[1.1,19]].map(([t,v])=>[t*F,v])),bo=table([[-.1,-6.5],[.16,-6.5],[.27,-1.5],[.45,-1.5],[.56,-8.5],[.84,-8.5],[.93,-6],[1.1,-5.5]].map(([t,v])=>[t*F,v]));
+    /* Stollen: Länge von/bis (Anteil der Schuhlänge), seitlich von/bis in mm */
+    const LG=[[.905,.965,5,25],[.80,.868,19,46],[.735,.775,25,52],[.565,.625,21,50],[.125,.185,7,40],[-.02,.075,5,40]].map(([a,b,z0,z1])=>[(a+b)/2*F,(b-a)/2*F,(z0+z1)/2,(z1-z0)/2]);
+    const fp=(x,z)=>shoeO(x,9+toeY(x),z);
+    const so=(x,y,z)=>{const yy=y-toeY(Math.min(x,1.02*F));let d=smax(shoeO(x,y,z,2.4),yy-hr(x),2.6);if(yy>12)return d;const f=fp(x,z);d=smin(d,smax(f+1.2,Math.max(yy-5,bo(x)-yy),2.6),2.5);const A=Math.abs(z+(x>.5*F?5:0)),tp=.16*(yy+4);
+      for(const[c,h,zc,zh]of LG){if(Math.abs(x-c)>h+8)continue;d=smin(d,smax(f+2.2-tp*.6,rb(x,yy,A,[c,-LD/2,zc],[h+tp,LD/2,zh+tp],1.8),1.6),2.2);}
+      return smax(d,-rb(x,yy,z+5,[X0,-16,0],[37,9.5,19.5],3),1.5);};
+    out.sole=mesh(so,[-38,-LD-3,-66],[F+36,26,66],2,(x,y,z)=>{const yy=y-toeY(x),k=yy<-8.7?.83:yy<0?.88:.90;return[k*.975,k,k*1.02];},'stollen'+Math.round(F*2));}else """+old.strip())
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
@@ -296,27 +307,61 @@ i=b2.rindex("}}");b2=b2[:i]+"}}}"+b2[i+2:]
 R(b,b2)
 # Kassette, Kette
 R("TC=[10,11,12,13,15,17,19,21,24,28,32,36]","TC=GV?[10,11,13,15,17,19,21,24,28,32,38,44]:[10,11,12,13,15,17,19,21,24,28,32,36]")
-R("GI=7,Zd=Zc(GI)+.85,jo=[ra[0]+29,ra[1]-91],lo=[ra[0]-19,ra[1]-150]","GI=GV?8:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150]")
+R("GI=7,Zd=Zc(GI)+.85,jo=[ra[0]+29,ra[1]-91],lo=[ra[0]-19,ra[1]-150]","GI=GV?8:7,Zd=Zc(GI)+.85,jo=GV?[ra[0]+23.3,ra[1]-103.8]:[ra[0]+29,ra[1]-91],lo=GV?[ra[0]+19.8,ra[1]-180.8]:[ra[0]-19,ra[1]-150],NJ=GV?13:11,NU=GV?15:13")
+R("rj=rT(11),rl=rT(13);","rj=rT(NJ),rl=rT(NU);")
+R("[[jo,11,rj],[lo,13,rl]]","[[jo,NJ,rj],[lo,NU,rl]]")
+R("if(n===13){","if(n===NU){")
 R("{c:[0,0],r:rT(50),s:1}","{c:[0,0],r:rT(ZR),s:1}")
 # Schaltwerk
 R("  {const P=(...a)=>a.map(q=>[ra[0]+q[0],ra[1]+q[1]]),p1=(x,y)=>[ra[0]+x,ra[1]+y];","""  {const Zp=Zd;if(GV){/* Direktmontage auf der Achse, Umrisse aus der 2D-Zeichnung (Bildpunkte, Achse bei 310/202) */
-    const q1=(x,y)=>[ra[0]+(x-310)*.5833,ra[1]-(y-202)*.5833],P=(...a)=>a.map(p=>q1(...p));
-    ex(P([284,190],[294,178],[310,173],[326,178],[336,190],[337,212],[331,234],[327,262],[331,282],[326,304],[322,342],[300,342],[287,320],[283,262],[281,215]),9.5,satin,73,B,2.6);
-    ex(P([294,222],[328,222],[321,266],[297,268]),1.6,blk,78.2,B,.5,false);cyl(12.4,3.4,blk2,...q1(310,202),78.6);{const o=M(new T.TorusGeometry(9.6,1.1,12,48),dk);o.position.set(...q1(310,202),80.2);}cyl(5.6,2,satin,...q1(310,202),80.2);cyl(3,2.4,rub,...q1(310,202),80.3);
-    ex(P([224,284],[238,256],[262,247],[290,252],[296,300],[300,352],[284,354],[250,343],[221,330]),22,blk2,68,B,4,false);ex(P([242,296],[258,294],[258,306],[242,308]),1.4,blk,79.2,B,.4,false);cyl(1.5,1.2,led,...q1(279,301),79.2);tube([v(q1(226,316),79),v(q1(292,322),79)],[.7,.7],dk);
-    ex(P([319,276],[334,274],[350,298],[348,343],[331,363],[303,354],[299,340],[319,336],[325,300]),23,cb,65,B,3.4,false);
-    ex(P([340,282],[372,290],[428,311],[437,324],[430,347],[402,355],[385,352],[388,331],[374,314],[348,309]),9,satin,65,B,2.6);ex(P([340,284],[428,312],[430,346],[402,352],[384,336],[350,312]),7,blk2,50,B,2);
-    ex(P([331,342],[412,358],[412,372],[331,357]),9,satin,64,B,2);
-    ex(P([428,318],[446,315],[472,325],[482,348],[476,372],[452,397],[436,403],[415,393],[415,374],[426,350]),30,cb,55,B,5);tube([v(q1(438,330),70.3),v(q1(456,352),70.6),v(q1(446,384),70.3)],[.7,.7],dk);
-    for(const p of[[340,292],[333,349],[432,327]])bolt(...q1(...p),p[0]>400?70.4:77.4,3.4);
-    /* Käfig mit Schutzbogen um die untere Rolle */
-    tube([v(q1(418,392),Zp-8),v(q1(418,392),62)],8.6,blk2);cyl(8,3,dk,...q1(418,392),70.6);cyl(4.4,3.6,sil,...q1(418,392),70.8);cyl(2.2,4,rub,...q1(418,392),70.8);
-    const ar=[];for(let i=0;i<=30;i++){const a=(-160+i*6.6)*deg;ar.push([lo[0]+Math.cos(a)*39,lo[1]+Math.sin(a)*39]);}for(let i=30;i>=0;i--){const a=(-160+i*6.6)*deg;ar.push([lo[0]+Math.cos(a)*31.5,lo[1]+Math.sin(a)*31.5]);}
-    for(const z of[Zp+9,Zp-9]){ex(P([402,382],[418,374],[434,380],[441,398],[424,440],[398,498],[382,524],[352,533],[330,522],[326,502],[348,470],[378,430]),3.4,cb,z,B,1.3);ex(ar,3.2,blk2,z,B,1,false);ex(P([284,540],[290,552],[336,528],[330,508]),3,blk2,z,B,1,false);}
-    ex(P([404,410],[420,414],[392,474],[378,480]),1.2,dk,Zp+11.2,B,.4,false);cyl(5.4,3,dk,...jo,Zp+10.6);cyl(2.8,3.6,sil,...jo,Zp+10.8);cyl(6.4,3,dk,...lo,Zp+11);bolt(...lo,Zp+12.4,3.6);
+    /* Maße in mm ab Achse; Aufbau: Halter auf der Achse, Akku hinten, Parallelogramm aus Außen- und Innenlenker, Gelenkkopf mit Dämpfer, Carbonkäfig */
+    const exN=(...a)=>{const o=ex(...a);o.geometry=toCreasedNormals(o.geometry,.62);return o;},p1=(x,y)=>[ra[0]+x,ra[1]+y],P=(...a)=>a.map(p=>p1(...p)),S2=(p,k=2)=>chk2(p,k),chk2=(p,k)=>{for(let q=0;q<k;q++)p=p.flatMap((a,i)=>{const c=p[(i+1)%p.length];return[[a[0]*.8+c[0]*.2,a[1]*.8+c[1]*.2],[a[0]*.2+c[0]*.8,a[1]*.2+c[1]*.8]];});return p;},
+      arcP=(r,a0,a1,n=18)=>Array.from({length:n+1},(_,i)=>pol(r,a0+(a1-a0)*i/n)),A=[19,-50],Bq=[13,-85],Cq=[71,-67],Dq=[65,-95],E=[63,-111];
+    const pin=(p,z0,z1,r,m=dk)=>cyl(r,z1-z0,m,...p1(...p),(z0+z1)/2),hexB=(p,z,r)=>{cyl(r,2.6,sil,...p1(...p),z);const o=M(new T.CylinderGeometry(r*.52,r*.52,3,6),rub);o.rotation.x=Math.PI/2;o.position.set(...p1(...p),z);};
+    /* Halter: helle Außenplatte mit dunkler Einlage, dahinter der Lagerblock */
+    exN(P(...arcP(15,192,-14,26),[12.6,-22],[11,-36],[13.5,-52],[11.5,-68],[8,-81],[4,-84],[-4,-84],[-9,-80],[-13.5,-66],[-15.5,-46],[-14.6,-22]),7,satin,75.5,B,1.8,false);
+    exN(P(...arcP(11.4,188,-8,22),[8.8,-20],[5.6,-31],[3,-33],[-5,-33],[-8,-30],[-10.6,-18]),1.6,blk2,79.3,B,.6,false);
+    cyl(10,3,blk2,...p1(0,0),80.6);{const o=M(new T.TorusGeometry(8.9,.7,12,56),satin,B);o.position.set(...p1(0,0),82);const h=M(new T.CylinderGeometry(4.2,4.2,2.2,6),rub);h.rotation.x=Math.PI/2;h.position.set(...p1(0,0),81.4);}
+    exN(S2(P([-14,-26],[11,-26],[17,-40],[27,-44],[29,-56],[23,-76],[22,-90],[10,-94],[-6,-92],[-14,-84])),21,cb,61.5,B,4,false);
+    /* Akku mit Taste, Leuchte und Verschlussbügel */
+    exN(S2(P([-15,-28],[-30,-25],[-44,-33],[-52,-50],[-54,-73],[-40,-83],[-15,-89]),2),23,blk2,64.5,B,4.6,false);exN(S2(P([-17,-23],[-30,-20.5],[-45,-29],[-50,-40],[-45,-41],[-40,-34],[-29,-28],[-17,-30]),1),19,satin,64.5,B,2,false);
+    exN(S2(P([-44,-51],[-35,-49],[-34,-57],[-43,-59]),2),1.8,blk,76,B,.6,false);cyl(1.7,1.4,led,...p1(-23,-57),76.2);tube([v(p1(-51,-65),76.1),v(p1(-34,-68),76.2),v(p1(-17,-71),76.1)],[.6,.6],rub);
+    /* Parallelogramm */
+    exN(S2(P([13,-44],[24,-42],[46,-49],[70,-56],[80,-63],[79,-74],[68,-77],[54,-71],[44,-75],[30,-60],[14,-57]),2),7.5,satin,71,B,2,false,[S2(P([34,-53.5],[57,-61],[56,-65.5],[45,-67],[35,-58.5]),2)]);
+    exN(S2(P([7,-79],[19,-79],[48,-85.5],[67,-88],[73,-95],[66,-102],[48,-97.5],[18,-92],[7,-91]),2),7.5,satin,69,B,2,false);
+    exN(S2(P([14,-43],[26,-42],[70,-57],[80,-66],[74,-77],[62,-75],[24,-60],[13,-57]),2),7,blk2,49,B,2,false);exN(S2(P([8,-79],[20,-79],[68,-88],[73,-95],[66,-102],[18,-92],[7,-90]),2),6.5,blk2,50,B,2,false);
+    for(const p of[A,Bq,Cq,Dq])pin(p,46,p===Bq||p===Dq?73:75,3.6);hexB(A,75.6,4);hexB(Bq,73.6,3.6);hexB(Cq,75.6,4);hexB(Dq,73.6,3.6);
+    /* Gelenkkopf: runder Körper, innen das Dämpfergehäuse */
+    exN(S2(P([61,-58],[74,-54],[90,-58],[101,-72],[101,-88],[90,-102],[76,-119],[60,-121],[52,-111],[57,-96],[63,-80]),2),23,cb,54.5,B,5,false);
+    {const c=p1(82,-79);for(const[r,h,z,m]of[[21,16,37,blk2],[21.6,2,44.6,satin],[17.5,2,28.4,dk]])cyl(r,h,m,...c,z);}
+    tube([v(p1(76,-62),66.2),v(p1(91,-74),66.4),v(p1(88,-93),66.4),v(p1(74,-109),66.2)],[.6,.6],rub);
+    pin(E,Zp-10,69,7.4,blk2);{const o=M(new T.TorusGeometry(6.4,1,12,44),satin);o.position.set(...p1(...E),69);}hexB(E,69.4,4);
+    /* Käfig: zwei Carbonplatten mit Aussparung, Halter der oberen Rolle, Führungsbogen um die untere */
+    const lq=[lo[0]-ra[0],lo[1]-ra[1]],jq=[jo[0]-ra[0],jo[1]-ra[1]],gu=[];for(let i=0;i<=34;i++){const a=(-168+i*6)*deg;gu.push([lq[0]+Math.cos(a)*43.5,lq[1]+Math.sin(a)*43.5]);}for(let i=34;i>=0;i--){const a=(-168+i*6)*deg;gu.push([lq[0]+Math.cos(a)*36.5,lq[1]+Math.sin(a)*36.5]);}
+    for(const z of[Zp+9.4,Zp-9.4]){exN(S2(P([53,-103],[66,-99],[76,-108],[73,-124],[45,-170],[34,-189],[22,-194],[10,-189],[7,-178],[14,-168],[30,-154],[48,-120]),2),3.4,cb,z,B,1.2,false,[S2(P([58,-122],[64,-123],[63,-129],[41,-165],[35,-167],[33,-162]),2)]);
+      exN(S2(P([50,-101],[60,-112],[52,-124],[36,-115],[24,-115.5],[13,-110],[13,-99],[24,-93.5],[36,-97]),2),3,cb,z,B,1,false);exN(P(...gu),3.2,cb,z,B,1.1,false);
+      exN(P([-23.5,-190],[-17,-197],[14,-186],[13,-176]),2.8,cb,z,B,.9,false);exN(P([37,-218],[44,-213],[28,-184],[18,-187]),2.8,cb,z,B,.9,false);}
+    for(const a of[-165,-95,24])pin([lq[0]+Math.cos(a*deg)*40,lq[1]+Math.sin(a*deg)*40],Zp-9,Zp+9,2.6);
+    for(const q of[jq,lq]){pin(q,Zp-11.4,Zp+11.6,5.6);hexB(q,Zp+12.2,q===lq?4.4:3.6);}
   }else{const P=(...a)=>a.map(q=>[ra[0]+q[0],ra[1]+q[1]]),p1=(x,y)=>[ra[0]+x,ra[1]+y];""")
 R("    const Zp=Zd;for(const z of[Zp+8,Zp-8])","    for(const z of[Zp+8,Zp-8])")
 R("    /* Umlenkrollen */","    }/* Umlenkrollen */")
 # kein Umwerfer
 R("  /* ---- Umwerfer: Akku-Motorblock, Gelenk, kantiger Käfig mit Silberfläche ---- */\n  {ex(","  /* ---- Umwerfer: Akku-Motorblock, Gelenk, kantiger Käfig mit Silberfläche ---- */\n  if(!GV){ex(")
+R("import * as T from 'three';","import * as T from 'three';import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';")
+# Zweiseitiges Klickpedal für Stollenschuhe
+R("  const ped=[1,-1].map(s=>{const p=new T.Group();B.add(p);M(pedG,cb,p);","""  if(GV){const rb=(x,y,z,h,r)=>{const a=Math.abs(x)-h[0]+r,b=Math.abs(y)-h[1]+r,c=Math.abs(z)-h[2]+r;return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(c,0))+Math.min(Math.max(a,b,c),0)-r;};
+    /* Körper: Achslager mit schmalem Rahmen, seitlich offen */
+    const f=(x,y,z)=>{const A=Math.abs(z);let d=Math.max(Math.hypot(x,y)-9.4+1.6*sm(18,30,A),A-33);d=smin(d,rb(x,y,z,[26,6.4,17],4),5);const wing=smax(rb(x,y,z,[37,4.6,33],4),-rb(x,y,z,[30,12,26.5],7),2);return smin(d,wing,3.5);};
+    const m=mesh(f,[-41,-13,-37],[41,13,37],1.25,()=>[1,1,1],'klick'),G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(m.pos,3));G.setAttribute('normal',new T.BufferAttribute(m.nor,3));G.setIndex(new T.BufferAttribute(m.idx,1));
+    const pd=[1,-1].map(s=>{const p=new T.Group();B.add(p);M(G,cb,p);
+      for(const q of[1,-1]){const t=a=>a.map(c=>[c[0]*q,c[1]*q]);
+        /* vorderer Haken, hintere Federklaue, Feder, Einstellschraube – oben und unten gleich */
+        ex(t([[13,4],[24,4.6],[32,7.4],[34.5,11.6],[31,14],[24.6,13.8],[23.4,11.4],[20,8.6],[13,8]]),30,champ2,0,p,1.3);
+        ex(t([[-13,3.6],[-24,3.8],[-34,6.6],[-37.4,11.4],[-33.6,16],[-27,16.4],[-25.4,13.6],[-28,11],[-24,8.4],[-13,7.6]]),27,satin,0,p,1.3);
+        cyl(4,25,dk,-22*q,1.4*q,0,p);const o=M(new T.CylinderGeometry(2.7,2.7,3,18),dk,p);o.rotation.z=Math.PI/2;o.position.set(-37.6*q,7.4*q,0);}
+      cyl(5.4,16,satin,0,0,-38*s,p);cyl(8.2,3.4,blk2,0,0,-34.4*s,p);cyl(7.4,2.4,satin,0,0,-44.6*s,p);cyl(6,1.4,blk2,0,0,33.4*s,p);return p;});
+    return{group:B,spin,crank,cs,ped:pd,setChain,frames};}
+  const ped=[1,-1].map(s=>{const p=new T.Group();B.add(p);M(pedG,cb,p);""")
+R("  const pedG=(()=>{","  const pedG=GV?null:(()=>{")
 W();print('ok')

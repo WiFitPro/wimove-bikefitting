@@ -697,7 +697,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=263"></script>
+<script src="wimove-texte.js?v=264"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -3051,9 +3051,8 @@ function shoeSVG(L,B){
       cl+=d+`<path d="${D}" fill="${u}" stroke="${BOL}" stroke-width="1.2" stroke-linejoin="round"/>`
         +`<path d="M${P(k(28,G*0.52))} L${P(k(42.6,G*0.56))} Q${P(k(44,G*0.82))} ${P(k(39,G*0.86))} L${P(k(28,G*0.95))} Z" fill="#F0B429" stroke="#8A6410" stroke-width=".7" stroke-linejoin="round"/><path d="M${P(k(-20,G*0.52))} L${P(k(-35.6,G*0.56))} L${P(k(-34,G*0.94))} L${P(k(-20,G*0.94))} Z" fill="#F0B429" stroke="#8A6410" stroke-width=".7" stroke-linejoin="round"/>`
         +`<path d="M${P(k(-29,G*0.3))} L${P(k(36,G*0.3))}" stroke="#fff" stroke-width="1.1" opacity=".32"/>`+bolt(k(16,G*0.44),2.6)+bolt(k(-8,G*0.44),2.6); }
-    else { const lug=(x0,x1)=>`<path d="M${P(k(x0,-3))} L${P(k(x1,-3))} L${P(k(x1-1.5,6.5))} L${P(k(x0+1.5,6.5))} Z" fill="#1C2024" stroke="${BOL}" stroke-width=".9" stroke-linejoin="round"/>`;
-      for(const x of [30,42,54]) if(x+9<F-X0+6) cl+=lug(x,x+9); for(const x of [-34,-46]) cl+=lug(x,x+9); for(const x of [0,12,24,36]) cl+=lug(x-X0,x-X0+9);
-      const [d,u]=gLin(k(0,0),k(0,G),[[0,"#6B757C"],[.4,"#E4E9EC"],[1,"#7A848B"]]);
+    else {   /* kleine Zweiloch-Platte zwischen den Stollen (Sohle siehe unten) */
+      const [d,u]=gLin(k(0,0),k(0,G),[[0,"#15181B"],[.45,"#4A5259"],[1,"#23282D"]]);
       cl+=d+`<path d="M${P(k(-17,-3))} L${P(k(18,-3))} L${P(k(21,G*0.75))} L${P(k(15,G))} L${P(k(9,G*0.8))} L${P(k(-9,G*0.8))} L${P(k(-14,G))} L${P(k(-20,G*0.75))} Z" fill="${u}" stroke="${BOL}" stroke-width="1.1" stroke-linejoin="round"/>`+bolt(k(0,G*0.4),2.4); } }
   /* Umriss und Details wie beim 3D-Fahrer: hoher Schaft liegt rundum am Knöchel an, zwei Drehverschlüsse, Seilzüge mit Umlenkern, Schnalle, Wabenperforation; eigene Gestaltung ohne Schriftzüge/Logos */
   const SL="var(--shoeline)", qs=(x,y)=>q(x*F/270,(y>57?57+(y-57)*(A-57)/33:y)-2);
@@ -3081,10 +3080,17 @@ function shoeSVG(L,B){
     let g=""; for(let k=-6;k<=6;k++){ const x=13.2*Math.sin(k*.235), y0=1.5-5.2*Math.cos(k*.235); g+=`M${P(W(x,y0+.6))} L${P(W(x,y0+7))}`; } s+=`<path d="${g}" stroke="#8E9AA4" stroke-width=".8" opacity=".85"/>`+E(8.5,13.4,6,"#EEF2F5",`stroke="#93A0AB" stroke-width=".9"`)+E(9.3,11,4.7,"#FAFCFD"); }
   { /* hinterer Drehverschluss: zeigt zur Seite */
     const c=qs(100.4,59); s+=circ(add(c,{x:.8,y:-1.6}),17,"none",0,"#33424F").replace("/>",` opacity=".16"/>`)+circ(c,16.4,"#93A0AB",1,"#EDF1F4")+circ(c,13.6,"#8E9AA4",1,"#DCE2E7")+circ(c,12.5,"#A9B4BD",2.2,"none",`stroke-dasharray="1.1 1.25"`)+circ(c,11,"#B4BEC6",.9,"#F6F8FA")+glossArc(c,8.8,110,170,2,.95)+glossArc(c,12.4,290,340,1.6,.22,"#000"); }
+  if(btype()==="gravel"||btype()==="mtb"){ /* Stollensohle mit Gummirand in Schuhfarbe (wie der 3D-Schuh) */
+    const tY=x=>x>.7*F?(x-.7*F)**2*.0011:0, p=(x,y)=>P(q(x,y+tY(Math.min(x,1.02*F)))), LD=Math.max(9,Math.min(15,((S.comp.pedalStack||16)+(S.comp.sole||12)-15)/.93)), lg=(a,b)=>`L${p(a*F,-6)} L${p(a*F+1.6,-LD)} L${p(b*F-1.6,-LD)} L${p(b*F,-6)}`;
+    const top=[[1.045,15],[.96,14.5],[.84,12],[.66,9.5],[.5,6],[.3,5.5],[.1,9.5],[-.02,12],[-.062,17]], bot=`M${p(-.062*F,17)} Q${p(-.058*F,-1)} ${p(-.025*F,-6)} ${lg(-.01,.075)} ${lg(.125,.185)} Q${p(.25*F,-1.5)} ${p(.32*F,-1.5)} L${p(.43*F,-1.5)} Q${p(.5*F,-2)} ${p(.545*F,-6)} ${lg(.56,.622)} ${lg(.80,.862)} ${lg(.905,.965)} Q${p(1.05*F,-3)} ${p(1.052*F,8)} Q${p(1.055*F,13)} ${p(1.045*F,15)}`;
+    let up=""; for(let i=0;i<top.length-1;i++){ const a=top[i], b=top[i+1], m=[(a[0]+b[0])/2,(a[1]+b[1])/2]; up+=i===top.length-2?` Q${p(a[0]*F,a[1])} ${p(b[0]*F,b[1])}`:i?` Q${p(a[0]*F,a[1])} ${p(m[0]*F,m[1])}`:` L${p(m[0]*F,m[1])}`; }
+    const D=bot+up+" Z", [d,u]=gLin(q(F*.5,12),q(F*.5,-LD),[[0,"#5A6873"],[.5,"#5A6873"],[1,"#2B343C"]]);
+    s+=`<path d="${D}" fill="var(--shoe)" stroke="var(--shoeline)" stroke-width="1.2" stroke-linejoin="round"/>`+d+`<path d="${D}" fill="${u}" opacity=".2"/><path d="M${p(.03*F,5)} Q${p(.3*F,2)} ${p(.5*F,2.4)} Q${p(.8*F,4)} ${p(1.03*F,8)}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  } else {
   /* Sohle: dunkle Carbonsohle, schwarzes Fersenpad, Glanzlinie */
   s+=`<path d="M${P(q(-13,10))} Q${P(q(-6,1))} ${P(q(F*0.2,-1))} L${P(q(F*0.7,-1))} Q${P(q(F+6,1))} ${P(q(F+13,10))} L${P(q(F+9,10))} Q${P(q(F*0.7,4))} ${P(q(F*0.5,4))} L${P(q(F*0.1,4))} Q${P(q(-4,5))} ${P(q(-10,13))} Z" fill="#2A2E33"/>`;
   s+=`<path d="M${P(q(-15,6))} Q${P(q(-8,-3))} ${P(q(10,-4))} L${P(q(32,-4))} L${P(q(34,2))} L${P(q(-12,9))} Z" fill="#15181B"/>`;   // Fersenpad
-  s+=`<path d="M${P(q(F*0.12,2.5))} L${P(q(F*0.72,2.5))}" stroke="#fff" stroke-width="1" opacity=".25"/>`;
+  s+=`<path d="M${P(q(F*0.12,2.5))} L${P(q(F*0.72,2.5))}" stroke="#fff" stroke-width="1" opacity=".25"/>`; }
   { /* Lichteffekt wie am Körper: weiche Glanzflächen auf Vorfuß, Spann und Ferse, leichter Schatten unten */
     const ra=-Math.atan2(L.f.y,L.f.x)*180/Math.PI, sid="shg"+(shoeSVG.n=(shoeSVG.n||0)+1);
     const bl=(x,y,rx,ry,op,rot=0,col="#fff",id)=>{ const c=q(x,y); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${r1(c.x)}" cy="${r1(-c.y)}" rx="${rx}" ry="${ry}" transform="rotate(${r1(ra+rot)} ${r1(c.x)} ${r1(-c.y)})" fill="url(#${id})"/>`; };
@@ -4115,7 +4121,7 @@ const V3={on:false,laed:null,crank:null,
     if(showRider()&&HEADMAP){ const k=B.height/1825, n=p=>[r1(p.x/k),r1(p.y/k)], hip=hipOf(g,c,B);
       const bein=(b,d)=>{ const L=[]; for(let cd=0;cd<360;cd+=5){ const l=legAt(g,c,b,hip,cd+d); L.push([...n(l.kneeDraw),...n(l.ankle),Math.round(Math.atan2(l.f.y,l.f.x)*1e4)/1e4,...n(l.pedal),...n(l.knee)]); } return L; };
       const HV=HEADVEC[isFem()?"w":"m"], e=HEADMAP(...HV.ear), q=HEADMAP(...HV.nose), w=Math.atan2(q.y-e.y,q.x-e.x)+.18, co=Math.cos(w), si=Math.sin(w);
-      F={h:1825,k:Math.round(k*1e5)/1e5,fem:isFem(),F:r1(B.foot/k),x0:r1(c.cleat/100*B.foot/k),A:r1(B.ankleH/k),seat:a(g.seat),g:{},
+      F={h:1825,k:Math.round(k*1e5)/1e5,fem:isFem(),gs:btype()==="gravel"||btype()==="mtb"?1:0,fu:r1((c.pedalStack+c.sole)/k),F:r1(B.foot/k),x0:r1(c.cleat/100*B.foot/k),A:r1(B.ankleH/k),seat:a(g.seat),g:{},
         hip:n(hip),sh:n(R.sh),sh0:n(R.sh0),chest:n(R.chest),elbow:n(R.elbow),hand:n(R.hand),head:[r1(e.x/k+9.18*co-6.73*si),r1(e.y/k+9.18*si+6.73*co),Math.round(w*1e4)/1e4],
         legs:bein(B,0),far:bein({...B,foot:(B.L&&B.L.foot)||B.foot},180)};
       oben=Math.max(oben,R.head.y+R.hr*1.45); }
@@ -4127,7 +4133,7 @@ const V3={on:false,laed:null,crank:null,
   knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
     b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker"; },
   aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
-  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=263"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=264"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
     try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
       if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
     catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
@@ -10185,7 +10191,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=263">
-<script src="wimove-ui.js?v=263"></script>
+<link rel="stylesheet" href="wimove-design.css?v=264">
+<script src="wimove-ui.js?v=264"></script>
 </body>
 </html>
