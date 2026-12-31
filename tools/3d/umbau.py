@@ -264,6 +264,28 @@ R(old,"""  if(D.gs){const X0=D.x0,FU=Math.max(26,Math.min(36,D.fu||30)),LD=Math.
       for(const[c,h,zc,zh]of LG){if(Math.abs(x-c)>h+8)continue;d=smin(d,smax(f+2.2-tp*.6,rb(x,yy,A,[c,-LD/2,zc],[h+tp,LD/2,zh+tp],1.8),1.6),2.2);}
       return smax(d,-rb(x,yy,z+5,[X0,-16,0],[37,9.5,19.5],3),1.5);};
     out.sole=mesh(so,[-38,-LD-3,-66],[F+36,26,66],2,(x,y,z)=>{const yy=y-toeY(x),k=yy<-8.7?.83:yy<0?.88:.90;return[k*.975,k,k*1.02];},'stollen'+Math.round(F*2));}else """+old.strip())
+# ================= Mountainbike: Fahrer =================
+R("ZH=206/kS,","MT=!!D.mt,ZH=(MT?D.bw/2-66:206)/kS,")
+R("207+(ZH-206)*.6-(fem?5:0)","MT?163+(ZH-163)*.62:207+(ZH-206)*.6-(fem?5:0)")
+R("wr=[D.hand[0]-55,D.hand[1]+16.5,ZH+2]","wr=MT?[D.hand[0]-66,D.hand[1]+25,ZH-3]:[D.hand[0]-55,D.hand[1]+16.5,ZH+2]")
+# Unterarm am flachen Lenker eingedreht: Handgelenk quer breiter als hoch
+R("[.62,.0151],[.82,.0128],[.93,.0121],[1,.0118]]","[.62,.0151],...(MT?[[.82,.0116],[.93,.0106],[1,.0104]]:[[.82,.0128],[.93,.0121],[1,.0118]])]")
+R("[.62,.0143],[.82,.0129],[.93,.0124],[1,.0120]]","[.62,.0143],...(MT?[[.82,.0114],[.93,.0104],[1,.0102]]:[[.82,.0129],[.93,.0124],[1,.0120]])]")
+R("[.62,.0154],[.82,.0114],[.93,.0102],[1,.0100]]","[.62,.0154],...(MT?[[.82,.0138],[.93,.0140],[1,.0142]]:[[.82,.0114],[.93,.0102],[1,.0100]])]")
+R("W=(x,y,z)=>{const k=x>34","W=(x,y,z)=>{if(MT)return[hd[0]+x-z*.14,hd[1]+y,Z0+z];const k=x>34")
+R("  const fing=[ //","  const fing=MT?[ // Faust um den Griff, Handrücken oben: Zeigefinger innen, kleiner Finger außen\n    [[-6,30.5,-29],[31,10,-30],[25,-15.5,-29],[6,-26,-27],8.8],[[-4,31.5,-10],[33,10,-10],[26,-16.5,-10],[5,-27,-10],9],[[-7,30.5,9],[30,9.5,9.5],[24,-16.5,9],[4,-26,8],8.7],[[-13,27.5,26.5],[23.5,10.5,28],[21.5,-12.5,27],[5.5,-24,25],8]]:[ //")
+R("const mcR=[[","const mcR=MT?[[-58,25,-15],[-60,26,-5],[-60,25.5,5],[-58,23.5,13]]:[[")
+R("if(i===0){e[0]-=5","if(i===0&&!MT){e[0]-=5")
+R("const pads=[","const pads=MT?[ell(W(-34,14,-19),[25,13,15]),ell(W(-37,13.5,15),[27,12.5,14]),cone(W(-46,18,-6),W(-11,20,-20),12,10.5),cone(W(-46,18,6),W(-11,20,8),12,10.5),cone(W(-46,16,13),W(-17,18,24),11,9)]:[")
+R("const th=[","const th=MT?[cone(W(-44,14,-23),W(-23,2,-43),11.2,10.2),cone(W(-23,2,-43),W(0,-24,-46),10,9.3),cone(W(0,-24,-46),W(25,-29,-38),9.5,7.9)]:[")
+R("(cone(W(-40,18.5,-4),W(-12,13.5,-3),10.5,10.5),cone(W(-8,8.5,-21),W(1,6.6,17),9.5,8.6),cone(W(-32,16.5,-16),W(-10,10.5,14),10,9.6))","(...(MT?[cone(W(-38,19,-20),W(-13,22,-31),10.5,9.6),cone(W(-26,7,-39),W(-12,20,-33),9.6,8.8),cone(W(-34,14,-28),W(-22,12,-36),10,9.6)]:[cone(W(-40,18.5,-4),W(-12,13.5,-3),10.5,10.5),cone(W(-8,8.5,-21),W(1,6.6,17),9.5,8.6),cone(W(-32,16.5,-16),W(-10,10.5,14),10,9.6)]))")
+R("fillT=cone(W(-60,18,-3),W(-34,14.5,-12),11.5,11.5)","fillT=MT?cone(W(-64,20,-9),W(-40,15,-19),11,11.5):cone(W(-60,18,-3),W(-34,14.5,-12),11.5,11.5)")
+R("ulna=sphere(hP(.915,122,14.3),10.4),styl=cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5)","ulna=MT?sphere(hP(.915,58,14),9.6):sphere(hP(.915,122,14.3),10.4),styl=MT?cone(hP(.90,-78,14),hP(.965,-78,15),9,9):cone(hP(.90,8,12.5),hP(.965,8,13.5),9.5,9.5)")
+R("const sO=fing.map((f,i)=>{const o=[10,4,-2,-8][i],","const sO=fing.map((f,i)=>{if(MT){const o=[-9,-3,3,9][i],p=add(hP(.80,0,8),[0,0,o*.7]),q=add(hP(1.02,0,8),[0,0,o]),e=W(...f[0]);return Array.from({length:10},(_,j)=>{const t=j/9,u=1-t;return add(add(mul(p,u*u),mul(q,2*u*t)),mul(e,t*t));});}const o=[10,4,-2,-8][i],")
+R("const sD=[[","const sD=MT?[[hP(.90,-55,21),W(-46,23,-28),W(-25,9,-47)]].map(P=>[cone(P[0],P[1],.1,.1),cone(P[1],P[2],.1,.1)]):[[")
+R("let r=0;const dz=z-ZH;if(dz>4){","let r=0;const dz=z-ZH;if(MT){const dy=y-hd[1];if(dy>22){let v=0;for(const P of sO)for(let i=1;i<P.length;i++){const a=seg(x,z,[P[i-1][0],P[i-1][2]],[P[i][0],P[i][2]]);if(a[0]<90){const t=(i-1+a[1])/(P.length-1);v=Math.max(v,.6*sm(.03,.3,t)*sm(1,.86,t)*Math.exp(-a[0]/(14+7*t)));}}r+=v*sm(24,33,dy);}}else if(dz>4){")
+R("r=f[4],N=14,","r=f[4],N=MT?30:14,")
+R("clamp(t+k*.034,0,1)","clamp(t+k*(MT?.05:.034),0,1)")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
@@ -379,4 +401,132 @@ R("  TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7)","""  if(GV){const cA=new T.
     {const o=M(new T.CylinderGeometry(17,17,3.4,48,1,true),blk2,cs);o.material=blk2.clone();o.material.side=T.DoubleSide;o.rotation.x=Math.PI/2;o.position.z=59.4;const q=M(new T.TorusGeometry(16.4,1.1,10,56),blk2,cs);q.position.z=61;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=M(new T.BoxGeometry(2.4,2.6,2.6),blk2,cs);b.position.set(Math.cos(a)*14.7,Math.sin(a)*14.7,59.6);b.rotation.z=a;}}
   }else TC.forEach((n,i)=>{const R=rT(n),h=[];if(i>=7)""")
 R("  cyl(16.5,3,blk,0,0,59,cs);{const o=","  if(!GV)cyl(16.5,3,blk,0,0,59,cs);if(!GV){const o=")
+# ================= Mountainbike: Rad (Fully, Federgabel, Vario-Stütze, Flatbar) =================
+R("const GV=!!D.gv,g={...D.g},","const GV=!!D.gv,MT=!!D.mt,g={...D.g},")
+R("  g.dtF=[g.htBot[0]-hu[0]*53","""  /* Fully wie in 2D: Oberrohr setzt tiefer am Sitzrohr an, Sitzstreben laufen daran vorbei zum Dämpfer */
+  const mt=MT?(()=>{const L=Math.hypot(...g.stTop),u=[g.stTop[0]/L,g.stTop[1]/L],fr=[u[1],-u[0]],tR=[g.ttRear[0]-u[0]*80,g.ttRear[1]-u[1]*80],q=tR[0]*u[0]+tR[1]*u[1],Ser=[u[0]*(q-48)+fr[0]*26,u[1]*(q-48)+fr[1]*26],l=Math.hypot(g.ttFront[0]-tR[0],g.ttFront[1]-tR[1]),tu=[(g.ttFront[0]-tR[0])/l,(g.ttFront[1]-tR[1])/l],nU=[-tu[1],tu[0]],
+      k=250-((Ser[0]-tR[0])*tu[0]+(Ser[1]-tR[1])*tu[1]),Sf=[Ser[0]+tu[0]*k,Ser[1]+tu[1]*k],Q=[tR[0]+tu[0]*264-nU[0]*7,tR[1]+tu[1]*264-nU[1]*7],Mp=[u[0]*58-fr[0]*20,u[1]*58-fr[1]*20];g.ttRear=tR;g.ssTop=Ser;
+    /* Federgabel: Beine von der Krone zur Achse, leicht nach vorn versetzt */
+    const Lg=(g.fAxle[0]-g.htBot[0])*hu[0]+(g.fAxle[1]-g.htBot[1])*hu[1],T0=[g.htBot[0]+hu[0]*14,g.htBot[1]+hu[1]*14],T1=[g.fAxle[0]-hu[0]*(Lg-14),g.fAxle[1]-hu[1]*(Lg-14)],Tp=[T0[0]+(T1[0]-T0[0])*.45,T0[1]+(T1[1]-T0[1])*.45],Ll=Math.hypot(g.fAxle[0]-Tp[0],g.fAxle[1]-Tp[1]),lu=[(g.fAxle[0]-Tp[0])/Ll,(g.fAxle[1]-Tp[1])/Ll];
+    return{u,fr,tu,nU,Ser,Sf,Q,Mp,Tp,Ll,lu,lf:[-lu[1],lu[0]],lp:(s,o=0)=>[Tp[0]+lu[0]*s-lu[1]*o,Tp[1]+lu[1]*s+lu[0]*o]};})():null;
+  const net=(f,lo,hi,h,m,key,par=B)=>{const q=mesh(f,lo,hi,h,()=>[1,1,1],key),G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(q.pos,3));G.setAttribute('normal',new T.BufferAttribute(q.nor,3));G.setIndex(new T.BufferAttribute(q.idx,1));return m?M(G,m,par):G;};
+  g.dtF=[g.htBot[0]-hu[0]*53""")
+R("dt=etu(g.dtF,bb,GV?[19,17.5]:[23,18],GV?[21,21]:[31,26],12)","dt=etu(g.dtF,bb,MT?[21,19.5]:GV?[19,17.5]:[23,18],MT?[23,23]:GV?[21,21]:[31,26],12)")
+# Dämpferaufnahme unter dem Oberrohr
+R("    const front=(x,y,z)=>{const s=hs(x,y),o=ho(x,y);return Math.max(body(x,y,z),","""    const lugC=MT?cone([...mt.Q,0],[...mt.Sf,0],22,11):null,lug=(x,y,z)=>{const A=Math.abs(z);return smax(smax(lugC(x,y,0),A-14,5),-Math.max(Math.hypot(x-mt.Sf[0],y-mt.Sf[1])-20,A-9.4),2);};
+    const front=(x,y,z)=>{const s=hs(x,y),o=ho(x,y);return Math.max(MT?smin(body(x,y,z),lug(x,y,z),18):body(x,y,z),""")
+R("q=smin(q,smin(ss(x,y,A),cs(x,y,A),9),20);return q;","if(MT)q=smin(q,smax(Math.hypot(x-mt.Mp[0],y-mt.Mp[1])-15,A-24.5,3),12);else q=smin(q,smin(ss(x,y,A),cs(x,y,A),9),20);return q;")
+R("[g.rAxle[0]-16,Math.min(-36,g.rAxle[1]-20),-78]","[MT?Math.min(-66,g.stTop[0]-40):g.rAxle[0]-16,Math.min(-36,g.rAxle[1]-20),MT?-46:-78]")
+R("q=smin(q,el2(Math.hypot(o+7,","if(!MT)q=smin(q,el2(Math.hypot(o+7,")
+R("    {drill(rearMat,rear,","""    if(MT){const P=(h,o,z=0)=>v([g.stTop[0]+su[0]*h+su[1]*o,g.stTop[1]+su[1]*h-su[0]*o],z);tube([P(-10,0),P(2,0)],17.2,dk);tube([P(1.8,0),P(3,0)],t=>16.6-1.4*t,blk);for(const s of[1,-1])tube([P(-4,-19,s*1.2),P(-4,-19,s*9)],5.4,dk);tube([P(-4,-19,-10),P(-4,-19,10)],2.8,sil);
+    }else{drill(rearMat,rear,""")
+# Federgabel statt starrer Gabel
+R("    solid((x,y,z)=>{const s=(x-c[0])*d[0]+(y-c[1])*d[1],o=","""    if(MT){const Z=64,sM=mt.Ll*.4,LL=mt.Ll,nk=cone([...g.htBot,0],[...mt.lp(4),0],24,22),so=(x,y)=>[(x-mt.Tp[0])*mt.lu[0]+(y-mt.Tp[1])*mt.lu[1],-(x-mt.Tp[0])*mt.lu[1]+(y-mt.Tp[1])*mt.lu[0]],sA=LL-g.R-17,AR=new T.CatmullRomCurve3([[Z,sM+16],[Z-2,sM-22],[Z-11,sM-52],[Z-29,sA+8],[0,sA],[-20,sA+3]].map(p=>new T.Vector3(p[0],p[1],0)),false,'centripetal').getSpacedPoints(26),ar=AR.slice(1).map((b,i)=>cone([AR[i].x,AR[i].y,0],[b.x,b.y,0],9.6,9.6));
+      net((x,y,z)=>{const[s,o]=so(x,y),A=Math.abs(z);
+        /* Krone: zwei Klemmaugen, dazwischen eine Brücke mit weicher Einschnürung, Hals zum Steuerrohr */
+        const eye=smax(Math.hypot(o,A-Z)-22.5,Math.abs(s-7)-19,5),br=smax(smax(Math.abs(o)-(21-3*sm(14,46,A)),Math.abs(s-5)-(18-2.5*sm(14,46,A)),8),A-Z,2);let k=smin(smin(eye,br,12),nk(x,y,z),20);k=Math.max(k,.4-hs(x,y));
+        /* Tauchrohre mit Brücke über dem Reifen */
+        const t=Math.max(0,Math.min(1,(s-sM)/(LL-sM))),r=21.6-3.4*sm(0,.95,t);let l=smax(Math.hypot(o,A-Z)-r,Math.max(sM-s,s-LL-13),4);l=smin(l,smax(Math.hypot(s-LL,o)-19,Math.abs(A-Z)-17,4),10);let a=1e9;for(const f of ar)a=Math.min(a,f(A,s,(o-7)*.62));l=smin(l,a,9);return Math.min(k,l);},
+        [Math.min(g.htBot[0],g.fAxle[0])-46,g.fAxle[1]-30,-90],[Math.max(g.htBot[0],g.fAxle[0])+34,g.htBot[1]+24,90],2.2,cb);
+      for(const s of[1,-1]){tube([v(mt.lp(10),Z*s),v(mt.lp(sM+30),Z*s)],17,satin);tube([v(mt.lp(sM-5),Z*s),v(mt.lp(sM+4),Z*s)],t=>19.6+1.4*sm(0,.5,t),blk);
+        tube([v(mt.lp(-14),Z*s),v(mt.lp(-9),Z*s)],15.5,blk2);tube([v(mt.lp(-17),Z*s),v(mt.lp(-13),Z*s)],s>0?11:9,s>0?alu:blk);}
+    }else solid((x,y,z)=>{const s=(x-c[0])*d[0]+(y-c[1])*d[1],o=""")
+# Vario-Stütze
+R("  tube([v([g.stTop[0]+3,g.stTop[1]-12])","""  if(MT){const a=g.stTop,b=[a[0]+(g.postTop[0]-a[0])*(g.seat[1]-54-a[1])/(g.postTop[1]-a[1]),g.seat[1]-54],L=Math.hypot(b[0]-a[0],b[1]-a[1]),p=k=>v([a[0]+(b[0]-a[0])*k/L,a[1]+(b[1]-a[1])*k/L]),h=Math.min(55,Math.max(20,L*.35));
+    tube([p(-10),p(h)],13.6,cb);tube([p(h-7),p(h+5)],t=>15.4-1.6*sm(.55,1,t),blk);tube([p(h),p(L)],11.4,satin);tube([p(L-16),p(L)],t=>11.8+2.4*sm(0,.7,t),blk2);
+  }else tube([v([g.stTop[0]+3,g.stTop[1]-12])""")
+# Vorbau mit runder Lenkerklemmung
+R("hh=H0+(9.2-H0)*sm(0,1,t)","hh=H0+((MT?16:9.2)-H0)*sm(0,1,t)")
+R("let k=smin(stem(x,y,z),bar(x,y,z),44);return k;","if(MT){let k=smin(stem(x,y,z),smax(Math.hypot(x-c[0],y-c[1])-20.6,Math.abs(z)-21,3),9);return smax(k,-Math.max(Math.abs((x-c[0])*d[0]+(y-c[1])*d[1])-.8,17-Math.hypot(x-c[0],y-c[1])),.5);}let k=smin(stem(x,y,z),bar(x,y,z),44);return k;")
+R("[A[0]-26,A[1]-30,-178],[c[0]+28,c[1]+26,178],2.4,","[A[0]-26,Math.min(A[1],c[1])-30,MT?-26:-178],[c[0]+28,Math.max(A[1],c[1])+(MT?30:26),MT?26:178],MT?1.5:2.4,")
+R("  const bc=g.barC,st=g.sti;","""  if(MT){/* ---- Flatbar mit Rise und Backsweep, Schraubgriffe, Scheibenbremshebel, Schalt- und Stützenhebel ---- */
+    const bc=g.barC,G0=g.grip,he=D.bw/2,zh=he-66,gx=z=>G0[0]-.14*(z-zh),gM=new T.MeshStandardMaterial({color:0x1d2024,roughness:.92}),z0=he-131;
+    for(const o of[-9,9])for(const y of[13.5,-13.5]){const p=[bc[0]+15.6,bc[1]+y];tube([v([p[0]-3,p[1]],o*1.35),v([p[0]+2.6,p[1]],o*1.35)],3.5,dk);tube([v([p[0],p[1]],o*1.35),v([p[0]+3,p[1]],o*1.35)],1.8,rub);}
+    for(const s of[1,-1]){const P=(x,y,z)=>v([x,y],z*s);
+      tube([P(bc[0],bc[1],0),P(bc[0],bc[1],22),P(bc[0],bc[1]+1,44),P(bc[0]+(gx(80)-bc[0])*.5,bc[1]+(G0[1]-bc[1])*.5,78),P(gx(116),G0[1]-1,116),P(gx(150),G0[1],150),P(gx(z0),G0[1],z0),P(gx(he-3),G0[1],he-3)],t=>15.9-4.8*sm(.14,.42,t),carb,B,90,true);
+      /* Griff: feine Rippen, innen und außen ein Klemmring */
+      tube([P(gx(z0+8),G0[1],z0+8),P(gx((z0+he)/2),G0[1],(z0+he)/2),P(gx(he-8),G0[1],he-8)],t=>{const q=(t*30)%1;return 15.4+.9*Math.sin(Math.PI*t)+(q<.62?.8:0);},gM,B,300,true);
+      for(const[a,b]of[[z0,z0+9],[he-9,he]])tube([P(gx(a),G0[1],a),P(gx(b),G0[1],b)],16.8,dk,B,2,true);tube([P(gx(he),G0[1],he),P(gx(he+2.5),G0[1],he+2.5)],t=>15-5*t,blk,B,2,true);
+      for(const z of[z0+4.5,he-4.5])tube([P(gx(z)+10,G0[1]-14,z),P(gx(z)+11.4,G0[1]-16,z)],2.6,sil);}
+    /* Bremsgriff: Klemmschelle, Geberzylinder, Zweifingerhebel (örtlich gebaut: Lenkerachse = z, nach außen positiv) */
+    const cz=z0-13,BG=net((x,y,z)=>{const r=Math.hypot(x,y);let d=smax(r-15.6,Math.abs(z)-7,2.5);d=smin(d,smax(cone([10,0,0],[24,1,-6],8,8)(x,y,z),11.6-r,1),5);d=smin(d,cone([25,2,-50],[27,2,2],8.6,10)(x,y,z),6);d=smin(d,smax(Math.hypot(x-36,z-1)-8.4,Math.abs(y+1)-8.6,2.4),7);d=smin(d,smax(Math.hypot(x-25,y-2)-6,Math.abs(z+54)-6,1.5),2);return smax(d,11.2-r,.5);},[-18,-18,-64],[48,18,18],1.3,null,'mtbgriff'),
+      hb=new T.CatmullRomCurve3([[36,-1,1],[42,-1,15],[46.5,-1.5,33],[48.5,-2,52],[52,-2,70],[56.5,-2,78]].map(p=>new T.Vector3(...p)),false,'centripetal').getSpacedPoints(22),hr1=t=>4.8-1.6*sm(0,.3,t)+.5*sm(.75,1,t),hc=hb.slice(1).map((b,i)=>cone([hb[i].x,hb[i].y*.5,hb[i].z],[b.x,b.y*.5,b.z],hr1(i/22),hr1((i+1)/22))),
+      HB=net((x,y,z)=>{let d=1e9;for(const f of hc)d=Math.min(d,f(x,y*.5,z));return smax(d,Math.abs(y+1.5)-6.4,1.5);},[28,-11,-8],[64,9,84],1.1,null,'mtbhebel'),
+      SH=net((x,y,z)=>{const rb=(a,b,c,r)=>{const p=Math.abs(x-a[0])-b[0]+r,q=Math.abs(y-a[1])-b[1]+r,w=Math.abs(z-a[2])-b[2]+r;return Math.hypot(Math.max(p,0),Math.max(q,0),Math.max(w,0))+Math.min(Math.max(p,q,w),0)-r;};let d=rb([4,-23,-24],[17,8,15],6);d=smin(d,cone([4,-14,-10],[2,-12,2],6,5)(x,y,z),5);const p1=smax(cone([-10,-31,-14],[-24,-33,4],7,6)(x,(y+31)*2-31,z),-1e9,1),p2=cone([8,-33,-16],[-4,-37,8],6.5,6)(x,(y+35)*2-35,z);return Math.min(d,p1,p2);},[-36,-46,-44],[26,-4,16],1.3,null,'mtbschalter'),
+      DH=net((x,y,z)=>{let d=smax(Math.hypot(x+1,y+17)-8,Math.abs(z+12)-6,2);d=smin(d,cone([-1,-20,-12],[-13,-25,2],5.5,5)(x,y,z),4);return smin(d,cone([-15,-26,6],[-13,-26,24],6.4,6)(x,(y+26)*1.9-26,z),3);},[-30,-36,-24],[14,-4,34],1.3,null,'mtbstuetze'),
+      spg=G=>{const C=G.clone();for(const k of['position','normal']){const a=C.attributes[k];for(let i=0;i<a.count;i++)a.setZ(i,-a.getZ(i));}const I=C.index.array;for(let i=0;i<I.length;i+=3){const q=I[i];I[i]=I[i+1];I[i+1]=q;}return C;};
+    for(const s of[1,-1]){const W=new T.Group();W.position.set(gx(cz),G0[1],cz*s);W.rotation.z=-.62;B.add(W);const q=G=>s>0?G:spg(G);M(q(BG),blk2,W);M(q(HB),satin,W);cyl(4.4,19,sil,36,-1,1*s,W).rotation.x=0;
+      for(const o of[-4,4]){const b=M(new T.CylinderGeometry(2.4,2.4,3,16),sil,W);b.position.set(-14.6,o*0+5*Math.sign(o),0);b.rotation.z=Math.PI/2;}
+      const U=new T.Group();U.position.set(gx(cz-26),G0[1],(cz-20)*s);B.add(U);M(q(s>0?SH:DH),s>0?blk2:cb,U);tube([v([0,0],-4),v([0,0],4)],14.2,blk2,U,2,true);
+      /* Leitungen: links nach vorn unten zur Gabel, rechts und Stützenzug in den Rahmen */
+      const ca=Math.cos(-.62),sa=Math.sin(-.62),l=[gx(cz)+25*ca-2*sa,G0[1]+25*sa+2*ca],zl=(cz-60)*s;
+      if(s<0)tube([v(l,zl),v([l[0]+16,l[1]-2],zl+46),v([bc[0]+62,bc[1]-34],-92),v([bc[0]+46,bc[1]-104],-58),v(mt.lp(70,-26),-54),v(mt.lp(mt.Ll*.4+30,-25),-66),v(mt.lp(mt.Ll*.74,-24),-66)],2.6,blk,B,70);
+      else tube([v(l,zl),v([l[0]+15,l[1]-3],zl-46),v([bc[0]+48,bc[1]-24],84),v([bc[0]+20,bc[1]-66],44),v([g.htTop[0]-hu[1]*4+hu[0]*42,g.htTop[1]+hu[0]*4+hu[1]*42],21)],2.6,blk,B,60);
+      if(s<0)tube([v([gx(cz-40),G0[1]-20],-(cz-46)),v([bc[0]+26,bc[1]-20],-(cz-104)),v([bc[0]+34,bc[1]-52],-62),v([g.htTop[0]-hu[1]*4+hu[0]*42,g.htTop[1]+hu[0]*4+hu[1]*42],-21)],2.1,blk,B,60);}
+  }else{const bc=g.barC,st=g.sti;""")
+R("  /* Laufräder */\n","  }\n  /* Laufräder */\n")
+# Trinkflaschenhalter am Sitzrohr entfallen beim Fully (Dämpfer)
+R("for(const k of[222,286])boss(","if(!MT)for(const k of[222,286])boss(")
+# Laufräder: breiter Reifen mit groben Stollen, flache breite Felge, größere Scheiben
+R("const wheel=c=>{","const wheel=(c,ro=80)=>{const dR=ro-80;")
+R("Math.max(13.5,Math.min(26,(R-g.rimR)/2))","Math.max(13.5,Math.min(MT?29.5:26,(R-g.rimR)/2))")
+R("      kn(300,0,4.6,5,1.5,0,.78);","      if(MT){kn(92,0,13,7.6,4.2,0,0);kn(92,.24,12,8.4,4,.5,.12);kn(92,.52,11,9,3.8,.02,-.2);kn(92,.86,13,9.5,5,.5,0);kn(92,1.1,8,7,3.6,0,0);}else{kn(300,0,4.6,5,1.5,0,.78);")
+R("kn(240,1.05,4,5.4,2.2,.75,0);}","kn(240,1.05,4,5.4,2.2,.75,0);}}")
+R("const dp=GV?33:54;lat(GV?","const dp=MT?30:GV?33:54;lat(MT?[[r+10,-14],[r+9,-18.4],[r-2,-19],[r-11,-17.5],[r-dp+5,-8],[r-dp,0],[r-dp+5,8],[r-11,17.5],[r-2,19],[r+9,18.4],[r+10,14]]:GV?")
+R("ds.absarc(0,0,80,0,Math.PI*2);const hl=new T.Path();hl.absarc(0,0,64,","ds.absarc(0,0,80+dR,0,Math.PI*2);const hl=new T.Path();hl.absarc(0,0,64+dR,")
+R("R1=[76,72,68][i%3]","R1=[76,72,68][i%3]+dR")
+R("new T.Vector3(Math.cos(a+.35)*66,Math.sin(a+.35)*66,-39)","new T.Vector3(Math.cos(a+.35)*(66+dR),Math.sin(a+.35)*(66+dR),-39)")
+R("spin.f=wheel(g.fAxle);spin.r=wheel(g.rAxle);","spin.f=wheel(g.fAxle,MT?100:80);spin.r=wheel(g.rAxle,MT?90:80);")
+# Kettenblatt 34, Kassette 12-fach 10-52, Kette auf einem mittleren Ritzel
+R("const ZR=GV?40:50;cog(ZR,2.4,satin,GV?70:86,crank,44.6);","const ZR=MT?34:GV?40:50;cog(ZR,2.4,satin,MT?58:GV?70:86,crank,44.6);")
+R("ho.push(sl(q*90+o,q*90+o+w0,50,69,q*90+o-2,q*90+o-2+w1));for(let i=0;i<90;i++)rg.push(pol(74.5,i*4));","ho.push(sl(q*90+o,q*90+o+w0,MT?48.4:50,MT?58:69,q*90+o-2,q*90+o-2+w1));for(let i=0;i<90;i++)rg.push(pol(MT?62.6:74.5,i*4));")
+R("sl(q*90-9,q*90+3,46,72.5,q*90-3,q*90+6)","sl(q*90-9,q*90+3,46,MT?60.8:72.5,q*90-3,q*90+6)")
+R("new T.TorusGeometry(74,.8,8,90)","new T.TorusGeometry(MT?62.2:74,.8,8,90)")
+R("TC=GV?[10,11,12,13,15,17,19,21,24,28,32,38,46]","TC=MT?[10,12,14,16,18,21,24,28,32,38,44,52]:GV?[10,11,12,13,15,17,19,21,24,28,32,38,46]")
+R("Zc=i=>56.5-i*(GV?2.75:3)","Zc=i=>56.5-i*(MT?2.95:GV?2.75:3)")
+R("    TC.forEach((n,i)=>{const R=rT(n),rn=i?rT(TC[i-1]):0,z=Zc(i);","    TC.forEach((n,i0)=>{const R=rT(n),rn=i0?rT(TC[i0-1]):0,z=Zc(i0),i=MT&&i0?i0+1:i0;")
+R("GI=GV?9:7","GI=MT?5:GV?9:7")
+# Bremssättel mit vier Kolben
+R("  cal(g.fAxle,g.htBot,15.5,true);cal(g.rAxle,[-90,18],10.5,false);","""  if(MT){const cal4=(ax,w,ro,vorn)=>{const rr=[Math.cos(w),Math.sin(w)],tt=rr[0]>0?[-rr[1],rr[0]]:[rr[1],-rr[0]],Z=-40,q=(x,y)=>[ax[0]+rr[0]*(ro+x)+tt[0]*y,ax[1]+rr[1]*(ro+x)+tt[1]*y],rd=p=>{let a=p.map(k=>q(...k));for(let i=0;i<2;i++)a=a.flatMap((b,j)=>{const c=a[(j+1)%a.length];return[[b[0]*.78+c[0]*.22,b[1]*.78+c[1]*.22],[b[0]*.22+c[0]*.78,b[1]*.22+c[1]*.78]];});return a;};
+      const bD=[[-23,-27],[-16,-39],[4,-40],[18,-35],[27,-22],[29,-11],[29,12],[27,24],[18,36],[4,41],[-16,40],[-23,28]];
+      for(const d of[1,-1]){ex(rd(bD),12,calM,Z+d*11.4,B,2.6,false);for(const[x,y,r]of[[3,-21,11],[3,20,12.5]]){const c=q(x,y);cyl(r+1.4,2.6,calD,...c,Z+d*17.8);cyl(r,4.4,calM,...c,Z+d*18.4);cyl(r*.72,5,sil,...c,Z+d*18.6);cyl(r*.36,5.6,blk,...c,Z+d*18.6);}
+        ex(rd([[-10,-14],[24,-14],[24,14],[-10,14]]),3,padM,Z+d*4,B,.4,false);ex(rd([[-10,-13],[22,-13],[22,13],[-10,13]]),2,copM,Z+d*2.2,B,.2,false);}
+      for(const y of[-33,34])ex(rd([[-14,y-6],[14,y-6],[14,y+6],[-14,y+6]]),22,calM,Z,B,2,false);
+      ex(rd([[22,-9],[36,-8],[39,-3],[39,4],[36,9],[22,10]]),7,alu,Z,B,1,false);for(const y of[-24,26]){const c=q(20,y);cyl(3,30,sil,...c,Z);cyl(1.6,30.6,blk,...c,Z);}
+      /* Adapter und Leitungsanschluss */
+      ex(rd([[-34,-47],[-14,-46],[-12,-30],[-18,-8],[-18,10],[-12,30],[-14,48],[-34,47],[-30,20],[-30,-18]]),12,calD,Z-15,B,1.6,false);for(const y of[-41,43]){const c=q(-20,y);cyl(5,4,sil,...c,Z-21.4);cyl(2.4,4.6,blk,...c,Z-21.4);}
+      {const c=q(6,40);cyl(6.2,7,calD,...c,Z-15);cyl(4,8.6,sil,...c,Z-15);if(vorn)tube([v(c,Z-16),v(q(6,62),Z-19),v(mt.lp(mt.Ll*.74,-24),-66)],2.6,blk,B,30);else tube([v(c,Z-16),v(q(18,66),Z-16),v([ax[0]+(mt.Ser[0]-ax[0])*.52,ax[1]+(mt.Ser[1]-ax[1])*.52-7],-54)],2.6,blk,B,30);}};
+    cal4(g.fAxle,Math.atan2(-mt.lu[1],-mt.lu[0])+.62,100,true);cal4(g.rAxle,Math.atan2(mt.Ser[1]-g.rAxle[1],mt.Ser[0]-g.rAxle[0])*.5+Math.atan2(mt.Mp[1]-g.rAxle[1],mt.Mp[0]-g.rAxle[0])*.5-.02,90,false);
+  }else{cal(g.fAxle,g.htBot,15.5,true);cal(g.rAxle,[-90,18],10.5,false);}""")
+R("for(const s of[1,-1]){cyl(11,5,frame,c[0],c[1],62*s);cyl(6,7,blk,c[0],c[1],62.5*s);}","for(const s of[1,-1]){const zA=MT&&c===g.fAxle?80:62;if(zA===62)cyl(11,5,frame,c[0],c[1],62*s);else cyl(9,4,alu,c[0],c[1],82.4*s);cyl(5,zA===62?7:4,blk,c[0],c[1],(zA===62?62.5:83.2)*s);}")
+# Hinterbau mit Dämpfer (letztes Netz)
+R("    return{group:B,spin,crank,cs,ped:pd,setChain,frames};}\n  const ped","""    if(MT){const{Ser,Sf,Mp,tu}=mt,a=g.rAxle,L1=Math.hypot(Ser[0]-a[0],Ser[1]-a[1]),L2=Math.hypot(Mp[0]-a[0],Mp[1]-a[1]),e1=L1-g.R,ss=stay(Ser,a,[[0,23.5],[34,24],[Math.max(60,e1-6),36],[e1+40,43],[L1*.62,52],[L1,66]],[9,5.6],[8,6.5]),cS=stay(Mp,a,[[0,32],[18,33.5],[66,42],[150,49.5],[L2*.7,57],[L2,66]],[14,6.6],[10.5,7]),sB=[Ser[0]+(a[0]-Ser[0])*70/L1,Ser[1]+(a[1]-Ser[1])*70/L1];
+      net((x,y,z)=>{const A=Math.abs(z);let q=smin(ss(x,y,A),cS(x,y,A),10);q=smin(q,smax(Math.hypot(x-sB[0],y-sB[1])-7,A-32,2),9);q=smin(q,smax(Math.hypot(x-Ser[0],y-Ser[1])-12.5,Math.abs(A-22.5)-6,2.5),5);q=smin(q,smax(Math.hypot(x-Mp[0],y-Mp[1])-15.5,Math.abs(A-32)-6.4,2.5),6);return smin(q,smax(Math.hypot(x-a[0],y-a[1])-17,Math.abs(A-66)-6.5,2.5),12);},
+        [a[0]-20,Math.min(a[1],Mp[1])-22,-76],[Math.max(Ser[0],Mp[0])+16,Ser[1]+18,76],2.2,fcl());
+      
+      /* Drehpunkte: Schrauben in dunklem Metall mit hellem Innensechskant */
+      for(const[p,w]of[[Ser,30],[Sf,15.4],[Mp,39.4]]){cyl(5,w*2-2,dk,...p,0);for(const s of[1,-1]){cyl(8.6,2.6,dk,...p,w*s);cyl(6.4,3.4,blk,...p,w*s);cyl(3.4,3.8,dk,...p,w*s);}}
+      /* Luftdämpfer nach den Vorlagenfotos: bronzefarbener Schaft und Luftkammer, dunkles Band und Feld, schwarzer Kopf mit Reglern; ohne Schriftzug */
+      const W=new T.Group(),L=Math.hypot(Sf[0]-Ser[0],Sf[1]-Ser[1]),q=L/533,la=(p,m)=>M(new T.LatheGeometry(p.map(a=>new T.Vector2(Math.max(.01,a[1]*q),a[0]*q)),56),m,W);W.position.set(Ser[0],Ser[1],0);W.rotation.z=Math.atan2(tu[1],tu[0])-Math.PI/2;B.add(W);
+      const brz=new T.MeshPhysicalMaterial({color:0x8d6433,roughness:.32,metalness:.72,clearcoat:.5,clearcoatRoughness:.2,side:T.DoubleSide}),brz2=new T.MeshPhysicalMaterial({color:0x9a713c,roughness:.27,metalness:.78,clearcoat:.6,side:T.DoubleSide}),fld=new T.MeshPhysicalMaterial({color:0x17191c,roughness:.38,clearcoat:.5,side:T.DoubleSide}),kpf=new T.MeshPhysicalMaterial({color:0x1b1e21,roughness:.46,metalness:.3,clearcoat:.35,side:T.DoubleSide}),blau=new T.MeshPhysicalMaterial({color:0x1769c4,roughness:.3,metalness:.6,clearcoat:.5}),rot=new T.MeshPhysicalMaterial({color:0xc01f2e,roughness:.34,metalness:.5,clearcoat:.4}),sk=p=>p.map(a=>[a[0]*q,a[1]*q]);
+      /* unteres Auge und Schaft */
+      ex(sk([[-28,0],[-20,-20],[0,-28],[20,-20],[28,0],[28,30],[28,44],[-28,44],[-28,30]].reverse()),17,brz2,0,W,2);cyl(8.8,17.6,dk,0,0,0,W);
+      la([[36,0],[37,34],[40,37],[182,37],[182,0]],brz2);for(const[y,r]of[[137,37.6],[174,39]]){const o=M(new T.TorusGeometry(r*q,(y>150?3.4:2.3)*q,10,56),rub,W);o.rotation.x=Math.PI/2;o.position.y=y*q;}
+      /* Luftkammer */
+      la([[178,36],[178,48],[180,50],[208,50],[212,52],[215,58],[218,60],[244,60],[248,59],[256,56.6],[262,56.4],[402,56.4],[409,58],[417,62],[428,63]],brz);
+      la([[215.5,58.9],[218,61],[242,61],[244.5,59.8]],fld);la([[311,56.6],[312,57.2],[396,57.2],[397,56.6]],fld);
+      /* zwei schmale helle Linien als eigene Grafik, eine kleine Prägung */
+      for(const y of[320,388]){const o=M(new T.TorusGeometry(57.1*q,.9*q,6,64),champ2,W);o.rotation.x=Math.PI/2;o.position.y=y*q;}
+      /* Kopf: runder Deckel, läuft zum Auge aus */
+      la([[425,60],[426,64.5],[430,66],[462,66],[470,63],[478,54],[484,40],[487,0]],kpf);
+      ex(sk([[-58,466],[58,466],[50,484],[38,498],[31,514],[29,533],[20,553],[0,561],[-20,553],[-29,533],[-31,514],[-38,498],[-50,484]]),17.6,kpf,0,W,3);cyl(8.6,18.4,dk,0,L,0,W);
+      /* Regler auf der Unterseite: Ventilkappe, blauer Hebel, roter Drehknopf */
+      {const rh=(x0,x1,y,z,r,m,r2=r)=>{const o=M(new T.CylinderGeometry(r*q,r2*q,(x1-x0)*q,30),m,W);o.rotation.z=Math.PI/2;o.position.set((x0+x1)/2*q,y*q,z);return o;};
+        rh(20,62,482,13,10,kpf);rh(40,68,482,13,11.5,rub);for(let i=0;i<14;i++){const a=i/14*Math.PI*2,o=M(new T.BoxGeometry(24*q,1.6*q,1.6*q),kpf,W);o.position.set(55*q,(482+Math.cos(a)*11.5)*q,13+Math.sin(a)*11.5*q);o.rotation.x=a;}
+        rh(24,74,502,0,17,kpf);rh(72,76,502,0,21,blau);rh(76,82,502,0,14,blau);rh(82,86,502,0,21,blau);rh(86,99,502,0,25,rot);rh(99,101,502,0,18,blk);
+        for(let i=0;i<26;i++){const a=i/26*Math.PI*2,o=M(new T.BoxGeometry(12*q,2.4*q,2*q),rot,W);o.position.set(92.5*q,(502+Math.cos(a)*25)*q,Math.sin(a)*25*q);o.rotation.x=a;}
+        const h=M(new T.BoxGeometry(9*q,13*q,48*q),blau,W);h.position.set(79*q,502*q,-34*q);const h2=M(new T.CapsuleGeometry(6.4*q,12*q,6,14),blau,W);h2.position.set(79*q,502*q,-58*q);}
+    }
+    return{group:B,spin,crank,cs,ped:pd,setChain,frames};}
+  const ped""")
 W();print('ok')

@@ -697,7 +697,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=265"></script>
+<script src="wimove-texte.js?v=266"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -2730,15 +2730,20 @@ function bikeSVG(v,g,c){
   if(bt==="mtb"&&g.ssTop){ /* Fully (XC): Dämpfer liegend unter dem Oberrohr, vorn am Oberrohr befestigt, hinten an den durchlaufenden Sitzstreben; Flex-Lager vor der Hinterachse */
     const u0=unit(g.stTop), f0={x:-u0.y,y:u0.x}, fr=f0.x>0?f0:mul(f0,-1), tu=unit(sub(g.ttFront,ttR)), tn={x:-tu.y,y:tu.x}, nU=tn.y<0?mul(tn,-1):tn;
     /* Dämpfer parallel zum Oberrohr; vorderes Auge weit vorn, große Aufnahme vom Oberrohr hinunter zum Auge */
-    const pF=295, Ser=ssTop, Sf=add(Ser,mul(tu,pF-((Ser.x-ttR.x)*tu.x+(Ser.y-ttR.y)*tu.y))), cu=tu, L=len(sub(Sf,Ser)), at=t=>add(Ser,mul(cu,L*t));
+    const pF=250, Ser=ssTop, Sf=add(Ser,mul(tu,pF-((Ser.x-ttR.x)*tu.x+(Ser.y-ttR.y)*tu.y))), cu=tu, L=len(sub(Sf,Ser)), at=t=>add(Ser,mul(cu,L*t));
     { const T_=o=>add(add(ttR,mul(tu,pF+o)),mul(nU,-(W.tt/2-3)));
       s+=`<path d="M${P(T_(-28))} L${P(T_(22))} L${P(add(Sf,mul(tu,11)))} L${P(add(Sf,mul(tu,-11)))} Z" fill="${F}" stroke="${F}" stroke-width="8" stroke-linejoin="round"/>`;   // Aufnahme am Oberrohr
       s+=frameGloss([[mul(add(T_(-4),Sf),0.5),Sf,22]]); }
-    /* durchgehender Dämpfer wie am echten Luftdämpfer: kurzes Kolbenstück am Auge, schlanker Körper, abgesetzte Luftkammer – ohne Lücke */
-    const bt_=s_=>s_.replace('stroke-linecap="round"','stroke-linecap="butt"');
-    s+=bt_(line(at(0.03),at(0.14),14,"#C9CED2"));   // kurzes Kolbenstück am hinteren Auge
-    s+=bt_(line(at(0.12),at(0.5),28,"#2B3035"))+frameGloss([[at(0.12),at(0.5),28]]);   // Dämpferkörper
-    s+=bt_(line(at(0.48),at(0.9),38,"#23282D"))+line(at(0.89),at(0.9),38,"#23282D")+bt_(line(at(0.48),at(0.52),40,"#15181B"))+frameGloss([[at(0.52),at(0.9),38]]);   // Luftkammer, abgesetzt
+    /* Luftdämpfer nach Vorlagenfotos (wie in 3D): bronzefarbener Schaft und Luftkammer, dunkles Band und Feld, schwarzer Kopf, Regler unten; ohne Schriftzug */
+    { const q=L/533, cn=mul(nU,-1), Q_=(y,x)=>add(add(Ser,mul(cu,y*q)),mul(cn,x*q)), pth=(a,f,w=1)=>`<path d="M${a.map(p=>P(Q_(...p))).join(" L")} Z" fill="${f}" stroke="${BOL}" stroke-width="${w}" stroke-linejoin="round"/>`, sym=a=>[...a,...a.slice().reverse().map(p=>[p[0],-p[1]])],
+        BR=gLin(Q_(0,-62),Q_(0,62),[[0,"#7A4A17"],[.14,"#C48A45"],[.26,"#F0CC92"],[.36,"#C98D45"],[.62,"#A76B28"],[.86,"#6E4215"],[1,"#8E5B22"]]), SR=gLin(Q_(0,-38),Q_(0,38),[[0,"#7A4A17"],[.16,"#D09A55"],[.3,"#F6D8A4"],[.42,"#C98D45"],[.7,"#A0652A"],[1,"#6E4215"]]), DR=gLin(Q_(0,-66),Q_(0,66),[[0,"#15181B"],[.22,"#5A626A"],[.34,"#2B3035"],[.75,"#1B1E21"],[1,"#0E1012"]]), rnd=(y,x0,x1,w,c,o=1)=>`<path d="M${P(Q_(y,x0))} L${P(Q_(y,x1))}" stroke="${c}" stroke-width="${r1(w*q)}" opacity="${o}"/>`;
+      s+=BR[0]+SR[0]+DR[0];
+      s+=pth([[-4,-27],[34,-30],[34,30],[-4,27]],SR[1])+pth(sym([[36,35],[40,37],[180,37]]),SR[1])+rnd(137,-39.5,39.5,5,"#15181B")+rnd(173,-41,41,7,"#15181B");   // unteres Auge, Schaft mit Gummiringen
+      /* Regler (hinter dem Kopf) */
+      s+=pth([[471,30],[471,66],[493,66],[493,30]],"#2B3035")+rnd(482,44,64,16,"#3A4147")+pth([[490,40],[490,74],[514,74],[514,40]],"#23282D")+pth([[481,72],[481,77],[523,77],[523,72]],"#2F86DD")+pth([[489,77],[489,82],[515,82],[515,77]],"#1769C4")+pth([[481,82],[481,87],[523,87],[523,82]],"#2F86DD")+pth([[477,87],[477,99],[527,99],[527,87]],"#C4283A")+[484,491,498,505,512,519].map(y=>`<path d="M${P(Q_(y,88.5))} L${P(Q_(y,97.5))}" stroke="#7E1420" stroke-width="1"/>`).join("")
+        +pth([[495,72],[495,82],[555,90],[561,86],[560,80],[553,77]],"#23282D");
+      s+=pth(sym([[179,49],[208,50],[215,58],[244,60],[256,57],[402,57],[417,62],[428,63]]),BR[1])+pth(sym([[216,60.6],[243,60.6]]),DR[1],.6)+pth(sym([[312,57.4],[396,57.4]]),DR[1],.6)+rnd(320,-56,56,2,"#B9A07A",.8)+rnd(388,-56,56,2,"#B9A07A",.8);   // Luftkammer mit Band und Feld
+      s+=pth([[426,-65],[462,-65],[474,-58],[486,-47],[498,-37],[514,-31],[533,-29],[551,-21],[560,0],[551,21],[533,29],[514,31],[498,37],[486,47],[474,58],[462,65],[426,65]],DR[1]); }   // Kopf bis zum vorderen Auge
     const piv=p=>circ(p,9.5,"#2B3035",1.5,"#3A4046")+circ(p,3.6,"none",0,"#9AA2A8");
     s+=piv(Sf);
     const Mp=add(mul(u0,70),mul(fr,-(W.st/2+6))), Hp=add(g.rAxle,mul(unit(mul(g.rAxle,-1)),48));
@@ -4121,17 +4126,17 @@ function tabsApply(){ let cur=false; document.querySelectorAll(".tab[data-tab]")
   if(cur){ const nx=[...document.querySelectorAll(".tab[data-tab]")].find(t=>getComputedStyle(t).display!=="none"); if(nx) showTab(nx.dataset.tab); } }
 /* ---------- 3D-Ansicht: dieselben Werte wie die 2D-Zeichnung, das Modul wimove-3d.js wird erst beim ersten Öffnen geladen ---------- */
 const V3={on:false,laed:null,crank:null,
-  geht:()=>S.bar==="drop"&&(btype()==="road"||btype()==="gravel"),
+  geht:()=>S.bar==="drop"?btype()==="road"||btype()==="gravel":S.bar==="flat"&&btype()==="mtb",
   daten(){ const {c,B,g,R}=cur, a=p=>[r1(p.x),r1(p.y)], G={};
     for(const k of ["htTop","htBot","crown","fAxle","rAxle","stTop","ttRear","ttFront","dtFront","ssTop","steererTop","barC","grip","seat","postTop"]) G[k]=a(g[k]);
     G.dtF=G.dtFront; G.R=r1(g.R); G.rimR=r1(g.rimR); G.ground=r1(g.ground);
     const sH=Math.max(24,Math.min(c.stemHeight||28.5,46)), S0=Math.max(9.5,capOf(c)+(c.spacer||0)+(c.stemHeight||28.5)/2-sH/2);
-    const rad={g:G,gv:btype()==="gravel"?1:0,crank:c.crank,spacer:r1(S0-15.5),stemH:r1(sH)};
+    const mt=btype()==="mtb"?1:0, rad={g:G,gv:btype()==="gravel"||mt?1:0,...(mt?{mt,bw:r1(c.barWidth||760)}:{}),crank:c.crank,spacer:r1(S0-15.5),stemH:r1(sH)};
     let F=null, oben=Math.max(g.grip.y+60,g.seat.y+40);
     if(showRider()&&HEADMAP){ const k=B.height/1825, n=p=>[r1(p.x/k),r1(p.y/k)], hip=hipOf(g,c,B);
       const bein=(b,d)=>{ const L=[]; for(let cd=0;cd<360;cd+=5){ const l=legAt(g,c,b,hip,cd+d); L.push([...n(l.kneeDraw),...n(l.ankle),Math.round(Math.atan2(l.f.y,l.f.x)*1e4)/1e4,...n(l.pedal),...n(l.knee)]); } return L; };
       const HV=HEADVEC[isFem()?"w":"m"], e=HEADMAP(...HV.ear), q=HEADMAP(...HV.nose), w=Math.atan2(q.y-e.y,q.x-e.x)+.18, co=Math.cos(w), si=Math.sin(w);
-      F={h:1825,k:Math.round(k*1e5)/1e5,fem:isFem(),gs:btype()==="gravel"||btype()==="mtb"?1:0,fu:r1((c.pedalStack+c.sole)/k),F:r1(B.foot/k),x0:r1(c.cleat/100*B.foot/k),A:r1(B.ankleH/k),seat:a(g.seat),g:{},
+      F={h:1825,k:Math.round(k*1e5)/1e5,fem:isFem(),gs:btype()==="gravel"||mt?1:0,...(mt?{mt,bw:r1(c.barWidth||760)}:{}),fu:r1((c.pedalStack+c.sole)/k),F:r1(B.foot/k),x0:r1(c.cleat/100*B.foot/k),A:r1(B.ankleH/k),seat:a(g.seat),g:{},
         hip:n(hip),sh:n(R.sh),sh0:n(R.sh0),chest:n(R.chest),elbow:n(R.elbow),hand:n(R.hand),head:[r1(e.x/k+9.18*co-6.73*si),r1(e.y/k+9.18*si+6.73*co),Math.round(w*1e4)/1e4],
         legs:bein(B,0),far:bein({...B,foot:(B.L&&B.L.foot)||B.foot},180)};
       oben=Math.max(oben,R.head.y+R.hr*1.45); }
@@ -4141,9 +4146,9 @@ const V3={on:false,laed:null,crank:null,
   winkel(){ const J=cur.J, f=v=>isFinite(v)?Math.round(v)+"°":""; return [f(J.elbow),f(J.shoulder),f(J.hip),f(J.knee),f(J.ankle)]; },
   zeigen(voll){ if(!this.on||!window.WM3D) return; if(voll){ WM3D.daten(this.daten()); WM3D.farben(this.farben()); } this.crank=S.crank; WM3D.kurbel(S.crank); WM3D.winkel(!!S.show.angles&&showRider(),this.winkel()); },
   knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
-    b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker"; },
+    b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker und für das Mountainbike mit Flatbar"; },
   aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
-  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=265"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=266"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
     try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
       if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
     catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
@@ -10201,7 +10206,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=265">
-<script src="wimove-ui.js?v=265"></script>
+<link rel="stylesheet" href="wimove-design.css?v=266">
+<script src="wimove-ui.js?v=266"></script>
 </body>
 </html>
