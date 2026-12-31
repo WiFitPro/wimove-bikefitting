@@ -290,6 +290,11 @@ R("clamp(t+k*.034,0,1)","clamp(t+k*(MT?.042:.034),0,1)")
 R("ra=t=>r*(","ra=t=>MT?r*(1.01-(f===fing[3]?.03:.095)*Math.exp(-(((t-.27)/.13)**2))-.015*Math.exp(-(((t-.48)/.08)**2))-.07*Math.exp(-(((t-.63)/.08)**2))+.03*Math.exp(-(((t-.77)/.05)**2))-.05*sm(.84,1,t)):r*(")
 R("Math.hypot(x-q[0],y-q[1],z-q[2])/12)**2)));return skinC(r);","Math.hypot(x-q[0],y-q[1],z-q[2])/12)**2)));if(MT){let a=1e9,b=1e9;for(const f of fg){const d=f(x,y,z);if(d<a){b=a;a=d;}else if(d<b)b=d;}const s=1-.34*sm(9,1.5,b)*sm(6,2,a);let g=0;/* Hautfalten über den Mittelgelenken */for(const f of fing){const j=W(...f[1]),p=W(...f[0]),n=nrm(sub(j,p)),v=sub([x,y,z],j),l=dot(v,n);if(Math.abs(v[2])<8&&Math.hypot(...v)<14&&v[0]+v[1]>4)for(const o of[-4.2,-1,2.2])g=Math.max(g,Math.exp(-(((l-o)/.75)**2))*sm(8,4,Math.abs(v[2])));}return skinC(r+.5*g).map(q=>q*s*(1-.07*g));}return skinC(r);")
 R("[1.0,1.06,1.08,1.12][i]","(MT?[1.0,1.03,1.02,.98]:[1.0,1.06,1.08,1.12])[i]")
+# Aufrechtere Haltung (MTB): die hintere Beckenkontur neigt sich mit dem Rumpf, sonst schneidet sie in den unteren Rücken ein
+R("  const rump=(x0,y0,z)=>{const x=x0-dX,","  const aufr=Math.max(0,1.13-torso.u[0]/Math.max(.2,torso.u[1]));\n  const rump=(x0,y0,z)=>{const yv=Math.max(0,y0-dY-800),x=x0-dX+aufr*yv*yv/(yv+45),")
+# Bremsgriffe 10 Grad nach innen gedreht: die Hand dreht mit (Drehpunkt = Griffansatz am Lenker)
+R("return[hd[0]+x+3+6.5*k,hd[1]+y+2.4*k,Z0+z];};","const X=x+3+6.5*k+56.5/kS;return[hd[0]-56.5/kS+X*.9848+z*.1736,hd[1]+y+2.4*k,Z0+z*.9848-X*.1736];};")
+R("207+(ZH-206)*.6-(fem?5:0)","219+(ZH-206)*.6-(fem?5:0)")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")
@@ -533,4 +538,37 @@ R("    return{group:B,spin,crank,cs,ped:pd,setChain,frames};}\n  const ped",""" 
     }
     return{group:B,spin,crank,cs,ped:pd,setChain,frames};}
   const ped""")
+# Bremsgriffe 10 Grad nach innen
+R("  for(const s of[1,-1]){const z=205*s;tube([","  for(const s of[1,-1]){const z=205*s,Hp=new T.Group(),Hg=new T.Group();Hp.position.set(st[0],0,z);Hp.rotation.y=s*Math.PI/18;Hg.position.set(-st[0],0,-z);Hp.add(Hg);B.add(Hp);tube([")
+R("v([st[0]+36,st[1]-16],z+2*s),v([st[0]+50,st[1]-58],z+(GV?9:5)*s)","v([st[0]+36,st[1]-16],z-5*s),v([st[0]+50,st[1]-58],z+(GV?1:-2)*s)")
+R("[HL,lnM]]){const o=M(gg,m);","[HL,lnM]]){const o=M(gg,m,Hg);")
+R("const o=M(gg[s>0?0:1],m==='cb'?lvM:blk2);","const o=M(gg[s>0?0:1],m==='cb'?lvM:blk2,Hg);")
+R("[755,1095]].map(at),16,blk,z,B,1.5,false)","[755,1095]].map(at),16,blk,z,Hg,1.5,false)")
+R("2.2,hoodM,z-16.9*s,B,.7,true)","2.2,hoodM,z-16.9*s,Hg,.7,true)")
+R("[.55,.55],blk));}","[.55,.55],blk,Hg));}")
+R("cyl(1.3,1,led,...at([775,1400]),z-.6*s);}","cyl(1.3,1,led,...at([775,1400]),z-.6*s,Hg);}")
+# Sattel nach den Vorlagenfotos: Kurzsattel mit Wabenkanal, Wabenfeld hinten und Lochmuster
+t=_();i=t.index("  {const S=g.seat,P=[],I=[],N=72,K=40;");e=t.index("    /* Streben laufen vorn und hinten bis",i)
+R(t[i:e],"""  {const S=g.seat,LS=246,ip=(A,x)=>{if(x<=A[0][0])return A[0][1];for(let i=1;i<A.length;i++)if(x<=A[i][0]){const p=A[i-1],q=A[i];let k=(x-p[0])/(q[0]-p[0]);return p[1]+(q[1]-p[1])*k;}return A[A.length-1][1];},gl=(A,x,b)=>(ip(A,x-b)+2*ip(A,x-b/2)+3*ip(A,x)+2*ip(A,x+b/2)+ip(A,x+b))/9;
+    /* x = mm ab Hinterkante; halbe Breite, Höhe der Mittellinie, Tiefe der Flanke */
+    const WB=[[0,33],[2,39.5],[5,44],[17,55],[27,61.5],[46,69],[66,72.8],[85,70.5],[105,59.5],[124,46.5],[144,36.5],[163,30.2],[183,25.4],[203,22.4],[222,20.4],[238,18.6],[243,16.4],[245,14],[246,12.4]],YM=[[0,1],[6,1.9],[20,2.2],[60,-3],[100,-7],[150,-8],[200,-7.4],[232,-8],[246,-9.4]],TF=[[0,15],[10,17],[35,25],[70,26],[110,19],[150,15],[200,13],[236,12.5],[246,12]],
+      bk=(x,m)=>Math.max(.3,Math.min(m,x*.6,(246-x)*.6)),wB=x=>gl(WB,x,bk(x,9)),yM=x=>gl(YM,x,bk(x,12)),tF=x=>gl(TF,x,bk(x,14)),
+      /* Ausschnitte: Kanal vorn, Dreieck hinten */
+      KA=[[72,0],[73,7.5],[85,14.5],[99,17.6],[125,16.4],[163,12.2],[193,8.6],[202,7.2],[203,0]],DR=[[20,0],[21,25],[25,29],[29,27.6],[57,10.4],[61,8.6],[62,0]],inn=(A,x,z)=>Math.min(ip(A,x)-Math.abs(z),x-A[0][0],A[A.length-1][0]-x),tief=(x,z)=>Math.max(inn(KA,x,z),inn(DR,x,z)),
+      crown=(x,z)=>{const q=Math.min(1,Math.abs(z)/wB(x));const e=x<15?(15-x)/15:x>232?(x-232)/14:0;return S[1]+yM(x)-tF(x)*(1-Math.sqrt(Math.max(0,1-Math.pow(q,2.7)))*Math.sqrt(Math.max(0,1-Math.pow(Math.min(1,e),2.6))));},top=(x,z)=>{const d=tief(x,z);return crown(x,z)+.7*sm(-7,-2,d)*sm(3,0,d)-7*sm(-.4,2.4,d);},X0=S[0]-116;
+    const N=300,K=132,P=[],C=[],I=[];for(let i=0;i<=N;i++){const f=i/N,x=LS*(.35*f+.65*(.5-.5*Math.cos(Math.PI*f))),w=wB(x);for(let k=0;k<=K;k++){const a=(k/K-.5)*Math.PI,q=.72*Math.sin(a)+.28*(2*k/K-1),z=w*q,d=tief(x,z);P.push(X0+x,top(x,z),z);const c=1-.86*sm(.2,2.2,d);C.push(c,c,c);}}
+    for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+1,c=a+K+1;I.push(a,b,c,b,c+1,c);}
+    const mkG=(P,I,C)=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));if(C)G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.setIndex(I);G.computeVertexNormals();return G;};
+    const pol=new T.MeshPhysicalMaterial({color:0x1c1f22,vertexColors:true,roughness:.74,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(0x8d949a),side:T.DoubleSide}),dun=new T.MeshStandardMaterial({color:0x050607,roughness:.95}),git=new T.MeshPhysicalMaterial({color:0x2a2e32,roughness:.5,clearcoat:.2}),sha=new T.MeshPhysicalMaterial({color:0x101214,roughness:.38,clearcoat:.4,side:T.DoubleSide});M(mkG(P,I,C),pol);
+    /* Schale darunter: schmale Lippe, Unterseite nach oben gewölbt */
+    {const P=[],I=[],n=90,K2=36;for(let i=0;i<=n;i++){const f=i/n,x=LS*(.5-.5*Math.cos(Math.PI*f)),w=wB(x),y0=S[1]+yM(x)-tF(x);for(let k=0;k<=K2;k++){const q=2*k/K2-1,a=Math.abs(q),z=q*(w-.3),r=k===0||k===K2||i===0||i===n;P.push(X0+x,r?y0+1:y0-2.6+(tF(x)-6)*Math.sqrt(Math.max(0,1-Math.pow(a,3)))*sm(1,.8,a)*sm(0,16,x)*sm(246,230,x),r?z:z*.995);}}
+      for(let i=0;i<n;i++)for(let k=0;k<K2;k++){const a=i*(K2+1)+k,b=a+1,c=a+K2+1;I.push(a,c,b,b,c,c+1);}M(mkG(P,I),sha);}
+    const nrm=(x,z)=>{const e=.8;return new T.Vector3(-(crown(x+e,z)-crown(x-e,z))/(2*e),1,-(crown(x,z+e)-crown(x,z-e))/(2*e)).normalize();},Yv=new T.Vector3(0,1,0),inst=(geo,m,L)=>{const o=new T.InstancedMesh(geo,m,L.length);L.forEach((q,i)=>o.setMatrixAt(i,q));o.frustumCulled=false;o.receiveShadow=true;B.add(o);},mat=(x,z,h,sk=1)=>{const n=nrm(x,z);return new T.Matrix4().compose(new T.Vector3(X0+x+n.x*h,crown(x,z)+n.y*h,z+n.z*h),new T.Quaternion().setFromUnitVectors(Yv,n),new T.Vector3(sk,1,sk));};
+    /* Wabengitter in beiden Ausschnitten */
+    {const p=5.9,sh=new T.Shape(),ho=new T.Path();for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.sin(a),s=Math.cos(a),R1=p/Math.sqrt(3)+.12,R2=R1-1.05;i?sh.lineTo(c*R1,s*R1):sh.moveTo(c*R1,s*R1);i?ho.lineTo(c*R2,s*R2):ho.moveTo(c*R2,s*R2);}sh.holes.push(ho);const G=new T.ExtrudeGeometry(sh,{depth:2.6,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2.6,0),L=[];
+      for(let j=-7;j<=7;j++)for(let i=0;i<40;i++){const x=16+i*p+(j&1?p/2:0),z=j*p*.866;if(tief(x,z)>-1.2)L.push(mat(x,z,-1.7));}inst(G,git,L);}
+    /* Lochmuster: hinten weit, zur Nase hin enger; Rand um die Ausschnitte bleibt glatt */
+    {const L=[],Mu=[],G=new T.CircleGeometry(1,12).rotateX(-Math.PI/2);let x=8,r=0;while(x<236){const pt=8-3.8*sm(110,215,x),w=wB(x);for(let j=-12;j<=12;j++){const z=(j+(r&1?.5:0))*pt*(x<66?1:.92),a=Math.abs(z);if(a>w*.93-3.2)continue;const d=tief(x,z);if(d>-4.6)continue;if(x>205&&a>w-6)continue;const q=(1.12-.42*sm(110,215,x))*(1-.45*sm(.55,.95,a/w));L.push(mat(x,z,.12,q));Mu.push(mat(x,z,.07,q*1.75));}x+=pt*.55;r++;}
+      inst(G,new T.MeshStandardMaterial({color:0x16181a,roughness:.9,transparent:true,opacity:.55,depthWrite:false}),Mu);inst(G,dun,L);}
+""")
 W();print('ok')

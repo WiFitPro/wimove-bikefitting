@@ -88,7 +88,27 @@ export function buildBike(D){const GV=!!D.gv,MT=!!D.mt,g={...D.g},B=new T.Group(
   const off=(p,o,k=1,r=0)=>p.map(q=>[o[0]+(q[0]*Math.cos(r)-q[1]*Math.sin(r))*k,o[1]+(q[0]*Math.sin(r)+q[1]*Math.cos(r))*k]);
   const bolt=(x,y,z,r=4,par=B)=>{cyl(r,2.4,sil,x,y,z,par);cyl(r*.5,2.8,blk,x,y,z,par);};
   /* Sattel */
-  {const S=g.seat,P=[],I=[],N=72,K=40;const w0=x=>x<.12?.72+x*2.3:x<.35?1-(x-.12)*.5:x<.6?.885-(x-.35)*2.35:.3-(x-.6)*.28,w=x=>{let q=0;for(let k=-4;k<=4;k++)q+=w0(Math.max(0,Math.min(1,x+k*.022)));return q/9;};for(let i=0;i<=N;i++){const f=i/N,t=.5-.5*Math.cos(Math.PI*f),x=S[0]-116+t*246,rd=(a,l)=>{const q=Math.min(1,a/l);return Math.sqrt(Math.max(0,q*(2-q)));},e1=rd(t,.075)*rd(1-t,.06),W=70*w(t)*e1;for(let k=0;k<K;k++){const a=k/K*Math.PI*2,c=Math.cos(a),s=Math.sin(a);const y=s>0?s*(7-2*Math.abs(c)):s*(8+22*Math.max(0,1-t*1.5)*Math.abs(c)**.6);P.push(x,S[1]-14+y*(.12+.88*e1)+(t<.24?(.24-t)*(.24-t)*170:0)-Math.abs(c)**3*(6),W*c*(s<0?1+s*.12:1));}}for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*K+k,b=i*K+(k+1)%K;I.push(a,a+K,b,b,a+K,b+K);}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();const o=M(G,new T.MeshStandardMaterial({color:0x14171a,roughness:.62,side:T.DoubleSide}));
+  {const S=g.seat,LS=246,ip=(A,x)=>{if(x<=A[0][0])return A[0][1];for(let i=1;i<A.length;i++)if(x<=A[i][0]){const p=A[i-1],q=A[i];let k=(x-p[0])/(q[0]-p[0]);return p[1]+(q[1]-p[1])*k;}return A[A.length-1][1];},gl=(A,x,b)=>(ip(A,x-b)+2*ip(A,x-b/2)+3*ip(A,x)+2*ip(A,x+b/2)+ip(A,x+b))/9;
+    /* x = mm ab Hinterkante; halbe Breite, Höhe der Mittellinie, Tiefe der Flanke */
+    const WB=[[0,33],[2,39.5],[5,44],[17,55],[27,61.5],[46,69],[66,72.8],[85,70.5],[105,59.5],[124,46.5],[144,36.5],[163,30.2],[183,25.4],[203,22.4],[222,20.4],[238,18.6],[243,16.4],[245,14],[246,12.4]],YM=[[0,1],[6,1.9],[20,2.2],[60,-3],[100,-7],[150,-8],[200,-7.4],[232,-8],[246,-9.4]],TF=[[0,15],[10,17],[35,25],[70,26],[110,19],[150,15],[200,13],[236,12.5],[246,12]],
+      bk=(x,m)=>Math.max(.3,Math.min(m,x*.6,(246-x)*.6)),wB=x=>gl(WB,x,bk(x,9)),yM=x=>gl(YM,x,bk(x,12)),tF=x=>gl(TF,x,bk(x,14)),
+      /* Ausschnitte: Kanal vorn, Dreieck hinten */
+      KA=[[72,0],[73,7.5],[85,14.5],[99,17.6],[125,16.4],[163,12.2],[193,8.6],[202,7.2],[203,0]],DR=[[20,0],[21,25],[25,29],[29,27.6],[57,10.4],[61,8.6],[62,0]],inn=(A,x,z)=>Math.min(ip(A,x)-Math.abs(z),x-A[0][0],A[A.length-1][0]-x),tief=(x,z)=>Math.max(inn(KA,x,z),inn(DR,x,z)),
+      crown=(x,z)=>{const q=Math.min(1,Math.abs(z)/wB(x));const e=x<15?(15-x)/15:x>232?(x-232)/14:0;return S[1]+yM(x)-tF(x)*(1-Math.sqrt(Math.max(0,1-Math.pow(q,2.7)))*Math.sqrt(Math.max(0,1-Math.pow(Math.min(1,e),2.6))));},top=(x,z)=>{const d=tief(x,z);return crown(x,z)+.7*sm(-7,-2,d)*sm(3,0,d)-7*sm(-.4,2.4,d);},X0=S[0]-116;
+    const N=300,K=132,P=[],C=[],I=[];for(let i=0;i<=N;i++){const f=i/N,x=LS*(.35*f+.65*(.5-.5*Math.cos(Math.PI*f))),w=wB(x);for(let k=0;k<=K;k++){const a=(k/K-.5)*Math.PI,q=.72*Math.sin(a)+.28*(2*k/K-1),z=w*q,d=tief(x,z);P.push(X0+x,top(x,z),z);const c=1-.86*sm(.2,2.2,d);C.push(c,c,c);}}
+    for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+1,c=a+K+1;I.push(a,b,c,b,c+1,c);}
+    const mkG=(P,I,C)=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));if(C)G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.setIndex(I);G.computeVertexNormals();return G;};
+    const pol=new T.MeshPhysicalMaterial({color:0x1c1f22,vertexColors:true,roughness:.74,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(0x8d949a),side:T.DoubleSide}),dun=new T.MeshStandardMaterial({color:0x050607,roughness:.95}),git=new T.MeshPhysicalMaterial({color:0x2a2e32,roughness:.5,clearcoat:.2}),sha=new T.MeshPhysicalMaterial({color:0x101214,roughness:.38,clearcoat:.4,side:T.DoubleSide});M(mkG(P,I,C),pol);
+    /* Schale darunter: schmale Lippe, Unterseite nach oben gewölbt */
+    {const P=[],I=[],n=90,K2=36;for(let i=0;i<=n;i++){const f=i/n,x=LS*(.5-.5*Math.cos(Math.PI*f)),w=wB(x),y0=S[1]+yM(x)-tF(x);for(let k=0;k<=K2;k++){const q=2*k/K2-1,a=Math.abs(q),z=q*(w-.3),r=k===0||k===K2||i===0||i===n;P.push(X0+x,r?y0+1:y0-2.6+(tF(x)-6)*Math.sqrt(Math.max(0,1-Math.pow(a,3)))*sm(1,.8,a)*sm(0,16,x)*sm(246,230,x),r?z:z*.995);}}
+      for(let i=0;i<n;i++)for(let k=0;k<K2;k++){const a=i*(K2+1)+k,b=a+1,c=a+K2+1;I.push(a,c,b,b,c,c+1);}M(mkG(P,I),sha);}
+    const nrm=(x,z)=>{const e=.8;return new T.Vector3(-(crown(x+e,z)-crown(x-e,z))/(2*e),1,-(crown(x,z+e)-crown(x,z-e))/(2*e)).normalize();},Yv=new T.Vector3(0,1,0),inst=(geo,m,L)=>{const o=new T.InstancedMesh(geo,m,L.length);L.forEach((q,i)=>o.setMatrixAt(i,q));o.frustumCulled=false;o.receiveShadow=true;B.add(o);},mat=(x,z,h,sk=1)=>{const n=nrm(x,z);return new T.Matrix4().compose(new T.Vector3(X0+x+n.x*h,crown(x,z)+n.y*h,z+n.z*h),new T.Quaternion().setFromUnitVectors(Yv,n),new T.Vector3(sk,1,sk));};
+    /* Wabengitter in beiden Ausschnitten */
+    {const p=5.9,sh=new T.Shape(),ho=new T.Path();for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.sin(a),s=Math.cos(a),R1=p/Math.sqrt(3)+.12,R2=R1-1.05;i?sh.lineTo(c*R1,s*R1):sh.moveTo(c*R1,s*R1);i?ho.lineTo(c*R2,s*R2):ho.moveTo(c*R2,s*R2);}sh.holes.push(ho);const G=new T.ExtrudeGeometry(sh,{depth:2.6,bevelEnabled:false}).rotateX(-Math.PI/2).translate(0,-2.6,0),L=[];
+      for(let j=-7;j<=7;j++)for(let i=0;i<40;i++){const x=16+i*p+(j&1?p/2:0),z=j*p*.866;if(tief(x,z)>-1.2)L.push(mat(x,z,-1.7));}inst(G,git,L);}
+    /* Lochmuster: hinten weit, zur Nase hin enger; Rand um die Ausschnitte bleibt glatt */
+    {const L=[],Mu=[],G=new T.CircleGeometry(1,12).rotateX(-Math.PI/2);let x=8,r=0;while(x<236){const pt=8-3.8*sm(110,215,x),w=wB(x);for(let j=-12;j<=12;j++){const z=(j+(r&1?.5:0))*pt*(x<66?1:.92),a=Math.abs(z);if(a>w*.93-3.2)continue;const d=tief(x,z);if(d>-4.6)continue;if(x>205&&a>w-6)continue;const q=(1.12-.42*sm(110,215,x))*(1-.45*sm(.55,.95,a/w));L.push(mat(x,z,.12,q));Mu.push(mat(x,z,.07,q*1.75));}x+=pt*.55;r++;}
+      inst(G,new T.MeshStandardMaterial({color:0x16181a,roughness:.9,transparent:true,opacity:.55,depthWrite:false}),Mu);inst(G,dun,L);}
     /* Streben laufen vorn und hinten bis in die Sattelschale, dort je eine Aufnahme */
     for(const s of[1,-1]){tube([v([S[0]-101,S[1]-21],27*s),v([S[0]-89,S[1]-35],25*s),v([S[0]-62,S[1]-50],22*s),v([S[0]+22,S[1]-50],20*s),v([S[0]+78,S[1]-39],12*s),v([S[0]+108,S[1]-18],6*s)],3.5,alu);
       tube([v([S[0]-103,S[1]-20],27.5*s),v([S[0]-91,S[1]-33],25.5*s)],[7,6],blk2);}
@@ -165,17 +185,17 @@ export function buildBike(D){const GV=!!D.gv,MT=!!D.mt,g={...D.g},B=new T.Group(
     [lvG(chk([[866,1282],[806,1328],[714,1380],[696,1422],[664,1578],[672,1602],[714,1640],[732,1638],[790,1470],[840,1338]].map(hq),2),4.6,3.2,true,.95,1.6),'blk2'],
     [lvG(chk([[738,1092],[840,985],[925,893],[934,900],[928,935],[890,1040],[850,1058],[770,1088]].map(hq),2),15.6,4.5,false,1.2,2),'blk2']];
   const lnM=new T.MeshStandardMaterial({color:0x050607,roughness:.95,side:T.DoubleSide}),lvM=new T.MeshPhysicalMaterial({color:0x1b1e21,roughness:.38,metalness:.25,clearcoat:.55,clearcoatRoughness:.25}),hoodM=new T.MeshPhysicalMaterial({color:0x202327,roughness:.78,sheen:.25,sheenRoughness:.6,sheenColor:new T.Color(0x8a929a)});
-  for(const s of[1,-1]){const z=205*s;tube([v([bc[0]+36,bc[1]-2],204.4*s),v([st[0]-6,st[1]+2],z),v([st[0]+36,st[1]-16],z+2*s),v([st[0]+50,st[1]-58],z+(GV?9:5)*s),v([st[0]+22,st[1]-104],z+(GV?18:9)*s),v([st[0]-44,st[1]-124],z+(GV?26:12)*s),v([st[0]-88,st[1]-122],z+(GV?30:12)*s)],t=>{const q=(t<1/6?t*6:1+(t-1/6)*27)%1;return 14.9+1.25*q-(q>.93?(q-.93)*14:0);},tape,B,330);
+  for(const s of[1,-1]){const z=205*s,Hp=new T.Group(),Hg=new T.Group();Hp.position.set(st[0],0,z);Hp.rotation.y=s*Math.PI/18;Hg.position.set(-st[0],0,-z);Hp.add(Hg);B.add(Hp);tube([v([bc[0]+36,bc[1]-2],204.4*s),v([st[0]-6,st[1]+2],z),v([st[0]+36,st[1]-16],z-5*s),v([st[0]+50,st[1]-58],z+(GV?1:-2)*s),v([st[0]+22,st[1]-104],z+(GV?18:9)*s),v([st[0]-44,st[1]-124],z+(GV?26:12)*s),v([st[0]-88,st[1]-122],z+(GV?30:12)*s)],t=>{const q=(t<1/6?t*6:1+(t-1/6)*27)%1;return 14.9+1.25*q-(q>.93?(q-.93)*14:0);},tape,B,330);
     const at=p=>{const q=hq(p);return[st[0]+q[0],st[1]+q[1]];};
-    for(const[gg,m]of[[HG,hoodM],[HL,lnM]]){const o=M(gg,m);o.position.set(st[0],st[1],z);}
+    for(const[gg,m]of[[HG,hoodM],[HL,lnM]]){const o=M(gg,m,Hg);o.position.set(st[0],st[1],z);}
     /* Seitenplatte unter der Gummikante */
-    for(const[gg,m]of LV){const o=M(gg[s>0?0:1],m==='cb'?lvM:blk2);o.position.set(st[0],st[1],z);}ex([[745,1086],[815,1062],[832,1080],[830,1092],[755,1095]].map(at),16,blk,z,B,1.5,false);
+    for(const[gg,m]of LV){const o=M(gg[s>0?0:1],m==='cb'?lvM:blk2,Hg);o.position.set(st[0],st[1],z);}ex([[745,1086],[815,1062],[832,1080],[830,1092],[755,1095]].map(at),16,blk,z,Hg,1.5,false);
     /* Taste innen am Höcker */
-    {const c=at([846,806]);ex([[-3.4,-2.6],[2.8,-3.4],[3.6,2.8],[-2.6,3.6]].map(q=>[c[0]+q[0],c[1]+q[1]]),2.2,hoodM,z-16.9*s,B,.7,true);}
+    {const c=at([846,806]);ex([[-3.4,-2.6],[2.8,-3.4],[3.6,2.8],[-2.6,3.6]].map(q=>[c[0]+q[0],c[1]+q[1]]),2.2,hoodM,z-16.9*s,Hg,.7,true);}
     /* Carbonhebel: Seitenprofil der Vorlage, nach außen gestellt, zur Spitze schmaler */
     const bend=o=>{const a=o.geometry.attributes.position,y0=at([940,900])[1],zc=z-o.position.z;for(let i=0;i<a.count;i++){const t=Math.max(0,(y0-a.getY(i))/145);a.setZ(i,zc+(a.getZ(i)-zc)*(1-.32*Math.max(0,t-.35))+s*(1.5+13*t*t*.55+6*t));}o.geometry.computeVertexNormals();return o;};
-    for(let i=0;i<11;i++){const y=1412+i*17,a=[704-i*3.6,y],b=[Math.min(820-i*7.5,a[0]+84),y+52-i*1.2];if(b[1]>1628)continue;bend(tube([v(at(a),z+4.55*s),v(at(b),z+4.55*s)],[.55,.55],blk));}
-    cyl(1.3,1,led,...at([775,1400]),z-.6*s);}
+    for(let i=0;i<11;i++){const y=1412+i*17,a=[704-i*3.6,y],b=[Math.min(820-i*7.5,a[0]+84),y+52-i*1.2];if(b[1]>1628)continue;bend(tube([v(at(a),z+4.55*s),v(at(b),z+4.55*s)],[.55,.55],blk,Hg));}
+    cyl(1.3,1,led,...at([775,1400]),z-.6*s,Hg);}
   }
   /* Laufräder */
   const wheel=(c,ro=80)=>{const dR=ro-80;const W=new T.Group();W.position.set(c[0],c[1],0);B.add(W);const lat=(pts,m)=>{const o=M(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),110),m,W);o.rotation.x=Math.PI/2;return o;};

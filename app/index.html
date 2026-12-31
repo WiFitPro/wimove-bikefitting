@@ -697,7 +697,7 @@ aside h3{font-size:15px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body id="body">
-<script src="wimove-texte.js?v=269"></script>
+<script src="wimove-texte.js?v=270"></script>
 <style id="wmPre">/* Laden ohne Aufblitzen des alten Designs: Seite erst zeigen, wenn wimove-design.css, Schriften und Startbilder bereit sind (wimove-ui.js setzt .wmReady). Bis dahin nur das Startfoto, auch bei langsamem Netz; Notausgang nach 20 s, falls ein Skript fehlt. Das Foto liegt auf einer festen Ebene, damit es beim Nachladen der Seite nicht springt */@keyframes wmShow{to{opacity:1;pointer-events:auto}}html:not(.wmReady) body{opacity:0;pointer-events:none;animation:wmShow .2s 20s forwards}html:not(.wmReady),html[style*="visibility"]{background:#0BA2D6!important}html:not(.wmReady)::before,html[style*="visibility"]::before{content:"";position:fixed;inset:0;visibility:visible;background:#0BA2D6 url("brand/start_bg.jpg") center/cover no-repeat;pointer-events:none}html.wmReady body{opacity:1}</style>
 <div id="startScr" role="dialog" aria-modal="true" aria-labelledby="startT">
   <div class="startCard"><div class="startIn">
@@ -2962,14 +2962,18 @@ function bikeSVG(v,g,c){
     const q=(dx,dy)=>P({x:sp.x+dx,y:sp.y+dy-3}), Q2=(dx,dy)=>({x:sp.x+dx,y:sp.y+dy-3});   // Sattel 3 mm tiefer gezeichnet
     s+=`<path d="M${q(-76,-29)} Q${q(-60,-32)} ${q(-36,-31)} L${q(50,-27)} Q${q(58,-26)} ${q(63,-18)} L${q(80,-6.5)}" stroke="${BOL}" stroke-width="7.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${q(-76,-29)} Q${q(-60,-32)} ${q(-36,-31)} L${q(50,-27)} Q${q(58,-26)} ${q(63,-18)} L${q(80,-6.5)}" stroke="#7C858C" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
       +`<path d="M${q(-70,-31.5)} L${q(48,-26.5)}" stroke="#fff" stroke-width="1.5" fill="none" opacity=".65"/>`+line(Q2(60,-22),Q2(72,-12),6,"#1E2226")+(g.clampTop||"");   // Streben mit Glanz, dunkles Endstück vorn
-    s+=saddleBody([[-99,9.5],[-90,10.5],[-70,10],[-29,8.3],[2,7.2],[9,7],[33,7.6],[88,8],[122,5.5],[131,1],[126,-3.5],[103,-6.5],[81,-8],[43,-14.4],[7,-19],[-24,-26],[-48,-32],[-68,-34],[-79,-31],[-87,-23],[-93,-3],[-97,7]],[[-95,-2],[-60,-9],[-10,-7.5],[45,-4.5],[127,-2]],Q2,Pt); }   // hintere Kante flacher ansteigend
+    s+=saddleBody([[-99,9.5],[-90,10.5],[-70,10],[-29,8.3],[2,7.2],[9,7],[33,7.6],[88,8],[122,5.5],[131,1],[126,-3.5],[103,-6.5],[81,-8],[43,-14.4],[7,-19],[-24,-26],[-48,-32],[-68,-34],[-79,-31],[-87,-23],[-93,-3],[-97,7]],[[-91,-23],[-78,-28.5],[-64,-30],[-44,-27.4],[-20,-21.6],[8,-15.6],[44,-11],[82,-5.2],[104,-3.8],[129,-1.4]],Q2,Pt,1); }   // hintere Kante flacher ansteigend
   return s;
 }
 /* Sattel: Polsterdecke mit Naht und Mikrostruktur über einer Carbonschale; seam = Fuge zwischen Decke und Schale */
-function saddleBody(o,seam,Q2,Pt){ const pt=o.map(([x,y])=>Q2(x,y)), base=smooth(pt,Pt,`stroke="${BOL}" stroke-width="1.4" stroke-linejoin="round"`), D=pathD(base), S_=seam.map(([x,y])=>Q2(x,y)), id="sd"+(++BKN);
+function saddleBody(o,seam,Q2,Pt,loch){ const pt=o.map(([x,y])=>Q2(x,y)), base=smooth(pt,Pt,`stroke="${BOL}" stroke-width="1.4" stroke-linejoin="round"`), D=pathD(base), S_=seam.map(([x,y])=>Q2(x,y)), id="sd"+(++BKN);
   const cur=(P0,dy=0)=>{ let d=`M${P(add(P0[0],{x:0,y:dy}))}`; for(let i=0;i<P0.length-1;i++){ const a=P0[Math.max(0,i-1)],b=P0[i],c=P0[i+1],e=P0[Math.min(P0.length-1,i+2)]; d+=` C${P(add(add(b,mul(sub(c,a),1/6)),{x:0,y:dy}))} ${P(add(sub(c,mul(sub(e,b),1/6)),{x:0,y:dy}))} ${P(add(c,{x:0,y:dy}))}`; } return d; };
   const lo=`${cur(S_)} L${P(Q2(140,-60))} L${P(Q2(-110,-60))} Z`, [d1,u1]=gLin(Q2(0,11),Q2(0,-10),[[0,"#fff",.16],[.14,"#fff",.4],[.34,"#fff",.14],[.6,"#000",.04],[1,"#000",.34]]), [d2,u2]=gLin(Q2(-60,-6),Q2(-50,-34),[[0,"#000",.5],[.35,"#000",.3],[.7,"#000",.52],[1,"#000",.72]]);
   let s=base+d1+d2+`<clipPath id="${id}"><path d="${D}"/></clipPath><path d="${D}" fill="${u1}"/><g clip-path="url(#${id})"><path d="${lo}" fill="${u2}"/>`;
+  if(loch){ /* 3D-gedrucktes Polster nach Vorlagenfotos: Lochmuster, hinten weit und tief herunter, zur Nase enger; darunter nur eine schmale Schalenlippe */
+    const ip=(A,x)=>{ for(let i=1;i<A.length;i++) if(x<=A[i][0]){ const p=A[i-1],q=A[i]; return p[1]+(q[1]-p[1])*Math.max(0,(x-p[0])/(q[0]-p[0])); } return A[A.length-1][1]; }, OB=[[-99,9.5],[-70,10],[-29,8.3],[5,7],[33,7.6],[88,8],[122,5.5],[131,1]];
+    let d1="", d2="", r=0; for(let x=-86;x<120;r++){ const k=Math.max(0,Math.min(1,(x+10)/100)), px=7.6-3.7*k, t=ip(OB,x), lo_=Math.max(ip(seam,x)+6,t-24); for(let j=0;j<8;j++){ const y=t-2.2-(j+(r%2?.5:0))*(4.6-1.7*k)*(1-.05*j); if(y<lo_) break; const p=Q2(x,y), a=(1.15-.4*k)*(1-.06*j), c=(q,m)=>`M${r1(p.x-q)} ${r1(-p.y+m)}a${r1(q)} ${r1(q*.72)} 0 1 0 ${r1(2*q)} 0a${r1(q)} ${r1(q*.72)} 0 1 0 ${r1(-2*q)} 0`; d1+=c(a,0); d2+=c(a*1.15,.5); } x+=px*.55; }
+    s+=`<path d="${d2}" fill="#fff" opacity=".13"/><path d="${d1}" fill="#050607" opacity=".85"/><path d="${cur(S_)}" stroke="${BOL}" stroke-width="1.5" fill="none"/><path d="${cur(S_,-1.4)}" stroke="#fff" stroke-width=".9" fill="none" opacity=".22"/></g>`; return s; }
   { let dt=""; for(let r=0;r<3;r++) for(let x=-84+r*3;x<118;x+=6){ const p=Q2(x,5.2-r*3.1-(x>60?1:0)); dt+=`M${r1(p.x-.55)} ${r1(-p.y)}a.55 .55 0 1 0 1.1 0a.55 .55 0 1 0-1.1 0`; } s+=`<path d="${dt}" fill="#000" opacity=".4"/>`; }   // Mikrostruktur der Decke
   { let cb=""; for(let x=-96;x<60;x+=5) cb+=`M${P(Q2(x,-8))} L${P(Q2(x+16,-36))}`; s+=`<path d="${cb}" stroke="#fff" stroke-width="1.2" opacity=".05"/>`; }   // Carbonstruktur der Schale
   s+=`<path d="${cur(S_)}" stroke="${BOL}" stroke-width="1.5" fill="none"/><path d="${cur(S_,-1.5)}" stroke="#fff" stroke-width=".9" fill="none" opacity=".3"/><path d="${cur(S_,2.1)}" stroke="#fff" stroke-width=".9" fill="none" stroke-dasharray="3.2 2.1" opacity=".3"/>`;   // Fuge, Lichtkante, Naht
@@ -4148,7 +4152,7 @@ const V3={on:false,laed:null,crank:null,
   knopf(){ const b=document.getElementById("v3Btn"), g=this.geht(); if(!b) return; if(!g&&this.on) this.aus(); b.disabled=!g; b.setAttribute("aria-pressed",this.on); b.querySelector("span").textContent=this.on?"2D":"3D";
     b.title=g?(this.on?"Zur 2D-Ansicht wechseln":"Zur 3D-Ansicht wechseln"):"Die 3D-Ansicht gibt es für Rennrad und Gravel mit Rennlenker und für das Mountainbike mit Flatbar"; },
   aus(){ this.on=false; document.querySelector(".canvas").classList.remove("v3"); if(window.WM3D) WM3D.aus(); this.knopf(); },
-  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=269"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
+  async an(){ const box=document.querySelector(".canvas"), msg=t=>{ document.getElementById("v3Msg").textContent=t; }, url="wimove-3d.js?v=270"; this.on=true; box.classList.add("v3"); this.knopf(); msg("3D-Ansicht wird geladen …");
     try{ if(!window.WM3D){ this.laed=this.laed||new Promise((ok,nein)=>{ const s=document.createElement("script"); s.src=url; s.onload=ok; s.onerror=()=>{ s.remove(); this.laed=null; nein(Error("Laden")); }; document.head.append(s); }); await this.laed; }
       if(!this.on) return; WM3D.zeige(box,url,msg); this.zeigen(true); }
     catch(e){ console.error("3D",e); this.aus(); toastV3(e&&e.message==="Laden"?"Die 3D-Ansicht konnte nicht geladen werden. Bitte Internetverbindung prüfen.":"Dieses Gerät kann die 3D-Ansicht nicht anzeigen (WebGL fehlt)."); } }
@@ -10206,7 +10210,7 @@ body.rptMode .canvas,body.rptMode .toolbar,body.rptMode .legend,body.rptMode #su
 
 
 
-<link rel="stylesheet" href="wimove-design.css?v=269">
-<script src="wimove-ui.js?v=269"></script>
+<link rel="stylesheet" href="wimove-design.css?v=270">
+<script src="wimove-ui.js?v=270"></script>
 </body>
 </html>

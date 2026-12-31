@@ -9,7 +9,7 @@ const scale=(T,k)=>T.map(([t,v])=>[t,v*k]);
 export function buildRider(D){
   const kS=D.k||1,ZL=99/kS,MT=!!D.mt,ZH=(MT?D.bw/2-66:206)/kS,fem=!!D.fem,GF=fem?.94:1;
   const h=D.h, H=(p,z)=>[p[0],p[1],z], out={hipV:[D.hip[0]-2,D.hip[1]+48]};
-  const HV=[D.hip[0]-2,D.hip[1]+48],hip=[HV[0],HV[1],0], chest=H(D.chest,0), sh=H(D.sh,fem?151:163), el=H(D.elbow,MT?163+(ZH-163)*.62:207+(ZH-206)*.6-(fem?5:0)), wr=MT?[D.hand[0]-66,D.hand[1]+25,ZH-3]:[D.hand[0]-55,D.hand[1]+16.5,ZH+2], dX=HV[0]+184,dY=HV[1]-805.7;
+  const HV=[D.hip[0]-2,D.hip[1]+48],hip=[HV[0],HV[1],0], chest=H(D.chest,0), sh=H(D.sh,fem?151:163), el=H(D.elbow,MT?163+(ZH-163)*.62:219+(ZH-206)*.6-(fem?5:0)), wr=MT?[D.hand[0]-66,D.hand[1]+25,ZH-3]:[D.hand[0]-55,D.hand[1]+16.5,ZH+2], dX=HV[0]+184,dY=HV[1]-805.7;
   const fwd=[0.707,-0.707,0];                                   // Bauchseite
   /* ---------- Rumpf ---------- */
   const TF=scale([[-0.13,.012],[-.04,.031],[.08,.040],[.2,.040],[.33,.042],[.5,.047],[.65,.054],[.76,.057],[.87,.049],[.96,.036],[1.05,.018]],h*GF),
@@ -35,7 +35,8 @@ export function buildRider(D){
   const arm=(x,y,z)=>{const a=Math.abs(z);let d=smin(upA(x,y,a),foA(x,y,a),20);d=smin(d,olec(x,y,a),15);return d>26?d:d-armR(x,y,a)*sm(26,9,d);};
   /* Gesäß: hinten eine einzige gleichmäßige Rundung (Ellipse im Querschnitt), gilt für Trikot und Hose */
   const rX=table([[600,-205],[660,-228],[690,-243],[705,-252],[720,-261.5],[740,-273.5],[760,-282.5],[780,-287],[800,-286.5],[820,-281.5],[840,-273.5],[860,-262.5],[880,-250],[900,-238],[920,-224.5],[940,-210],[960,-193],[985,-168],[1010,-141]]);
-  const rump=(x0,y0,z)=>{const x=x0-dX,y=y0-dY,a=Math.abs(z),u=Math.min(a,150)/170,q=Math.sqrt(1-u*u),g=165/170*u/q,cl=10*sm(862,752,y),e0=Math.exp(-((a/29)**2)),bk=(fem?12:10)*sm(900,790,y)*(1-.7*sm(765,712,y))*Math.exp(-(((a-68)/43)**2));return(rX(clamp(y,600,1010))+165*(1-q)+cl*e0-bk+Math.max(0,a-150)*g-60*sm(935,1012,y)-110*sm(-128,-62,x)-x)/Math.hypot(1,g);};
+  const aufr=Math.max(0,1.13-torso.u[0]/Math.max(.2,torso.u[1]));
+  const rump=(x0,y0,z)=>{const yv=Math.max(0,y0-dY-800),x=x0-dX+aufr*yv*yv/(yv+45),y=y0-dY,a=Math.abs(z),u=Math.min(a,150)/170,q=Math.sqrt(1-u*u),g=165/170*u/q,cl=10*sm(862,752,y),e0=Math.exp(-((a/29)**2)),bk=(fem?12:10)*sm(900,790,y)*(1-.7*sm(765,712,y))*Math.exp(-(((a-68)/43)**2));return(rX(clamp(y,600,1010))+165*(1-q)+cl*e0-bk+Math.max(0,a-150)*g-60*sm(935,1012,y)-110*sm(-128,-62,x)-x)/Math.hypot(1,g);};
   const trunk=(x,y,z)=>{const a=Math.abs(z);let d=torso(x,y,z);d=smin(d,glute(x,y,Math.sqrt(z*z+62*62)-20),70);d=smin(d,hipS(x,y,a),52);if(y-dY<1012&&y-dY>800&&x-dX<-60)d=smax(d,rump(x,y,z)-40*sm(870,820,y-dY),24);{const rx=x-hip[0],ry=y-hip[1];d+=.7*Math.exp(-((z/18)**2))*sm(-20,-75,rx*.85+ry*.5);}d=smin(d,trap(x,y,a),46);d=smin(d,lat(x,y,a),60);d=smin(d,pec(x,y,a),72);if(fem)d=smin(d,bust(x,y,a),64);
     const o=torso.loc(x,y,z);d+=.9*Math.exp(-((z/20)**2))*sm(.1,.3,o[0])*(1-sm(.85,1,o[0]))*(o[1]<0?1:0.35);  // Wirbelsäulenrinne, Brustmitte
     return d;};
@@ -75,7 +76,7 @@ export function buildRider(D){
   const bA=bx([on(sh,el,.7),el,on(el,wr,.87)],50),zA=[Math.min(sh[2],el[2],wr[2])-50,Math.max(sh[2],el[2],wr[2])+52];
   for(const s of [1,-1]) out[s>0?'armR':'armL']=mesh(armS,[...bA[0],s>0?zA[0]:-zA[1]],[...bA[1],s>0?zA[1]:-zA[0]],3.4,armCol);
   /* ---------- Hand am Bremsgriff ---------- */
-  const Z0=ZH,hd=D.hand, W=(x,y,z)=>{if(MT)return[hd[0]+x-z*.14,hd[1]+y,Z0+z];const k=x>34?0:x>12?(34-x)/22:1;return[hd[0]+x+3+6.5*k,hd[1]+y+2.4*k,Z0+z];};/* Handfläche liegt ganz vorn in der Mulde am Höcker, Fingerspitzen behalten Abstand zum Hebel */
+  const Z0=ZH,hd=D.hand, W=(x,y,z)=>{if(MT)return[hd[0]+x-z*.14,hd[1]+y,Z0+z];const k=x>34?0:x>12?(34-x)/22:1;const X=x+3+6.5*k+56.5/kS;return[hd[0]-56.5/kS+X*.9848+z*.1736,hd[1]+y+2.4*k,Z0+z*.9848-X*.1736];};/* Handfläche liegt ganz vorn in der Mulde am Höcker, Fingerspitzen behalten Abstand zum Hebel */
   const fing=MT?[ // Faust um den Griff, Handrücken oben: Zeigefinger innen, kleiner Finger außen
     [[-6,30.5,-30],[32,10.5,-31.5],[26,-16,-31],[6,-27,-29.5],9.7],[[-4,31.5,-10.4],[34.5,10.5,-11],[27,-17,-11],[5,-28,-11],9.9],[[-7,30.5,9],[31.5,10,9],[25,-17,9],[4,-27,8.7],9.5],[[-12,27,27.2],[25,11,27.5],[22.5,-13,27.5],[5.5,-25,27],8.8]]:[ // Grundgelenk, Mittelgelenk, Endgelenk, Spitze (wie in der 2D-Zeichnung: alle vier Finger um den Griff)
     // Handrücken und Finger laufen in der Verlängerung des Unterarms (Handgelenk gerade, keine Ulnarduktion), erst am Griff biegen sie darunter
