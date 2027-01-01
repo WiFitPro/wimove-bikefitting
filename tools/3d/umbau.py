@@ -266,7 +266,7 @@ R(old,"""  if(D.gs){const X0=D.x0,FU=Math.max(26,Math.min(36,D.fu||30)),LD=Math.
     out.sole=mesh(so,[-38,-LD-3,-66],[F+36,26,66],2,(x,y,z)=>{const yy=y-toeY(x),k=yy<-8.7?.83:yy<0?.88:.90;return[k*.975,k,k*1.02];},'stollen'+Math.round(F*2));}else """+old.strip())
 # ================= Mountainbike: Fahrer =================
 R("ZH=206/kS,","MT=!!D.mt,ZH=(MT?D.bw/2-66:206)/kS,")
-R("207+(ZH-206)*.6-(fem?5:0)","MT?163+(ZH-163)*.62:207+(ZH-206)*.6-(fem?5:0)")
+R("207+(ZH-206)*.6-(fem?5:0)","MT?163+(ZH-163)*.52:207+(ZH-206)*.6-(fem?5:0)")
 R("wr=[D.hand[0]-55,D.hand[1]+16.5,ZH+2]","wr=MT?[D.hand[0]-66,D.hand[1]+25,ZH-3]:[D.hand[0]-55,D.hand[1]+16.5,ZH+2]")
 # Unterarm am flachen Lenker eingedreht: Handgelenk quer breiter als hoch
 R("[.62,.0151],[.82,.0128],[.93,.0121],[1,.0118]]","[.62,.0151],...(MT?[[.82,.0116],[.93,.0106],[1,.0104]]:[[.82,.0128],[.93,.0121],[1,.0118]])]")
@@ -294,7 +294,6 @@ R("[1.0,1.06,1.08,1.12][i]","(MT?[1.0,1.03,1.02,.98]:[1.0,1.06,1.08,1.12])[i]")
 R("  const rump=(x0,y0,z)=>{const x=x0-dX,","  const aufr=Math.max(0,1.13-torso.u[0]/Math.max(.2,torso.u[1]));\n  const rump=(x0,y0,z)=>{const yv=Math.max(0,y0-dY-800),x=x0-dX+aufr*yv*yv/(yv+45),")
 # Bremsgriffe 10 Grad nach innen gedreht: die Hand dreht mit (Drehpunkt = Griffansatz am Lenker)
 R("return[hd[0]+x+3+6.5*k,hd[1]+y+2.4*k,Z0+z];};","const X=x+3+6.5*k+56.5/kS;return[hd[0]-56.5/kS+X*.9848+z*.1736,hd[1]+y+2.4*k,Z0+z*.9848-X*.1736];};")
-R("207+(ZH-206)*.6-(fem?5:0)","219+(ZH-206)*.6-(fem?5:0)")
 W()
 R,W,_=mk('bike.js')
 R("export function buildBike(D){const g=D.g,B=new T.Group(),spin={};\n  const frame=new T.MeshPhysicalMaterial({color:0x2b3035,","export function buildBike(D){const g={...D.g},B=new T.Group(),spin={},frames=[];g.sti=[g.grip[0]-56.5,g.grip[1]-25.2];/* Griff sitzt immer unter der Hand */\n  const frame=new T.MeshPhysicalMaterial({color:D.frame||0x2b3035,")

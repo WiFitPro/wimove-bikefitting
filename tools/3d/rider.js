@@ -9,7 +9,7 @@ const scale=(T,k)=>T.map(([t,v])=>[t,v*k]);
 export function buildRider(D){
   const kS=D.k||1,ZL=99/kS,MT=!!D.mt,ZH=(MT?D.bw/2-66:206)/kS,fem=!!D.fem,GF=fem?.94:1;
   const h=D.h, H=(p,z)=>[p[0],p[1],z], out={hipV:[D.hip[0]-2,D.hip[1]+48]};
-  const HV=[D.hip[0]-2,D.hip[1]+48],hip=[HV[0],HV[1],0], chest=H(D.chest,0), sh=H(D.sh,fem?151:163), el=H(D.elbow,MT?163+(ZH-163)*.62:219+(ZH-206)*.6-(fem?5:0)), wr=MT?[D.hand[0]-66,D.hand[1]+25,ZH-3]:[D.hand[0]-55,D.hand[1]+16.5,ZH+2], dX=HV[0]+184,dY=HV[1]-805.7;
+  const HV=[D.hip[0]-2,D.hip[1]+48],hip=[HV[0],HV[1],0], chest=H(D.chest,0), sh=H(D.sh,fem?151:163), el=H(D.elbow,MT?163+(ZH-163)*.52:207+(ZH-206)*.6-(fem?5:0)), wr=MT?[D.hand[0]-66,D.hand[1]+25,ZH-3]:[D.hand[0]-55,D.hand[1]+16.5,ZH+2], dX=HV[0]+184,dY=HV[1]-805.7;
   const fwd=[0.707,-0.707,0];                                   // Bauchseite
   /* ---------- Rumpf ---------- */
   const TF=scale([[-0.13,.012],[-.04,.031],[.08,.040],[.2,.040],[.33,.042],[.5,.047],[.65,.054],[.76,.057],[.87,.049],[.96,.036],[1.05,.018]],h*GF),
